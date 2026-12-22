@@ -13,6 +13,9 @@ on:
       runs:
         description: "Control runs per shard (controls mode)"
         default: "20"
+      skip:
+        description: "Sets left out of this run, comma list"
+        default: "pv:M1,pv:B1"
       answers:
         description: "Answer folders to use, space separated (set_tests/answers/<time>); required for confirm"
         default: ""
@@ -80,14 +83,15 @@ jobs:
           MODE: ${{ inputs.mode }}
           RUNS: ${{ inputs.runs }}
           PART: ${{ matrix.part }}
+          SKIP: ${{ inputs.skip }}
         run: |
           [ -d h1/1h ] && mv h1/1h/* data_in/research_1h/ || true
           mkdir -p out
           kf=""; [ -f kappa.json ] && kf="--kappa-file kappa.json"
           if [ "$MODE" = "controls" ]; then
-            python set_tests.py run answers data_in out dev --control "${PART%-*}" --runs "$RUNS" --shard "${PART#*-}"
+            python set_tests.py run answers data_in out dev --control "${PART%-*}" --runs "$RUNS" --shard "${PART#*-}" --skip "$SKIP"
           else
-            python set_tests.py run answers data_in out "$MODE" $kf
+            python set_tests.py run answers data_in out "$MODE" $kf --skip "$SKIP"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:

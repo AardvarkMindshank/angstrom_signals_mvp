@@ -1020,6 +1020,9 @@ def main(argv) -> int:
 
     answers_dir, data_dir, out_dir, window = argv[:4]
     cards = SC.LATER if arg("--cards") == "later" else SC.FIRST
+    skip = set(filter(None, (arg("--skip") or "").split(",")))
+    if skip:                         # e.g. M1 and B1 held out of the development run while their window is decided
+        cards = [c for c in cards if c["set"] not in skip]
     control = arg("--control")
     kappa_file = arg("--kappa-file")
     kappas = load_kappa(kappa_file)
