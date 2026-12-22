@@ -221,6 +221,7 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   const [range, setRange] = useState(() => (currentSettings().ticket_held_range === "3m" ? "3m" : "since"));
   const pick = (v) => { setRange(v); saveSettings({ ticket_held_range: v }).catch(() => {}); };
   const [drag, setDrag] = useState(null);       // {k: "stop"|"target", v, scale, bad}
+  const [ghostWhy, setGhostWhy] = useState(false);   // the reason under a tapped ghost handle
   const since = ctx.held_chart && ctx.held_chart.c && ctx.held_chart.c.length > 1 ? ctx.held_chart : null;
   // 3 calendar months for every market (crypto trades every day, so a count of days would be about 2 months there)
   const from3m = ctx.chart && ctx.chart.t.length ? (() => { const d = new Date(ctx.chart.t[ctx.chart.t.length - 1] + "T12:00:00Z"), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 3);
@@ -249,7 +250,10 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   const start = src.t[0], seen = holding.filter((h) => h.entry > 0 && h.opened_at && String(h.opened_at).slice(0, 10) >= start);
   const before = holding.filter((h) => h.entry > 0 && h.opened_at && String(h.opened_at).slice(0, 10) < start).length;
   const vals = [...src.c, now, ...seen.map((h) => h.entry), ...(avg ? [avg] : []), ...stops, ...targets,
-    ...(drag ? [drag.v] : [])];
+    ...(drag ? [drag.v] : []),
+    // the greyed handles of real positions with no level yet sit 10% away: keep them on the chart
+    ...((!onDrop || !demo.length) && holding.some((h) => h.platform !== "etoro_demo")
+      ? [...(stops.length ? [] : [addAt("stop")]), ...(targets.length ? [] : [addAt("target")])] : [])];
   const lo0 = Math.min(...vals), hi0 = Math.max(...vals);
   const { lo, hi } = drag ? drag.scale : { lo: lo0 - (hi0 - lo0) * 0.06, hi: hi0 + (hi0 - lo0) * 0.06 };
   const Y = (v) => top + (hi - v) / (hi - lo || 1) * (bot - top);
@@ -312,6 +316,21 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   };
   // a release within a tick or so of where the level started is no move at all (e.g. held at the "only closer" limit)
   const drop = () => { if (drag && drag.moved && !why(drag.k, drag.v) && Math.abs(drag.v - drag.v0) > tickStep(drag.v0) * 1.5) onDrop(drag.k, drag.v); setDrag(null); };
+  // ghost handles on real positions (UI review, 23 Dec 2026): the same pills, greyed, where dragging will work once
+  // real accounts can be changed; a tap says why not. Only when no demo part can be dragged.
+  const realOnly = !onDrop || !demo.length ? holding.some((h) => h.platform !== "etoro_demo") : false;
+  // none set yet: the pill sits where dragging would start (10% away), named without a price
+  const ghosts = realOnly ? [
+    stops.length ? { k: "stop", v: sign > 0 ? Math.max(...stops) : Math.min(...stops) } : { k: "stop", v: addAt("stop"), none: true },
+    targets.length ? { k: "target", v: sign > 0 ? Math.min(...targets) : Math.max(...targets) } : { k: "target", v: addAt("target"), none: true },
+  ] : [];
+  const pillTxt = (h) => `⠿ ${h.none ? (h.k === "stop" ? T("Safety exit") : T("Take profit")) : h.k === "stop" ? T("Safety exit {price}", { price: priceText(h.v) }) : T("Take profit {price}", { price: priceText(h.v) })}`;
+  const pills = [...(!drag ? handles : []), ...ghosts].map((h) => ({ ...h, x2: L + pillTxt(h).length * 6.9 + 24, y: Y(h.v) }));
+  const avgTxt = avg ? (short ? T("Sold, average {price}", { price: priceText(avg) }) : T("Bought, average {price}", { price: priceText(avg) })) : "";
+  const avgX0 = Rx - 4 - avgTxt.length * 6.6;
+  const avgFree = (y) => y > top + 10 && y < bot - 2 && pills.every((p) => p.x2 < avgX0 || p.y < y - 26 || p.y > y + 14)
+    && (nx - 12 < avgX0 || Math.abs(nowY - y) > 16);
+  const avgY = avg ? ([-6, 16, -24, 32, -42, 50, -60].map((d) => Y(avg) + d).find(avgFree) ?? Y(avg) - 6) : 0;
   const lab = (txt, x, y, cls, anchor = "start") => <text x={x} y={y} className={cls} textAnchor={anchor}>{txt}</text>;
   const first = since ? since.first : null;
   return (
@@ -333,10 +352,10 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
           <path d={area} className="tdarea" clipPath={short ? "url(#tkbelow)" : "url(#tkabove)"} />
           <path d={area} className="tdarea loss" clipPath={short ? "url(#tkabove)" : "url(#tkbelow)"} />
         </>}
+        <polyline points={line} className="tdline" />
         {targets.map((v) => <g key={"tp" + v}><line x1={L} x2={Rx} y1={Y(v)} y2={Y(v)} className="tdtp" />{!handles.some((h) => h.k === "target" && h.v === v) && lab(T("Take profit {price}", { price: priceText(v) }), L + 4, Y(v) - 6, "tdtpt")}</g>)}
         {stops.map((v) => <g key={"sl" + v}><line x1={L} x2={Rx} y1={Y(v)} y2={Y(v)} className="tdsl" />{!handles.some((h) => h.k === "stop" && h.v === v) && lab(T("Safety exit {price}", { price: priceText(v) }), L + 4, Y(v) + 16, "tdslt")}</g>)}
-        {avg && <><line x1={L} x2={Rx} y1={Y(avg)} y2={Y(avg)} className="tden" />{lab(short ? T("Sold, average {price}", { price: priceText(avg) }) : T("Bought, average {price}", { price: priceText(avg) }), Rx - 4, Y(avg) - 6, "tdent", "end")}</>}
-        <polyline points={line} className="tdline" />
+        {avg && <><line x1={L} x2={Rx} y1={Y(avg)} y2={Y(avg)} className="tden" />{lab(avgTxt, Rx - 4, avgY, "tdent", "end")}</>}
         {/* 👆 tap an entry to pick its position in the list below, and a row to light its entry here (Angus, 22 Dec 2026) */}
         {[...seen].sort((a, b) => (`${a.platform}:${a.position_id}` === sel) - (`${b.platform}:${b.position_id}` === sel)).map((h, i) => <g key={"in" + h.position_id + i} className={"tdpick" + (sel != null && `${h.platform}:${h.position_id}` === sel ? " on" : "")}
           onClick={onSel ? () => onSel(`${h.platform}:${h.position_id}`) : undefined}>{onSel && <circle cx={X(h.opened_at)} cy={Y(h.entry)} r="12" fill="transparent" />}
@@ -353,9 +372,15 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
             <rect x={L} y={yc - 22} width={w + 8} height="44" fill="transparent" />
             <rect x={L + 2} y={yc - 10} width={w} height="20" rx="10" fill="var(--ang-surface)" stroke={h.k === "stop" ? "var(--bad)" : "var(--good)"} />
             <text x={L + 10} y={yc + 4} fontSize="12" fontWeight="700" fill={h.k === "stop" ? "var(--bad-ink)" : "var(--good-ink)"}>{txt}</text></g>; })}
+        {!drag && ghosts.map((h) => { const txt = pillTxt(h), w = txt.length * 6.9 + 16, yc = Y(h.v);
+          return <g key={"g" + h.k} className="tdghost" style={{ cursor: "pointer" }} onClick={() => setGhostWhy(!ghostWhy)}>
+            <rect x={L} y={yc - 22} width={w + 8} height="44" fill="transparent" />
+            <rect x={L + 2} y={yc - 10} width={w} height="20" rx="10" fill="var(--ang-surface)" stroke="var(--ang-muted)" strokeDasharray="3 3" />
+            <text x={L + 10} y={yc + 4} fontSize="12" fontWeight="700" fill="var(--ang-muted)">{txt}</text></g>; })}
         {[0, Math.round((src.t.length - 1) / 2), src.t.length - 1].map((i, k) => <text key={i} x={X(src.t[i])} y={H - 6} fontSize="11.5" fill="var(--ang-muted)" textAnchor={k === 0 ? "start" : k === 2 ? "end" : "middle"}>{long ? dayOf(src.t[i] + "T12:00:00Z") : dayMonthOf(src.t[i] + "T12:00:00Z")}</text>)}
       </svg>
-      {drag && drag.bad ? <p className="tk-dragwhy bad" role="status">✕ {drag.bad}</p>
+      {ghostWhy && realOnly ? <p className="tk-dragwhy bad" role="status">✕ {T("Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.", { pf: [...new Set(holding.filter((h) => h.platform !== "etoro_demo").map((h) => PF_NAME()[h.platform] || h.platform))].join(", ") })}</p>
+        : drag && drag.bad ? <p className="tk-dragwhy bad" role="status">✕ {drag.bad}</p>
         : mixed && onDrop ? <p className="tk-dragwhy m">{T("Long and short parts are held together: change each one in the table below.")}</p>
         : can ? <p className="tk-dragwhy m">{handles.length ? T("Drag the safety exit or take profit (⠿) on the chart: you confirm before anything goes to eToro.")
           : T("Set a safety exit or take profit below; then you can drag it on the chart.")}</p> : null}

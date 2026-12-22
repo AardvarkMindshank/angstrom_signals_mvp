@@ -6012,5 +6012,6 @@
   "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Vos positions réelles, à la dernière synchronisation. MarketNavi ne peut pas encore les modifier : cela viendra après le test sur la démo eToro.",
   "Positions on your eToro demo account: demo money, not real.": "Positions sur votre compte démo eToro : argent fictif, pas réel.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi ne peut pas encore modifier les positions réelles sur {pf}. Modifiez celle-ci dans {pf} pour l'instant.",
-  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro garde la sortie de sécurité fixe. Après la prise de bénéfice 1, rapprochez-la à la main avec le bouclier à côté, dans Vos positions."
+  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro garde la sortie de sécurité fixe. Après la prise de bénéfice 1, rapprochez-la à la main avec le bouclier à côté, dans Vos positions.",
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Le glisser fonctionne sur les positions démo eToro. MarketNavi ne peut pas encore modifier les positions réelles sur {pf}."
 }

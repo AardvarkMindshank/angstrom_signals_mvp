@@ -6012,5 +6012,6 @@
   "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Các vị thế thật của bạn, tính đến lần đồng bộ gần nhất. MarketNavi chưa thể thay đổi chúng: tính năng này có sau khi thử trên demo eToro.",
   "Positions on your eToro demo account: demo money, not real.": "Các vị thế trên tài khoản demo eToro của bạn: tiền demo, không phải tiền thật.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi chưa thể thay đổi vị thế thật trên {pf}. Hiện tại hãy thay đổi vị thế này trong {pf}.",
-  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro giữ cố định điểm thoát an toàn. Sau chốt lời 1, hãy tự dời nó lại gần bằng nút khiên bên cạnh trong Vị thế của bạn."
+  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro giữ cố định điểm thoát an toàn. Sau chốt lời 1, hãy tự dời nó lại gần bằng nút khiên bên cạnh trong Vị thế của bạn.",
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Kéo thả hoạt động với vị thế demo eToro. MarketNavi chưa thể thay đổi vị thế thật trên {pf}."
 }

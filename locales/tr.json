@@ -6012,5 +6012,6 @@
   "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Son eşitlemeye göre gerçek pozisyonlarınız. MarketNavi bunları henüz değiştiremiyor: bu, eToro demo testinden sonra gelecek.",
   "Positions on your eToro demo account: demo money, not real.": "eToro demo hesabınızdaki pozisyonlar: demo para, gerçek değil.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi gerçek {pf} pozisyonlarını henüz değiştiremiyor. Şimdilik bunu {pf} üzerinden değiştirin.",
-  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro güvenlik çıkışını sabit tutar. Kâr alma 1'den sonra, Pozisyonlarınız bölümünde yanındaki kalkan düğmesiyle elle yaklaştırın."
+  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro güvenlik çıkışını sabit tutar. Kâr alma 1'den sonra, Pozisyonlarınız bölümünde yanındaki kalkan düğmesiyle elle yaklaştırın.",
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Sürükleme eToro demo pozisyonlarında çalışır. MarketNavi gerçek {pf} pozisyonlarını henüz değiştiremiyor."
 }

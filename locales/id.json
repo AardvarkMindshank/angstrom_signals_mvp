@@ -6012,5 +6012,6 @@
   "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Posisi nyata Anda, per sinkronisasi terakhir. MarketNavi belum bisa mengubahnya: fitur ini hadir setelah uji di demo eToro.",
   "Positions on your eToro demo account: demo money, not real.": "Posisi di akun demo eToro Anda: uang demo, bukan uang sungguhan.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi belum bisa mengubah posisi nyata di {pf}. Untuk sekarang, ubah posisi ini di {pf}.",
-  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro menjaga batas keluar aman tetap. Setelah ambil untung 1, dekatkan secara manual dengan tombol perisai di sebelahnya di Posisi Anda."
+  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro menjaga batas keluar aman tetap. Setelah ambil untung 1, dekatkan secara manual dengan tombol perisai di sebelahnya di Posisi Anda.",
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Seret berfungsi di posisi demo eToro. MarketNavi belum bisa mengubah posisi nyata di {pf}."
 }
