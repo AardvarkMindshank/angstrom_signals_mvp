@@ -6009,5 +6009,6 @@
   "Checking for earnings and market events": "Memeriksa laporan laba dan peristiwa pasar",
   "{n} s": "{n} dtk",
   "Real money": "Uang sungguhan",
-  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Posisi nyata Anda, per sinkronisasi terakhir. MarketNavi belum bisa mengubahnya: fitur ini hadir setelah uji di demo eToro."
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Posisi nyata Anda, per sinkronisasi terakhir. MarketNavi belum bisa mengubahnya: fitur ini hadir setelah uji di demo eToro.",
+  "Positions on your eToro demo account: demo money, not real.": "Posisi di akun demo eToro Anda: uang demo, bukan uang sungguhan."
 }

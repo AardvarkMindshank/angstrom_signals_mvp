@@ -6009,5 +6009,6 @@
   "Checking for earnings and market events": "Đang kiểm tra báo cáo lợi nhuận và sự kiện thị trường",
   "{n} s": "{n} giây",
   "Real money": "Tiền thật",
-  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Các vị thế thật của bạn, tính đến lần đồng bộ gần nhất. MarketNavi chưa thể thay đổi chúng: tính năng này có sau khi thử trên demo eToro."
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Các vị thế thật của bạn, tính đến lần đồng bộ gần nhất. MarketNavi chưa thể thay đổi chúng: tính năng này có sau khi thử trên demo eToro.",
+  "Positions on your eToro demo account: demo money, not real.": "Các vị thế trên tài khoản demo eToro của bạn: tiền demo, không phải tiền thật."
 }

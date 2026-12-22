@@ -447,9 +447,15 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const managing = (holding.length || pending.length) && !viewNew;
   const head = (sub) => (
     <div className="tk-head"><h2>{ctx.name} <span className="m">{ctx.symbol}</span></h2><span className="price">{usd(ctx.price)}</span>
-      {managing && !showDemo ? <Tap className="tkbadge real" tip={T("Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.")}>{T("Real money")}</Tap>
-        : (managing ? showDemo : onDemo) ? <Tap className="tkbadge demo" tip={T("Orders go to your eToro demo account: demo money, not real.")}>{T("Demo money")}</Tap>
-        : <Tap className="tkbadge demo" tip={T("This version sends orders to the eToro demo only. Real accounts come next.")}>{T("Plan only")}</Tap>}
+      {(() => {        // the platform's name (Angus, 23 Dec 2026: not "Real money" / "Demo money")
+        const codes = managing ? [...new Set(holding.map((h) => h.platform))] : [ch && ch.platform].filter(Boolean);
+        const demoOnly = codes.length > 0 && codes.every((c) => c === "etoro_demo");
+        const name = codes.map((c) => PF_NAME()[c] || c).join(" · ");
+        const tip = managing ? (demoOnly ? T("Positions on your eToro demo account: demo money, not real.")
+          : T("Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test."))
+          : demoOnly ? T("Orders go to your eToro demo account: demo money, not real.") : T("This version sends orders to the eToro demo only. Real accounts come next.");
+        return name ? <Tap className={"tkbadge " + (demoOnly ? "demo" : "real")} tip={tip}>{name}</Tap> : null;
+      })()}
       <span className="m sub2">{sub || T("Price as of {when}", { when: moment(ctx.price_at) })}</span></div>
   );
 

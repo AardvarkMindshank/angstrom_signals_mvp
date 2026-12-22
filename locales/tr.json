@@ -6009,5 +6009,6 @@
   "Checking for earnings and market events": "Bilançolar ve piyasa olayları kontrol ediliyor",
   "{n} s": "{n} sn",
   "Real money": "Gerçek para",
-  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Son eşitlemeye göre gerçek pozisyonlarınız. MarketNavi bunları henüz değiştiremiyor: bu, eToro demo testinden sonra gelecek."
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Son eşitlemeye göre gerçek pozisyonlarınız. MarketNavi bunları henüz değiştiremiyor: bu, eToro demo testinden sonra gelecek.",
+  "Positions on your eToro demo account: demo money, not real.": "eToro demo hesabınızdaki pozisyonlar: demo para, gerçek değil."
 }

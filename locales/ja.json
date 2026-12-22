@@ -6009,5 +6009,6 @@
   "Checking for earnings and market events": "決算と市場イベントを確認中",
   "{n} s": "{n}秒",
   "Real money": "実際の資金",
-  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "最後の同期時点での実際のポジションです。MarketNaviはまだ変更できません。eToroデモでのテストの後に対応します。"
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "最後の同期時点での実際のポジションです。MarketNaviはまだ変更できません。eToroデモでのテストの後に対応します。",
+  "Positions on your eToro demo account: demo money, not real.": "eToroデモ口座のポジションです。デモ資金で、実際の資金ではありません。"
 }

@@ -6009,5 +6009,6 @@
   "Checking for earnings and market events": "Prüfe auf Quartalszahlen und Marktereignisse",
   "{n} s": "{n} s",
   "Real money": "Echtes Geld",
-  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Ihre echten Positionen, Stand der letzten Synchronisierung. MarketNavi kann sie noch nicht ändern: Das kommt nach dem eToro-Demotest."
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Ihre echten Positionen, Stand der letzten Synchronisierung. MarketNavi kann sie noch nicht ändern: Das kommt nach dem eToro-Demotest.",
+  "Positions on your eToro demo account: demo money, not real.": "Positionen auf Ihrem eToro-Demokonto: Demogeld, kein echtes Geld."
 }
