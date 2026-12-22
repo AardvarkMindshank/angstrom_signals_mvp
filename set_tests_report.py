@@ -27,12 +27,14 @@ def _p(v) -> str:
 
 def main(src: str, out: str) -> int:
     import provided
+    import set_claims as SC
     names = {k: v.get("name", k) for k, v in provided.sets().items()}
     rows = json.loads(Path(src).read_text())
-    dev = "_dev_" in Path(src).name
+    dev = "_dev" in str(Path(src).resolve())       # the file or its results folder
     lines = [f"# Set tests, {'development years (not proof)' if dev else 'final window, 1 Jan 2021 to 29 Oct 2024'}", "",
              "Average and worst-5% results are per trade, after the market's own spread, before platform costs. "
-             "Cards measured in daily moves show the average in % from the trades themselves.", "",
+             "Gap and worst 5% are in the card's own unit: \"moves\" are multiples of the asset's usual daily move (ATR), "
+             "so -4.3 moves is a loss of 4.3 usual days' moves, not a percent. Averages are always % from the trades.", "",
              "| Set | Market | Side | Trades Yes / comparison | Average Yes | Average comparison | Gap | "
              "Worst 5% Yes / comparison | Return verdict | Losses verdict |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
@@ -40,10 +42,12 @@ def main(src: str, out: str) -> int:
         e, k = r.get("edge") or {}, r.get("risk") or {}
         name = names.get(f"pv:{s}", s) + ("" if chart == "1D" else f" ({chart})")
         trades = f"{r.get('n_set') or ''} / {r.get('n_cmp') or ''}".strip(" /")
-        gap = "" if e.get("estimate") is None else f"{e['estimate']:+.3f} ({_p(e.get('p'))})"
-        worst = (f"{_pct(k.get('tail5_set'), 1)} / {_pct(k.get('tail5_cmp'), 1)}" if k.get("tail5_set") is not None
-                 and r.get("measure", "ret") == "ret" else
-                 f"{k['tail5_set']:+.2f} / {k['tail5_cmp']:+.2f} moves" if k.get("tail5_set") is not None else "")
+        atr = SC.SPEC.get(s, {}).get("measure", "ret") in ("ret_atr", "excess_pool_atr")
+        gap = ("" if e.get("estimate") is None else
+               f"{e['estimate']:+.2f} moves ({_p(e.get('p'))})" if atr else f"{_pct(e['estimate'])} ({_p(e.get('p'))})")
+        worst = ("" if k.get("tail5_set") is None else
+                 f"{k['tail5_set']:+.2f} / {k['tail5_cmp']:+.2f} moves" if atr else
+                 f"{_pct(k.get('tail5_set'), 1)} / {_pct(k.get('tail5_cmp'), 1)}")
         verdict = r.get("verdict") or r.get("status", "")
         if r.get("why") and verdict == "Not enough data":
             verdict += f" ({r['why']})"
