@@ -64,3 +64,15 @@ def test_bootstrap_detects_a_clear_edge_and_not_noise():
     noise = T.test(rng.normal(0.0, 0.05, 600), np.ones(600), dates, 7, 1.0)
     assert edge["p"] < 0.01 and noise["p"] > 0.01
     assert edge["blocks"] >= 8
+
+
+def test_tail_test_sees_smaller_losses():
+    rng = np.random.default_rng(2)
+    n = 4000
+    t = pd.date_range("2016-01-01", periods=n, freq="D", tz="UTC").to_numpy()
+    is_set = rng.random(n) < 0.3
+    x = np.where(is_set, rng.normal(0, 0.03, n), rng.normal(0, 0.06, n))     # same mean, the Set's losses smaller
+    got = T.tail_test(t, x, is_set, 7, 1.0)
+    assert got["estimate"] > 0 and got["p"] < 0.01
+    same = T.tail_test(t, rng.normal(0, 0.05, n), is_set, 7, 1.0)
+    assert same["p"] > 0.01

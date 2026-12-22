@@ -252,7 +252,10 @@ VERDICT_RULE = ("Holds (the edge test passes) only when all of these hold: enoug
                 "step-down at the batch's alpha passes, counted over every card in the batch, Not enough data "
                 "included as p = 1; the same sign in each of the three sub-periods; and the same sign with each "
                 "threshold moved 20% either way (M1 long: the worst fall smaller and the yearly lag within its budget "
-                "in each). Otherwise: No edge, or Not enough data.")
+                "in each). Otherwise: No edge, or Not enough data. The risk question, a second family with its own "
+                "Holm step-down at the same alpha (22 Dec 2026): on every trade card, the 5th percentile of the Set's "
+                "trades minus the comparison's (in the card's units; at least 60 trades a side), Cuts losses only with "
+                "the same sign in each sub-period and with each threshold moved.")
 
 
 def frozen_body(cards: list[dict]) -> dict:

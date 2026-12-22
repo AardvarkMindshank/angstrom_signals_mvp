@@ -453,6 +453,18 @@ def summarise(card: dict, rows: list, kappa: float, confirm: bool = False, spell
     res = _verdict(card, setr, edge, b, confirm, n_cmp=len(cmp_), spells=spells,
                    extra={"_trades": df[["t", "exit", "asset", "side", "cond", "r", "atr"]],
                           "B_comparison": cb.get("estimate")})
+    both = pd.concat([setr[["t", "x"]].assign(s=True), cmp_[["t", "x"]].assign(s=False)])
+    res["risk"] = tail_test(both["t"].to_numpy(), both["x"].to_numpy(), both["s"].to_numpy(), hd, kappa)
+    if confirm and res["risk"].get("estimate") is not None:
+        subs = []
+        for a_, z_ in (SC.SUBPERIODS_HOURLY if card["chart"] != "1D" else SC.SUBPERIODS):
+            m_ = (both.t >= pd.Timestamp(a_, tz="UTC")) & (both.t < pd.Timestamp(z_, tz="UTC") + pd.Timedelta(days=1))
+            part = both[m_]
+            ps, pc = part[part.s]["x"], part[~part.s]["x"]
+            v = (np.quantile(ps, 0.05) - np.quantile(pc, 0.05)) if len(ps) >= 20 and len(pc) >= 20 else None
+            subs.append({"from": a_, "to": z_, "tail_difference": None if v is None else float(v)})
+        res["risk"]["subperiods"] = subs
+        res["risk"]["subperiods_same_sign"] = all((x_["tail_difference"] or 0) > 0 for x_ in subs)
     need = SC.MIN_EPISODES_CONFIRM if confirm else SC.MIN_EPISODES
     if s in ("pv:C3", "pv:E3") and len(cmp_) < need:          # set_claims.COMPARISON_MIN
         res["status"] = "not enough data"
@@ -542,7 +554,10 @@ def run_b2_h4(card: dict, answers: dict, h4: dict, window: tuple, kappa: float, 
     hd = math.ceil(card["horizon"] * 4 / 24)
     edge = test(setr["excess"], np.ones(len(setr)), setr["t"].to_numpy(), hd, kappa)
     b = test(setr["r"].to_numpy(), (1 / setr["atr"]).to_numpy(), setr["t"].to_numpy(), hd, kappa)
-    return _verdict(card, setr, edge, b, confirm, n_cmp=len(cmp_), extra={"_trades": df.drop(columns=["x"])})
+    res = _verdict(card, setr, edge, b, confirm, n_cmp=len(cmp_), extra={"_trades": df.drop(columns=["x"])})
+    both = pd.concat([setr[["t", "x"]].assign(s=True), cmp_[["t", "x"]].assign(s=False)])
+    res["risk"] = tail_test(both["t"].to_numpy(), both["x"].to_numpy(), both["s"].to_numpy(), hd, kappa)
+    return res
 
 
 def _verdict(card, setr, edge, b, confirm, n_cmp=None, extra=None, spells=None) -> dict:
@@ -629,11 +644,58 @@ def run_c4(card: dict, answers: dict, daily: dict, h4: dict, months: dict, windo
     df["excess"] = df["r"] - df["cmp"]
     edge = test(df["excess"], np.ones(len(df)), df["t"].to_numpy(), 7, kappa)
     b = test(df["r"].to_numpy(), np.ones(len(df)), df["t"].to_numpy(), 7, kappa)
-    return _verdict(card, df, edge, b, confirm, n_cmp=len(df),
-                    extra={"triggered": float(df["set_entry"].notna().mean()), "_trades": df})
+    res = _verdict(card, df, edge, b, confirm, n_cmp=len(df),
+                   extra={"triggered": float(df["set_entry"].notna().mean()), "_trades": df})
+    tt = np.concatenate([df["t"].to_numpy(), df["t"].to_numpy()])
+    res["risk"] = tail_test(tt, np.concatenate([df["r"].to_numpy(), df["cmp"].to_numpy()]),
+                            np.r_[np.ones(len(df), bool), np.zeros(len(df), bool)], 7, kappa)
+    return res
 
 
 # ------------------------------------------------------------------------------------------------- E1 (earnings)
+
+
+def tail_test(t, x, is_set, horizon_days: int, kappa: float, q: float = 0.05, bins: int = 4000) -> dict:
+    """The risk question (22 Dec 2026, Angus: good decisions show up as fewer bad outcomes): the worst 5% of the Set's
+    trades against the worst 5% of the comparison's (the 5th percentile, Set minus comparison; above zero means the
+    Set's bad trades are less bad). Week-block bootstrap as test(), done on per-week histograms so large comparison
+    pools stay fast."""
+    from scipy.stats import t as tdist
+    t, x, is_set = np.asarray(t), np.asarray(x, float), np.asarray(is_set, bool)
+    ok = np.isfinite(x)
+    t, x, is_set = t[ok], x[ok], is_set[ok]
+    n_s, n_c = int(is_set.sum()), int((~is_set).sum())
+    if n_s < SC.MIN_TAIL or n_c < SC.MIN_TAIL:
+        return {"n_set": n_s, "n_cmp": n_c, "estimate": None, "why": f"each side needs {SC.MIN_TAIL} trades"}
+    weeks, L = week_blocks(t, horizon_days)
+    lo_, hi_ = np.quantile(x, 0.001), np.quantile(x, 0.999)
+    edges = np.linspace(lo_, hi_, bins + 1)
+    b = np.clip(np.searchsorted(edges, x) - 1, 0, bins - 1)
+    nweeks = int(weeks.max()) + 1
+    hs, hc = np.zeros((nweeks, bins)), np.zeros((nweeks, bins))
+    np.add.at(hs, (weeks[is_set], b[is_set]), 1)
+    np.add.at(hc, (weeks[~is_set], b[~is_set]), 1)
+    cs, cc = np.vstack([np.zeros(bins), np.cumsum(hs, 0)]), np.vstack([np.zeros(bins), np.cumsum(hc, 0)])
+    mid = (edges[:-1] + edges[1:]) / 2
+
+    def qh(h):
+        tot = h.sum()
+        return mid[np.searchsorted(np.cumsum(h), q * tot)] if tot >= 20 else np.nan
+
+    est = float(np.quantile(x[is_set], q) - np.quantile(x[~is_set], q))
+    rng = np.random.default_rng(SEED)
+    k = math.ceil(nweeks / L)
+    draws = []
+    for _ in range(RUNS // 2):
+        s0 = rng.integers(0, max(1, nweeks - L + 1), k)
+        e0 = np.minimum(s0 + L, nweeks)
+        draws.append(qh((cs[e0] - cs[s0]).sum(0)) - qh((cc[e0] - cc[s0]).sum(0)))
+    se = float(np.nanstd(draws, ddof=1)) * kappa
+    blocks = len(np.unique(weeks // L))
+    df_ = max(1, blocks - 1)
+    return {"n_set": n_s, "n_cmp": n_c, "estimate": est, "se": se, "blocks": blocks, "block_weeks": L, "kappa": kappa,
+            "p": float(tdist.sf(est / se, df_)) if se > 0 else None, "low95": est - float(tdist.ppf(0.95, df_)) * se,
+            "tail5_set": float(np.quantile(x[is_set], q)), "tail5_cmp": float(np.quantile(x[~is_set], q))}
 
 
 def run_e1(card: dict, answers: dict, assets: dict, window: tuple, kappa: float, confirm: bool) -> dict:
@@ -977,7 +1039,9 @@ def shift_checks(card: dict, answers: dict, prices, months, w, kappa) -> list[di
         e = r.get("edge") or {}
         holds = ((e.get("estimate_dd_saving") or 0) > 0 and (e.get("estimate_lag") or 0) <= card["lag_budget_points"][card["market"]] / 100
                  if card["set"] == "pv:M1" and card["direction"] == "long" else (e.get("estimate") or 0) > 0)
+        rk = (r.get("risk") or {}).get("estimate")
         out.append({"shift": k.rsplit("|", 1)[1], "estimate": e.get("estimate"), "p": e.get("p"), "holds": holds,
+                    "risk_estimate": rk, "risk_holds": None if rk is None else rk > 0,
                     "status": r.get("status")})
     return out
 
@@ -1002,6 +1066,26 @@ def final_verdicts(results: list[dict], alpha: float) -> None:
             r["verdict"] = "Edge holds"
         else:
             r["verdict"] = "No edge"
+    # The risk question: its own Holm family over the cards that have it (every trade card)
+    risky = [r for r in results if "risk" in r]
+    rp = [1.0 if (r["risk"].get("p") is None or r.get("status") == "not enough data" and r["risk"].get("estimate") is None)
+          else float(r["risk"]["p"]) for r in risky]
+    order = sorted(range(len(rp)), key=lambda i: rp[i])
+    rh = [False] * len(rp)
+    for rank, i in enumerate(order):
+        if rp[i] <= alpha / (len(rp) - rank):
+            rh[i] = True
+        else:
+            break
+    for r, ok in zip(risky, rh):
+        k = r["risk"]
+        k["holm_pass"] = ok
+        if k.get("estimate") is None:
+            k["verdict"] = "Not enough data"
+        elif ok and k.get("subperiods_same_sign") is not False and k.get("shifts_same_sign") is not False:
+            k["verdict"] = "Cuts losses"
+        else:
+            k["verdict"] = "No difference in losses"
 
 
 def _hash_files(paths) -> str:
@@ -1124,6 +1208,9 @@ def main(argv) -> int:
         if confirm and not control and c["chart"] == "1D" and c["set"] != "pv:E1":
             r["shifts"] = shift_checks(c, answers, prices, months, w, kappa)
             r["shifts_same_sign"] = all(x["holds"] for x in r["shifts"]) if r["shifts"] else None
+            if r.get("risk"):
+                r["risk"]["shifts_same_sign"] = (all(x["risk_holds"] for x in r["shifts"] if x["risk_holds"] is not None)
+                                                 if r["shifts"] else None)
         tr = r.pop("_trades", None)
         if tr is not None and not control:          # every trade, Set and comparison: the platform step reads these
             Path(out_dir, "trades").mkdir(parents=True, exist_ok=True)
