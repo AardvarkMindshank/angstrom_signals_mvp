@@ -259,8 +259,21 @@ def _hdays(card) -> int:
     return h if card["market"] == "crypto" else math.ceil(h * 7 / 5)
 
 
-def _eligible(market, months, asset, t) -> bool:
-    return market != "crypto" or t.strftime("%Y-%m") in months.get(asset, ())
+SHORTABLE: dict = {}         # coin -> first month with a Binance perpetual (crypto_shortable.json), set by main
+
+
+def _eligible(market, months, asset, t, direction: str = "long") -> bool:
+    """Crypto: the coin was on the research list that month; a short also needs its perpetual to exist by then
+    (set_claims.SHORTABLE_RULE). Shares: always."""
+    if market != "crypto":
+        return True
+    month = t.strftime("%Y-%m")
+    if month not in months.get(asset, ()):
+        return False
+    if direction == "short":
+        first = SHORTABLE.get(asset)
+        return first is not None and month >= first
+    return True
 
 
 def _roll(rec: dict, k: int) -> dict:
@@ -342,7 +355,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
             w = state[inwin]
             readings[name] = w
             for t, x in decisions(w, every):
-                if not _eligible(m, months, name, t):
+                if not _eligible(m, months, name, t, d):
                     continue
                 tr = a.trade(t, h, sign, hi)
                 if tr:
@@ -355,7 +368,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
                 continue
             pop, busy = [], None
             for t in episodes(c2):
-                if not (lo <= t <= hi and _eligible(m, months, name, t)) or yes.get(t) not in ("y", "n"):
+                if not (lo <= t <= hi and _eligible(m, months, name, t, d)) or yes.get(t) not in ("y", "n"):
                     continue
                 if busy is not None and t < busy:
                     overlaps += 1
@@ -367,7 +380,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
             for (t, tr, x) in pop:
                 rows.append((t, name, _plant(tr, card, control, x), tr[1], "set" if x == "y" else "cmp", tr[2]))
         else:                                                   # C1, C2: event Sets with a matched comparison
-            eps = [t for t in episodes(yes) if lo <= t <= hi and _eligible(m, months, name, t)]
+            eps = [t for t in episodes(yes) if lo <= t <= hi and _eligible(m, months, name, t, d)]
             cond = _condition(s, a, real, key)
             busy = None                        # one position at a time per asset and direction (trader review)
             for t in eps:
@@ -381,7 +394,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
                     busy = tr[2]
                     rows.append((t, name, _plant(tr, card, control, "y"), tr[1], f"set|{cond(t)}", tr[2]))
             for t in yes.index[inwin]:                 # every eligible day of the asset (no random draw)
-                if _eligible(m, months, name, t) and cond(t) is not None:
+                if _eligible(m, months, name, t, d) and cond(t) is not None:
                     tr = a.trade(t, h, sign, hi)
                     if tr:
                         rows.append((t, name, tr[0], tr[1], f"cmp|{cond(t)}", tr[2]))
@@ -492,12 +505,12 @@ def run_b2_h4(card: dict, answers: dict, h4: dict, window: tuple, kappa: float, 
         both = pd.Series(np.where((ltk == "y") & (tr4 == "y"), "y", np.where(ltk == "y", "n", "-")), index=tr4.index)
         both = both[(both.index >= lo) & (both.index <= hi)]
         for t, x in decisions(both, card["decision_every"], pd.Timedelta(hours=4)):
-            if x == "y" and (months is None or _eligible("crypto", months, name, t)):
+            if x == "y" and (months is None or _eligible("crypto", months, name, t, card["direction"])):
                 got = a.trade(t, card["horizon"], sign, hi)
                 if got:
                     rows.append((t, name, got[0], got[1], f"set|{t.hour}|{t:%Y-%m}", got[2]))
         for t in ltk.index[(ltk == "y") & (ltk.index >= lo) & (ltk.index <= hi)]:   # entries where B1 reads Yes
-            if months is not None and not _eligible("crypto", months, name, t):
+            if months is not None and not _eligible("crypto", months, name, t, card["direction"]):
                 continue
             got = a.trade(t, card["horizon"], sign, hi)
             if got:
@@ -569,7 +582,7 @@ def run_c4(card: dict, answers: dict, daily: dict, h4: dict, months: dict, windo
         for s in ("pv:C1", "pv:C2"):
             y = _series(rec, f"{s}|{card['direction']}|1D")
             if y is not None:
-                parents |= {t for t in episodes(y) if lo <= t <= hi and _eligible("crypto", months, name, t)}
+                parents |= {t for t in episodes(y) if lo <= t <= hi and _eligible("crypto", months, name, t, card["direction"])}
         busy = None                                   # one position at a time per coin (trader review)
         for t in sorted(parents):
             if busy is not None and t < busy:
@@ -695,7 +708,8 @@ def _m1_series(assets: dict, months: dict | None, sig: pd.Series, d: str, lo, hi
     for n, first in enumerate(starts):
         per = first.strftime("%Y-%m")
         members = [k for k in closes.columns if pd.notna(opens.at[first, k]) and
-                   (months is None or per in months.get(k, ()))]
+                   (months is None or per in months.get(k, ())) and
+                   (d == "long" or months is None or (SHORTABLE.get(k) or "9999") <= per)]
         if not members:
             continue
         end = starts[n + 1] if n + 1 < len(starts) else idx[-1] + pd.Timedelta(days=1)
@@ -1023,7 +1037,7 @@ def main(argv) -> int:
             raw = p.read_bytes()
             stamps.add(json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).get("code"))
         price_files = [p for sub in ("research_1d", "prices_equity", "research_1h") for p in (Path(data_dir) / sub).glob("*.csv.gz")]
-        price_files += [p for p in (Path(data_dir) / n for n in ("coin_list.json", "IRX.csv.gz")) if p.exists()]
+        price_files += [p for p in (Path(data_dir) / n for n in ("coin_list.json", "IRX.csv.gz", "crypto_shortable.json")) if p.exists()]
         now = {"cards": SC.freeze(cards)["sha256"], "code": _code_hash(),
                "kappa": _hash_files([kappa_file]) if k_ok else None,
                "answers": _hash_files(answer_files), "prices": _hash_files(price_files)}
@@ -1042,6 +1056,11 @@ def main(argv) -> int:
     months = list_months(data)
     prices = {m: {k: Asset(k, m, f) for k, f in load_prices(m, data).items() if len(f) > 60}
               for m in ("crypto", "shares")}
+    sf = data / "crypto_shortable.json"
+    if sf.exists():
+        SHORTABLE.update({k: v["from"] for k, v in json.loads(sf.read_text())["coins"].items()})
+    elif any(c["market"] == "crypto" and c["direction"] == "short" for c in cards):
+        print("Note: no crypto_shortable.json, so crypto short cards have no trades")
     if control in ("random", "planted") and "--runs" in argv:   # the controls: many runs on development data
         return control_runs(control, cards, answers, prices, months, win, int(arg("--runs")), out_dir,
                             int(arg("--shard", "0")), 1.0, kappas)

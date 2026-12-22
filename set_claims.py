@@ -42,6 +42,9 @@ MIN_SPELLS = 8
 MIN_TAIL = 60             # E1: each group needs 60 trades, so its worst 5% holds at least 3 (quant review, 22 Dec 2026)
 ONE_POSITION = ("One position at a time per asset and direction: a fresh Yes while the asset's last trade in that "
                 "direction is still open is skipped (counted), not traded twice (trader review, 22 Dec 2026).")
+SHORTABLE_RULE = ("Crypto shorts count only from the month the coin had a Binance perpetual future (Binance's public "
+                  "archive, from Jan 2020): before that most coins could not be shorted by a retail trader (trader "
+                  "review, 22 Dec 2026).")
 SPELLS_ON = "the market-wide majority reading (more than half the eligible assets reading Yes on the day)"
 SUBPERIODS = (("2021-01-01", "2022-04-30"), ("2022-05-01", "2023-08-31"), ("2023-09-01", "2024-10-29"))
 SUBPERIODS_HOURLY = (("2023-01-01", "2023-08-31"), ("2023-09-01", "2024-03-31"), ("2024-04-01", "2024-10-29"))
@@ -244,6 +247,7 @@ def frozen_body(cards: list[dict]) -> dict:
                        "dev_hourly": DEV_HOURLY, "confirm_hourly": CONFIRM_HOURLY, "block_rule": BLOCK_RULE,
                        "kappa_rule": KAPPA_RULE, "random_draws": "none: comparisons use every eligible day",
                        "min_tail": MIN_TAIL, "one_position": ONE_POSITION, "spells_on": SPELLS_ON,
+                       "shortable": SHORTABLE_RULE,
                        "verdict": VERDICT_RULE},
             "market_cost": market_cost.params(),
             "set_documents": {k: provided.sets()[k] for k in sets}}

@@ -65,6 +65,8 @@ jobs:
           fi
           find answers -name "*.json.gz" | wc -l
           mv IRX.csv.gz data_in/
+          c=$(git ls-tree --name-only origin/reports crypto_shortable/ | tail -1)
+          if [ -n "$c" ]; then git show "origin/reports:$c/crypto_shortable.json" > data_in/crypto_shortable.json; echo "shortable: $c"; fi
       - name: Hourly data (research prices run 50838315900)
         if: inputs.mode != 'controls'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
