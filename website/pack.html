@@ -103,7 +103,7 @@
     document.getElementById("wide").style.display = "none";
     document.querySelector("#tall h2").innerHTML = "The video <small>YouTube, X and Telegram are posted already</small>";
   }
-  if (training) document.getElementById("title").textContent = "Training video" + (q.get("n") ? ": " + q.get("n") : "");
+  if (training) { document.getElementById("title").textContent = "Training video" + (q.get("n") ? ": " + q.get("n") : ""); document.title = "Training video pack | MarketNavi"; }
   else if (/^special-\d+$/.test(day)) document.getElementById("title").textContent = "Breaking-news special";
   else if (day) document.getElementById("title").textContent = "Video for " + new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   // One caption per place, each with its own Copy button (tk TikTok, fb Facebook, ig Instagram, th Threads).
