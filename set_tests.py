@@ -275,6 +275,20 @@ def _roll(rec: dict, k: int) -> dict:
     return out
 
 
+def majority_spells(readings: dict) -> dict:
+    """Yes and No spells of the market-wide majority reading (set_claims.SPELLS_ON): a day reads Yes when more than
+    half the assets with a Yes or No that day read Yes. Runs of it are the independent spells a state Set has."""
+    if not readings:
+        return {"y": 0, "n": 0}
+    df = pd.DataFrame(readings)
+    yes, known = (df == "y").sum(axis=1), df.isin(["y", "n"]).sum(axis=1)
+    maj = (yes[known > 0] / known[known > 0] > 0.5).to_numpy()
+    if not len(maj):
+        return {"y": 0, "n": 0}
+    return {"y": int(maj[0]) + int(((~maj[:-1]) & maj[1:]).sum()),
+            "n": int(not maj[0]) + int((maj[:-1] & ~maj[1:]).sum())}
+
+
 def control_shift(market: str, seed: int) -> int:
     """The control's shift for a market and run: at least a year, at most four (calendar days for crypto, trading days
     for shares)."""
@@ -293,8 +307,8 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
     A = answers.get((m, chart), {})
     rows = []                         # (signal close, asset, outcome, ATR %, side[|condition], exit time)
     rng = np.random.default_rng(seed)
-    overlaps, spells = 0, {"y": 0, "n": 0}
-    shift = control_shift(m, seed) if control and s not in ("pv:C3", "pv:E3") else 0
+    overlaps, readings = 0, {}
+    shift = control_shift(m, seed) if control else 0
     filt = s in ("pv:E3",)                        # filters are stored once, on the long side
 
     def key(setk, dd=d):
@@ -304,9 +318,14 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
         if name == "MARKET" or name not in assets:
             continue
         a = assets[name]
-        if shift:
+        real = rec                                 # conditions for matching come from the real readings
+        lab = key(s, "long" if filt else d)
+        if shift and s in ("pv:C3", "pv:E3"):      # their control moves only the label; the C2 episodes stay real
+            if lab in rec:
+                rec = {**rec, lab: _roll({lab: rec[lab]}, shift)[lab]}
+        elif shift:
             rec = _roll(rec, shift)
-        yes = _series(rec, key(s, "long" if filt else d))
+        yes = _series(rec, lab)
         if yes is None:
             continue
         inwin = (yes.index >= lo) & (yes.index <= hi)
@@ -321,9 +340,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
             else:
                 state = yes
             w = state[inwin]
-            for x in ("y", "n"):                                # spells: runs of the same reading
-                flag = (w == x).to_numpy()
-                spells[x] += int(flag[0]) + int(((~flag[:-1]) & flag[1:]).sum()) if len(flag) else 0
+            readings[name] = w
             for t, x in decisions(w, every):
                 if not _eligible(m, months, name, t):
                     continue
@@ -347,14 +364,11 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
                 if tr:
                     busy = tr[2]
                     pop.append((t, tr, yes.get(t)))
-            labels = [x for _, _, x in pop]
-            if control:
-                labels = list(rng.permutation(labels))
-            for (t, tr, _), x in zip(pop, labels):
+            for (t, tr, x) in pop:
                 rows.append((t, name, _plant(tr, card, control, x), tr[1], "set" if x == "y" else "cmp", tr[2]))
         else:                                                   # C1, C2: event Sets with a matched comparison
             eps = [t for t in episodes(yes) if lo <= t <= hi and _eligible(m, months, name, t)]
-            cond = _condition(s, a, rec, key)
+            cond = _condition(s, a, real, key)
             busy = None                        # one position at a time per asset and direction (trader review)
             for t in eps:
                 if busy is not None and t < busy:
@@ -371,7 +385,8 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
                     tr = a.trade(t, h, sign, hi)
                     if tr:
                         rows.append((t, name, tr[0], tr[1], f"cmp|{cond(t)}", tr[2]))
-    out = summarise(card, rows, kappa, confirm, spells if s.startswith("pv:B") else None)
+    spells = majority_spells(readings) if s.startswith("pv:B") else None
+    out = summarise(card, rows, kappa, confirm, spells)
     out["skipped_overlapping"] = overlaps
     return out
 
@@ -639,17 +654,17 @@ def run_e1(card: dict, answers: dict, assets: dict, window: tuple, kappa: float,
         draws.append(q(d[d.side == "set"]["r"]) - q(d[d.side == "cmp"]["r"]))
     from scipy.stats import t as tdist
     se = float(np.nanstd(draws, ddof=1)) * kappa
-    blocks = math.ceil(nweeks / L)
+    blocks = len(np.unique(weeks // L))
     df_ = max(1, blocks - 1)
     edge = {"n": int(len(st)), "n_due": int(len(cm)), "estimate": est, "se": se, "blocks": blocks, "block_weeks": L,
             "kappa": kappa, "p": float(tdist.sf(est / se, df_)) if se > 0 and est == est else None,
             "low95": est - float(tdist.ppf(0.95, df_)) * se if est == est else None,
             "tail5_set": q(st["r"]), "tail5_due": q(cm["r"])}
     res = _verdict(card, st.assign(excess=np.nan), edge, None, confirm, n_cmp=len(cm), extra={"_trades": df})
-    if len(cm) < SC.MIN_EPISODES_CONFIRM:             # the Due group needs its own minimum: a 5% tail of few trades
-        res["status"] = "not enough data"             # is one or two trades
-        res["why"] = "; ".join(x for x in (res["why"], f"{len(cm)} trades with earnings due, fewer than "
-                                                         f"{SC.MIN_EPISODES_CONFIRM}") if x)
+    if len(cm) < SC.MIN_TAIL or len(st) < SC.MIN_TAIL:   # a 5% tail needs at least 3 trades in it (quant review)
+        res["status"] = "not enough data"
+        res["why"] = "; ".join(x for x in (res["why"], f"{len(st)} clear and {len(cm)} due trades, each needs "
+                                                         f"{SC.MIN_TAIL}") if x)
     if confirm:                                       # sub-periods on the measure itself (the 5% tail difference)
         subs = []
         for a, z in SC.SUBPERIODS:
@@ -904,12 +919,13 @@ def with_shift(answers: dict, market: str, shift_key: str, base_key: str) -> dic
         srec = sh.get(asset, {})
         if shift_key not in srec:
             continue
-        pos = {d: i for i, d in enumerate(rec.get("days", []))}
-        keep = [pos[d] for d in srec["days"] if d in pos]
-        cut = {k: "".join(v[i] for i in keep) for k, v in rec.items() if k != "days" and isinstance(v, str)}
-        cut["days"] = [rec["days"][i] for i in keep]
-        cut[base_key] = "".join(srec[shift_key][j] for j, d in enumerate(srec["days"]) if d in pos)
-        new[asset] = cut
+        # the base answers before the shifted days, then the shifted ones: episodes before the window stay as they
+        # were, so the window's first day can't open an episode the base run doesn't have (quant review)
+        first = srec["days"][0] if srec.get("days") else None
+        letters = rec.get(base_key, "")
+        shifted = dict(zip(srec["days"], srec[shift_key]))
+        new[asset] = {**rec, base_key: "".join(shifted.get(d, letters[i] if d < first else "u")
+                                               for i, d in enumerate(rec.get("days", [])))}
     out = dict(answers)
     out[(market, "1D")] = new
     return out
@@ -928,9 +944,33 @@ def shift_checks(card: dict, answers: dict, prices, months, w, kappa) -> list[di
         else:
             r = run_card(card, alt, prices[card["market"]], months, w, kappa, confirm=True)
         e = r.get("edge") or {}
-        out.append({"shift": k.rsplit("|", 1)[1], "estimate": e.get("estimate"), "p": e.get("p"),
+        holds = ((e.get("estimate_dd_saving") or 0) > 0 and (e.get("estimate_lag") or 0) <= card["lag_budget_points"][card["market"]] / 100
+                 if card["set"] == "pv:M1" and card["direction"] == "long" else (e.get("estimate") or 0) > 0)
+        out.append({"shift": k.rsplit("|", 1)[1], "estimate": e.get("estimate"), "p": e.get("p"), "holds": holds,
                     "status": r.get("status")})
     return out
+
+
+def final_verdicts(results: list[dict], alpha: float) -> None:
+    """set_claims.VERDICT_RULE, in the frozen code: Holm's step-down over every card of the batch (Not enough data
+    and missing p count as p = 1), then the sub-period and threshold-shift checks. Adds "verdict" to each result."""
+    ps = [((r.get("edge") or {}).get("p") if r.get("status") == "ok" else None) for r in results]
+    ps = [1.0 if p is None else float(p) for p in ps]
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    m, holm = len(ps), [False] * len(ps)
+    for rank, i in enumerate(order):
+        if ps[i] <= alpha / (m - rank):
+            holm[i] = True
+        else:
+            break                                     # step-down: the first failure stops it
+    for r, ok in zip(results, holm):
+        r["holm_pass"] = ok
+        if r.get("status") != "ok":
+            r["verdict"] = "Not enough data"
+        elif ok and r.get("subperiods_same_sign") is not False and r.get("shifts_same_sign") is not False:
+            r["verdict"] = "Edge holds"
+        else:
+            r["verdict"] = "No edge"
 
 
 def _hash_files(paths) -> str:
@@ -975,10 +1015,24 @@ def main(argv) -> int:
         # The confirmation window is read once, only with the frozen cards, code, kappa and answers (quant review).
         frozen = Path(__file__).resolve().parent / "docs" / "research" / "set_tests_frozen.json"
         want = json.loads(frozen.read_text()) if frozen.exists() else {}
+        import set_tests_answers as STA
+        k_ok = bool(kappa_file and Path(kappa_file).exists()) and all(
+            v.get("converged") for v in json.loads(Path(kappa_file).read_text()).values())
+        stamps = set()
+        for p in answer_files:
+            raw = p.read_bytes()
+            stamps.add(json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).get("code"))
+        price_files = [p for sub in ("research_1d", "prices_equity", "research_1h") for p in (Path(data_dir) / sub).glob("*.csv.gz")]
         now = {"cards": SC.freeze(cards)["sha256"], "code": _code_hash(),
-               "kappa": _hash_files([kappa_file]) if kappa_file and Path(kappa_file).exists() else None,
-               "answers": _hash_files(answer_files)}
-        if not want or any(want.get(k) != v for k, v in now.items()) or control:
+               "kappa": _hash_files([kappa_file]) if k_ok else None,
+               "answers": _hash_files(answer_files), "prices": _hash_files(price_files)}
+        problems = []
+        if not k_ok:
+            problems.append("kappa missing or not converged")
+        if stamps != {STA.answers_code_hash()}:
+            problems.append("answers not all made by the current answers code")
+        if not want or any(want.get(k) != v for k, v in now.items()) or control or problems:
+            print("Refused:", "; ".join(problems))
             print(f"Refused: the confirmation window needs the frozen cards, code, kappa and answers "
                   f"({frozen.name}); now {now}")
             return 2
@@ -1024,7 +1078,7 @@ def main(argv) -> int:
             r["shifts_same_sign"] = all((x["estimate"] or 0) > 0 for x in r["shifts"])
         if confirm and not control and c["chart"] == "1D" and c["set"] != "pv:E1":
             r["shifts"] = shift_checks(c, answers, prices, months, w, kappa)
-            r["shifts_same_sign"] = all((x["estimate"] or 0) > 0 for x in r["shifts"]) if r["shifts"] else None
+            r["shifts_same_sign"] = all(x["holds"] for x in r["shifts"]) if r["shifts"] else None
         tr = r.pop("_trades", None)
         if tr is not None and not control:          # every trade, Set and comparison: the platform step reads these
             Path(out_dir, "trades").mkdir(parents=True, exist_ok=True)
@@ -1032,6 +1086,8 @@ def main(argv) -> int:
         out.append(r)
         e = r.get("edge") or {}
         print(c["id"], r.get("status"), r.get("n_set"), e.get("estimate"), e.get("p"))
+    if not control:
+        final_verdicts(out, SC.ALPHA_LATER if cards is SC.LATER else SC.ALPHA_FIRST)
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     Path(out_dir, f"results_{window}_{control or 'cards'}.json").write_text(json.dumps(out, default=str))
     return 0

@@ -107,7 +107,7 @@ def daily(market: str, shard: int, shards: int, data_dir: str, out_json: str) ->
                 rec["days"] = [day for day, _ in ans]
             rec[f"{s}|{d}|1D"] = "".join(LETTER.get(x, "u") for _, x in ans)
         out["MARKET" if a == "__market__" else a] = rec
-    Path(out_json).write_text(json.dumps({"market": market, "chart": "1D", "assets": out}))
+    Path(out_json).write_text(json.dumps({"market": market, "chart": "1D", "assets": out, "code": answers_code_hash()}))
     print(f"{market} daily shard {shard}/{shards}: {len(out)} assets in {time.time() - t0:.0f}s")
     return 0
 
@@ -148,7 +148,7 @@ def h4(shard: int, shards: int, data_dir: str, out_json: str) -> int:
                 letters.append(LETTER.get(a, "u"))
             rec[f"{s}|{dr}|4h"] = "".join(letters)
         out[coin] = rec
-    Path(out_json).write_text(json.dumps({"market": "crypto", "chart": "4h", "assets": out}))
+    Path(out_json).write_text(json.dumps({"market": "crypto", "chart": "4h", "assets": out, "code": answers_code_hash()}))
     print(f"crypto 4h shard {shard}/{shards}: {len(out)} coins in {time.time() - t0:.0f}s")
     return 0
 
@@ -175,6 +175,42 @@ def _param_refused(doc: dict, path: str, value) -> str | None:
     if p.minimum is not None and value < p.minimum or p.maximum is not None and value > p.maximum:
         return f"outside {p.minimum} to {p.maximum}"
     return None
+
+
+def allow_choice(doc: dict, path: str, value) -> None:
+    """For a shift run only: let a choice parameter take the shifted value (in this process; the engine cache is
+    cleared after each shift)."""
+    import dataclasses
+    import re
+    m = re.search(r"^(.*)\.ref\.params\.(\w+)$", path)
+    if not m:
+        return
+    import signal_library as sl
+    node = doc
+    for part in m.group(1).split("."):
+        mm = re.match(r"^([^\[]+)((?:\[\d+\])*)$", part)
+        node = node[mm.group(1)]
+        for i in re.findall(r"\[(\d+)\]", mm.group(2)):
+            node = node[int(i)]
+    d = sl.REGISTRY.get(node["ref"]["id"], node["ref"].get("version"))
+    p = d.params.get(m.group(2))
+    if p is not None and p.kind == "choice" and value not in p.choices:
+        d.params[m.group(2)] = dataclasses.replace(p, choices=tuple(p.choices) + (value,))
+
+
+def answers_code_hash() -> str:
+    """The code the answers depend on: stamped on every part, checked by the confirmation gate (quant review)."""
+    import hashlib
+    from signal_library import certification
+    root = Path(__file__).resolve().parent
+    h = hashlib.sha256()
+    for name in ("set_tests_answers.py", "set_history.py", "group_readings.py", "provided.py", "scoring.py",
+                 "signal_groups/settings.py", "research_guard.py", "earnings_dates.py"):
+        p = root / name
+        if p.exists():
+            h.update(p.read_bytes().replace(b"\r\n", b"\n"))
+    h.update(certification.code_hash().encode())
+    return h.hexdigest()
 
 
 def set_path(doc: dict, path: str, value) -> dict:
@@ -248,9 +284,11 @@ def shifts(market: str, shard: int, shards: int, data_dir: str, out_json: str, o
                 if v == sh_["value"]:
                     continue                         # a shift that rounds back to the value is no shift
                 why = _param_refused(sets[c["set"]], sh_["path"], v)
-                if why:                              # e.g. a channel length the signal only offers as 20, 55 or 252
+                if why and not why.startswith("the signal offers only"):
                     refused.add(f"{c['set']} {sh_['path']} = {v}: {why}")
                     continue
+                # a length the signal only offers as fixed choices (breakout.channel: 20, 55, 252) is allowed for
+                # the shift run only, as momentum_months does for the momentum windows (quant review, 22 Dec 2026)
                 k = (c["set"], c["direction"], i, side)
                 if k not in seen:
                     seen.add(k)
@@ -277,6 +315,7 @@ def shifts(market: str, shard: int, shards: int, data_dir: str, out_json: str, o
                                 momentum=v if path.endswith("momentum") else None)
             else:
                 doc = set_path(doc, path, v)
+                allow_choice(sets[s], path, v)
             try:
                 ans = sh.daily_answers(doc, f, kind, aid, start=start, subjects=subjects, direction=d, others=others)
             except Exception as exc:
@@ -289,7 +328,7 @@ def shifts(market: str, shard: int, shards: int, data_dir: str, out_json: str, o
                 rec["days"] = [day for day, _ in ans]
             rec[f"{s}|{d}|1D|shift{i}{side}"] = "".join(LETTER.get(x, "u") for _, x in ans)
         out["MARKET" if a == "__market__" else a] = rec
-    Path(out_json).write_text(json.dumps({"market": market, "chart": "1D", "kind": "shifts", "assets": out,
+    Path(out_json).write_text(json.dumps({"market": market, "chart": "1D", "kind": "shifts", "assets": out, "code": answers_code_hash(),
                                           "refused_shifts": sorted(refused)}))
     for r in sorted(refused):
         print("shift not possible:", r)

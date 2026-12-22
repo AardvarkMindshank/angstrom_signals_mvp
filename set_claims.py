@@ -39,6 +39,10 @@ GAP = 5                      # No closes before a fresh Yes; and after which an 
 MIN_EPISODES = 50
 MIN_EPISODES_CONFIRM = 20
 MIN_SPELLS = 8
+MIN_TAIL = 60             # E1: each group needs 60 trades, so its worst 5% holds at least 3 (quant review, 22 Dec 2026)
+ONE_POSITION = ("One position at a time per asset and direction: a fresh Yes while the asset's last trade in that "
+                "direction is still open is skipped (counted), not traded twice (trader review, 22 Dec 2026).")
+SPELLS_ON = "the market-wide majority reading (more than half the eligible assets reading Yes on the day)"
 SUBPERIODS = (("2021-01-01", "2022-04-30"), ("2022-05-01", "2023-08-31"), ("2023-09-01", "2024-10-29"))
 SUBPERIODS_HOURLY = (("2023-01-01", "2023-08-31"), ("2023-09-01", "2024-03-31"), ("2024-04-01", "2024-10-29"))
 THRESHOLD_SHIFT = 0.20
@@ -219,6 +223,13 @@ def _cards():
 FIRST, LATER = _cards()
 
 
+VERDICT_RULE = ("Holds (the edge test passes) only when all of these hold: enough data by the card's minimums; Holm's "
+                "step-down at the batch's alpha passes, counted over every card in the batch, Not enough data "
+                "included as p = 1; the same sign in each of the three sub-periods; and the same sign with each "
+                "threshold moved 20% either way (M1 long: the worst fall smaller and the yearly lag within its budget "
+                "in each). Otherwise: No edge, or Not enough data.")
+
+
 def frozen_body(cards: list[dict]) -> dict:
     """Everything that decides a result (quant fix 6): the cards, the shared rules, the market cost model, the
     block rule and kappa, and the provided Set documents they test."""
@@ -231,7 +242,9 @@ def frozen_body(cards: list[dict]) -> dict:
                        "min_spells": MIN_SPELLS, "subperiods": SUBPERIODS, "subperiods_hourly": SUBPERIODS_HOURLY,
                        "threshold_shift": THRESHOLD_SHIFT, "dev_daily": DEV_DAILY, "confirm_daily": CONFIRM_DAILY,
                        "dev_hourly": DEV_HOURLY, "confirm_hourly": CONFIRM_HOURLY, "block_rule": BLOCK_RULE,
-                       "kappa_rule": KAPPA_RULE, "random_draws": "none: comparisons use every eligible day"},
+                       "kappa_rule": KAPPA_RULE, "random_draws": "none: comparisons use every eligible day",
+                       "min_tail": MIN_TAIL, "one_position": ONE_POSITION, "spells_on": SPELLS_ON,
+                       "verdict": VERDICT_RULE},
             "market_cost": market_cost.params(),
             "set_documents": {k: provided.sets()[k] for k in sets}}
 

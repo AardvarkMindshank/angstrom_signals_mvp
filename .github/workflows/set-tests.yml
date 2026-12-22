@@ -13,6 +13,9 @@ on:
       runs:
         description: "Control runs per shard (controls mode)"
         default: "20"
+      answers:
+        description: "Answer folders to use, space separated (set_tests/answers/<time>); required for confirm"
+        default: ""
 permissions:
   contents: write
   actions: read
@@ -33,6 +36,7 @@ jobs:
       - name: Data
         env:
           MODE: ${{ inputs.mode }}
+          ANSWERS: ${{ inputs.answers }}
         run: |
           case "$MODE" in dev|controls|confirm) ;; *) echo "mode must be dev, controls or confirm"; exit 1;; esac
           pip install -q -r requirements.txt yfinance
@@ -53,7 +57,12 @@ jobs:
           git show origin/reports:coin_list/2026-12-19_0521/coin_list/coin_list.json > data_in/coin_list.json
           git archive origin/reports research_prices/2026-12-21_1618/1d | tar -x -C data_in && mv data_in/research_prices/2026-12-21_1618/1d/* data_in/research_1d/
           git archive origin/reports data/prices_equity | tar -x -C data_in && mv data_in/data/prices_equity/* data_in/prices_equity/
-          git archive origin/reports set_tests/answers | tar -x -C answers
+          if [ "$MODE" = "confirm" ] && [ -z "$ANSWERS" ]; then echo "confirm needs the pinned answer folders"; exit 1; fi
+          if [ -n "$ANSWERS" ]; then
+            for a in $ANSWERS; do case "$a" in set_tests/answers/*) git archive origin/reports "$a" | tar -x -C answers;; *) echo "bad folder $a"; exit 1;; esac; done
+          else
+            git archive origin/reports set_tests/answers | tar -x -C answers
+          fi
           find answers -name "*.json.gz" | wc -l
           mv IRX.csv.gz data_in/
       - name: Hourly data (research prices run 50838315900)
