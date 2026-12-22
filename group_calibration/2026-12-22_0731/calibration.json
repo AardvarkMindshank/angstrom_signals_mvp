@@ -1,0 +1,257 @@
+{
+ "dev_end": "2020-12-31",
+ "calibration": {
+  "starter:breakout|crypto": {
+   "readings": 4927,
+   "share": {
+    "none": 0.8681,
+    "broke_up": 0.0552,
+    "broke_down": 0.0388,
+    "turned_down": 0.0201,
+    "turned_up": 0.0175,
+    "both": 0.0004
+   },
+   "unknown": 0.0
+  },
+  "starter:breakout|shares": {
+   "readings": 58099,
+   "share": {
+    "none": 0.8452,
+    "broke_up": 0.0682,
+    "broke_down": 0.0392,
+    "turned_down": 0.0262,
+    "turned_up": 0.0206,
+    "both": 0.0006
+   },
+   "unknown": 0.0
+  },
+  "starter:earnings-risk|shares": {
+   "readings": 58099,
+   "share": {
+    "unknown": 0.5083,
+    "clear": 0.4267,
+    "due": 0.0443,
+    "just_out": 0.0207
+   },
+   "unknown": 0.5083
+  },
+  "starter:highs-lows|crypto": {
+   "readings": 4927,
+   "share": {
+    "none": 0.8313,
+    "near_52w_high": 0.067,
+    "unknown": 0.055,
+    "new_55d_high": 0.0205,
+    "new_55d_low": 0.0142,
+    "new_52w_high": 0.0041,
+    "listing_low": 0.0037,
+    "new_52w_low": 0.0032,
+    "listing_high": 0.001
+   },
+   "unknown": 0.055
+  },
+  "starter:highs-lows|shares": {
+   "readings": 58099,
+   "share": {
+    "none": 0.5786,
+    "near_52w_high": 0.341,
+    "new_52w_high": 0.0209,
+    "new_55d_high": 0.0187,
+    "new_55d_low": 0.0186,
+    "unknown": 0.0137,
+    "new_52w_low": 0.0071,
+    "listing_high": 0.0013,
+    "listing_low": 0.0001
+   },
+   "unknown": 0.0137
+  },
+  "starter:long-term-trend|crypto": {
+   "readings": 4927,
+   "share": {
+    "unknown": 0.3986,
+    "downtrend": 0.2147,
+    "uptrend": 0.2129,
+    "recovering": 0.1234,
+    "weakening": 0.0503
+   },
+   "unknown": 0.3986
+  },
+  "starter:long-term-trend|shares": {
+   "readings": 58099,
+   "share": {
+    "uptrend": 0.5551,
+    "downtrend": 0.2295,
+    "weakening": 0.1076,
+    "recovering": 0.0664,
+    "unknown": 0.0413
+   },
+   "unknown": 0.0413
+  },
+  "starter:pullback-rsi2|crypto": {
+   "readings": 4927,
+   "share": {
+    "none": 0.9259,
+    "pop_down": 0.0469,
+    "dip_up": 0.026,
+    "unknown": 0.0012
+   },
+   "unknown": 0.0012
+  },
+  "starter:pullback-rsi2|shares": {
+   "readings": 58099,
+   "share": {
+    "none": 0.9121,
+    "dip_up": 0.0532,
+    "pop_down": 0.0347
+   },
+   "unknown": 0.0
+  },
+  "starter:relative-strength|crypto": {
+   "readings": 4927,
+   "share": {
+    "weaker": 0.5535,
+    "stronger": 0.2628,
+    "mixed": 0.1536,
+    "unknown": 0.03
+   },
+   "unknown": 0.03
+  },
+  "starter:relative-strength|shares": {
+   "readings": 58099,
+   "share": {
+    "stronger": 0.4486,
+    "weaker": 0.4228,
+    "mixed": 0.105,
+    "unknown": 0.0235
+   },
+   "unknown": 0.0235
+  },
+  "starter:trend|crypto": {
+   "readings": 4927,
+   "share": {
+    "neutral": 0.4059,
+    "bearish": 0.3201,
+    "bullish": 0.274
+   },
+   "unknown": 0.0
+  },
+  "starter:trend|shares": {
+   "readings": 58099,
+   "share": {
+    "bullish": 0.4427,
+    "neutral": 0.3413,
+    "bearish": 0.2159
+   },
+   "unknown": 0.0
+  },
+  "starter:volatility|crypto": {
+   "readings": 4927,
+   "share": {
+    "normal": 0.5935,
+    "squeeze": 0.2298,
+    "expanded": 0.1626,
+    "unknown": 0.0142
+   },
+   "unknown": 0.0142
+  },
+  "starter:volatility|shares": {
+   "readings": 58099,
+   "share": {
+    "normal": 0.5834,
+    "expanded": 0.2261,
+    "squeeze": 0.1904,
+    "unknown": 0.0
+   },
+   "unknown": 0.0
+  }
+ },
+ "must_pass": [
+  {
+   "group": "starter:long-term-trend",
+   "market": "crypto",
+   "asset": "BTC",
+   "from": "2018-10-31",
+   "to": "2019-03-31",
+   "want": [
+    "downtrend"
+   ],
+   "read": {
+    "downtrend": 21
+   },
+   "pass": true
+  },
+  {
+   "group": "starter:long-term-trend",
+   "market": "crypto",
+   "asset": "BTC",
+   "from": "2018-05-31",
+   "to": "2018-09-30",
+   "want": [
+    "downtrend",
+    "weakening"
+   ],
+   "read": {
+    "unknown": 13,
+    "weakening": 4
+   },
+   "pass": false
+  },
+  {
+   "group": "starter:long-term-trend",
+   "market": "crypto",
+   "asset": "BTC",
+   "from": "2019-05-31",
+   "to": "2019-08-31",
+   "want": [
+    "recovering",
+    "uptrend"
+   ],
+   "read": {
+    "uptrend": 13
+   },
+   "pass": true
+  },
+  {
+   "group": "starter:volatility",
+   "market": "crypto",
+   "asset": "BTC",
+   "from": "2020-03-12",
+   "to": "2020-03-31",
+   "want": [
+    "expanded"
+   ],
+   "read": {
+    "expanded": 3
+   },
+   "pass": true
+  },
+  {
+   "group": "starter:long-term-trend",
+   "market": "shares",
+   "asset": "SPY",
+   "from": "2008-11-30",
+   "to": "2009-06-30",
+   "want": [
+    "downtrend"
+   ],
+   "read": {
+    "downtrend": 29
+   },
+   "pass": true
+  },
+  {
+   "group": "starter:volatility",
+   "market": "shares",
+   "asset": "SPY",
+   "from": "2020-03-09",
+   "to": "2020-03-31",
+   "want": [
+    "expanded"
+   ],
+   "read": {
+    "expanded": 3
+   },
+   "pass": true
+  }
+ ]
+}
