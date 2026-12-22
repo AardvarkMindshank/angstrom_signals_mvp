@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "Các vị thế trên tài khoản demo eToro của bạn: tiền demo, không phải tiền thật.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi chưa thể thay đổi vị thế thật trên {pf}. Hiện tại hãy thay đổi vị thế này trong {pf}.",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro giữ cố định điểm thoát an toàn. Sau chốt lời 1, hãy tự dời nó lại gần bằng nút khiên bên cạnh trong Vị thế của bạn.",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Kéo thả hoạt động với vị thế demo eToro. MarketNavi chưa thể thay đổi vị thế thật trên {pf}."
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Kéo thả hoạt động với vị thế demo eToro. MarketNavi chưa thể thay đổi vị thế thật trên {pf}.",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "Kéo chỉ thay đổi vị thế đã chọn. Chạm lại để thay đổi cả {n} vị thế demo cùng lúc.",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "Kéo sẽ thay đổi cả {n} vị thế demo cùng lúc. Chọn một vị thế trên biểu đồ hoặc trong danh sách để chỉ thay đổi vị thế đó.",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "Đây là vị thế thật trên {pf}: MarketNavi chưa thể thay đổi. Chọn một vị thế demo eToro để kéo các mức giá.",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Dời điểm thoát an toàn về {price} cho vị thế mở ở {entry} trên tài khoản demo eToro?",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Đặt chốt lời ở {price} cho vị thế mở ở {entry} trên tài khoản demo eToro?"
 }

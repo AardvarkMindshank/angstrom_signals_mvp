@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "Posições na sua conta demo da eToro: dinheiro de demonstração, não real.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "O MarketNavi ainda não pode alterar posições reais na {pf}. Por enquanto, altere esta na {pf}.",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "A eToro mantém a saída de segurança fixa. Após a realização de lucro 1, aproxime-a manualmente com o escudo ao lado em Suas posições.",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Arrastar funciona nas posições demo da eToro. O MarketNavi ainda não pode alterar posições reais na {pf}."
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Arrastar funciona nas posições demo da eToro. O MarketNavi ainda não pode alterar posições reais na {pf}.",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "Arrastar muda só a posição escolhida. Toque nela de novo para mudar as {n} posições demo juntas.",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "Arrastar muda as {n} posições demo juntas. Escolha uma no gráfico ou na lista para mudar só ela.",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "Esta é uma posição real na {pf}: o MarketNavi ainda não pode mudá-la. Escolha uma posição demo da eToro para arrastar os níveis.",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Mover a saída de segurança para {price} na posição aberta a {entry} na demo da eToro?",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Definir o take profit em {price} na posição aberta a {entry} na demo da eToro?"
 }

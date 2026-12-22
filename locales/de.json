@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "Positionen auf Ihrem eToro-Demokonto: Demogeld, kein echtes Geld.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi kann echte {pf}-Positionen noch nicht ändern. Ändern Sie diese vorerst in {pf}.",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro hält den Sicherheitsausstieg fest. Ziehen Sie ihn nach Gewinnmitnahme 1 von Hand näher heran, mit dem Schild daneben unter Ihre Positionen.",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Ziehen funktioniert bei eToro-Demopositionen. Echte {pf}-Positionen kann MarketNavi noch nicht ändern."
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Ziehen funktioniert bei eToro-Demopositionen. Echte {pf}-Positionen kann MarketNavi noch nicht ändern.",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "Ziehen ändert nur die gewählte Position. Tippen Sie sie erneut an, um alle {n} Demopositionen zusammen zu ändern.",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "Ziehen ändert alle {n} Demopositionen zusammen. Wählen Sie eine im Diagramm oder in der Liste, um nur sie zu ändern.",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "Das ist eine echte {pf}-Position: MarketNavi kann sie noch nicht ändern. Wählen Sie eine eToro-Demoposition, um ihre Werte zu ziehen.",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Sicherheitsausstieg auf {price} verschieben, bei der Position eröffnet zu {entry} im eToro-Demokonto?",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Take-Profit auf {price} setzen, bei der Position eröffnet zu {entry} im eToro-Demokonto?"
 }

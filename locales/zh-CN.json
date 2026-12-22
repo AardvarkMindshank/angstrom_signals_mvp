@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "您 eToro 模拟账户中的持仓：模拟资金，不是真钱。",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi 暂时还不能修改 {pf} 的真实持仓。请暂时在 {pf} 中修改。",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro 会固定安全退出价。达到止盈 1 后，请在“您的持仓”中用旁边的盾牌按钮手动将其移近。",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "拖动适用于 eToro 模拟持仓。MarketNavi 暂时还不能修改 {pf} 的真实持仓。"
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "拖动适用于 eToro 模拟持仓。MarketNavi 暂时还不能修改 {pf} 的真实持仓。",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "拖动只会更改所选的持仓。再点一次即可同时更改全部 {n} 个模拟持仓。",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "拖动会同时更改全部 {n} 个模拟持仓。在图表或列表中选一个，即可只更改它。",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "这是 {pf} 的真实持仓：MarketNavi 暂时无法更改。请选择一个 eToro 模拟持仓来拖动其价位。",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "要把 eToro 模拟账户中开仓价 {entry} 的持仓的安全退出位移到 {price} 吗？",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "要把 eToro 模拟账户中开仓价 {entry} 的持仓的止盈设为 {price} 吗？"
 }

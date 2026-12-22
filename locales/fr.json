@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "Positions sur votre compte démo eToro : argent fictif, pas réel.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi ne peut pas encore modifier les positions réelles sur {pf}. Modifiez celle-ci dans {pf} pour l'instant.",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro garde la sortie de sécurité fixe. Après la prise de bénéfice 1, rapprochez-la à la main avec le bouclier à côté, dans Vos positions.",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Le glisser fonctionne sur les positions démo eToro. MarketNavi ne peut pas encore modifier les positions réelles sur {pf}."
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Le glisser fonctionne sur les positions démo eToro. MarketNavi ne peut pas encore modifier les positions réelles sur {pf}.",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "Faire glisser modifie seulement la position choisie. Touchez-la à nouveau pour modifier les {n} positions démo ensemble.",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "Faire glisser modifie les {n} positions démo ensemble. Choisissez-en une sur le graphique ou dans la liste pour la modifier seule.",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "C'est une position réelle {pf} : MarketNavi ne peut pas encore la modifier. Choisissez une position démo eToro pour faire glisser ses niveaux.",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Déplacer la sortie de sécurité à {price} sur la position ouverte à {entry} sur la démo eToro ?",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Placer le take profit à {price} sur la position ouverte à {entry} sur la démo eToro ?"
 }

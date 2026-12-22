@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "Posiciones en tu cuenta demo de eToro: dinero de demo, no real.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi aún no puede cambiar posiciones reales de {pf}. Por ahora, cámbiala en {pf}.",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro mantiene fija la salida de seguridad. Tras la toma de ganancias 1, acércala a mano con el escudo de al lado en Tus posiciones.",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Arrastrar funciona en las posiciones demo de eToro. MarketNavi aún no puede cambiar posiciones reales de {pf}."
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Arrastrar funciona en las posiciones demo de eToro. MarketNavi aún no puede cambiar posiciones reales de {pf}.",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "Arrastrar cambia solo la posición elegida. Tócala de nuevo para cambiar las {n} posiciones demo a la vez.",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "Arrastrar cambia las {n} posiciones demo a la vez. Elige una en el gráfico o en la lista para cambiar solo esa.",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "Es una posición real de {pf}: MarketNavi aún no puede cambiarla. Elige una posición demo de eToro para arrastrar sus niveles.",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "¿Mover la salida de seguridad a {price} en la posición abierta a {entry} en la demo de eToro?",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "¿Poner el take profit en {price} en la posición abierta a {entry} en la demo de eToro?"
 }

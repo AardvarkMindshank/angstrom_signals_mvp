@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "eToroデモ口座のポジションです。デモ資金で、実際の資金ではありません。",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNaviはまだ{pf}の実際のポジションを変更できません。今は{pf}で変更してください。",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToroはセーフティ出口を固定します。利益確定1の後は、「あなたのポジション」で横の盾ボタンから手動で近づけてください。",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "ドラッグはeToroデモのポジションで使えます。MarketNaviはまだ{pf}の実際のポジションを変更できません。"
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "ドラッグはeToroデモのポジションで使えます。MarketNaviはまだ{pf}の実際のポジションを変更できません。",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "ドラッグで変わるのは選んだポジションだけです。もう一度タップすると、デモの{n}件のポジションをまとめて変更します。",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "ドラッグするとデモの{n}件のポジションがまとめて変わります。1件だけ変えるには、チャートかリストで選んでください。",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "これは{pf}の実ポジションで、MarketNaviではまだ変更できません。レベルをドラッグするには、eToroデモのポジションを選んでください。",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "eToroデモで、{entry}で建てたポジションのセーフティエグジットを{price}に動かしますか？",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "eToroデモで、{entry}で建てたポジションのテイクプロフィットを{price}に設定しますか？"
 }

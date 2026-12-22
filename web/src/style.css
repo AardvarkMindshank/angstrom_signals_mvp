@@ -3985,6 +3985,8 @@ table.foldt tbody tr.sel td.pinr { --pinbg: var(--ang-field); }
 .tk-heldbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .tk-heldbar .seg { width: fit-content; }
 .tk-held .tk-dragwhy { padding: 0; }
+.tk-held svg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (max-width: 600px) { .tk-held .tk-dragwhy { min-height: 4.6em; } }   /* the hint changes as positions are picked: the page below must not jump */
 .tk-drop p { margin: 0 0 8px; }
 .tk-held text { paint-order: stroke; stroke: var(--ang-surface); stroke-width: 4px; stroke-linejoin: round; }
 

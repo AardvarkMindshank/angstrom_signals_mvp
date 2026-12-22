@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "Posisi di akun demo eToro Anda: uang demo, bukan uang sungguhan.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi belum bisa mengubah posisi nyata di {pf}. Untuk sekarang, ubah posisi ini di {pf}.",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro menjaga batas keluar aman tetap. Setelah ambil untung 1, dekatkan secara manual dengan tombol perisai di sebelahnya di Posisi Anda.",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Seret berfungsi di posisi demo eToro. MarketNavi belum bisa mengubah posisi nyata di {pf}."
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Seret berfungsi di posisi demo eToro. MarketNavi belum bisa mengubah posisi nyata di {pf}.",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "Menyeret hanya mengubah posisi yang dipilih. Ketuk lagi untuk mengubah ke-{n} posisi demo sekaligus.",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "Menyeret mengubah ke-{n} posisi demo sekaligus. Pilih satu di grafik atau di daftar untuk mengubahnya saja.",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "Ini posisi {pf} nyata: MarketNavi belum bisa mengubahnya. Pilih posisi demo eToro untuk menyeret levelnya.",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Pindahkan exit pengaman ke {price} pada posisi yang dibuka di {entry} di demo eToro?",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Pasang take profit di {price} pada posisi yang dibuka di {entry} di demo eToro?"
 }

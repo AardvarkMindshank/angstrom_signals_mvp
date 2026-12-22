@@ -13,6 +13,7 @@ const holding = [
   { platform: "etoro", position_id: "a1", direction: "long", entry: 2473, value: 10.75, invested: 18.5, units: 0.0075, opened_at: "2026-10-02T09:00:00Z", stop: null, target: null },
   { platform: "etoro", position_id: "a2", direction: "long", entry: 2713, value: 2.74, invested: 5.0, units: 0.0018, opened_at: "2026-07-20T09:00:00Z", stop: null, target: null },
   { platform: "etoro_demo", position_id: "d1", direction: "long", entry: 1520, value: 98.0, invested: 100, units: 0.066, opened_at: "2026-12-10T09:00:00Z", stop: 1380, target: 1720, current: 1474 },
+  { platform: "etoro_demo", position_id: "d2", direction: "long", entry: 1610, value: 45.8, invested: 50, units: 0.031, opened_at: "2026-11-25T09:00:00Z", stop: 1350, target: null, current: 1474 },
 ];
 const params = new URLSearchParams(location.search);
 createRoot(document.getElementById("root")).render(params.get("loading") ? <div className="page"><TicketLoading /></div> :

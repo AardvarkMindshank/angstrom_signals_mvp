@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "eToro demo hesabınızdaki pozisyonlar: demo para, gerçek değil.",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi gerçek {pf} pozisyonlarını henüz değiştiremiyor. Şimdilik bunu {pf} üzerinden değiştirin.",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro güvenlik çıkışını sabit tutar. Kâr alma 1'den sonra, Pozisyonlarınız bölümünde yanındaki kalkan düğmesiyle elle yaklaştırın.",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Sürükleme eToro demo pozisyonlarında çalışır. MarketNavi gerçek {pf} pozisyonlarını henüz değiştiremiyor."
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "Sürükleme eToro demo pozisyonlarında çalışır. MarketNavi gerçek {pf} pozisyonlarını henüz değiştiremiyor.",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "Sürüklemek yalnızca seçilen pozisyonu değiştirir. {n} demo pozisyonun hepsini birlikte değiştirmek için ona yeniden dokunun.",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "Sürüklemek {n} demo pozisyonun hepsini birlikte değiştirir. Yalnızca birini değiştirmek için grafikte veya listede onu seçin.",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "Bu gerçek bir {pf} pozisyonu: MarketNavi bunu henüz değiştiremez. Seviyelerini sürüklemek için bir eToro demo pozisyonu seçin.",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "eToro demosunda {entry} fiyatından açılan pozisyonun güvenlik çıkışı {price} seviyesine taşınsın mı?",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "eToro demosunda {entry} fiyatından açılan pozisyonun kâr al seviyesi {price} olsun mu?"
 }

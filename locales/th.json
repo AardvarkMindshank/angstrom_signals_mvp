@@ -6013,5 +6013,10 @@
   "Positions on your eToro demo account: demo money, not real.": "สถานะในบัญชีทดลอง eToro ของคุณ: เงินทดลอง ไม่ใช่เงินจริง",
   "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi ยังแก้ไขสถานะจริงใน {pf} ไม่ได้ ตอนนี้ให้แก้ไขใน {pf} ก่อน",
   "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro ล็อกจุดออกเพื่อความปลอดภัยไว้ หลังถึงจุดทำกำไร 1 ให้ขยับเข้ามาเองด้วยปุ่มโล่ข้างๆ ในสถานะของคุณ",
-  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "การลากใช้ได้กับสถานะในบัญชีทดลอง eToro MarketNavi ยังแก้ไขสถานะจริงใน {pf} ไม่ได้"
+  "Dragging works on eToro demo positions. MarketNavi can't change real {pf} positions yet.": "การลากใช้ได้กับสถานะในบัญชีทดลอง eToro MarketNavi ยังแก้ไขสถานะจริงใน {pf} ไม่ได้",
+  "Dragging changes the picked position only. Tap it again to change all {n} demo positions together.": "การลากจะเปลี่ยนเฉพาะสถานะที่เลือก แตะอีกครั้งเพื่อเปลี่ยนสถานะเดโมทั้ง {n} รายการพร้อมกัน",
+  "Dragging changes all {n} demo positions together. Pick one on the chart or in the list to change it alone.": "การลากจะเปลี่ยนสถานะเดโมทั้ง {n} รายการพร้อมกัน เลือกหนึ่งรายการบนกราฟหรือในรายการเพื่อเปลี่ยนเฉพาะรายการนั้น",
+  "This is a real {pf} position: MarketNavi can't change it yet. Pick an eToro demo position to drag its levels.": "นี่คือสถานะจริงบน {pf} ซึ่ง MarketNavi ยังเปลี่ยนไม่ได้ เลือกสถานะเดโมของ eToro เพื่อลากระดับราคา",
+  "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "ย้ายจุดออกปลอดภัยไปที่ {price} สำหรับสถานะที่เปิดที่ {entry} บนบัญชีเดโม eToro ไหม",
+  "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "ตั้งจุดทำกำไรที่ {price} สำหรับสถานะที่เปิดที่ {entry} บนบัญชีเดโม eToro ไหม"
 }

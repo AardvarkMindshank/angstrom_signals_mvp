@@ -33,7 +33,7 @@ async function samplePositions(ctx) {
       if (c && c.ok && c.chart && c.chart.c && c.chart.c.length) {
         const n = c.chart.c.length, hold = SAMPLE_HOLD.map((h, i) => {
           const k = Math.max(0, n - 1 - Math.min(h.offset, n - 1));
-          return { ...h, entry: c.chart.c[k] * 1.4, opened_at: c.chart.t[k] + "T09:00:00Z", current: c.price };
+          return { ...h, entry: c.chart.c[k] * 1.05, opened_at: c.chart.t[k] + "T09:00:00Z", current: c.price };
         });
         c.account = { ...(c.account || {}), holding: hold, platforms: { ...((c.account || {}).platforms || {}), etoro: { connection: "sample" } }, at: new Date().toISOString() };
         c.held_chart = { ...c.chart, first: hold[1].opened_at.slice(0, 10) };
