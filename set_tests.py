@@ -40,8 +40,11 @@ ATR_DAYS = 14
 def load_answers(folder: str) -> dict:
     """{(market, chart): {asset: {"days"/"times": [...], key: letters}}} from the gzipped answer parts."""
     out: dict = defaultdict(dict)
-    for p in sorted(Path(folder).glob("*.json.gz")):
-        part = json.loads(gzip.decompress(p.read_bytes()))
+    for p in sorted(Path(folder).rglob("*.json*")):
+        raw = p.read_bytes()
+        part = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+        if not isinstance(part, dict) or "assets" not in part:
+            continue
         out[(part["market"], part["chart"])].update(part["assets"])
     return out
 
@@ -92,9 +95,24 @@ def episodes(ans: pd.Series) -> list[pd.Timestamp]:
     return out
 
 
-def decisions(ans: pd.Series, every: int) -> list[tuple[pd.Timestamp, str]]:
-    """One decision every `every` candles (not overlapping), Yes or No (unknown skipped)."""
-    return [(t, a) for i, (t, a) in enumerate(ans.items()) if i % every == 0 and a in ("y", "n")]
+EPOCH = pd.Timestamp("2013-01-01", tz="UTC")
+
+
+def decisions(ans: pd.Series, every_days: int, step: pd.Timedelta = pd.Timedelta(days=1)) -> list[tuple[pd.Timestamp, str]]:
+    """One decision on a shared calendar grid (every `every_days` steps from 1 Jan 2013), so every asset decides on
+    the same dates and a Yes can be compared with the No decisions of that date: the asset's first candle on or after
+    each grid date (within a few days), Yes or No (unknown skipped)."""
+    if ans.empty:
+        return []
+    period = step * every_days
+    first = EPOCH + period * math.ceil((ans.index[0] - EPOCH) / period)
+    grid = pd.date_range(first, ans.index[-1], freq=period)
+    pos = ans.index.searchsorted(grid)
+    out = []
+    for g, i in zip(grid, pos):
+        if i < len(ans) and ans.index[i] - g <= pd.Timedelta(days=4) and ans.iloc[i] in ("y", "n"):
+            out.append((g, ans.iloc[i], ans.index[i]))
+    return [(t, a) for _, a, t in out]
 
 
 class Asset:
@@ -212,7 +230,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
             yes = pd.Series(np.where(rng.random(len(yes)) < rate, "y", "n"), index=yes.index)
         inwin = (yes.index >= lo) & (yes.index <= hi)
         if card["set"] in ("pv:B1", "pv:B2", "pv:B5", "pv:B6") and chart == "1D":
-            every = card["decision_every"] if m == "shares" else round(card["decision_every"] * 7 / 5)
+            every = round(card["decision_every"] * 7 / 5) if m == "shares" else card["decision_every"]
             if s == "pv:B2":                                     # Trend added to Long-term trend
                 lt = _series(rec, key("pv:B1"))
                 if lt is None:
@@ -228,7 +246,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
                 if tr:
                     rows.append((t, name, tr[0], tr[1], "set" if x == "y" else "cmp"))
         elif chart == "4h" and s == "pv:B2":
-            dec = decisions(yes[inwin], card["decision_every"])
+            dec = decisions(yes[inwin], card["decision_every"], pd.Timedelta(hours=4))
             for t, x in dec:
                 tr = a.trade(t, h, sign)
                 if tr:
