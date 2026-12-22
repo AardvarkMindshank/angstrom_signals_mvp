@@ -6007,5 +6007,7 @@
   "Reading your eToro demo account": "Đang đọc tài khoản demo eToro của bạn",
   "Drawing the chart since your first entry": "Đang vẽ biểu đồ từ lần vào lệnh đầu tiên",
   "Checking for earnings and market events": "Đang kiểm tra báo cáo lợi nhuận và sự kiện thị trường",
-  "{n} s": "{n} giây"
+  "{n} s": "{n} giây",
+  "Real money": "Tiền thật",
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Các vị thế thật của bạn, tính đến lần đồng bộ gần nhất. MarketNavi chưa thể thay đổi chúng: tính năng này có sau khi thử trên demo eToro."
 }

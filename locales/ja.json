@@ -6007,5 +6007,7 @@
   "Reading your eToro demo account": "eToroデモ口座を読み込み中",
   "Drawing the chart since your first entry": "最初のエントリーからのチャートを作成中",
   "Checking for earnings and market events": "決算と市場イベントを確認中",
-  "{n} s": "{n}秒"
+  "{n} s": "{n}秒",
+  "Real money": "実際の資金",
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "最後の同期時点での実際のポジションです。MarketNaviはまだ変更できません。eToroデモでのテストの後に対応します。"
 }

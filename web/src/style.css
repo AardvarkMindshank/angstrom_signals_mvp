@@ -3760,6 +3760,8 @@ th.bellc svg { display: block; margin: 0 auto; }   /* the heading's bell sits ov
 .tk-go .primary, .tk-go .ghost { min-height: 44px; padding: 0 18px; border-radius: 12px; font: 700 14px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 .tkbadge { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 .tkbadge.demo { background: var(--note-bg); color: var(--note-ink); }
+.tkbadge.real { background: none; color: var(--ang-text); box-shadow: inset 0 0 0 1px var(--ang-border); }
+.rowact.inl { margin: 0; padding: 0 4px; vertical-align: baseline; }
 .tkbadge.good { background: var(--good-bg); color: var(--good-ink); }
 .tkbadge.bad { background: var(--bad-bg); color: var(--bad-ink); }
 /* phones: tables become cards, 44px targets */

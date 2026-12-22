@@ -6007,5 +6007,7 @@
   "Reading your eToro demo account": "eToro demo hesabınız okunuyor",
   "Drawing the chart since your first entry": "İlk girişinizden bu yana grafik çiziliyor",
   "Checking for earnings and market events": "Bilançolar ve piyasa olayları kontrol ediliyor",
-  "{n} s": "{n} sn"
+  "{n} s": "{n} sn",
+  "Real money": "Gerçek para",
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Son eşitlemeye göre gerçek pozisyonlarınız. MarketNavi bunları henüz değiştiremiyor: bu, eToro demo testinden sonra gelecek."
 }

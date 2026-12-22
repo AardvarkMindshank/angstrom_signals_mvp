@@ -6007,5 +6007,7 @@
   "Reading your eToro demo account": "กำลังอ่านบัญชีทดลอง eToro ของคุณ",
   "Drawing the chart since your first entry": "กำลังวาดกราฟตั้งแต่จุดเข้าครั้งแรกของคุณ",
   "Checking for earnings and market events": "กำลังตรวจสอบงบกำไรและเหตุการณ์ตลาด",
-  "{n} s": "{n} วินาที"
+  "{n} s": "{n} วินาที",
+  "Real money": "เงินจริง",
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "สถานะจริงของคุณ ณ การซิงก์ครั้งล่าสุด MarketNavi ยังแก้ไขไม่ได้ จะทำได้หลังการทดสอบบัญชีทดลอง eToro"
 }

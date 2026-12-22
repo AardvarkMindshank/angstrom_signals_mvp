@@ -6007,5 +6007,7 @@
   "Reading your eToro demo account": "Membaca akun demo eToro Anda",
   "Drawing the chart since your first entry": "Menggambar grafik sejak entri pertama Anda",
   "Checking for earnings and market events": "Memeriksa laporan laba dan peristiwa pasar",
-  "{n} s": "{n} dtk"
+  "{n} s": "{n} dtk",
+  "Real money": "Uang sungguhan",
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Posisi nyata Anda, per sinkronisasi terakhir. MarketNavi belum bisa mengubahnya: fitur ini hadir setelah uji di demo eToro."
 }

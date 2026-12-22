@@ -6007,5 +6007,7 @@
   "Reading your eToro demo account": "Lese Ihr eToro-Demokonto",
   "Drawing the chart since your first entry": "Zeichne den Chart seit Ihrem ersten Einstieg",
   "Checking for earnings and market events": "Prüfe auf Quartalszahlen und Marktereignisse",
-  "{n} s": "{n} s"
+  "{n} s": "{n} s",
+  "Real money": "Echtes Geld",
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "Ihre echten Positionen, Stand der letzten Synchronisierung. MarketNavi kann sie noch nicht ändern: Das kommt nach dem eToro-Demotest."
 }

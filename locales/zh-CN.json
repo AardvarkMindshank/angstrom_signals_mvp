@@ -6007,5 +6007,7 @@
   "Reading your eToro demo account": "正在读取您的 eToro 模拟账户",
   "Drawing the chart since your first entry": "正在绘制自您首次入场以来的图表",
   "Checking for earnings and market events": "正在检查财报和市场事件",
-  "{n} s": "{n} 秒"
+  "{n} s": "{n} 秒",
+  "Real money": "真实资金",
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "您的真实持仓，以最近一次同步为准。MarketNavi 暂时还不能修改：这要等 eToro 模拟账户测试之后。"
 }

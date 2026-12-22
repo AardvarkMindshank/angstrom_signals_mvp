@@ -6007,5 +6007,7 @@
   "Reading your eToro demo account": "eToro 데모 계좌를 읽는 중",
   "Drawing the chart since your first entry": "첫 진입 이후의 차트를 그리는 중",
   "Checking for earnings and market events": "실적 발표와 시장 이벤트를 확인하는 중",
-  "{n} s": "{n}초"
+  "{n} s": "{n}초",
+  "Real money": "실제 자금",
+  "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "마지막 동기화 기준의 실제 포지션입니다. MarketNavi는 아직 변경할 수 없습니다. eToro 데모 테스트 후에 가능합니다."
 }

@@ -320,7 +320,7 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
           <button type="button" className={range !== "since" || !since ? "on" : ""} aria-pressed={range !== "since" || !since} onClick={() => pick("3m")}>{T("3 months")}</button>
         </div>
         {first && <span className="m">{T("First entry {day}", { day: dayOf(first + "T12:00:00Z") })}{before > 0 ? ` · ${before === 1 ? T("1 entry before these dates not shown") : T("{n} entries before these dates not shown", { n: before })}` : ""}
-          {before > 0 && since && <button type="button" className="rowact" onClick={() => setRange("since")}>{T("Show all entries")}</button>}</span>}
+          {before > 0 && since && <>{" "}<button type="button" className="rowact inl" onClick={() => setRange("since")}>{T("Show all entries")}</button></>}</span>}
       </div>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: H }} className="tdsvg" role="img" aria-label={T("The price since your positions opened, with your entries, average, safety exits and take profits")}
         onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop}>
@@ -442,9 +442,13 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const showDemo = onDemo ? demoAny || !realHeld.length : !realHeld.length && demoAny;
   const holding = showDemo ? demoHeld : realHeld;
   const pending = showDemo ? (ctx.demo || {}).orders || [] : [];
+  // the badge says whose money is on screen: in Manage, the positions shown (real or demo), not the ticket's platform
+  // (Angus, 23 Dec 2026: real eToro positions were labelled "Demo money")
+  const managing = (holding.length || pending.length) && !viewNew;
   const head = (sub) => (
     <div className="tk-head"><h2>{ctx.name} <span className="m">{ctx.symbol}</span></h2><span className="price">{usd(ctx.price)}</span>
-      {onDemo ? <Tap className="tkbadge demo" tip={T("Orders go to your eToro demo account: demo money, not real.")}>{T("Demo money")}</Tap>
+      {managing && !showDemo ? <Tap className="tkbadge real" tip={T("Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.")}>{T("Real money")}</Tap>
+        : (managing ? showDemo : onDemo) ? <Tap className="tkbadge demo" tip={T("Orders go to your eToro demo account: demo money, not real.")}>{T("Demo money")}</Tap>
         : <Tap className="tkbadge demo" tip={T("This version sends orders to the eToro demo only. Real accounts come next.")}>{T("Plan only")}</Tap>}
       <span className="m sub2">{sub || T("Price as of {when}", { when: moment(ctx.price_at) })}</span></div>
   );
