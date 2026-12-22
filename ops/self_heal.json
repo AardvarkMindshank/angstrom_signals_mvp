@@ -7,7 +7,7 @@
    "what": "From about 06:25 UTC the 5-minute alerts run, the price health check and the daily admin check stopped starting: they sat waiting in GitHub's queue.",
    "cause": "GitHub runs at most 20 of the app's jobs at once. A large research run (the Set tests answers, 30 parts, up to almost 6 hours each) was set to use all 20 machines at once, and its other 10 parts were queued ahead of everything else, so the app's own jobs had no machine to run on.",
    "fix": "Every job that splits its work across machines (the Set tests, Set studies, group calibration, soundings and funnel audit) now uses at most 8 at once, which always leaves machines free for the alerts, price checks, tests and deploys. A test stops any new job from going over 8. The research run that was already going keeps its old setting until it finishes or is stopped.",
-   "commit": ""
+   "commit": "9c2699f"
   },
   {
    "date": "2026-12-21",
