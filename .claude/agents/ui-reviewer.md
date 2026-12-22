@@ -35,6 +35,19 @@ iPhone check (Angus reads everything on an iPhone; a narrow desktop window is no
     column, is a FAIL;
   - check every SVG/chart label: none may leave the chart's box or sit on another label or on the line it describes;
   - look at the screenshot yourself and say whether it reads well, not only whether it measures right.
+- Every state, not just the first screen (23 Dec 2026: a selected card's blue bar covered its text, and a refusal
+  message widened a table so its values vanished off the right; no review had rendered either): render and look at
+  each interactive state the change touches: selected, open, refused, empty, long text, many items, demo and real.
+  Pages behind sign-in or needing a member's data are rendered from a design preview with realistic made-up data
+  (web/preview/*.html, started with `cd web && npx vite`; add a preview for a page that has none). "Couldn't render
+  it" is not a review: build the preview.
 - Say in the report which devices you rendered and attach the screenshot paths. "Ready" without this section is not
   a review (18 Dec 2026: a "Ready" passed a page whose reading names were cut off on Angus's iPhone).
+
+Then a second, separate section: **Make it better.** You are also the product's designer, not only its checker. Give up
+to three concrete improvements that would make the page clearer, more graphical and more pleasant on a phone, judged
+against the best consumer trading and finance apps. Angus's standing preferences: icons with long-press explanations
+instead of text links; drag on the chart or with handles instead of forms where a level or an order is set; one
+consistent layout across pages; nothing that jumps or resizes; stop an invalid choice as it happens with a red ✕ and
+the reason. Prefer ideas that remove words and steps. Say what each would cost to build.
 

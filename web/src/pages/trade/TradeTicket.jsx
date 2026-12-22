@@ -850,7 +850,7 @@ export function PurposeBox({ ctx, side, style, value, onChange, suggest = true }
 // can be changed here: move a safety exit closer, close all or part of a position, cancel an order that hasn't
 // filled. Real accounts follow with the locked-down order service.
 const PF_NAME = () => ({ etoro: "eToro", binance: "Binance", coinbase: "Coinbase", etoro_demo: T("eToro demo") });
-function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which, onWhich, view }) {
+export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which, onWhich, view }) {
   const plans = ((ctx.demo || {}).plans || []);
   // from a trailing alert: only a level the server worked out for one of this asset's plans, never the link's own number
   const asked = /^trail-/.test(view || "") ? Number(String(view).slice(6)) : null;
