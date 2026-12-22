@@ -5996,5 +5996,8 @@
   "Pick a price below the current safety exit and at least 0.2% above today's price.": "現在のセーフティエグジットより下で、今日の価格より0.2%以上上の価格を選んでください。",
   "Pick a price above the current safety exit and at least 0.2% below today's price.": "現在のセーフティエグジットより上で、今日の価格より0.2%以上下の価格を選んでください。",
   "MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.": "MarketNaviはまだ{pf}の実際のポジションを変更できません。eToroデモでのテストとセキュリティ確認の後に対応します。今は{pf}で変更してください。",
-  "Show all entries": "すべてのエントリーを表示"
+  "Show all entries": "すべてのエントリーを表示",
+  "Close this position, all or part": "このポジションを全部または一部決済",
+  "Move the safety exit closer": "セーフティ出口を近づける",
+  "Change the take profit": "利益確定を変更"
 }

@@ -5996,5 +5996,8 @@
   "Pick a price below the current safety exit and at least 0.2% above today's price.": "Wähle einen Preis unter dem aktuellen Sicherheitsausstieg und mindestens 0,2% über dem heutigen Preis.",
   "Pick a price above the current safety exit and at least 0.2% below today's price.": "Wähle einen Preis über dem aktuellen Sicherheitsausstieg und mindestens 0,2% unter dem heutigen Preis.",
   "MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.": "MarketNavi kann echte {pf}-Positionen noch nicht ändern: Das kommt nach dem eToro-Demotest und einer Sicherheitsprüfung. Ändern Sie diese Position vorerst in {pf}.",
-  "Show all entries": "Alle Einstiege zeigen"
+  "Show all entries": "Alle Einstiege zeigen",
+  "Close this position, all or part": "Diese Position schließen, ganz oder teilweise",
+  "Move the safety exit closer": "Den Sicherheitsausstieg näher heranziehen",
+  "Change the take profit": "Gewinnmitnahme ändern"
 }

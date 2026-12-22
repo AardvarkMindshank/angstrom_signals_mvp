@@ -906,14 +906,16 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
             const id = h.position_id, on = open && open[0] === id ? open[1] : null;
             return <React.Fragment key={h.platform + id}><tr id={`tkpos-${`${h.platform}:${id}`.replace(/[^A-Za-z0-9_-]/g, "_")}`} className={"tkposrow" + (sel === `${h.platform}:${id}` ? " sel" : "")}
               onClick={(e) => { if (!e.target.closest("button, a, input")) setSel(sel === `${h.platform}:${id}` ? null : `${h.platform}:${id}`); }}><td>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}
-              {live && <div><button type="button" className="rowact" onClick={() => setOpen(on === "close" ? null : [id, "close"])}>{T("Close")}</button></div>}</td>
+              {live && <button type="button" className="tk-ib" title={T("Close this position, all or part")} aria-label={T("Close this position, all or part")} onClick={() => setOpen(on === "close" ? null : [id, "close"])}><Icon n="octagon-x" size={18} /></button>}</td>
               <td className="r" data-l={T("Entry")}>{priceText(h.entry)}</td><td className="r" data-l={T("Value")}>{usd(h.value)}</td>
               <td className="r" data-l={T("Safety exit")}><div className="tk-stopcell">{h.stop ? priceText(h.stop) : <span className="bad b">{T("No safety exit")}</span>}
-                {live ? <button type="button" className="rowact" onClick={() => setOpen(on === "move" ? null : [id, "move"])}>{h.stop ? T("Move closer") : T("Set a safety exit")}</button>
-                  : <button type="button" className="rowact off" aria-disabled="true" onClick={() => setOpen(on === "real" ? null : [id, "real"])}>{h.stop ? T("Move closer") : T("Set a safety exit")}</button>}</div></td>
+                <button type="button" className={"tk-ib" + (live ? "" : " off")} aria-disabled={live ? undefined : "true"}
+                  title={h.stop ? T("Move the safety exit closer") : T("Set a safety exit")} aria-label={h.stop ? T("Move the safety exit closer") : T("Set a safety exit")}
+                  onClick={() => setOpen(live ? (on === "move" ? null : [id, "move"]) : (on === "real" ? null : [id, "real"]))}><Icon n="shield" size={18} /></button></div></td>
               <td className="r" data-l={T("Take profit")}><div className="tk-stopcell">{h.target ? priceText(h.target) : <span className="m">—</span>}
-                {live ? <button type="button" className="rowact" onClick={() => setOpen(on === "target" ? null : [id, "target"])}>{h.target ? T("Change") : T("Set a take profit")}</button>
-                  : <button type="button" className="rowact off" aria-disabled="true" onClick={() => setOpen(on === "real" ? null : [id, "real"])}>{h.target ? T("Change") : T("Set a take profit")}</button>}</div></td>
+                <button type="button" className={"tk-ib" + (live ? "" : " off")} aria-disabled={live ? undefined : "true"}
+                  title={h.target ? T("Change the take profit") : T("Set a take profit")} aria-label={h.target ? T("Change the take profit") : T("Set a take profit")}
+                  onClick={() => setOpen(live ? (on === "target" ? null : [id, "target"]) : (on === "real" ? null : [id, "real"]))}><Icon n="target" size={18} /></button></div></td>
               <td data-l={T("Platform")}>{PF_NAME()[h.platform] || h.platform}</td></tr>
               {on === "real" && <tr className="tk-act"><td colSpan={6}><p className="tk-dragwhy bad" role="status">✕ {T("MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.", { pf: PF_NAME()[h.platform] || h.platform })}</p></td></tr>}
               {on && on !== "real" && <tr className="tk-act"><td colSpan={6}>{on === "move" ? <MoveExit h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />

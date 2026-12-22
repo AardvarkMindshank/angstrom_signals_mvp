@@ -3804,6 +3804,7 @@ button.tkbadge[data-tip]::after { content: ""; position: absolute; inset: -9px -
   .tk-go .primary, .tk-go .ghost { justify-content: center; }
   .tk table.lad thead, .tk table.lattbl.cards thead { display: none; }
   .tk table.lad tr, .tk table.lattbl.cards tr { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--ang-border); }
+  .tk table.lattbl.cards tr { padding: 10px 14px; border-radius: 10px; }   /* room inside each card, so the selection bar never covers text */
   .tk table.lad td, .tk table.lattbl.cards td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 3px 0; border: 0; min-height: 26px; text-align: right; }
   .tk table.lad td::before, .tk table.lattbl.cards td::before { content: attr(data-l); color: var(--ang-muted); font-size: 12.5px; font-weight: 500; text-align: left; }
   .tk table.lad td:first-child, .tk table.lattbl.cards td:first-child { display: block; text-align: left; font-weight: 700; }
@@ -3827,9 +3828,14 @@ button.tkbadge[data-tip]::after { content: ""; position: absolute; inset: -9px -
 .tk-head .tkbadge { border: 0; cursor: pointer; position: relative; }
 .tk-head .tkbadge::after { content: ""; position: absolute; inset: -11px -4px; }
 .tk-head .tapwhy { flex-basis: 100%; }
-.tk-stopcell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }   /* under its heading (UI review) */
-@media (max-width: 600px) { .tk-stopcell { align-items: flex-end; } .tk-stopcell .rowact { margin: 4px -10px 0 0; }
-  .tk table.lattbl.cards td:has(.tk-stopcell) { align-items: flex-start; } }
+/* a level and its icon button side by side, on every width (Angus, 23 Dec 2026: no separate text links) */
+.tk-stopcell { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 8px; }
+.tk-ib { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--ang-border); border-radius: 10px; background: none; color: var(--acc); cursor: pointer; }
+.tk-ib:hover { border-color: var(--acc); }
+.tk-ib.off { color: var(--ang-muted); opacity: .6; cursor: default; }
+.tk-ib.off:hover { border-color: var(--ang-border); }
+@media (max-width: 600px) { .tk table.lattbl.cards td:first-child { display: flex; justify-content: space-between; align-items: center; } }
 .tk-backtop, .tk-phonechecks { display: none; }
 .tk-modal .bar .ghost.icon { min-width: 44px; min-height: 44px; }
 .fig .m.bad { color: var(--bad); }
@@ -3843,7 +3849,7 @@ button.tkbadge[data-tip]::after { content: ""; position: absolute; inset: -9px -
   .tk-go .primary { flex: 1; }
   .tk-go .ghost.back { width: 44px; padding: 0; justify-content: center; align-self: center; }
   .tk-go .ghost.back .segt { display: none; }
-  .tk table.lattbl.cards td .tk-stopcell { align-items: flex-end; }
+  .tk table.lattbl.cards td .tk-stopcell { align-items: center; }
 }
 @media (pointer: coarse) { .tk table.lattbl input { min-height: 44px; } }
 @media (pointer: coarse) { .tk-pick .seg button { min-width: 44px; justify-content: center; } }

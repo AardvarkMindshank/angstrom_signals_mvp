@@ -5996,5 +5996,8 @@
   "Pick a price below the current safety exit and at least 0.2% above today's price.": "Pilih harga di bawah exit pengaman saat ini dan minimal 0,2% di atas harga hari ini.",
   "Pick a price above the current safety exit and at least 0.2% below today's price.": "Pilih harga di atas exit pengaman saat ini dan minimal 0,2% di bawah harga hari ini.",
   "MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.": "MarketNavi belum bisa mengubah posisi nyata di {pf}: fitur ini hadir setelah uji di akun demo eToro dan pemeriksaan keamanan. Untuk sekarang, ubah posisi ini di {pf}.",
-  "Show all entries": "Tampilkan semua entri"
+  "Show all entries": "Tampilkan semua entri",
+  "Close this position, all or part": "Tutup posisi ini, seluruhnya atau sebagian",
+  "Move the safety exit closer": "Dekatkan batas keluar aman",
+  "Change the take profit": "Ubah ambil untung"
 }
