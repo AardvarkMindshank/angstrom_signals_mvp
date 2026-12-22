@@ -42,7 +42,7 @@ jobs:
           ANSWERS: ${{ inputs.answers }}
         run: |
           case "$MODE" in dev|controls|confirm) ;; *) echo "mode must be dev, controls or confirm"; exit 1;; esac
-          pip install -q -r requirements.txt yfinance
+          pip install -q -r requirements.txt yfinance scipy
           git fetch -q origin reports
           if [ "$MODE" = "confirm" ] && git ls-tree --name-only origin/reports set_tests/results/ | grep -q "_confirm$"; then
             echo "Refused: the confirmation window has already been run once (set_tests/results/*_confirm)"; exit 1
@@ -114,7 +114,7 @@ jobs:
         env:
           MODE: ${{ inputs.mode }}
         run: |
-          pip install -q -r requirements.txt
+          pip install -q -r requirements.txt scipy
           if [ "$MODE" = "controls" ]; then python set_tests.py merge-controls out; fi
           ls out
           bash .github/scripts/save_to_reports.sh "set_tests/results/$(date -u +%Y-%m-%d_%H%M)_$MODE" out/*
