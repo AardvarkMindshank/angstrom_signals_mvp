@@ -1,0 +1,32 @@
+# Research only (22 Dec 2026, quant review of the Group calibration): earnings report days for every share in the
+# research sample, including shares that have since left the S&P 500, from 2012 (the app's file covers today's S&P 500
+# from 2016). Saved to the reports branch (research_earnings/<time>); read by the Set tests, never by the app.
+name: research-earnings-fetch
+on:
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q requests pandas
+      - name: Fetch
+        run: |
+          git fetch -q origin reports
+          mkdir -p sample out
+          git archive origin/reports data/prices_equity | tar -x -C sample
+          python earnings_8k_history.py --out out/earnings_8k_research.csv.gz --sample sample/data/prices_equity --since 2012-01-01 || true
+          python - <<'PY'
+          import pandas as pd, pathlib
+          d = pd.read_csv("out/earnings_8k_research.csv.gz")
+          have = set(d.ticker)
+          sample = sorted(p.name.split(".csv")[0].upper() for p in pathlib.Path("sample/data/prices_equity").glob("*.csv.gz"))
+          print("filings", len(d), "shares with filings", len(have & set(sample)), "of", len(sample))
+          print("no filings:", ", ".join(t for t in sample if t not in have))
+          PY
+      - name: Save to reports branch
+        run: bash .github/scripts/save_to_reports.sh "research_earnings/$(date -u +%Y-%m-%d_%H%M)" out/earnings_8k_research.csv.gz

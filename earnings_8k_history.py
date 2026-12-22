@@ -13,6 +13,9 @@ the first candle after the acceptance time.
 
     python earnings_8k_history.py --out data/earnings_8k.csv.gz          # all S&P 500 shares
     python earnings_8k_history.py --out x.csv.gz --tickers AAPL,JPM,NVDA # a few, to check
+    python earnings_8k_history.py --out r.csv.gz --sample DIR --since 2012-01-01
+        # research (22 Dec 2026): every share with a price file in DIR (the research sample, including shares that have
+        # left the S&P 500), from 2012; read by the Set tests only, never by the app
 """
 
 from __future__ import annotations
@@ -75,9 +78,15 @@ def filings(s: requests.Session, cik: int) -> list[dict]:
 
 def main() -> int:
     a = sys.argv
+    global SINCE
     out_path = a[a.index("--out") + 1] if "--out" in a else "data/earnings_8k.csv.gz"
+    if "--since" in a:
+        SINCE = a[a.index("--since") + 1]
     s = session()
-    if "--tickers" in a:
+    if "--sample" in a:
+        from pathlib import Path
+        tickers = sorted(p.name.split(".csv")[0].upper() for p in Path(a[a.index("--sample") + 1]).glob("*.csv.gz"))
+    elif "--tickers" in a:
         tickers = [t.strip().upper() for t in a[a.index("--tickers") + 1].split(",") if t.strip()]
     else:
         import equity_universe
