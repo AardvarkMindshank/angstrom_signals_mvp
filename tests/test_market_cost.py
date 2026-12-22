@@ -44,3 +44,14 @@ def test_day_spread():
     r = sph.day_spread(raw)
     assert r["half_spread"] == pytest.approx(0.001)
     assert r["minutes"] == 40
+
+
+def test_frozen_fit_values():
+    """The quant's frozen numbers (22 Dec 2026): 1.25 x fit, floors 0.01% / 0.02%, missing volume as $250k."""
+    idx = pd.date_range("2019-01-01", periods=70, freq="D", tz="UTC")
+    for usd, want in ((300_000, 0.00064), (1e6, 0.00053), (1e7, 0.00031), (1e9, 0.0002)):
+        f = pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": usd}, index=idx)
+        assert mc.half_spread(f, "SOL", "crypto").iloc[-1] == pytest.approx(want, abs=0.00002)
+    f = pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 1e9}, index=idx)
+    assert mc.half_spread(f, "BTC", "crypto").iloc[-1] == pytest.approx(0.0001, abs=1e-9)        # BTC floor
+    assert mc.half_spread(f, "SOL", "crypto").iloc[0] == pytest.approx(1.25 * (0.001474 - 0.000175 * 5.39794), abs=2e-6)

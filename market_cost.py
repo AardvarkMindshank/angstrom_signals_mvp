@@ -9,8 +9,9 @@ shows the March 2020 rise in only a fraction of assets. Daily range noise outwei
 The model (point in time: a trade in a month uses only what was known at that month's start):
 - crypto: half spread = max(floor, a + b * log10(previous calendar month's median daily dollar volume)), the line
   fitted on Binance's own trade archive in 2018-2020 (spread_history.py: effective spreads from buyer- and
-  seller-initiated trades, a few days a month, the frozen research list). Floors: 0.05% for BTC and ETH, 0.10% for
-  other coins.
+  seller-initiated trades, a few days a month, the frozen research list), times 1.25 (a trade pays above the median
+  minute). Floors: 0.01% for BTC and ETH, 0.02% for other coins (quant, 22 Dec 2026: the first floors were guesses 2-5x
+  the measured spreads).
 - shares: half spread = 0.02% (the floor; the S&P 500 sample's spreads are below it).
 - then the volatile-day scaling: x (previous day's high-low range / the previous calendar month's median daily range),
   never below 1 and capped at 5, so Sets that fire on stress days pay more (the March 2020 must-pass comes from this
@@ -26,12 +27,13 @@ import numpy as np
 import pandas as pd
 
 FLOOR_SHARES = 0.0002
-FLOOR_MAJOR = 0.0005
-FLOOR_COIN = 0.0010
+FLOOR_MAJOR = 0.0001
+FLOOR_COIN = 0.0002
 MAJORS = {"BTC", "ETH", "BTC-USD", "ETH-USD"}
 SCALE_CAP = 5.0
 MIN_VOLUME = 250_000.0     # the coin list's lowest eligible median daily dollar volume
-FIT = {"a": None, "b": None, "r2": None, "coin_days": None, "fitted_on": None}   # set from spread_history's
+FIT = {"a": 0.001474, "b": -0.000175, "margin": 1.25, "r2": 0.233, "coin_days": 1196, "years": "2018-2020",
+       "run": "reports branch spread_history/2026-12-21_1556", "fitted_on": "2026-12-22"}   # set from spread_history's
 # development fit before freezing: each sample day's spread against the previous month's median daily dollar volume
 # (USDT pair, as the research prices); gates: b < 0, thin coins dearest, 12-13 Mar 2020 above that month's other days
 METHOD = "volume-fit-1"
@@ -74,7 +76,7 @@ def half_spread(frame: pd.DataFrame, asset: str, market: str) -> pd.Series:
     dollar = (frame["close"] * frame["volume"]).where(lambda s: s > 0)
     vol = previous_month(dollar, "median").fillna(MIN_VOLUME)     # no previous month: priced as the thinnest eligible
     vol = vol.clip(lower=MIN_VOLUME)                                # coin, never dropped (quant, 21 Dec 2026)
-    fitted = FIT["a"] + FIT["b"] * np.log10(vol)
+    fitted = FIT.get("margin", 1.0) * (FIT["a"] + FIT["b"] * np.log10(vol))   # x1.25: a trade pays above the median minute
     return fitted.clip(lower=floor)
 
 
