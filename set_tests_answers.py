@@ -51,10 +51,28 @@ def _assets(market: str, data: Path) -> dict[str, Path]:
     return {p.name.split(".csv")[0]: p for p in sorted(folder.glob("*.csv.gz"))}
 
 
+def use_research_earnings(data_dir) -> bool:
+    """The research earnings file (every sample share, from 2012; research-earnings-fetch.yml) in place of the app's,
+    when it is in the data folder. The app's own file and code are untouched (22 Dec 2026)."""
+    from pathlib import Path as _P
+    f = _P(data_dir) / "earnings_8k_research.csv.gz"
+    if not f.exists():
+        return False
+    import earnings_dates as ed
+    ed.FILE = f
+    ed._file_filings.cache_clear()
+    for name in ("_reports",):
+        fn = getattr(ed, name, None)
+        if hasattr(fn, "cache_clear"):
+            fn.cache_clear()
+    return True
+
+
 def daily(market: str, shard: int, shards: int, data_dir: str, out_json: str) -> int:
     import provided
     import set_history as sh
     data = Path(data_dir)
+    print("research earnings file:", use_research_earnings(data))
     kind = "equity" if market == "shares" else "crypto"
     sets = provided.sets()
     assets = _assets(market, data)

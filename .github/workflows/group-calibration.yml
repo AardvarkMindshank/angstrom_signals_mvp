@@ -26,6 +26,9 @@ jobs:
         run: |
           pip install -q -r requirements.txt yfinance
           git fetch -q origin reports
+          mkdir -p data_in
+          r=$(git ls-tree --name-only origin/reports research_earnings/ | tail -1)
+          if [ -n "$r" ]; then git show "origin/reports:$r/earnings_8k_research.csv.gz" > data_in/earnings_8k_research.csv.gz; echo "earnings: $r"; fi
           mkdir -p data_in/research_1d data_in/prices_equity
           git show origin/reports:coin_list/2026-12-19_0521/coin_list/coin_list.json > data_in/coin_list.json
           git archive origin/reports research_prices/2026-12-21_1618/1d | tar -x -C data_in && mv data_in/research_prices/2026-12-21_1618/1d/* data_in/research_1d/

@@ -106,8 +106,26 @@ def labels_for(asset: str, market: str, frame: pd.DataFrame, months: set | None,
     return dict(out)
 
 
+def use_research_earnings(data_dir) -> bool:
+    """The research earnings file (every sample share, from 2012; research-earnings-fetch.yml) in place of the app's,
+    when it is in the data folder. The app's own file and code are untouched (22 Dec 2026)."""
+    from pathlib import Path as _P
+    f = _P(data_dir) / "earnings_8k_research.csv.gz"
+    if not f.exists():
+        return False
+    import earnings_dates as ed
+    ed.FILE = f
+    ed._file_filings.cache_clear()
+    for name in ("_reports",):
+        fn = getattr(ed, name, None)
+        if hasattr(fn, "cache_clear"):
+            fn.cache_clear()
+    return True
+
+
 def run_shard(market: str, shard: int, shards: int, out_json: str, data_dir: str = "data_in") -> int:
     d = Path(data_dir)
+    print("research earnings file:", use_research_earnings(d))
     members = _members(market, d)
     names = sorted(members)[shard::shards]
     folder = d / ("prices_equity" if market == "shares" else "research_1d")
