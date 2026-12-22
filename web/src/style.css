@@ -3766,7 +3766,7 @@ th.bellc svg { display: block; margin: 0 auto; }   /* the heading's bell sits ov
 .tk .latscroll { max-height: none; }
 .plat { text-align: left; }
 .rowact { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; margin: 4px 0 0 -10px; border: 0; background: none; color: var(--acc); font: 600 12.5px Inter, sans-serif; text-decoration: underline; cursor: pointer; }
-.rowact:disabled { color: var(--ang-muted); text-decoration: none; cursor: default; }
+.rowact:disabled, .rowact.off { color: var(--ang-muted); text-decoration: none; cursor: default; }
 .reason { font-size: 12.5px; color: var(--ang-muted); }
 .reason.bad { color: var(--bad); }
 

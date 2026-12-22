@@ -904,12 +904,13 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
               <td className="r" data-l={T("Entry")}>{priceText(h.entry)}</td><td className="r" data-l={T("Value")}>{usd(h.value)}</td>
               <td className="r" data-l={T("Safety exit")}><div className="tk-stopcell">{h.stop ? priceText(h.stop) : <span className="bad b">{T("No safety exit")}</span>}
                 {live ? <button type="button" className="rowact" onClick={() => setOpen(on === "move" ? null : [id, "move"])}>{h.stop ? T("Move closer") : T("Set a safety exit")}</button>
-                  : <button type="button" className="rowact" disabled title={T("Changing orders on real accounts comes next.")}>{T("Move closer")}</button>}</div></td>
+                  : <button type="button" className="rowact off" aria-disabled="true" onClick={() => setOpen(on === "real" ? null : [id, "real"])}>{h.stop ? T("Move closer") : T("Set a safety exit")}</button>}</div></td>
               <td className="r" data-l={T("Take profit")}><div className="tk-stopcell">{h.target ? priceText(h.target) : <span className="m">—</span>}
                 {live ? <button type="button" className="rowact" onClick={() => setOpen(on === "target" ? null : [id, "target"])}>{h.target ? T("Change") : T("Set a take profit")}</button>
-                  : <button type="button" className="rowact" disabled title={T("Changing orders on real accounts comes next.")}>{h.target ? T("Change") : T("Set a take profit")}</button>}</div></td>
+                  : <button type="button" className="rowact off" aria-disabled="true" onClick={() => setOpen(on === "real" ? null : [id, "real"])}>{h.target ? T("Change") : T("Set a take profit")}</button>}</div></td>
               <td data-l={T("Platform")}>{PF_NAME()[h.platform] || h.platform}</td></tr>
-              {on && <tr className="tk-act"><td colSpan={6}>{on === "move" ? <MoveExit h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
+              {on === "real" && <tr className="tk-act"><td colSpan={6}><p className="tk-dragwhy bad" role="status">✕ {T("MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.", { pf: PF_NAME()[h.platform] || h.platform })}</p></td></tr>}
+              {on && on !== "real" && <tr className="tk-act"><td colSpan={6}>{on === "move" ? <MoveExit h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
                 : on === "target" ? <SetTarget h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
                 : <ClosePos h={h} ctx={ctx} onDone={done} onCancel={() => setOpen(null)} />}</td></tr>}</React.Fragment>;
           })}</tbody>
