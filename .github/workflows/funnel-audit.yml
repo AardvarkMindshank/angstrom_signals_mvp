@@ -15,6 +15,9 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
+      # At most 8 machines at once: the account has 20, and the app's own jobs (alerts every 5 minutes, price
+      # health, tests, deploys) must always find one free (22 Dec 2026: a 20-machine run held up the alerts).
+      max-parallel: 8
       matrix:
         part: ${{ fromJSON(inputs.parts) }}
     steps:
