@@ -1,0 +1,1061 @@
+{
+ "source": "data.binance.vision USD-M monthly klines (archive starts Jan 2020)",
+ "coins": {
+  "1000SATS": {
+   "symbol": "1000SATSUSDT",
+   "from": "2023-12"
+  },
+  "1INCH": {
+   "symbol": "1INCHUSDT",
+   "from": "2020-12"
+  },
+  "AAVE": {
+   "symbol": "AAVEUSDT",
+   "from": "2020-10"
+  },
+  "ACE": {
+   "symbol": "ACEUSDT",
+   "from": "2023-12"
+  },
+  "ACH": {
+   "symbol": "ACHUSDT",
+   "from": "2023-02"
+  },
+  "ADA": {
+   "symbol": "ADAUSDT",
+   "from": "2020-01"
+  },
+  "AEVO": {
+   "symbol": "AEVOUSDT",
+   "from": "2024-03"
+  },
+  "AGIX": {
+   "symbol": "AGIXUSDT",
+   "from": "2023-02"
+  },
+  "AGLD": {
+   "symbol": "AGLDUSDT",
+   "from": "2023-07"
+  },
+  "AI": {
+   "symbol": "AIUSDT",
+   "from": "2024-01"
+  },
+  "AKRO": {
+   "symbol": "AKROUSDT",
+   "from": "2021-01"
+  },
+  "ALGO": {
+   "symbol": "ALGOUSDT",
+   "from": "2020-06"
+  },
+  "ALICE": {
+   "symbol": "ALICEUSDT",
+   "from": "2021-03"
+  },
+  "ALPHA": {
+   "symbol": "ALPHAUSDT",
+   "from": "2020-11"
+  },
+  "ALT": {
+   "symbol": "ALTUSDT",
+   "from": "2024-01"
+  },
+  "AMB": {
+   "symbol": "AMBUSDT",
+   "from": "2023-03"
+  },
+  "ANKR": {
+   "symbol": "ANKRUSDT",
+   "from": "2021-01"
+  },
+  "ANT": {
+   "symbol": "ANTUSDT",
+   "from": "2021-12"
+  },
+  "APE": {
+   "symbol": "APEUSDT",
+   "from": "2022-03"
+  },
+  "API3": {
+   "symbol": "API3USDT",
+   "from": "2022-02"
+  },
+  "APT": {
+   "symbol": "APTUSDT",
+   "from": "2022-10"
+  },
+  "AR": {
+   "symbol": "ARUSDT",
+   "from": "2021-09"
+  },
+  "ARB": {
+   "symbol": "ARBUSDT",
+   "from": "2023-03"
+  },
+  "ARK": {
+   "symbol": "ARKUSDT",
+   "from": "2023-09"
+  },
+  "ARKM": {
+   "symbol": "ARKMUSDT",
+   "from": "2023-07"
+  },
+  "ARPA": {
+   "symbol": "ARPAUSDT",
+   "from": "2021-10"
+  },
+  "ASTR": {
+   "symbol": "ASTRUSDT",
+   "from": "2023-02"
+  },
+  "ATA": {
+   "symbol": "ATAUSDT",
+   "from": "2021-08"
+  },
+  "ATOM": {
+   "symbol": "ATOMUSDT",
+   "from": "2020-02"
+  },
+  "AUCTION": {
+   "symbol": "AUCTIONUSDT",
+   "from": "2023-12"
+  },
+  "AUDIO": {
+   "symbol": "AUDIOUSDT",
+   "from": "2021-08"
+  },
+  "AVAX": {
+   "symbol": "AVAXUSDT",
+   "from": "2020-09"
+  },
+  "AXS": {
+   "symbol": "AXSUSDT",
+   "from": "2020-11"
+  },
+  "BAKE": {
+   "symbol": "BAKEUSDT",
+   "from": "2021-05"
+  },
+  "BAL": {
+   "symbol": "BALUSDT",
+   "from": "2020-09"
+  },
+  "BAND": {
+   "symbol": "BANDUSDT",
+   "from": "2020-07"
+  },
+  "BAT": {
+   "symbol": "BATUSDT",
+   "from": "2020-02"
+  },
+  "BCH": {
+   "symbol": "BCHUSDT",
+   "from": "2020-01"
+  },
+  "BEAMX": {
+   "symbol": "BEAMXUSDT",
+   "from": "2023-11"
+  },
+  "BEL": {
+   "symbol": "BELUSDT",
+   "from": "2020-11"
+  },
+  "BLUR": {
+   "symbol": "BLURUSDT",
+   "from": "2023-04"
+  },
+  "BLZ": {
+   "symbol": "BLZUSDT",
+   "from": "2020-09"
+  },
+  "BNB": {
+   "symbol": "BNBUSDT",
+   "from": "2020-02"
+  },
+  "BNT": {
+   "symbol": "BNTUSDT",
+   "from": "2023-08"
+  },
+  "BNX": {
+   "symbol": "BNXUSDT",
+   "from": "2022-04"
+  },
+  "BOND": {
+   "symbol": "BONDUSDT",
+   "from": "2023-10"
+  },
+  "BONK": {
+   "symbol": "1000BONKUSDT",
+   "from": "2023-11"
+  },
+  "BTC": {
+   "symbol": "BTCUSDT",
+   "from": "2020-01"
+  },
+  "BTCST": {
+   "symbol": "BTCSTUSDT",
+   "from": "2021-03"
+  },
+  "BTS": {
+   "symbol": "BTSUSDT",
+   "from": "2021-02"
+  },
+  "BTTC": {
+   "symbol": "1000BTTCUSDT",
+   "from": "2022-01"
+  },
+  "C98": {
+   "symbol": "C98USDT",
+   "from": "2021-08"
+  },
+  "CAKE": {
+   "symbol": "CAKEUSDT",
+   "from": "2023-11"
+  },
+  "CELO": {
+   "symbol": "CELOUSDT",
+   "from": "2021-09"
+  },
+  "CELR": {
+   "symbol": "CELRUSDT",
+   "from": "2021-03"
+  },
+  "CFX": {
+   "symbol": "CFXUSDT",
+   "from": "2023-02"
+  },
+  "CHR": {
+   "symbol": "CHRUSDT",
+   "from": "2021-03"
+  },
+  "CHZ": {
+   "symbol": "CHZUSDT",
+   "from": "2021-01"
+  },
+  "CKB": {
+   "symbol": "CKBUSDT",
+   "from": "2023-02"
+  },
+  "COMBO": {
+   "symbol": "COMBOUSDT",
+   "from": "2023-06"
+  },
+  "COMP": {
+   "symbol": "COMPUSDT",
+   "from": "2020-06"
+  },
+  "COS": {
+   "symbol": "COSUSDT",
+   "from": "2024-09"
+  },
+  "COTI": {
+   "symbol": "COTIUSDT",
+   "from": "2021-03"
+  },
+  "CRV": {
+   "symbol": "CRVUSDT",
+   "from": "2020-09"
+  },
+  "CTSI": {
+   "symbol": "CTSIUSDT",
+   "from": "2021-10"
+  },
+  "CVC": {
+   "symbol": "CVCUSDT",
+   "from": "2020-11"
+  },
+  "CYBER": {
+   "symbol": "CYBERUSDT",
+   "from": "2023-08"
+  },
+  "DAR": {
+   "symbol": "DARUSDT",
+   "from": "2022-04"
+  },
+  "DASH": {
+   "symbol": "DASHUSDT",
+   "from": "2020-02"
+  },
+  "DEGO": {
+   "symbol": "DEGOUSDT",
+   "from": "2024-12"
+  },
+  "DENT": {
+   "symbol": "DENTUSDT",
+   "from": "2021-03"
+  },
+  "DGB": {
+   "symbol": "DGBUSDT",
+   "from": "2021-04"
+  },
+  "DIA": {
+   "symbol": "DIAUSDT",
+   "from": "2024-10"
+  },
+  "DODO": {
+   "symbol": "DODOUSDT",
+   "from": "2021-02"
+  },
+  "DOGE": {
+   "symbol": "DOGEUSDT",
+   "from": "2020-07"
+  },
+  "DOT": {
+   "symbol": "DOTUSDT",
+   "from": "2020-08"
+  },
+  "DUSK": {
+   "symbol": "DUSKUSDT",
+   "from": "2022-01"
+  },
+  "DYDX": {
+   "symbol": "DYDXUSDT",
+   "from": "2021-09"
+  },
+  "DYM": {
+   "symbol": "DYMUSDT",
+   "from": "2024-02"
+  },
+  "EDU": {
+   "symbol": "EDUUSDT",
+   "from": "2023-04"
+  },
+  "EGLD": {
+   "symbol": "EGLDUSDT",
+   "from": "2020-09"
+  },
+  "ENJ": {
+   "symbol": "ENJUSDT",
+   "from": "2020-09"
+  },
+  "ENS": {
+   "symbol": "ENSUSDT",
+   "from": "2021-11"
+  },
+  "EOS": {
+   "symbol": "EOSUSDT",
+   "from": "2020-01"
+  },
+  "ETC": {
+   "symbol": "ETCUSDT",
+   "from": "2020-01"
+  },
+  "ETH": {
+   "symbol": "ETHUSDT",
+   "from": "2020-01"
+  },
+  "FET": {
+   "symbol": "FETUSDT",
+   "from": "2023-01"
+  },
+  "FIDA": {
+   "symbol": "FIDAUSDT",
+   "from": "2024-09"
+  },
+  "FIL": {
+   "symbol": "FILUSDT",
+   "from": "2020-10"
+  },
+  "FLM": {
+   "symbol": "FLMUSDT",
+   "from": "2020-09"
+  },
+  "FLOKI": {
+   "symbol": "1000FLOKIUSDT",
+   "from": "2023-05"
+  },
+  "FLOW": {
+   "symbol": "FLOWUSDT",
+   "from": "2022-02"
+  },
+  "FTM": {
+   "symbol": "FTMUSDT",
+   "from": "2020-09"
+  },
+  "FTT": {
+   "symbol": "FTTUSDT",
+   "from": "2022-04"
+  },
+  "FUN": {
+   "symbol": "FUNUSDT",
+   "from": "2025-03"
+  },
+  "FXS": {
+   "symbol": "FXSUSDT",
+   "from": "2023-01"
+  },
+  "G": {
+   "symbol": "GUSDT",
+   "from": "2024-08"
+  },
+  "GALA": {
+   "symbol": "GALAUSDT",
+   "from": "2021-09"
+  },
+  "GAS": {
+   "symbol": "GASUSDT",
+   "from": "2023-10"
+  },
+  "GLMR": {
+   "symbol": "GLMRUSDT",
+   "from": "2023-09"
+  },
+  "GMT": {
+   "symbol": "GMTUSDT",
+   "from": "2022-03"
+  },
+  "GMX": {
+   "symbol": "GMXUSDT",
+   "from": "2023-02"
+  },
+  "GRT": {
+   "symbol": "GRTUSDT",
+   "from": "2020-12"
+  },
+  "GTC": {
+   "symbol": "GTCUSDT",
+   "from": "2021-06"
+  },
+  "HBAR": {
+   "symbol": "HBARUSDT",
+   "from": "2021-03"
+  },
+  "HFT": {
+   "symbol": "HFTUSDT",
+   "from": "2023-04"
+  },
+  "HIFI": {
+   "symbol": "HIFIUSDT",
+   "from": "2023-09"
+  },
+  "HIGH": {
+   "symbol": "HIGHUSDT",
+   "from": "2023-02"
+  },
+  "HNT": {
+   "symbol": "HNTUSDT",
+   "from": "2020-09"
+  },
+  "HOOK": {
+   "symbol": "HOOKUSDT",
+   "from": "2023-01"
+  },
+  "HOT": {
+   "symbol": "HOTUSDT",
+   "from": "2021-03"
+  },
+  "ICP": {
+   "symbol": "ICPUSDT",
+   "from": "2021-05"
+  },
+  "ICX": {
+   "symbol": "ICXUSDT",
+   "from": "2020-09"
+  },
+  "ID": {
+   "symbol": "IDUSDT",
+   "from": "2023-03"
+  },
+  "IDEX": {
+   "symbol": "IDEXUSDT",
+   "from": "2023-05"
+  },
+  "ILV": {
+   "symbol": "ILVUSDT",
+   "from": "2023-11"
+  },
+  "IMX": {
+   "symbol": "IMXUSDT",
+   "from": "2022-02"
+  },
+  "INJ": {
+   "symbol": "INJUSDT",
+   "from": "2022-08"
+  },
+  "IOST": {
+   "symbol": "IOSTUSDT",
+   "from": "2020-02"
+  },
+  "IOTA": {
+   "symbol": "IOTAUSDT",
+   "from": "2020-02"
+  },
+  "IOTX": {
+   "symbol": "IOTXUSDT",
+   "from": "2021-08"
+  },
+  "JASMY": {
+   "symbol": "JASMYUSDT",
+   "from": "2022-04"
+  },
+  "JOE": {
+   "symbol": "JOEUSDT",
+   "from": "2023-03"
+  },
+  "JST": {
+   "symbol": "JSTUSDT",
+   "from": "2025-04"
+  },
+  "JTO": {
+   "symbol": "JTOUSDT",
+   "from": "2023-12"
+  },
+  "JUP": {
+   "symbol": "JUPUSDT",
+   "from": "2024-01"
+  },
+  "KAVA": {
+   "symbol": "KAVAUSDT",
+   "from": "2020-07"
+  },
+  "KDA": {
+   "symbol": "KDAUSDT",
+   "from": "2024-09"
+  },
+  "KEY": {
+   "symbol": "KEYUSDT",
+   "from": "2023-05"
+  },
+  "KLAY": {
+   "symbol": "KLAYUSDT",
+   "from": "2021-10"
+  },
+  "KNC": {
+   "symbol": "KNCUSDT",
+   "from": "2020-06"
+  },
+  "KSM": {
+   "symbol": "KSMUSDT",
+   "from": "2020-10"
+  },
+  "LDO": {
+   "symbol": "LDOUSDT",
+   "from": "2022-09"
+  },
+  "LEVER": {
+   "symbol": "LEVERUSDT",
+   "from": "2023-03"
+  },
+  "LINA": {
+   "symbol": "LINAUSDT",
+   "from": "2021-03"
+  },
+  "LINK": {
+   "symbol": "LINKUSDT",
+   "from": "2020-01"
+  },
+  "LIT": {
+   "symbol": "LITUSDT",
+   "from": "2021-02"
+  },
+  "LOOM": {
+   "symbol": "LOOMUSDT",
+   "from": "2023-10"
+  },
+  "LPT": {
+   "symbol": "LPTUSDT",
+   "from": "2021-11"
+  },
+  "LQTY": {
+   "symbol": "LQTYUSDT",
+   "from": "2023-03"
+  },
+  "LRC": {
+   "symbol": "LRCUSDT",
+   "from": "2020-10"
+  },
+  "LSK": {
+   "symbol": "LSKUSDT",
+   "from": "2024-01"
+  },
+  "LTC": {
+   "symbol": "LTCUSDT",
+   "from": "2020-01"
+  },
+  "LUNA": {
+   "symbol": "LUNAUSDT",
+   "from": "2021-01"
+  },
+  "MAGIC": {
+   "symbol": "MAGICUSDT",
+   "from": "2023-01"
+  },
+  "MANA": {
+   "symbol": "MANAUSDT",
+   "from": "2021-03"
+  },
+  "MANTA": {
+   "symbol": "MANTAUSDT",
+   "from": "2024-01"
+  },
+  "MASK": {
+   "symbol": "MASKUSDT",
+   "from": "2021-08"
+  },
+  "MAV": {
+   "symbol": "MAVUSDT",
+   "from": "2023-06"
+  },
+  "MBL": {
+   "symbol": "MBLUSDT",
+   "from": "2023-11"
+  },
+  "MBOX": {
+   "symbol": "MBOXUSDT",
+   "from": "2024-08"
+  },
+  "MDT": {
+   "symbol": "MDTUSDT",
+   "from": "2023-06"
+  },
+  "MEME": {
+   "symbol": "MEMEUSDT",
+   "from": "2023-11"
+  },
+  "MINA": {
+   "symbol": "MINAUSDT",
+   "from": "2023-02"
+  },
+  "MKR": {
+   "symbol": "MKRUSDT",
+   "from": "2020-08"
+  },
+  "MOVR": {
+   "symbol": "MOVRUSDT",
+   "from": "2023-12"
+  },
+  "MTL": {
+   "symbol": "MTLUSDT",
+   "from": "2021-03"
+  },
+  "NEAR": {
+   "symbol": "NEARUSDT",
+   "from": "2020-10"
+  },
+  "NEO": {
+   "symbol": "NEOUSDT",
+   "from": "2020-02"
+  },
+  "NFP": {
+   "symbol": "NFPUSDT",
+   "from": "2023-12"
+  },
+  "NKN": {
+   "symbol": "NKNUSDT",
+   "from": "2021-04"
+  },
+  "NULS": {
+   "symbol": "NULSUSDT",
+   "from": "2024-08"
+  },
+  "OCEAN": {
+   "symbol": "OCEANUSDT",
+   "from": "2020-11"
+  },
+  "OGN": {
+   "symbol": "OGNUSDT",
+   "from": "2021-04"
+  },
+  "OM": {
+   "symbol": "OMUSDT",
+   "from": "2024-02"
+  },
+  "OMG": {
+   "symbol": "OMGUSDT",
+   "from": "2020-07"
+  },
+  "ONE": {
+   "symbol": "ONEUSDT",
+   "from": "2021-03"
+  },
+  "ONG": {
+   "symbol": "ONGUSDT",
+   "from": "2023-11"
+  },
+  "ONT": {
+   "symbol": "ONTUSDT",
+   "from": "2020-02"
+  },
+  "OP": {
+   "symbol": "OPUSDT",
+   "from": "2022-06"
+  },
+  "ORDI": {
+   "symbol": "ORDIUSDT",
+   "from": "2023-11"
+  },
+  "OXT": {
+   "symbol": "OXTUSDT",
+   "from": "2023-08"
+  },
+  "PENDLE": {
+   "symbol": "PENDLEUSDT",
+   "from": "2023-07"
+  },
+  "PEOPLE": {
+   "symbol": "PEOPLEUSDT",
+   "from": "2021-12"
+  },
+  "PEPE": {
+   "symbol": "1000PEPEUSDT",
+   "from": "2023-05"
+  },
+  "PERP": {
+   "symbol": "PERPUSDT",
+   "from": "2023-03"
+  },
+  "PHA": {
+   "symbol": "PHAUSDT",
+   "from": "2024-12"
+  },
+  "PHB": {
+   "symbol": "PHBUSDT",
+   "from": "2023-02"
+  },
+  "PIXEL": {
+   "symbol": "PIXELUSDT",
+   "from": "2024-02"
+  },
+  "POL": {
+   "symbol": "POLUSDT",
+   "from": "2024-09"
+  },
+  "POLYX": {
+   "symbol": "POLYXUSDT",
+   "from": "2023-10"
+  },
+  "PORTAL": {
+   "symbol": "PORTALUSDT",
+   "from": "2024-02"
+  },
+  "POWR": {
+   "symbol": "POWRUSDT",
+   "from": "2023-10"
+  },
+  "PUNDIX": {
+   "symbol": "PUNDIXUSDT",
+   "from": "2025-04"
+  },
+  "PYTH": {
+   "symbol": "PYTHUSDT",
+   "from": "2023-11"
+  },
+  "QNT": {
+   "symbol": "QNTUSDT",
+   "from": "2022-10"
+  },
+  "QTUM": {
+   "symbol": "QTUMUSDT",
+   "from": "2020-02"
+  },
+  "RAD": {
+   "symbol": "RADUSDT",
+   "from": "2023-05"
+  },
+  "RARE": {
+   "symbol": "RAREUSDT",
+   "from": "2024-08"
+  },
+  "RAY": {
+   "symbol": "RAYUSDT",
+   "from": "2021-08"
+  },
+  "RDNT": {
+   "symbol": "RDNTUSDT",
+   "from": "2023-04"
+  },
+  "REEF": {
+   "symbol": "REEFUSDT",
+   "from": "2021-02"
+  },
+  "REI": {
+   "symbol": "REIUSDT",
+   "from": "2024-09"
+  },
+  "REN": {
+   "symbol": "RENUSDT",
+   "from": "2020-10"
+  },
+  "RENDER": {
+   "symbol": "RENDERUSDT",
+   "from": "2024-07"
+  },
+  "RIF": {
+   "symbol": "RIFUSDT",
+   "from": "2023-10"
+  },
+  "RLC": {
+   "symbol": "RLCUSDT",
+   "from": "2020-07"
+  },
+  "ROSE": {
+   "symbol": "ROSEUSDT",
+   "from": "2021-12"
+  },
+  "RSR": {
+   "symbol": "RSRUSDT",
+   "from": "2020-10"
+  },
+  "RUNE": {
+   "symbol": "RUNEUSDT",
+   "from": "2020-09"
+  },
+  "RVN": {
+   "symbol": "RVNUSDT",
+   "from": "2021-02"
+  },
+  "SAND": {
+   "symbol": "SANDUSDT",
+   "from": "2021-01"
+  },
+  "SC": {
+   "symbol": "SCUSDT",
+   "from": "2021-04"
+  },
+  "SEI": {
+   "symbol": "SEIUSDT",
+   "from": "2023-08"
+  },
+  "SFP": {
+   "symbol": "SFPUSDT",
+   "from": "2021-02"
+  },
+  "SHIB": {
+   "symbol": "1000SHIBUSDT",
+   "from": "2021-05"
+  },
+  "SKL": {
+   "symbol": "SKLUSDT",
+   "from": "2020-12"
+  },
+  "SLP": {
+   "symbol": "SLPUSDT",
+   "from": "2023-10"
+  },
+  "SNX": {
+   "symbol": "SNXUSDT",
+   "from": "2020-08"
+  },
+  "SOL": {
+   "symbol": "SOLUSDT",
+   "from": "2020-09"
+  },
+  "SPELL": {
+   "symbol": "SPELLUSDT",
+   "from": "2022-09"
+  },
+  "SRM": {
+   "symbol": "SRMUSDT",
+   "from": "2020-09"
+  },
+  "SSV": {
+   "symbol": "SSVUSDT",
+   "from": "2023-02"
+  },
+  "STG": {
+   "symbol": "STGUSDT",
+   "from": "2022-08"
+  },
+  "STMX": {
+   "symbol": "STMXUSDT",
+   "from": "2021-03"
+  },
+  "STORJ": {
+   "symbol": "STORJUSDT",
+   "from": "2020-09"
+  },
+  "STPT": {
+   "symbol": "STPTUSDT",
+   "from": "2023-10"
+  },
+  "STRAX": {
+   "symbol": "STRAXUSDT",
+   "from": "2023-10"
+  },
+  "STRK": {
+   "symbol": "STRKUSDT",
+   "from": "2024-02"
+  },
+  "STX": {
+   "symbol": "STXUSDT",
+   "from": "2023-02"
+  },
+  "SUI": {
+   "symbol": "SUIUSDT",
+   "from": "2023-05"
+  },
+  "SUN": {
+   "symbol": "SUNUSDT",
+   "from": "2024-08"
+  },
+  "SUPER": {
+   "symbol": "SUPERUSDT",
+   "from": "2023-11"
+  },
+  "SUSHI": {
+   "symbol": "SUSHIUSDT",
+   "from": "2020-09"
+  },
+  "SXP": {
+   "symbol": "SXPUSDT",
+   "from": "2020-07"
+  },
+  "SYS": {
+   "symbol": "SYSUSDT",
+   "from": "2024-08"
+  },
+  "T": {
+   "symbol": "TUSDT",
+   "from": "2023-02"
+  },
+  "THETA": {
+   "symbol": "THETAUSDT",
+   "from": "2020-05"
+  },
+  "TIA": {
+   "symbol": "TIAUSDT",
+   "from": "2023-10"
+  },
+  "TLM": {
+   "symbol": "TLMUSDT",
+   "from": "2021-07"
+  },
+  "TRB": {
+   "symbol": "TRBUSDT",
+   "from": "2020-09"
+  },
+  "TROY": {
+   "symbol": "TROYUSDT",
+   "from": "2024-10"
+  },
+  "TRU": {
+   "symbol": "TRUUSDT",
+   "from": "2023-03"
+  },
+  "TRX": {
+   "symbol": "TRXUSDT",
+   "from": "2020-01"
+  },
+  "TWT": {
+   "symbol": "TWTUSDT",
+   "from": "2023-11"
+  },
+  "UMA": {
+   "symbol": "UMAUSDT",
+   "from": "2023-05"
+  },
+  "UNFI": {
+   "symbol": "UNFIUSDT",
+   "from": "2021-02"
+  },
+  "UNI": {
+   "symbol": "UNIUSDT",
+   "from": "2020-09"
+  },
+  "VANRY": {
+   "symbol": "VANRYUSDT",
+   "from": "2024-03"
+  },
+  "VET": {
+   "symbol": "VETUSDT",
+   "from": "2020-02"
+  },
+  "VIC": {
+   "symbol": "VICUSDT",
+   "from": "2025-03"
+  },
+  "VIDT": {
+   "symbol": "VIDTUSDT",
+   "from": "2024-08"
+  },
+  "VTHO": {
+   "symbol": "VTHOUSDT",
+   "from": "2025-01"
+  },
+  "WAVES": {
+   "symbol": "WAVESUSDT",
+   "from": "2020-08"
+  },
+  "WAXP": {
+   "symbol": "WAXPUSDT",
+   "from": "2023-10"
+  },
+  "WIF": {
+   "symbol": "WIFUSDT",
+   "from": "2024-01"
+  },
+  "WLD": {
+   "symbol": "WLDUSDT",
+   "from": "2023-07"
+  },
+  "WOO": {
+   "symbol": "WOOUSDT",
+   "from": "2022-04"
+  },
+  "XAI": {
+   "symbol": "XAIUSDT",
+   "from": "2024-01"
+  },
+  "XEC": {
+   "symbol": "1000XECUSDT",
+   "from": "2021-09"
+  },
+  "XEM": {
+   "symbol": "XEMUSDT",
+   "from": "2021-03"
+  },
+  "XLM": {
+   "symbol": "XLMUSDT",
+   "from": "2020-01"
+  },
+  "XMR": {
+   "symbol": "XMRUSDT",
+   "from": "2020-02"
+  },
+  "XRP": {
+   "symbol": "XRPUSDT",
+   "from": "2020-01"
+  },
+  "XTZ": {
+   "symbol": "XTZUSDT",
+   "from": "2020-02"
+  },
+  "XVG": {
+   "symbol": "XVGUSDT",
+   "from": "2023-07"
+  },
+  "XVS": {
+   "symbol": "XVSUSDT",
+   "from": "2023-04"
+  },
+  "YFI": {
+   "symbol": "YFIUSDT",
+   "from": "2020-08"
+  },
+  "YFII": {
+   "symbol": "YFIIUSDT",
+   "from": "2020-09"
+  },
+  "YGG": {
+   "symbol": "YGGUSDT",
+   "from": "2023-08"
+  },
+  "ZEC": {
+   "symbol": "ZECUSDT",
+   "from": "2020-02"
+  },
+  "ZEN": {
+   "symbol": "ZENUSDT",
+   "from": "2020-11"
+  },
+  "ZIL": {
+   "symbol": "ZILUSDT",
+   "from": "2020-06"
+  },
+  "ZRX": {
+   "symbol": "ZRXUSDT",
+   "from": "2020-06"
+  }
+ }
+}
