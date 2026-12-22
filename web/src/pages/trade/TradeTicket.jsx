@@ -228,6 +228,11 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   const k3m = ctx.chart ? Math.max(0, ctx.chart.t.findIndex((d) => d >= from3m)) : 0;
   const recent = ctx.chart ? { t: ctx.chart.t.slice(k3m), c: ctx.chart.c.slice(k3m) } : null;
   const src = range === "since" && since ? since : recent;
+  // picking a position whose entry is before the 3 months shown widens the chart to Since first entry, so the
+  // picked entry is always on it (Angus, 23 Dec 2026). Not saved: his chosen range stays 3 months next time.
+  const hiddenPick = !!(sel && range === "3m" && since && recent && recent.t.length && holding.some((h) =>
+    `${h.platform}:${h.position_id}` === sel && h.opened_at && String(h.opened_at).slice(0, 10) < recent.t[0]));
+  useEffect(() => { if (hiddenPick) setRange("since"); }, [hiddenPick]);
   if (!src || src.c.length < 2) return null;
   const short = holding.length > 0 && holding.every((h) => h.direction === "short"), sign = short ? -1 : 1;
   const units = holding.reduce((a, h) => a + (h.units || (h.invested && h.entry ? h.invested / h.entry : 0)), 0);
@@ -314,7 +319,8 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
           {since && <button type="button" className={range === "since" ? "on" : ""} aria-pressed={range === "since"} onClick={() => pick("since")}>{T("Since first entry")}</button>}
           <button type="button" className={range !== "since" || !since ? "on" : ""} aria-pressed={range !== "since" || !since} onClick={() => pick("3m")}>{T("3 months")}</button>
         </div>
-        {first && <span className="m">{T("First entry {day}", { day: dayOf(first + "T12:00:00Z") })}{before > 0 ? ` · ${before === 1 ? T("1 entry before these dates not shown") : T("{n} entries before these dates not shown", { n: before })}` : ""}</span>}
+        {first && <span className="m">{T("First entry {day}", { day: dayOf(first + "T12:00:00Z") })}{before > 0 ? ` · ${before === 1 ? T("1 entry before these dates not shown") : T("{n} entries before these dates not shown", { n: before })}` : ""}
+          {before > 0 && since && <button type="button" className="rowact" onClick={() => setRange("since")}>{T("Show all entries")}</button>}</span>}
       </div>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: H }} className="tdsvg" role="img" aria-label={T("The price since your positions opened, with your entries, average, safety exits and take profits")}
         onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop}>

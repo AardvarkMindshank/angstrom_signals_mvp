@@ -5995,5 +5995,6 @@
   "A safety exit must sit at least 0.2% below today's price.": "Điểm thoát an toàn phải thấp hơn giá hôm nay ít nhất 0,2%.",
   "Pick a price below the current safety exit and at least 0.2% above today's price.": "Chọn giá thấp hơn điểm thoát an toàn hiện tại và cao hơn giá hôm nay ít nhất 0,2%.",
   "Pick a price above the current safety exit and at least 0.2% below today's price.": "Chọn giá cao hơn điểm thoát an toàn hiện tại và thấp hơn giá hôm nay ít nhất 0,2%.",
-  "MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.": "MarketNavi chưa thể thay đổi vị thế thật trên {pf}: tính năng này có sau khi thử trên tài khoản demo eToro và kiểm tra bảo mật. Hiện tại hãy thay đổi vị thế này trong {pf}."
+  "MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.": "MarketNavi chưa thể thay đổi vị thế thật trên {pf}: tính năng này có sau khi thử trên tài khoản demo eToro và kiểm tra bảo mật. Hiện tại hãy thay đổi vị thế này trong {pf}.",
+  "Show all entries": "Hiện tất cả điểm vào"
 }

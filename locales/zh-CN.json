@@ -5995,5 +5995,6 @@
   "A safety exit must sit at least 0.2% below today's price.": "安全退出位必须至少低于今日价格 0.2%。",
   "Pick a price below the current safety exit and at least 0.2% above today's price.": "请选择低于当前安全退出位、且至少高于今日价格 0.2% 的价格。",
   "Pick a price above the current safety exit and at least 0.2% below today's price.": "请选择高于当前安全退出位、且至少低于今日价格 0.2% 的价格。",
-  "MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.": "MarketNavi 暂时还不能修改 {pf} 的真实持仓：这要等 eToro 模拟账户测试和安全检查之后。请暂时在 {pf} 中修改。"
+  "MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.": "MarketNavi 暂时还不能修改 {pf} 的真实持仓：这要等 eToro 模拟账户测试和安全检查之后。请暂时在 {pf} 中修改。",
+  "Show all entries": "显示全部入场"
 }
