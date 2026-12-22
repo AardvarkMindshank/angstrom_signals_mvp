@@ -6010,5 +6010,7 @@
   "{n} s": "{n}초",
   "Real money": "실제 자금",
   "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "마지막 동기화 기준의 실제 포지션입니다. MarketNavi는 아직 변경할 수 없습니다. eToro 데모 테스트 후에 가능합니다.",
-  "Positions on your eToro demo account: demo money, not real.": "eToro 데모 계좌의 포지션입니다. 실제 자금이 아닌 데모 자금입니다."
+  "Positions on your eToro demo account: demo money, not real.": "eToro 데모 계좌의 포지션입니다. 실제 자금이 아닌 데모 자금입니다.",
+  "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi는 아직 실제 {pf} 포지션을 변경할 수 없습니다. 지금은 {pf}에서 변경하세요.",
+  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro는 안전 청산선을 고정합니다. 이익 실현 1 이후에는 내 포지션에서 옆의 방패 버튼으로 직접 가깝게 옮기세요."
 }

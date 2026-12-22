@@ -6010,5 +6010,7 @@
   "{n} s": "{n} 秒",
   "Real money": "真实资金",
   "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "您的真实持仓，以最近一次同步为准。MarketNavi 暂时还不能修改：这要等 eToro 模拟账户测试之后。",
-  "Positions on your eToro demo account: demo money, not real.": "您 eToro 模拟账户中的持仓：模拟资金，不是真钱。"
+  "Positions on your eToro demo account: demo money, not real.": "您 eToro 模拟账户中的持仓：模拟资金，不是真钱。",
+  "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi 暂时还不能修改 {pf} 的真实持仓。请暂时在 {pf} 中修改。",
+  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro 会固定安全退出价。达到止盈 1 后，请在“您的持仓”中用旁边的盾牌按钮手动将其移近。"
 }

@@ -6010,5 +6010,7 @@
   "{n} s": "{n} วินาที",
   "Real money": "เงินจริง",
   "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "สถานะจริงของคุณ ณ การซิงก์ครั้งล่าสุด MarketNavi ยังแก้ไขไม่ได้ จะทำได้หลังการทดสอบบัญชีทดลอง eToro",
-  "Positions on your eToro demo account: demo money, not real.": "สถานะในบัญชีทดลอง eToro ของคุณ: เงินทดลอง ไม่ใช่เงินจริง"
+  "Positions on your eToro demo account: demo money, not real.": "สถานะในบัญชีทดลอง eToro ของคุณ: เงินทดลอง ไม่ใช่เงินจริง",
+  "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNavi ยังแก้ไขสถานะจริงใน {pf} ไม่ได้ ตอนนี้ให้แก้ไขใน {pf} ก่อน",
+  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToro ล็อกจุดออกเพื่อความปลอดภัยไว้ หลังถึงจุดทำกำไร 1 ให้ขยับเข้ามาเองด้วยปุ่มโล่ข้างๆ ในสถานะของคุณ"
 }

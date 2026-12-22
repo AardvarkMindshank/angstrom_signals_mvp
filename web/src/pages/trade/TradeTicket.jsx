@@ -232,7 +232,9 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   // picked entry is always on it (Angus, 23 Dec 2026). Not saved: his chosen range stays 3 months next time.
   const hiddenPick = !!(sel && range === "3m" && since && recent && recent.t.length && holding.some((h) =>
     `${h.platform}:${h.position_id}` === sel && h.opened_at && String(h.opened_at).slice(0, 10) < recent.t[0]));
-  useEffect(() => { if (hiddenPick) setRange("since"); }, [hiddenPick]);
+  const [auto, setAuto] = useState(false);          // widened for a picked older entry, not by the member
+  useEffect(() => { if (hiddenPick) { setRange("since"); setAuto(true); } }, [hiddenPick]);
+  useEffect(() => { if (!sel && auto) { setRange(currentSettings().ticket_held_range === "3m" ? "3m" : "since"); setAuto(false); } }, [sel, auto]);
   if (!src || src.c.length < 2) return null;
   const short = holding.length > 0 && holding.every((h) => h.direction === "short"), sign = short ? -1 : 1;
   const units = holding.reduce((a, h) => a + (h.units || (h.invested && h.entry ? h.invested / h.entry : 0)), 0);
@@ -316,11 +318,10 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
     <div className="tdchart tk-held" ref={ref}>
       <div className="tk-heldbar">
         <div className="seg" role="group" aria-label={T("Period")}>
-          {since && <button type="button" className={range === "since" ? "on" : ""} aria-pressed={range === "since"} onClick={() => pick("since")}>{T("Since first entry")}</button>}
-          <button type="button" className={range !== "since" || !since ? "on" : ""} aria-pressed={range !== "since" || !since} onClick={() => pick("3m")}>{T("3 months")}</button>
+          {since && <button type="button" className={range === "since" ? "on" : ""} aria-pressed={range === "since"} onClick={() => { setAuto(false); pick("since"); }}>{T("Since first entry")}</button>}
+          <button type="button" className={range !== "since" || !since ? "on" : ""} aria-pressed={range !== "since" || !since} onClick={() => { setAuto(false); if (sel && onSel) onSel(null); pick("3m"); }}>{T("3 months")}</button>
         </div>
-        {first && <span className="m">{T("First entry {day}", { day: dayOf(first + "T12:00:00Z") })}{before > 0 ? ` · ${before === 1 ? T("1 entry before these dates not shown") : T("{n} entries before these dates not shown", { n: before })}` : ""}
-          {before > 0 && since && <>{" "}<button type="button" className="rowact inl" onClick={() => setRange("since")}>{T("Show all entries")}</button></>}</span>}
+        {first && <span className="m">{T("First entry {day}", { day: dayOf(first + "T12:00:00Z") })}{before > 0 ? ` · ${before === 1 ? T("1 entry before these dates not shown") : T("{n} entries before these dates not shown", { n: before })}` : ""}</span>}
       </div>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: H }} className="tdsvg" role="img" aria-label={T("The price since your positions opened, with your entries, average, safety exits and take profits")}
         onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop}>
@@ -798,7 +799,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
         </ol>
         <p className="reason">{T("If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.", { total: usd(p.total), avg: priceText(p.avg), loss: usd(p.loss) })}</p>
         {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason">{T("eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}</p>}
-        {demo && p.mode !== "bareboat" && <p className="reason">{T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand (Move closer).")}</p>}
+        {demo && p.mode !== "bareboat" && <p className="reason">{T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.")}</p>}
         {(pf.code === "etoro" || demo) && <p className="reason">{T("On eToro the safety exit is called Stop Loss.")}</p>}
         {demo ? (!allNow && <p className="reason">{T("eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.")}</p>)
           : <p className="reason">{T("Check {platform}'s live price first: this plan uses the last daily close. If the price is already past order 1, that order fills straight away.", { platform: pf.name })}</p>}
@@ -932,20 +933,24 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
           <tbody>{holding.map((h) => {
             const live = h.platform === "etoro_demo";
             const id = h.position_id, on = open && open[0] === id ? open[1] : null;
+            const why = T("MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.", { pf: PF_NAME()[h.platform] || h.platform });
             return <React.Fragment key={h.platform + id}><tr id={`tkpos-${`${h.platform}:${id}`.replace(/[^A-Za-z0-9_-]/g, "_")}`} className={"tkposrow" + (sel === `${h.platform}:${id}` ? " sel" : "")}
-              onClick={(e) => { if (!e.target.closest("button, a, input")) setSel(sel === `${h.platform}:${id}` ? null : `${h.platform}:${id}`); }}><td>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}
-              {live && <button type="button" className="tk-ib" title={T("Close this position, all or part")} aria-label={T("Close this position, all or part")} onClick={() => setOpen(on === "close" ? null : [id, "close"])}><Icon n="octagon-x" size={18} /></button>}</td>
-              <td className="r" data-l={T("Entry")}>{priceText(h.entry)}</td><td className="r" data-l={T("Value")}>{usd(h.value)}</td>
+              onClick={(e) => { if (!e.target.closest("button, a, input")) setSel(sel === `${h.platform}:${id}` ? null : `${h.platform}:${id}`); }}><td><div className="tk-poshead"><span>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}</span>
+              <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "close" ? " on" : "")} aria-disabled={live ? undefined : "true"}
+                title={live ? T("Close this position, all or part") : why} aria-label={T("Close this position, all or part")}
+                onClick={() => setOpen(live ? (on === "close" ? null : [id, "close"]) : (on === "real" ? null : [id, "real"]))}><Icon n="octagon-x" size={18} /></button></div></td>
+              <td className="r" data-l={T("Entry")}><div className="tk-stopcell">{priceText(h.entry)}<span className="tk-ibsp" /></div></td>
+              <td className="r" data-l={T("Value")}><div className="tk-stopcell">{usd(h.value)}<span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Safety exit")}><div className="tk-stopcell">{h.stop ? priceText(h.stop) : <span className="bad b">{T("No safety exit")}</span>}
-                <button type="button" className={"tk-ib" + (live ? "" : " off")} aria-disabled={live ? undefined : "true"}
-                  title={h.stop ? T("Move the safety exit closer") : T("Set a safety exit")} aria-label={h.stop ? T("Move the safety exit closer") : T("Set a safety exit")}
+                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "move" ? " on" : "")} aria-disabled={live ? undefined : "true"}
+                  title={!live ? why : h.stop ? T("Move the safety exit closer") : T("Set a safety exit")} aria-label={h.stop ? T("Move the safety exit closer") : T("Set a safety exit")}
                   onClick={() => setOpen(live ? (on === "move" ? null : [id, "move"]) : (on === "real" ? null : [id, "real"]))}><Icon n="shield" size={18} /></button></div></td>
               <td className="r" data-l={T("Take profit")}><div className="tk-stopcell">{h.target ? priceText(h.target) : <span className="m">—</span>}
-                <button type="button" className={"tk-ib" + (live ? "" : " off")} aria-disabled={live ? undefined : "true"}
-                  title={h.target ? T("Change the take profit") : T("Set a take profit")} aria-label={h.target ? T("Change the take profit") : T("Set a take profit")}
+                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "target" ? " on" : "")} aria-disabled={live ? undefined : "true"}
+                  title={!live ? why : h.target ? T("Change the take profit") : T("Set a take profit")} aria-label={h.target ? T("Change the take profit") : T("Set a take profit")}
                   onClick={() => setOpen(live ? (on === "target" ? null : [id, "target"]) : (on === "real" ? null : [id, "real"]))}><Icon n="target" size={18} /></button></div></td>
-              <td data-l={T("Platform")}>{PF_NAME()[h.platform] || h.platform}</td></tr>
-              {on === "real" && <tr className="tk-act"><td colSpan={6}><p className="tk-dragwhy bad" role="status">✕ {T("MarketNavi can't change real {pf} positions yet: that comes after the eToro demo test and a security check. Change this one in {pf} for now.", { pf: PF_NAME()[h.platform] || h.platform })}</p></td></tr>}
+              <td className="r" data-l={T("Platform")}><div className="tk-stopcell">{PF_NAME()[h.platform] || h.platform}<span className="tk-ibsp" /></div></td></tr>
+              {on === "real" && <tr className="tk-act"><td colSpan={6}><p className="tk-dragwhy bad" role="status">✕ {why}</p></td></tr>}
               {on && on !== "real" && <tr className="tk-act"><td colSpan={6}>{on === "move" ? <MoveExit h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
                 : on === "target" ? <SetTarget h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
                 : <ClosePos h={h} ctx={ctx} onDone={done} onCancel={() => setOpen(null)} />}</td></tr>}</React.Fragment>;

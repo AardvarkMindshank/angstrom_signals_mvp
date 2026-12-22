@@ -6010,5 +6010,7 @@
   "{n} s": "{n}秒",
   "Real money": "実際の資金",
   "Your real positions, as at the last sync. MarketNavi can't change them yet: that comes after the eToro demo test.": "最後の同期時点での実際のポジションです。MarketNaviはまだ変更できません。eToroデモでのテストの後に対応します。",
-  "Positions on your eToro demo account: demo money, not real.": "eToroデモ口座のポジションです。デモ資金で、実際の資金ではありません。"
+  "Positions on your eToro demo account: demo money, not real.": "eToroデモ口座のポジションです。デモ資金で、実際の資金ではありません。",
+  "MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.": "MarketNaviはまだ{pf}の実際のポジションを変更できません。今は{pf}で変更してください。",
+  "eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.": "eToroはセーフティ出口を固定します。利益確定1の後は、「あなたのポジション」で横の盾ボタンから手動で近づけてください。"
 }
