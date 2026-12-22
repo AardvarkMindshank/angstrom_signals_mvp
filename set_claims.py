@@ -7,7 +7,8 @@ inside the test, platform costs outside it, break-even B per claim type).
 Shared rules (every card):
 - Fill: entry at the next candle's open after the Yes close (shares: the 09:30 New York open, so overnight gaps count);
   exit at the close of the horizon's last candle. Every return includes gaps.
-- Return: in the trade's direction, after the market cost on entry and on exit (market_cost.daily_cost).
+- Return: in the trade's direction, after the market cost on entry and on exit (market_cost.daily_cost). Shares enter
+  with a market-on-open order (the opening auction), which is what the 0.02% floor prices.
 - Horizon: trading days for shares, calendar days for crypto (crypto trades every day).
 - Event Sets (C, E): one episode per fresh Yes (a Yes after at least 5 No closes); an episode ends after 5 No closes.
   State Sets (M1, B): one decision every DECISION_EVERY candles, not overlapping; the effective sample is the number of
@@ -69,7 +70,9 @@ SPEC = {
     "B1": {"measure": "ret_atr", "comparison": "No decisions of the same assets", "b_type": "matched"},
     "B2": {"measure": "ret_atr", "tested": "Decisions where Long-term trend (B1) is Yes and Trend agrees (this tests Trend added to Long-term trend; B2 used alone is not tested by this claim)",
            "comparison": "Decisions where Long-term trend (B1) is Yes and Trend does not agree (Neutral or the opposite way)", "b_type": "matched",
-           "comparison_4h": "Every entry at the same time of day (UTC hour) on the same coins and dates (no random draw)"},
+           "comparison_4h": "Every 4-hour entry of the same coin where Long-term trend (B1) reads Yes, at the same UTC "
+                            "hour in the same month, Trend-agrees candles included (a conservative comparison; no random "
+                            "draw)"},
     "B5": {"measure": "excess_market", "comparison": "No assets over the same windows (excess over Bitcoin for crypto, "
                                                       "over the S&P 500 index for shares)", "b_type": "relative"},
     "B6": {"measure": "excess_pool_atr", "comparison": "No assets (B6 No) over the same window, each return over the pool's "
@@ -193,7 +196,7 @@ def _cards():
         for m in ("crypto", "shares"):
             for s in ("M1", "B1", "B2", "B5", "B6", "C1", "C2", "C3", "E3"):
                 add(first, s, "1D", d, m)
-        add(first, "B2", "4h", d, "crypto", "10 four-hour candles; comparison: every entry at the same UTC hour")
+        add(first, "B2", "4h", d, "crypto", "10 four-hour candles; comparison: every B1-Yes entry at the same UTC hour and month")
         add(first, "C4", "4h", d, "crypto")
         add(first, "E1", "1D", d, "shares")
         add(later, "B2", "1h", d, "crypto", "10 one-hour candles; comparison: every entry at the same UTC hour")

@@ -448,7 +448,9 @@ def load_h4(data: Path, daily: dict) -> dict:
         a.cost = (dc.reindex(h4.index.normalize()).fillna(floor).to_numpy() if dc is not None
                   else np.full(len(h4), floor))
         a.open, a.close = h4["open"].to_numpy(), h4["close"].to_numpy()
-        a.exit_cost = a.cost
+        dx = pd.Series(day.exit_cost, index=day.f.index.normalize()) if day is not None else None
+        a.exit_cost = (dx.reindex((h4.index - pd.Timedelta(seconds=1)).normalize()).fillna(floor).to_numpy()
+                       if dx is not None else a.cost)          # the exit day's own range (trader review)
         a.dead = h4.index[-1] < DATA_END - pd.Timedelta(days=7)
         out[name] = a
     return out
@@ -553,20 +555,26 @@ def run_c4(card: dict, answers: dict, daily: dict, h4: dict, months: dict, windo
             y = _series(rec, f"{s}|{card['direction']}|1D")
             if y is not None:
                 parents |= {t for t in episodes(y) if lo <= t <= hi and _eligible("crypto", months, name, t)}
+        busy = None                                   # one position at a time per coin (trader review)
         for t in sorted(parents):
+            if busy is not None and t < busy:
+                continue
             entry_time = t + pd.Timedelta(days=1)                         # the next daily open
             exit_time = entry_time + pd.Timedelta(days=7)
             i1 = a1.pos.get(t)
             j = a4.pos.get(exit_time)
+            if j is None and a4.dead and exit_time > a4.f.index[-1] and a4.f.index[-1] > entry_time:
+                j = len(a4.close) - 1                 # the coin stopped trading inside the 7 days: its last close
             if i1 is None or i1 + 1 >= len(a1.open) or j is None or exit_time > hi:
                 continue
+            busy = exit_time
             exit_px = a4.close[j]
-            cmp_r = sign * (exit_px / a1.open[i1 + 1] - 1) - a1.cost[i1 + 1] - a4.cost[j]
+            cmp_r = sign * (exit_px / a1.open[i1 + 1] - 1) - a1.cost[i1 + 1] - a4.exit_cost[j]
             window4 = c4[(c4.index >= entry_time) & (c4.index <= t + pd.Timedelta(days=1, hours=4 * trigger))]
             hit = window4[window4 == "y"]
             k = a4.pos.get(hit.index[0]) if len(hit) else None
             if k is not None and k < j:
-                set_r, set_in = sign * (exit_px / a4.close[k] - 1) - a4.cost[k] - a4.cost[j], hit.index[0]
+                set_r, set_in = sign * (exit_px / a4.close[k] - 1) - a4.cost[k] - a4.exit_cost[j], hit.index[0]
             else:
                 set_r, set_in = 0.0, None                               # no trade: zero, as the card says
             rows.append((t, name, set_r, cmp_r, a1.atr_pct[i1], set_in, entry_time, exit_time))
@@ -689,19 +697,27 @@ def _m1_series(assets: dict, months: dict | None, sig: pd.Series, d: str, lo, hi
             traded = float((w.reindex(allk, fill_value=0) - prev_w.reindex(allk, fill_value=0)).abs().sum())
         else:
             traded = 1.0
-        # the overnight move into this month (last close to this open), for a pool carried over
-        prev_close = closes.loc[closes.index < first, members].ffill().iloc[-1] if (closes.index < first).any() else op
-        gap = float(((op / prev_close).fillna(1.0) - 1).reindex(members).fillna(0).mean()) if prev_members is not None else 0.0
+        # the overnight move into this month (last close to this open), on last month's drifted holdings
+        if prev_w is not None and (closes.index < first).any():
+            held = list(prev_w.index)
+            pc = closes.loc[closes.index < first, held].ffill().iloc[-1]
+            moved = (opens.loc[first, held] / pc).where(lambda x: x > 0).fillna(1.0) - 1   # no open: no move
+            gap = float((prev_w * moved).sum())
+        else:
+            gap = 0.0
         path = (cl / op).mean(axis=1)
         r = path / path.shift(1) - 1
         r.iloc[0] = path.iloc[0] - 1
-        h = r.copy()
-        h.iloc[0] = (1 + gap) * (1 + h.iloc[0]) - 1 - traded * c
+        moved_in = r.copy()
+        moved_in.iloc[0] = (1 + gap) * (1 + r.iloc[0]) - 1
+        h = moved_in.copy()
+        h.iloc[0] -= traded * c                       # the rebalance is always a cost, whatever the side
         hold.append(h)
         cash = (rf.reindex(days).ffill().fillna(0) if rf is not None else pd.Series(0.0, index=days))
         sgn = 1 if d == "long" else -1
         if on and prev_on:
-            sr = sgn * h
+            sr = sgn * moved_in
+            sr.iloc[0] -= traded * c
         elif on:                                      # switched on at the open: no overnight move, pays full entry
             sr = sgn * r - c
         elif prev_on:                                 # switched off at the open: the overnight move, then the exit
