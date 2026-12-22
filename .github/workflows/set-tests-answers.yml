@@ -4,6 +4,10 @@
 name: set-tests-answers
 on:
   workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'Which parts, as a JSON list (daily-crypto, daily-shares, h4)'
+        default: '["daily-crypto", "daily-shares", "h4"]'
 permissions:
   contents: write
   actions: read
@@ -17,7 +21,7 @@ jobs:
       # health, tests, deploys) must always find one free (22 Dec 2026: a 20-machine run held up the alerts).
       max-parallel: 8
       matrix:
-        job: [daily-crypto, daily-shares, h4]
+        job: ${{ fromJSON(inputs.jobs) }}
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
@@ -33,7 +37,7 @@ jobs:
           git archive origin/reports data/prices_equity | tar -x -C data_in && mv data_in/data/prices_equity/* data_in/prices_equity/
           python - <<'PY'
           import yfinance as yf, pandas as pd
-          d = yf.download("SPY", start="1993-01-29", end="2024-10-30", auto_adjust=False, progress=False)
+          d = yf.download("SPY", start="1993-01-29", end="2024-10-30", auto_adjust=True, progress=False)
           if isinstance(d.columns, pd.MultiIndex): d.columns = d.columns.get_level_values(0)
           d = d.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]]
           d = d[d.index < "2024-10-30"]; d.index.name = "date"; d.to_csv("data_in/SPY.csv.gz"); print("SPY rows", len(d))

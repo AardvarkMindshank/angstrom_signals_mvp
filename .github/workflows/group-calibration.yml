@@ -32,7 +32,7 @@ jobs:
           git archive origin/reports data/prices_equity | tar -x -C data_in && mv data_in/data/prices_equity/* data_in/prices_equity/
           python - <<'PY'
           import yfinance as yf, pandas as pd
-          d = yf.download("SPY", start="1993-01-29", end="2024-10-30", auto_adjust=False, progress=False)
+          d = yf.download("SPY", start="1993-01-29", end="2024-10-30", auto_adjust=True, progress=False)
           if isinstance(d.columns, pd.MultiIndex): d.columns = d.columns.get_level_values(0)
           d = d.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]]
           d = d[d.index < "2024-10-30"]
