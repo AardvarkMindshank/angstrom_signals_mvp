@@ -204,7 +204,7 @@ def _eligible(market, months, asset, t) -> bool:
 
 
 def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tuple, kappa: float,
-             control: str | None = None) -> dict:
+             control: str | None = None, seed: int = SEED, confirm: bool = False) -> dict:
     """The trades and the test for one card on one window."""
     m, d, chart = card["market"], card["direction"], card["chart"]
     s = card["set"]
@@ -213,7 +213,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
     lo, hi = pd.Timestamp(window[0], tz="UTC"), pd.Timestamp(window[1], tz="UTC")
     A = answers.get((m, chart), {})
     rows = []                                        # (date, asset, outcome, atr, side) side: "set" | "cmp"
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
 
     def key(setk, dd=d):
         return f"{setk}|{dd}|{chart}"
@@ -294,10 +294,10 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
                                 tr = a.trade(t, h, sign)
                                 if tr:
                                     rows.append((t, name, tr[0], tr[1], "set"))
-    return summarise(card, rows, kappa)
+    return summarise(card, rows, kappa, confirm)
 
 
-def summarise(card: dict, rows: list, kappa: float) -> dict:
+def summarise(card: dict, rows: list, kappa: float, confirm: bool = False) -> dict:
     """Excess per Set trade against its comparison, the test, and B / B-low."""
     if not rows:
         return {"id": card["id"], "status": "no trades"}
@@ -334,9 +334,54 @@ def summarise(card: dict, rows: list, kappa: float) -> dict:
     b = test(setr["r"].to_numpy(), w, setr["t"].to_numpy(), hd, kappa)
     cb = test(cmp_["r"].to_numpy(), (1.0 / cmp_["atr"]).to_numpy() if atr_based else np.ones(len(cmp_)),
               cmp_["t"].to_numpy(), hd, kappa)
-    return {"id": card["id"], "status": "ok", "n_set": int(len(setr)), "n_cmp": int(len(cmp_)),
+    # the shared rules: enough episodes, enough blocks, and (confirmation window) the sign in each sub-period
+    need = SC.MIN_EPISODES_CONFIRM if confirm else SC.MIN_EPISODES
+    short = []
+    if len(setr) < need:
+        short.append(f"{len(setr)} trades, fewer than {need}")
+    if (edge.get("blocks") or 0) < SC.BLOCK_RULE["min_blocks"]:
+        short.append(f"{edge.get('blocks') or 0} blocks, fewer than {SC.BLOCK_RULE['min_blocks']}")
+    subs = []
+    if confirm:
+        periods = SC.SUBPERIODS_HOURLY if card["chart"] != "1D" else SC.SUBPERIODS
+        for a, b in periods:
+            part = setr[(setr.t >= pd.Timestamp(a, tz="UTC")) & (setr.t <= pd.Timestamp(b, tz="UTC") + pd.Timedelta(days=1))]
+            subs.append({"from": a, "to": b, "n": int(len(part)),
+                         "mean_excess": float(part["excess"].mean()) if len(part) else None})
+    return {"id": card["id"], "status": "not enough data" if short else "ok", "why": "; ".join(short),
+            "subperiods": subs, "n_set": int(len(setr)), "n_cmp": int(len(cmp_)),
             "edge": edge, "B": b.get("estimate"), "B_low": b.get("low95"), "B_comparison": cb.get("estimate"),
             "trades": setr[["t", "asset", "r"]].assign(t=setr.t.dt.strftime("%Y-%m-%d %H:%M")).values.tolist()}
+
+
+def kappa_runs(cards, answers, prices, months, win, runs: int, out_dir: str) -> int:
+    """SC.KAPPA_RULE: random-Yes runs (same Yes rate, random days) on development data. Per market, the smallest kappa
+    from 1.0 (step 0.1) at which at most 5% of the random runs' cards would pass at the first batch's alpha."""
+    from scipy.stats import t as tdist
+    got: dict = defaultdict(list)                     # market -> [(estimate, se, df)]
+    for r in range(runs):
+        for c in cards:
+            if c["set"] in ("pv:M1", "pv:C4", "pv:E1") or c["chart"] != "1D":
+                continue
+            res = run_card(c, answers, prices[c["market"]], months, win, 1.0, "random", seed=SEED + 1 + r)
+            e = res.get("edge") or {}
+            if res.get("status") == "ok" and e.get("se"):
+                got[c["market"]].append((e["estimate"], e["se"], max(1, e["blocks"] - 1)))
+        print(f"random run {r + 1}/{runs}", flush=True)
+    rule, out = SC.KAPPA_RULE, {}
+    for market, rows in got.items():
+        k = rule["start"]
+        while True:
+            passes = sum(tdist.sf(est / (se * k), df) < SC.ALPHA_FIRST for est, se, df in rows)
+            rate = passes / len(rows)
+            if rate <= rule["max_false_pass"] or k > 5:
+                break
+            k = round(k + rule["step"], 2)
+        out[market] = {"kappa": k, "false_pass_rate": rate, "cards_run": len(rows)}
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    Path(out_dir, "kappa.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out))
+    return 0
 
 
 def main(argv) -> int:
@@ -350,6 +395,8 @@ def main(argv) -> int:
     months = list_months(data)
     prices = {m: {k: Asset(k, m, f) for k, f in load_prices(m, data).items() if len(f) > 60}
               for m in ("crypto", "shares")}
+    if control == "random" and "--runs" in argv:          # the kappa rule: many random-Yes runs on development data
+        return kappa_runs(cards, answers, prices, months, win, int(argv[argv.index("--runs") + 1]), out_dir)
     out = []
     for c in cards:
         if c["set"] in ("pv:M1", "pv:C4", "pv:E1"):
@@ -358,7 +405,7 @@ def main(argv) -> int:
         if c["chart"] == "4h":
             continue
         w = (SC.DEV_HOURLY if window == "dev" else SC.CONFIRM_HOURLY) if c["chart"] != "1D" else win
-        r = run_card(c, answers, prices[c["market"]], months, w, kappa, control)
+        r = run_card(c, answers, prices[c["market"]], months, w, kappa, control, confirm=window != "dev")
         r.pop("trades", None) if control else None
         out.append(r)
         e = r.get("edge") or {}
