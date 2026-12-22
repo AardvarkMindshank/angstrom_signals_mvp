@@ -5999,5 +5999,13 @@
   "Show all entries": "모든 진입 보기",
   "Close this position, all or part": "이 포지션을 전부 또는 일부 청산",
   "Move the safety exit closer": "안전 청산선을 더 가깝게 이동",
-  "Change the take profit": "이익 실현 가격 변경"
+  "Change the take profit": "이익 실현 가격 변경",
+  "Reading today's prices and the price ladder": "오늘의 가격과 가격 사다리를 읽는 중",
+  "Reading a year of daily prices": "1년치 일별 가격을 읽는 중",
+  "Reading your positions and cash": "포지션과 현금을 읽는 중",
+  "Checking your platforms": "플랫폼을 확인하는 중",
+  "Reading your eToro demo account": "eToro 데모 계좌를 읽는 중",
+  "Drawing the chart since your first entry": "첫 진입 이후의 차트를 그리는 중",
+  "Checking for earnings and market events": "실적 발표와 시장 이벤트를 확인하는 중",
+  "{n} s": "{n}초"
 }

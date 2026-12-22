@@ -5999,5 +5999,13 @@
   "Show all entries": "Mostrar todas las entradas",
   "Close this position, all or part": "Cerrar esta posición, total o parcialmente",
   "Move the safety exit closer": "Acercar la salida de seguridad",
-  "Change the take profit": "Cambiar la toma de ganancias"
+  "Change the take profit": "Cambiar la toma de ganancias",
+  "Reading today's prices and the price ladder": "Leyendo los precios de hoy y la escalera de precios",
+  "Reading a year of daily prices": "Leyendo un año de precios diarios",
+  "Reading your positions and cash": "Leyendo tus posiciones y tu efectivo",
+  "Checking your platforms": "Comprobando tus plataformas",
+  "Reading your eToro demo account": "Leyendo tu cuenta demo de eToro",
+  "Drawing the chart since your first entry": "Dibujando el gráfico desde tu primera entrada",
+  "Checking for earnings and market events": "Buscando resultados y eventos del mercado",
+  "{n} s": "{n} s"
 }

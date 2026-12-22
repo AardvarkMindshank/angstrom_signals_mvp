@@ -5999,5 +5999,13 @@
   "Show all entries": "แสดงจุดเข้าทั้งหมด",
   "Close this position, all or part": "ปิดสถานะนี้ ทั้งหมดหรือบางส่วน",
   "Move the safety exit closer": "ขยับจุดออกเพื่อความปลอดภัยให้ใกล้ขึ้น",
-  "Change the take profit": "เปลี่ยนจุดทำกำไร"
+  "Change the take profit": "เปลี่ยนจุดทำกำไร",
+  "Reading today's prices and the price ladder": "กำลังอ่านราคาวันนี้และบันไดราคา",
+  "Reading a year of daily prices": "กำลังอ่านราคารายวันย้อนหลังหนึ่งปี",
+  "Reading your positions and cash": "กำลังอ่านสถานะและเงินสดของคุณ",
+  "Checking your platforms": "กำลังตรวจสอบแพลตฟอร์มของคุณ",
+  "Reading your eToro demo account": "กำลังอ่านบัญชีทดลอง eToro ของคุณ",
+  "Drawing the chart since your first entry": "กำลังวาดกราฟตั้งแต่จุดเข้าครั้งแรกของคุณ",
+  "Checking for earnings and market events": "กำลังตรวจสอบงบกำไรและเหตุการณ์ตลาด",
+  "{n} s": "{n} วินาที"
 }

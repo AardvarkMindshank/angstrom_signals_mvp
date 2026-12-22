@@ -5999,5 +5999,13 @@
   "Show all entries": "Tüm girişleri göster",
   "Close this position, all or part": "Bu pozisyonu tamamen veya kısmen kapat",
   "Move the safety exit closer": "Güvenlik çıkışını yaklaştır",
-  "Change the take profit": "Kâr alma seviyesini değiştir"
+  "Change the take profit": "Kâr alma seviyesini değiştir",
+  "Reading today's prices and the price ladder": "Bugünün fiyatları ve fiyat merdiveni okunuyor",
+  "Reading a year of daily prices": "Bir yıllık günlük fiyatlar okunuyor",
+  "Reading your positions and cash": "Pozisyonlarınız ve nakdiniz okunuyor",
+  "Checking your platforms": "Platformlarınız kontrol ediliyor",
+  "Reading your eToro demo account": "eToro demo hesabınız okunuyor",
+  "Drawing the chart since your first entry": "İlk girişinizden bu yana grafik çiziliyor",
+  "Checking for earnings and market events": "Bilançolar ve piyasa olayları kontrol ediliyor",
+  "{n} s": "{n} sn"
 }

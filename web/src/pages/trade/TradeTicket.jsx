@@ -385,6 +385,23 @@ function Tap({ className, tip, children }) {
 }
 const word = (v) => (v == null ? "" : v >= 60 ? T("strong") : v >= 20 ? T("firm") : v > -20 ? T("weak") : v > -60 ? T("firm") : T("strong"));
 
+// ⏳ While the ticket loads (Angus, 23 Dec 2026: "Loading…" for a long time looked stuck): the server's own steps, in
+// its order, each shown for as long as it took on this device's last load (service/trade_ticket.py context timings),
+// with the seconds counting.
+const LOAD_STEPS = [["ladder", "Reading today's prices and the price ladder"], ["chart", "Reading a year of daily prices"],
+  ["account", "Reading your positions and cash"], ["names", "Checking your platforms"], ["demo", "Reading your eToro demo account"],
+  ["held", "Drawing the chart since your first entry"], ["events", "Checking for earnings and market events"]];
+export function TicketLoading() {
+  const [ms, setMs] = useState(0);
+  useEffect(() => { const t0 = Date.now(), id = setInterval(() => setMs(Date.now() - t0), 250); return () => clearInterval(id); }, []);
+  let last = {};
+  try { last = JSON.parse(localStorage.getItem("ticket_timings") || "{}") || {}; } catch (e) { last = {}; }
+  let acc = 0, at = LOAD_STEPS.length - 1;
+  for (let i = 0; i < LOAD_STEPS.length; i++) { acc += Math.max(400, Number(last[LOAD_STEPS[i][0]]) || 1200); if (ms < acc) { at = i; break; } }
+  return <div className="empty tk-loading" style={{ height: 300 }} role="status" aria-live="polite">
+    <span className="spin" aria-hidden="true" /> {T(LOAD_STEPS[at][1])}… <span className="m">{T("{n} s", { n: Math.floor(ms / 1000) })}</span></div>;
+}
+
 export default function TradeTicket({ assetKey, view: askedView }) {
   const [ctx, setCtx] = useState(undefined);
   const [ch, setCh] = useState(null);
@@ -396,6 +413,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
     call(`/trade/context?${new URLSearchParams({ key: assetKey, lang })}`, { timeout: 60000 })
       .then((c) => {
         if (!live) return;
+        try { if (c && c.timings) localStorage.setItem("ticket_timings", JSON.stringify(c.timings)); } catch (e) { /* private mode */ }
         setCtx(c);
         if (!c || !c.ok || round) return;
         const from = stored(assetKey, c.price) || {};
@@ -414,7 +432,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const p = useMemo(() => (pctx && pctx.ok && ch && tradeMode() !== "bareboat" ? makePlan(pctx, onDemo ? { ...ch, capital: null } : ch) : null), [pctx, ch, onDemo]);   // Bareboat: no plan worked out
   const sentIds = useRef({});                         // the request IDs of each plan's orders, kept across Review boxes
 
-  if (ctx === undefined || (ctx && ctx.ok && !ch)) return <div className="page"><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>;
+  if (ctx === undefined || (ctx && ctx.ok && !ch)) return <div className="page"><TicketLoading /></div>;
   if (!ctx.ok) return <div className="page"><section className="card"><p className="sub">{ctx.why}</p></section></div>;
   const set = (k) => (v) => setCh((c) => ({ ...c, [k]: v, ...(k === "place" || k === "orders" || k === "market" || k === "side" || k === "style" ? { prices: [], stop: null, tp1: null } : {}) }));
   const pf = (ctx.platforms || []).find((x) => x.code === ch.platform) || {};

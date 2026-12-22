@@ -5999,5 +5999,13 @@
   "Show all entries": "Hiện tất cả điểm vào",
   "Close this position, all or part": "Đóng vị thế này, toàn bộ hoặc một phần",
   "Move the safety exit closer": "Dời điểm thoát an toàn lại gần hơn",
-  "Change the take profit": "Thay đổi chốt lời"
+  "Change the take profit": "Thay đổi chốt lời",
+  "Reading today's prices and the price ladder": "Đang đọc giá hôm nay và thang giá",
+  "Reading a year of daily prices": "Đang đọc giá ngày của một năm",
+  "Reading your positions and cash": "Đang đọc vị thế và tiền mặt của bạn",
+  "Checking your platforms": "Đang kiểm tra các nền tảng của bạn",
+  "Reading your eToro demo account": "Đang đọc tài khoản demo eToro của bạn",
+  "Drawing the chart since your first entry": "Đang vẽ biểu đồ từ lần vào lệnh đầu tiên",
+  "Checking for earnings and market events": "Đang kiểm tra báo cáo lợi nhuận và sự kiện thị trường",
+  "{n} s": "{n} giây"
 }

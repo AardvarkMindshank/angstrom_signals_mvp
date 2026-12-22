@@ -4074,3 +4074,8 @@ tr.tkposrow.sel > td { background: color-mix(in srgb, var(--t-blue) 14%, transpa
 tr.tkposrow.sel > td:first-child { box-shadow: inset 3px 0 0 var(--t-blue); }
 @media (max-width: 640px) { table.cards tr.tkposrow.sel { background: color-mix(in srgb, var(--t-blue) 14%, transparent); box-shadow: inset 3px 0 0 var(--t-blue); }
   table.cards tr.tkposrow.sel > td { background: none; box-shadow: none; } }   /* one even tint on the phone card */
+/* ⏳ the Trade ticket's loading line: what it is reading now, and the seconds (23 Dec 2026) */
+.tk-loading { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-align: center; padding: 0 16px; }
+.spin { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--ang-border); border-top-color: var(--acc); border-radius: 50%; animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }

@@ -3,7 +3,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import "../src/style.css";
-import { Manage } from "../src/pages/trade/TradeTicket.jsx";
+import { Manage, TicketLoading } from "../src/pages/trade/TradeTicket.jsx";
 
 const days = [];
 for (let i = 0; i < 160; i++) { const d = new Date(Date.UTC(2026, 6, 15) + i * 864e5); days.push(d.toISOString().slice(0, 10)); }
@@ -15,7 +15,7 @@ const holding = [
   { platform: "etoro_demo", position_id: "d1", direction: "long", entry: 1520, value: 98.0, invested: 100, units: 0.066, opened_at: "2026-12-10T09:00:00Z", stop: 1380, target: 1720, current: 1474 },
 ];
 const params = new URLSearchParams(location.search);
-createRoot(document.getElementById("root")).render(
+createRoot(document.getElementById("root")).render(params.get("loading") ? <div className="page"><TicketLoading /></div> :
   <div className="tk-page" style={{ padding: 16 }}>
     <Manage ctx={ctx} assetKey="Crypto|ethereum" holding={params.get("real") ? holding.slice(0, 2) : holding} pending={[]}
       head={(t) => <h2>Ethereum · {t}</h2>} onNew={() => {}} onReload={() => {}} which={null} onWhich={() => {}} view={null} />

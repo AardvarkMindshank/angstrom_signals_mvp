@@ -5999,5 +5999,13 @@
   "Show all entries": "显示全部入场",
   "Close this position, all or part": "平掉此持仓（全部或部分）",
   "Move the safety exit closer": "将安全退出价移近",
-  "Change the take profit": "更改止盈"
+  "Change the take profit": "更改止盈",
+  "Reading today's prices and the price ladder": "正在读取今日价格和价格阶梯",
+  "Reading a year of daily prices": "正在读取一年的日线价格",
+  "Reading your positions and cash": "正在读取您的持仓和现金",
+  "Checking your platforms": "正在检查您的平台",
+  "Reading your eToro demo account": "正在读取您的 eToro 模拟账户",
+  "Drawing the chart since your first entry": "正在绘制自您首次入场以来的图表",
+  "Checking for earnings and market events": "正在检查财报和市场事件",
+  "{n} s": "{n} 秒"
 }
