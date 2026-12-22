@@ -1297,8 +1297,10 @@ def chart(ask: ChartAsk, who: Member = Depends(member)):
 
 @app.get("/trade/context")
 def trade_context(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$"),
-                  lang: str = Query("en", max_length=8), who: Member = Depends(member)):
-    """🎫 Everything the trade ticket needs about one asset (service/trade_ticket.py). Places no order."""
+                  lang: str = Query("en", max_length=8), fast: bool = False, who: Member = Depends(member)):
+    """🎫 Everything the trade ticket needs about one asset (service/trade_ticket.py). Places no order.
+    fast=1 (23 Dec 2026, Angus: the page took ages to open): everything but the live eToro demo read, with
+    demo_pending set when that read would be made, so the page shows at once and asks again for the full context."""
     from service import trade_ticket
 
     demo = _claims(who.token).get("aal") == "aal2"
@@ -1307,6 +1309,11 @@ def trade_context(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)
             demo = bool(who.db.rpc("is_admin").execute().data)
         except Exception:
             demo = False
+    if fast and demo:
+        out = trade_ticket.context(who.db, who.id, key, lang, demo=False)
+        if isinstance(out, dict) and out.get("ok"):
+            out["demo_pending"] = True
+        return out
     return trade_ticket.context(who.db, who.id, key, lang, demo=demo)
 
 

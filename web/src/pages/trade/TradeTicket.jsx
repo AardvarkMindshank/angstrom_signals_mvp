@@ -417,13 +417,14 @@ const word = (v) => (v == null ? "" : v >= 60 ? T("strong") : v >= 20 ? T("firm"
 const LOAD_STEPS = [["ladder", "Reading today's prices and the price ladder"], ["chart", "Reading a year of daily prices"],
   ["account", "Reading your positions and cash"], ["names", "Checking your platforms"], ["demo", "Reading your eToro demo account"],
   ["held", "Drawing the chart since your first entry"], ["events", "Checking for earnings and market events"]];
-export function TicketLoading() {
+export function TicketLoading({ from }) {
   const [ms, setMs] = useState(0);
   useEffect(() => { const t0 = Date.now(), id = setInterval(() => setMs(Date.now() - t0), 250); return () => clearInterval(id); }, []);
   let last = {};
   try { last = JSON.parse(localStorage.getItem("ticket_timings") || "{}") || {}; } catch (e) { last = {}; }
+  const k0 = from ? Math.max(0, LOAD_STEPS.findIndex((x) => x[0] === from)) : 0;
   let acc = 0, at = LOAD_STEPS.length - 1;
-  for (let i = 0; i < LOAD_STEPS.length; i++) { acc += Math.max(400, Number(last[LOAD_STEPS[i][0]]) || 1200); if (ms < acc) { at = i; break; } }
+  for (let i = k0; i < LOAD_STEPS.length; i++) { acc += Math.max(400, Number(last[LOAD_STEPS[i][0]]) || 1200); if (ms < acc) { at = i; break; } }
   return <div className="empty tk-loading" style={{ height: 300 }} role="status" aria-live="polite">
     <span className="spin" aria-hidden="true" /> {T(LOAD_STEPS[at][1])}… <span className="m">{T("{n} s", { n: Math.floor(ms / 1000) })}</span></div>;
 }
@@ -436,9 +437,13 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const [round, setRound] = useState(0);                 // bumped to reload the context (after sending or closing)
   useEffect(() => {
     let live = true; if (!round) setCtx(undefined);
-    call(`/trade/context?${new URLSearchParams({ key: assetKey, lang })}`, { timeout: 60000 })
+    // ⚡ the page shows first without the live eToro demo read (the slow part), then the full context replaces it
+    const ask = (fast) => call(`/trade/context?${new URLSearchParams({ key: assetKey, lang, ...(fast ? { fast: "1" } : {}) })}`, { timeout: 60000 });
+    ask(!round)
       .then((c) => {
         if (!live) return;
+        if (c && c.demo_pending) ask(false).then((full) => { if (live && full && full.ok) setCtx(full); }).catch(() => {
+          if (live) setCtx((old) => (old && old.demo_pending ? { ...old, demo_pending: false, demo: { connected: false, why: "unreachable" } } : old)); });
         try { if (c && c.timings) localStorage.setItem("ticket_timings", JSON.stringify(c.timings)); } catch (e) { /* private mode */ }
         setCtx(c);
         if (!c || !c.ok || round) return;
@@ -471,6 +476,9 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   // the badge says whose money is on screen: in Manage, the positions shown (real or demo), not the ticket's platform
   // (Angus, 23 Dec 2026: real eToro positions were labelled "Demo money")
   const managing = (holding.length || pending.length) && !viewNew;
+  // ⚡ the demo is still being read: real positions show now; with none, keep the loading line until it arrives, so
+  // nothing is planned or sent on the demo without its own money and positions
+  if (ctx.demo_pending && !(managing && !showDemo)) return <div className="page"><TicketLoading from="demo" /></div>;
   const head = (sub) => (
     <div className="tk-head"><h2>{ctx.name} <span className="m">{ctx.symbol}</span></h2><span className="price">{usd(ctx.price)}</span>
       {(() => {        // the platform's name (Angus, 23 Dec 2026: not "Real money" / "Demo money")
