@@ -1,0 +1,36 @@
+name: Review screenshots
+# Screenshots of the live app for the UI reviewer (video/review_shots.js), signed in as the demo account, on iPhone SE
+# and 13 (portrait and landscape) and desktop, after each step's clicks. Saved to the reports branch (review_shots/<time>).
+# Secrets: DEMO_EMAIL, DEMO_PASSWORD (never printed).
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: 'JSON list of {"name","hash","clicks":[selectors],"sample":"positions"}'
+        required: true
+      mode:
+        description: "night or day"
+        default: night
+permissions:
+  contents: write
+concurrency:
+  group: review-shots
+  cancel-in-progress: false
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      - name: Take them
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          STEPS: ${{ inputs.steps }}
+          MODE: ${{ inputs.mode }}
+        run: node video/review_shots.js out/review_shots
+      - name: Save to reports branch
+        if: always()
+        run: |
+          [ -d out/review_shots ] && bash .github/scripts/save_to_reports.sh "review_shots/$(date -u +%Y-%m-%d_%H%M)" out/review_shots || echo "nothing to save"
