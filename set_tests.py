@@ -970,8 +970,8 @@ def control_merge(folder: str) -> int:
             if rate <= rule["max_false_pass"] or k >= 5:
                 break
             k = round(k + rule["step"], 2)
-        out[market] = {"kappa": k, "false_pass_rate": rate, "cards_run": len(runs),
-                       "converged": rate <= rule["max_false_pass"]}
+        out[market] = {"kappa": k, "false_pass_rate": float(rate), "cards_run": len(runs),   # plain types for JSON
+                       "converged": bool(rate <= rule["max_false_pass"])}
     Path(folder, "kappa.json").write_text(json.dumps(out, indent=1))
     per_card: dict = defaultdict(lambda: [0, 0])          # each card's false passes at its market's kappa
     for x in rows["random"]:
@@ -979,13 +979,13 @@ def control_merge(folder: str) -> int:
         per_card[x["card"]][0] += tdist.sf(x["estimate"] / (x["se"] * k), x["df"]) < SC.ALPHA_FIRST
         per_card[x["card"]][1] += 1
     Path(folder, "false_pass_by_card.json").write_text(json.dumps(
-        {c: {"false_passes": int(a), "runs": b, "rate": a / b} for c, (a, b) in sorted(per_card.items())}, indent=1))
+        {c: {"false_passes": int(a), "runs": b, "rate": float(a / b)} for c, (a, b) in sorted(per_card.items())}, indent=1))
     power: dict = defaultdict(lambda: [0, 0])
     for x in rows["planted"]:
         k = out.get(x["market"], {}).get("kappa", 1.0)
         power[x["card"]][0] += tdist.sf(x["estimate"] / (x["se"] * k), x["df"]) < SC.ALPHA_FIRST
         power[x["card"]][1] += 1
-    Path(folder, "power.json").write_text(json.dumps({c: {"detected": int(a), "runs": b, "power": a / b}
+    Path(folder, "power.json").write_text(json.dumps({c: {"detected": int(a), "runs": b, "power": float(a / b)}
                                                       for c, (a, b) in sorted(power.items())}, indent=1))
     print(json.dumps(out))
     return 0

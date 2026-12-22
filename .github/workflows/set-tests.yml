@@ -19,11 +19,15 @@ on:
       answers:
         description: "Answer folders to use, space separated (set_tests/answers/<time>); required for confirm"
         default: ""
+      merge_run:
+        description: "Controls only: merge the saved results of this earlier run id instead of running again"
+        default: ""
 permissions:
   contents: write
   actions: read
 jobs:
   run:
+    if: inputs.merge_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
@@ -110,10 +114,14 @@ jobs:
         with:
           path: out
           merge-multiple: true
+          run-id: ${{ inputs.merge_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Save to reports branch
         env:
           MODE: ${{ inputs.mode }}
+          MERGE_RUN: ${{ inputs.merge_run }}
         run: |
+          if [ -n "$MERGE_RUN" ] && [ "$MODE" != "controls" ]; then echo "merge_run is for controls only"; exit 1; fi
           pip install -q -r requirements.txt scipy
           if [ "$MODE" = "controls" ]; then python set_tests.py merge-controls out; fi
           ls out
