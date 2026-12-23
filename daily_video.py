@@ -834,13 +834,29 @@ def big_day(day: datetime, facts: dict | None) -> bool:
     return False
 
 
+def crew_chances(supabase) -> dict:
+    """The presenter chances the admin set (Admin › Crew, app_settings "crew_chances", 23 Dec 2026), else CHANCES.
+    Only known presenters with a weight of zero or more count; nothing usable falls back to the defaults."""
+    try:
+        rows = supabase.table("app_settings").select("value").eq("key", "crew_chances").limit(1).execute().data or []
+        got = ((rows[0].get("value") or {}).get("weights") or {}) if rows else {}
+        w = {k: float(v) for k, v in got.items() if k in PRESENTERS and isinstance(v, (int, float)) and v >= 0}
+        if sum(w.values()) > 0:
+            return {k: w.get(k, 0.0) for k in CHANCES} | {k: v for k, v in w.items() if k not in CHANCES}
+    except Exception as exc:  # noqa: BLE001  the table missing or unreachable: the defaults
+        print(f"Presenter chances: defaults ({type(exc).__name__})")
+    return dict(CHANCES)
+
+
 def presenter_for(day: datetime, library: Path | None = None, override: str | None = None,
-                  facts: dict | None = None) -> str:
+                  facts: dict | None = None, chances: dict | None = None) -> str:
     """Who presents: the override, else a weighted draw for the day (CHANCES) among presenters whose clips are in the
     library; the captain when nobody else's are. On CPI and jobs-report days the Admiral comes aboard 4 times in 10."""
     if override in PRESENTERS:
         return override if library is None or override == "cap" or has_set(library, override) else "cap"
-    pool = {who: w for who, w in CHANCES.items() if who == "cap" or library is None or has_set(library, who)}
+    pool = {who: w for who, w in (chances or CHANCES).items() if w > 0 and (who == "cap" or library is None or has_set(library, who))}
+    if not pool:
+        return "cap"
     if "admiral" in pool and big_day(day, facts):
         pool["admiral"] = (sum(pool.values()) - pool["admiral"]) * 2 / 3
     roll = random.Random(f"presenter-{day.date().isoformat()}").random() * sum(pool.values())
@@ -1145,7 +1161,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     if weather in WEATHER_WORDS:                       # a test at another weather (the effects, the music, the lines)
         spec["weather"] = weather
         spec["weather_icon"], spec["weather_word"] = WEATHER_WORDS[weather]
-    who = presenter_for(day, library, presenter, facts)
+    who = presenter_for(day, library, presenter, facts, crew_chances(supabase))
     crew = PRESENTERS[who]
     spec["presenter"] = {"key": who, "title": crew["title"]}
     # The headline is the story of the day's, told after the Tide: so the date line says so (Angus, 24 Nov 2026).

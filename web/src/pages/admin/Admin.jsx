@@ -1,6 +1,6 @@
 import { useUnread, seen, refresh } from "../../lib/unread.js";
 import FIXES from "../../../../ops/self_heal.json";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFold } from "../../components/Fold.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { call } from "../../lib/service.js";
@@ -864,6 +864,85 @@ function TikTok() {
 // ones waiting here for Publish or Remove; "Automatic" sends them out as they are written. Removing a published one
 // hides it from the list only: delete it in the chat or comments too if needed.
 const CREW_NAMES = { cap: "The Captain", mate: "The First Mate", nav: "The Navigator", deck: "The Deckhand", admiral: "The Admiral", cook: "The Ship's Cook", cat: "The Ship's Cat", rat: "The Ship's Rat" };
+// 🎲 Who presents the videos (23 Dec 2026, Angus: "video views are higher for the girls"): each crew member's chance of
+// presenting a day's video, saved as app_settings "crew_chances" {weights: {key: %}} and read by daily_video.py (and the
+// weekly Shore Leave). Moving one slider rescales the others so the total stays 100%. The defaults mirror
+// daily_video.CHANCES: keep the two in step.
+const DEFAULT_CHANCES = { cap: 34, mate: 20, nav: 12, deck: 12, cook: 8, cat: 6, rat: 5, admiral: 3 };
+const CHANCE_ORDER = ["cap", "mate", "nav", "deck", "cook", "admiral", "cat", "rat"];
+const CHANCE_HUES = { cap: "#2dd4bf", mate: "#f472b6", nav: "#a78bfa", deck: "#60a5fa", cook: "#f59e0b", admiral: "#94a3b8", cat: "#475569", rat: "#a16207" };
+// `base` is the shares as they were when this slider was picked up: rescaling always from those (never from the last
+// step) means dragging up and back returns everyone to where they were (QA: rounding drift moved shares to the Mate).
+export function rescale(base, k, v) {
+  const val = Math.max(0, Math.min(100, Math.round(v)));
+  const others = CHANCE_ORDER.filter((x) => x !== k);
+  const left = 100 - val, was = others.reduce((a, x) => a + (base[x] || 0), 0);
+  const raw = others.map((x) => [x, was > 0 ? ((base[x] || 0) * left) / was : left / others.length]);
+  const out = { [k]: val };
+  raw.forEach(([x, r]) => { out[x] = Math.floor(r); });
+  let short = 100 - Object.values(out).reduce((a, b) => a + b, 0);         // the rounding: largest remainder first,
+  raw.slice().sort((a, b) => (b[1] % 1) - (a[1] % 1) || (base[b[0]] || 0) - (base[a[0]] || 0))   // ties to the larger share
+    .forEach(([x]) => { if (short > 0) { out[x] += 1; short -= 1; } });
+  return out;
+}
+const perMonth = (p) => { const n = (p / 100) * 30; return n === 0 ? "never" : n < 1 ? "under 1 a month" : `≈ ${Math.round(n)} a month`; };
+export function CrewChances() {
+  const [w, setW] = useState(null), [saved, setSaved] = useState(null), [note, setNote] = useState("");
+  const base = useRef(null);                                   // the shares when the current slider was picked up
+  useEffect(() => {
+    if (!supabase) { setW(DEFAULT_CHANCES); setSaved(DEFAULT_CHANCES); return; }     // the design preview
+    supabase.from("app_settings").select("value").eq("key", "crew_chances").limit(1)
+      .then(({ data }) => { const v = data && data[0] && data[0].value && data[0].value.weights;
+        const got = v && Object.values(v).reduce((a, b) => a + (Number(b) || 0), 0) > 0 ? { ...DEFAULT_CHANCES, ...Object.fromEntries(CHANCE_ORDER.map((k) => [k, 0])), ...v } : DEFAULT_CHANCES;
+        setW(got); setSaved(got); })
+      .catch(() => { setW(DEFAULT_CHANCES); setSaved(DEFAULT_CHANCES); });
+  }, []);
+  if (!w) return <section className="admsec"><h3>Who presents the videos</h3><p className="m">Loading…</p></section>;
+  const total = CHANCE_ORDER.reduce((a, k) => a + (w[k] || 0), 0);
+  const changed = CHANCE_ORDER.some((k) => (w[k] || 0) !== (saved[k] || 0));
+  const isDefault = CHANCE_ORDER.every((k) => (w[k] || 0) === DEFAULT_CHANCES[k]);
+  const save = async () => {
+    if (total !== 100) { setNote("✕ The chances must add up to 100%."); return; }
+    const { error } = await supabase.rpc("app_setting_set", { p_key: "crew_chances", p_patch: { weights: w } });
+    if (error) { setNote("That couldn't be saved. Only an admin can change it."); return; }
+    setSaved(w); setNote("Saved: the next video's presenter is drawn with these chances.");
+  };
+  return (
+    <section className="admsec crewch">
+      <h3>Who presents the videos</h3>
+      <p className="m">Each daily video's presenter is a draw with these chances, and the weekly Shore Leave will use the same ones once it's running. Moving one rescales the others so they always add up to 100%. Special days keep their own rules: the Admiral is likelier on inflation and jobs-report days, and the guests have their days. A crew member whose clips aren't made yet is skipped, and the Captain stands in if nobody chosen has clips.</p>
+      <div className="crewbar" aria-hidden="true">
+        {CHANCE_ORDER.filter((k) => w[k] > 0).map((k) => (
+          <span key={k} style={{ width: `${w[k]}%`, background: CHANCE_HUES[k] }} title={`${CREW_NAMES[k]} ${w[k]}%`}>
+            {w[k] >= 7 && <img src={`${import.meta.env.BASE_URL}crew/${k}.jpg`} alt="" />}
+          </span>))}
+      </div>
+      {CHANCE_ORDER.map((k) => (
+        <div key={k} className="crewrow">
+          <img src={`${import.meta.env.BASE_URL}crew/${k}.jpg`} alt="" width="40" height="40" />
+          <label htmlFor={`ch-${k}`}>{CREW_NAMES[k]}</label>
+          <input id={`ch-${k}`} type="range" min="0" max="100" step="1" value={w[k] || 0}
+            title={`${CREW_NAMES[k]}'s chance of presenting a video. The others rescale to keep the total at 100%.`}
+            style={{ "--c": CHANCE_HUES[k], "--p": `${w[k] || 0}%` }}
+            onPointerDown={() => { base.current = { key: k, w }; }} onFocus={() => { base.current = { key: k, w }; }}
+            onBlur={() => { base.current = null; }}
+            onChange={(e) => { const b = base.current && base.current.key === k ? base.current.w : w;
+              if (!base.current || base.current.key !== k) base.current = { key: k, w };
+              setW(rescale(b, k, Number(e.target.value))); setNote(""); }} />
+          <b className="pct">{w[k] || 0}%</b>
+          <span className="m per">{perMonth(w[k] || 0)}</span>
+        </div>))}
+      <div className="row" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 8 }}>
+        <button type="button" className="primary" disabled={!changed} onClick={save} title="Save these chances: the next video's presenter is drawn with them.">Save</button>
+        <button type="button" className="ghost bordered" disabled={!changed} onClick={() => { setW(saved); setNote(""); }} title="Go back to the saved chances.">Undo</button>
+        <button type="button" className="ghost" disabled={isDefault} onClick={() => { setW(DEFAULT_CHANCES); setNote(""); }} title="Set the chances back to the original ones (save to keep them).">Back to the defaults</button>
+        <span className="m">Total {total}%</span>
+      </div>
+      {note && <p className={`m${note.startsWith("✕") ? " bad" : ""}`} role="status">{note}</p>}
+    </section>
+  );
+}
+
 function Crew({ when }) {
   const [rows, setRows] = useState(null);
   const [modeOn, setModeOn] = useState("check");
@@ -890,6 +969,7 @@ function Crew({ when }) {
   if (rows.error) return <p className="m">The crew isn't set up yet. Run sql/2027-01-14_crew_posts.sql in the Supabase SQL editor.</p>;
   return (
     <>
+      <CrewChances />
       <p className="m">The crew write a few posts a day (06:00, 09:00, 12:00, 15:00, 18:00 and 21:00 Bangkok) from the app's readings: the Morning Outlook, Ripples' busiest stories, the market sentiment and any breaking news. The Captain announces breaking news straight away.</p>
       <div className="row" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <b>New posts:</b>

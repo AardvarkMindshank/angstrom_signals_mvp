@@ -478,3 +478,24 @@ def test_since_yesterday_tells_a_recent_event_with_its_result_from_the_headlines
     assert got[0]["headlines"] == ["Fed holds rates at 3.75%, Powell signals patience"]      # after the event only
     plain = dv._template({"recent_events": got}, {"since": 22})
     assert "Fed rate decision" in plain["since"] and "Powell" in plain["since"]
+
+
+def test_presenter_chances_come_from_admin_settings():
+    """23 Dec 2026: Admin › Crew sets the presenter chances (app_settings "crew_chances"); bad or missing values fall
+    back to the defaults, and a presenter set to 0 is never drawn."""
+    class Q:
+        def __init__(self, rows): self.rows = rows
+        def select(self, *_): return self
+        def eq(self, *_): return self
+        def limit(self, *_): return self
+        def execute(self): return type("R", (), {"data": self.rows})()
+    class DB:
+        def __init__(self, rows): self.rows = rows
+        def table(self, _): return Q(self.rows)
+    got = dv.crew_chances(DB([{"value": {"weights": {"mate": 60, "nav": 40, "bogus": 5}}}]))
+    assert got["mate"] == 60 and got["cap"] == 0 and "bogus" not in got
+    assert dv.crew_chances(DB([])) == dv.CHANCES
+    assert dv.crew_chances(DB([{"value": {"weights": {"mate": "x"}}}])) == dv.CHANCES
+    from datetime import datetime, timedelta
+    days = [datetime(2027, 1, 1) + timedelta(days=i) for i in range(200)]
+    assert {dv.presenter_for(d, None, chances={"mate": 1, "cap": 0}) for d in days} == {"mate"}
