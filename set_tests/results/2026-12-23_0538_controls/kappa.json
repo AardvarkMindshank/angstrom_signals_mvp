@@ -1,0 +1,27 @@
+{
+ "crypto": {
+  "kappa": 1.1,
+  "false_pass_rate": 0.04821150855365474,
+  "cards_run": 1286,
+  "converged": true
+ },
+ "shares": {
+  "kappa": 1.4,
+  "false_pass_rate": 0.04141414141414142,
+  "cards_run": 2970,
+  "converged": true
+ },
+ "cards": {
+  "B2|1D|long|crypto": 1.2,
+  "B2|1D|short|crypto": 1.9,
+  "B2|1D|long|shares": 2.4
+ },
+ "biased": {
+  "B1|1D|long|shares": -0.08343026421072051,
+  "B1|1D|short|shares": -0.09254697306817036,
+  "B5|1D|long|shares": 0.006399091869886564,
+  "B5|1D|short|shares": 0.006028018772533344,
+  "B6|1D|long|shares": 0.3448397220590589,
+  "B6|1D|short|shares": 0.4884788692389155
+ }
+}
