@@ -11,6 +11,15 @@ on:
       sets:
         description: 'shifts only: the Sets to shift, comma list (blank: all daily cards)'
         default: ''
+      shards:
+        description: 'Which shards, as a JSON list (to rerun only the parts that timed out)'
+        default: '[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]'
+      of:
+        description: 'Split into this many shards (shard k of 10 is shards k, k+10, k+20 of 30)'
+        default: '10'
+      parallel:
+        description: 'At most this many machines at once (8 leaves the app its own; less when another run is going)'
+        default: '8'
 permissions:
   contents: write
   actions: read
@@ -22,10 +31,10 @@ jobs:
       fail-fast: false
       # At most 8 machines at once: the account has 20, and the app's own jobs (alerts every 5 minutes, price
       # health, tests, deploys) must always find one free (22 Dec 2026: a 20-machine run held up the alerts).
-      max-parallel: 8
+      max-parallel: ${{ fromJSON(inputs.parallel) }}
       matrix:
         job: ${{ fromJSON(inputs.jobs) }}
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: ${{ fromJSON(inputs.shards) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
@@ -60,11 +69,11 @@ jobs:
         env:
           SETS: ${{ inputs.sets }}
         run: |
-          if [ "${{ matrix.job }}" = "h4" ]; then mv h1/1h/* data_in/research_1h/; python set_tests_answers.py h4 ${{ matrix.shard }} 10 data_in part.json;
-          elif [ "${{ matrix.job }}" = "daily-crypto" ]; then python set_tests_answers.py daily crypto ${{ matrix.shard }} 10 data_in part.json;
-          elif [ "${{ matrix.job }}" = "shifts-crypto" ]; then python set_tests_answers.py shifts crypto ${{ matrix.shard }} 10 data_in part.json "$SETS";
-          elif [ "${{ matrix.job }}" = "shifts-shares" ]; then python set_tests_answers.py shifts shares ${{ matrix.shard }} 10 data_in part.json "$SETS";
-          else python set_tests_answers.py daily shares ${{ matrix.shard }} 10 data_in part.json; fi
+          if [ "${{ matrix.job }}" = "h4" ]; then mv h1/1h/* data_in/research_1h/; python set_tests_answers.py h4 ${{ matrix.shard }} ${{ inputs.of }} data_in part.json;
+          elif [ "${{ matrix.job }}" = "daily-crypto" ]; then python set_tests_answers.py daily crypto ${{ matrix.shard }} ${{ inputs.of }} data_in part.json;
+          elif [ "${{ matrix.job }}" = "shifts-crypto" ]; then python set_tests_answers.py shifts crypto ${{ matrix.shard }} ${{ inputs.of }} data_in part.json "$SETS";
+          elif [ "${{ matrix.job }}" = "shifts-shares" ]; then python set_tests_answers.py shifts shares ${{ matrix.shard }} ${{ inputs.of }} data_in part.json "$SETS";
+          else python set_tests_answers.py daily shares ${{ matrix.shard }} ${{ inputs.of }} data_in part.json; fi
           gzip -9 part.json && mv part.json.gz part_${{ matrix.job }}_${{ matrix.shard }}.json.gz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
