@@ -1,4 +1,6 @@
 """Trade ticket context: the member's open risk, holding and names (service/trade_ticket.py)."""
+import pytest
+
 from service import trade_ticket as tt
 
 
@@ -153,6 +155,7 @@ def test_purpose_from_the_ticket_is_checked_and_small():
 def test_fast_context_skips_only_the_demo_read(monkeypatch):
     """/trade/context?fast=1 (23 Dec 2026): for a two-step admin it skips the live demo read and says demo_pending;
     for anyone else it is the normal context; without fast the demo is read as before."""
+    pytest.importorskip("fastapi")          # the data service's own packages (not installed in the main test job)
     from types import SimpleNamespace
     from service import app as A, trade_ticket
 
