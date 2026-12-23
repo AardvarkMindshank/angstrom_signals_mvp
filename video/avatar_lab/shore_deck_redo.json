@@ -1,0 +1,27 @@
+{
+ "about": "Shore Leave: the deckhand again (his eyes looked off): two fixes of the picked picture and two fresh tries.",
+ "jobs": [
+  {
+   "id": "shore_deck_fix",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
+    "prompt": "Fix only the eyes: both eyes look straight at the camera together, level and symmetrical, natural and friendly, the same eye shape and colour as before. Keep everything else exactly the same: face, hair, clothes, pose, quayside and lighting.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "shore_deck_new",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/deck.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the deckhand is now off duty on shore leave, a loose shirt and a knotted neckerchief, relaxed and cheerful. The place: sitting on a stack of cargo barrels and rope coils on the quay, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain. Both eyes look straight at the camera together, level and symmetrical.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  }
+ ]
+}
