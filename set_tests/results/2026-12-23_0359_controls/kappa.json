@@ -1,0 +1,21 @@
+{
+ "crypto": {
+  "kappa": 1.0,
+  "false_pass_rate": 0.04121306376360809,
+  "cards_run": 1286,
+  "converged": true
+ },
+ "shares": {
+  "kappa": 1.4,
+  "false_pass_rate": 0.043187144291931705,
+  "cards_run": 2987,
+  "converged": true
+ },
+ "cards": {
+  "C2|1D|long|crypto": 1.1,
+  "B1|1D|long|shares": 1.6,
+  "B2|1D|long|shares": 1.6,
+  "B5|1D|long|shares": 1.6,
+  "B6|1D|long|shares": 1.8
+ }
+}

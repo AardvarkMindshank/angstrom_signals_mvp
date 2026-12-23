@@ -1,0 +1,117 @@
+{
+ "B1|1D|long|crypto": {
+  "detected": 90,
+  "runs": 200,
+  "power": 0.45
+ },
+ "B1|1D|long|shares": {
+  "detected": 200,
+  "runs": 200,
+  "power": 1.0
+ },
+ "B1|1D|short|shares": {
+  "detected": 200,
+  "runs": 200,
+  "power": 1.0
+ },
+ "B2|1D|long|crypto": {
+  "detected": 131,
+  "runs": 200,
+  "power": 0.655
+ },
+ "B2|1D|long|shares": {
+  "detected": 200,
+  "runs": 200,
+  "power": 1.0
+ },
+ "B2|1D|short|crypto": {
+  "detected": 89,
+  "runs": 200,
+  "power": 0.445
+ },
+ "B2|1D|short|shares": {
+  "detected": 200,
+  "runs": 200,
+  "power": 1.0
+ },
+ "B5|1D|long|shares": {
+  "detected": 91,
+  "runs": 200,
+  "power": 0.455
+ },
+ "B5|1D|short|shares": {
+  "detected": 105,
+  "runs": 200,
+  "power": 0.525
+ },
+ "B6|1D|long|shares": {
+  "detected": 75,
+  "runs": 200,
+  "power": 0.375
+ },
+ "B6|1D|short|shares": {
+  "detected": 71,
+  "runs": 200,
+  "power": 0.355
+ },
+ "C1|1D|long|crypto": {
+  "detected": 116,
+  "runs": 200,
+  "power": 0.58
+ },
+ "C1|1D|long|shares": {
+  "detected": 200,
+  "runs": 200,
+  "power": 1.0
+ },
+ "C1|1D|short|crypto": {
+  "detected": 63,
+  "runs": 200,
+  "power": 0.315
+ },
+ "C1|1D|short|shares": {
+  "detected": 200,
+  "runs": 200,
+  "power": 1.0
+ },
+ "C2|1D|long|crypto": {
+  "detected": 142,
+  "runs": 200,
+  "power": 0.71
+ },
+ "C2|1D|long|shares": {
+  "detected": 200,
+  "runs": 200,
+  "power": 1.0
+ },
+ "C2|1D|short|shares": {
+  "detected": 200,
+  "runs": 200,
+  "power": 1.0
+ },
+ "C3|1D|long|shares": {
+  "detected": 20,
+  "runs": 183,
+  "power": 0.1092896174863388
+ },
+ "C3|1D|short|shares": {
+  "detected": 0,
+  "runs": 4,
+  "power": 0.0
+ },
+ "E3|1D|long|crypto": {
+  "detected": 18,
+  "runs": 86,
+  "power": 0.20930232558139536
+ },
+ "E3|1D|long|shares": {
+  "detected": 97,
+  "runs": 200,
+  "power": 0.485
+ },
+ "E3|1D|short|shares": {
+  "detected": 39,
+  "runs": 200,
+  "power": 0.195
+ }
+}
