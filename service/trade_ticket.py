@@ -399,7 +399,8 @@ def save_plan(db, uid: str, key: str, symbol: str, plan: dict, got: dict) -> int
     style = "long" if note.get("style") == "long" else "swing"
     tp1 = next((o["target"] for o in sent if o.get("target")), None)
     record = {"side": plan.get("side"), "orders": sent, "rids": rids, "avg": avg, "total": round(total, 2), "tp1": tp1,
-              "live": got.get("live"), "page": note, "purpose": purpose((plan.get("note") or {}).get("purpose"))}
+              "live": got.get("live"), "page": note, "purpose": purpose((plan.get("note") or {}).get("purpose")),
+              "split": plan.get("split") if plan.get("split") in ("third", "all", "none") and not plan.get("whole") else ("whole" if plan.get("whole") else "third")}
     row = db.table("trade_ticket_plans").insert({
         "user_id": uid, "account": "demo", "platform": "etoro", "asset_key": key, "symbol": symbol[:40],
         "instrument_id": (got.get("instrument") or {}).get("id"), "side": plan.get("side"), "style": style,

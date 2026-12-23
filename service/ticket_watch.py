@@ -15,7 +15,17 @@ commodities, 00:00 UTC for crypto, a holiday simply adds no bar):
   and the best close since entry less 2.5 daily ranges (long-term: the best weekly close less 3 weekly ranges),
   only ever closer, only when at least a quarter of a range closer, kept at eToro's closest allowed for crypto; when
   the price is already past it, the alert says to close instead;
-- long-term: a weekly close below the 10-month average: the plan's exit."""
+- long-term: a weekly close below the 10-month average: the plan's exit.
+
+🛡️ Automatic (Angus, 23 Dec 2026; trader, security and compliance reviews): with the member's setting "Move my safety
+exit automatically" on (Settings › Trading, on unless switched off; eToro demo only: with real money it would be
+managing money), the trail and the exits above are done, not suggested: evaluate() returns them as actions, and
+check_plans() carries them out through the same checked calls the ticket uses (move_closer: only closer, against
+eToro's own position and price; close: claimed with a request ID made from the plan, the bar and the position, so it
+is never sent twice). Every action is done once per bar, re-read on the next look (a move eToro didn't apply gives an
+alert), and told to the member. A close is only sent when eToro's own live price agrees the level is passed. If the
+member widens or removes the safety exit by hand, the plan stops moving it by itself and says so. One switch in
+app_settings ("trade_auto": {"off": true}) stops all of it at once."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
@@ -138,15 +148,31 @@ def record(plan: dict, snap: dict, events: list[dict], alerts: list[dict], save:
 
 
 def evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now: datetime, live: dict | None,
-             earnings: list[dict] | None = None) -> tuple[list[dict], dict]:
-    """The alerts for one plan, and the changes to save on it, its log included. Pure: no database, no eToro."""
-    alerts, save = _evaluate(plan, snap, events, frame, kind, now, live, earnings)
+             earnings: list[dict] | None = None, auto: bool = False) -> tuple[list[dict], dict]:
+    """The alerts for one plan, and the changes to save on it, its log included (and, with auto, save["acts"]: the
+    moves and closes to carry out). Pure: no database, no eToro."""
+    alerts, save = _evaluate(plan, snap, events, frame, kind, now, live, earnings, auto)
     save["events"] = record(plan, snap, events, alerts, save, now)
     return alerts, save
 
 
+AUTO_LATE = timedelta(minutes=15)       # a move eToro still doesn't show after this is reported
+BAD_BAR = 4.0                           # a last bar this many ranges tall is taken as a bad print: no automatic action
+STALE_BAR = {"crypto": 2, "other": 5}   # days: an older last bar means the prices stopped; no automatic action
+
+
+def _hand_widened(plan: dict, mine: dict, sign: int) -> bool:
+    """The member moved a safety exit further away, or took it off, since the last look."""
+    was = ((plan.get("trail") or {}).get("seen") or {}).get("stops") or {}
+    for pid, x in mine.items():
+        old, new = _f(was.get(pid)), _f(x.get("stop"))
+        if old and pid in was and not x.get("tsl") and (not new or sign * (new - old) < -abs(old) * 1e-6):
+            return True
+    return False
+
+
 def _evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now: datetime, live: dict | None,
-              earnings: list[dict] | None = None) -> tuple[list[dict], dict]:
+              earnings: list[dict] | None = None, auto: bool = False) -> tuple[list[dict], dict]:
     p = plan.get("plan") or {}
     side, style = plan["side"], plan["style"]
     sign = 1 if side == "long" else -1
@@ -158,13 +184,37 @@ def _evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now:
     links["positions"] = sorted({*(str(q) for q in links.get("positions") or []), *mine.keys()})
     trail = dict(plan.get("trail") or {})
     sent = list(trail.get("sent") or [])
-    out, save = [], {"links": links}
+    out, save, acts = [], {"links": links}, []
 
     def say(key, view, text):
         if key in sent:
             return
         sent.append(key)
         out.append({"view": view, "text": text, "key": key})
+
+    def act(key, what, **kw):                            # once per key, like an alert
+        if key in sent:
+            return
+        sent.append(key)
+        acts.append({"key": key, "do": what, "positions": sorted(mine), **kw})
+
+    # 🛡️ automatic: the member widened or took off a safety exit by hand: stop moving it on this plan, and say so
+    if auto and mine and not trail.get("paused") and _hand_widened(plan, mine, sign):
+        trail["paused"] = now.isoformat(timespec="seconds")
+        say("auto:paused", "", "You moved the safety exit yourself, so MarketNavi has stopped moving it on this plan. "
+            "From now on you move it by hand (the reminders carry on).")
+    auto = auto and not trail.get("paused")
+    # a move sent on an earlier look that eToro still doesn't show
+    want = trail.get("auto") or {}
+    if want.get("level") and mine:
+        got = [_f(x.get("stop")) for x in mine.values()]
+        if all(s and abs(s - want["level"]) <= want["level"] * 2e-3 or (s and sign * (s - want["level"]) > 0) for s in got):
+            trail.pop("auto", None)
+        elif now - datetime.fromisoformat(want["at"]) > AUTO_LATE:
+            cur_s = [s for s in got if s]
+            say(f"auto:late:{want.get('bar')}", "", f"MarketNavi asked eToro to move the safety exit to {want['level']:,.6g}, but eToro "
+                + (f"still has it at {(min(cur_s) if sign > 0 else max(cur_s)):,.6g}." if cur_s else "shows none.") + " Move it by hand in the ticket.")
+            trail.pop("auto", None)
 
     mine_events = [e for e in events if str(e.get("pid")) in set(links["positions"])]
     # 1. a part closed at its safety exit while orders still wait: cancel them now
@@ -205,6 +255,13 @@ def _evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now:
                 "the gap a report can cause: decide on the waiting orders and the open position before then.")
     use = weekly(bars, kind) if style == "long" else bars
     bar = str(use.index[-1].date()) if len(use) else None
+    # automatic actions only on sound prices: a recent last bar, and not a freak one
+    if auto and len(bars):
+        age = (now.date() - bars.index[-1].date()).days
+        last = bars.iloc[-1]
+        r14 = _atr(bars.iloc[:-1])
+        if age > STALE_BAR["crypto" if kind == "crypto" else "other"] or (r14 and float(last["high"] - last["low"]) > BAD_BAR * r14):
+            auto = False
     if bar and bar != trail.get("bar"):
         trail["bar"] = bar
         # a snooze ending within 2 hours counts as over: "1 day" set just after an alert means the next close
@@ -241,12 +298,20 @@ def _evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now:
             cur = (min(stops) if sign > 0 else max(stops)) if stops else None
             step = lambda lv: cur is None or sign * (lv - cur) >= MIN_STEP * rng
             if level and rng and step(level) and sign * (close - level) <= 0:
-                say(f"past:{bar}", "", f"The price ({close:,.6g}) is already past where the safety exit should be ({level:,.6g}). "
-                    "Close the position now rather than move the exit.")
+                if auto:                                 # the close is past the trail: the plan's exit, done
+                    act(f"past:{bar}", "close", bar=bar, level=round(level, 8), close=close,
+                        why=f"the {bar} close ({close:,.6g}) was past the trailing exit ({level:,.6g})")
+                else:
+                    say(f"past:{bar}", "", f"The price ({close:,.6g}) is already past where the safety exit should be ({level:,.6g}). "
+                        "Close the position now rather than move the exit.")
                 level = None
             if level and rng and kind in MIN_STOP:       # eToro keeps crypto safety exits this far from the price
                 cap = close * (1 - sign * MIN_STOP[kind])
                 level = min(level, cap) if sign > 0 else max(level, cap)
+            if level and rng and step(level) and auto:
+                trail["level"] = round(level, 8)
+                act(f"trail:{bar}", "move", bar=bar, level=round(level, 8), was=cur)
+                level = None
             if level and rng and step(level):
                 trail["level"] = round(level, 8)
                 say(f"trail:{bar}", f"trail-{level:.8g}", f"Move the safety exit to {level:,.6g} on all {len(mine)} part(s) "
@@ -255,11 +320,85 @@ def _evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now:
         # 6. long-term: a weekly close past the 10-month average (below for a long, above for a short)
         if style == "long" and mine and len(use) >= 43:
             avg10 = float(use["close"].tail(43).mean())
-            if sign * (close - avg10) < 0:
+            if sign * (close - avg10) < 0 and auto:
+                act(f"exit10:{bar}", "close", bar=bar, level=round(avg10, 8), close=close,
+                    why=f"the weekly close ({close:,.6g}) was {'below' if sign > 0 else 'above'} the 10-month average ({avg10:,.6g}), this plan's exit")
+            elif sign * (close - avg10) < 0:
                 say(f"exit10:{bar}", "", f"The weekly close ({close:,.6g}) is {'below' if sign > 0 else 'above'} the 10-month average ({avg10:,.6g}), "
                     "this plan's exit. Close the position (eToro can't place this exit as an order).")
     save["trail"] = {**trail, "sent": sent[-SENT_KEEP:]}
+    if acts:
+        save["acts"] = acts
     return out, save
+
+
+def auto_allowed(db, user_id: str) -> bool:
+    """The member's setting (on unless switched off) and the switch that stops all automatic actions."""
+    try:
+        off = (db.table("app_settings").select("value").eq("key", "trade_auto").limit(1).execute().data or [{}])[0].get("value") or {}
+        if off.get("off"):
+            return False
+        rows = db.table("user_preferences").select("settings").eq("user_id", user_id).limit(1).execute().data or []
+        return ((rows[0].get("settings") if rows else None) or {}).get("auto_trail") is not False
+    except Exception:
+        return False                                   # unsure: do nothing by itself; the reminders still go
+
+
+def carry_out(db, user_id: str, plan: dict, acts: list[dict], kind: str, symbol: str, now: datetime) -> tuple[list[str], dict]:
+    """Do the plan's automatic actions on the eToro demo. Returns the notes for the member, and the trail changes."""
+    import uuid
+
+    from service import etoro_demo as lab
+
+    notes, change, side = [], {}, plan["side"]
+    sign = 1 if side == "long" else -1
+    for a in acts:
+        pids = [int(p) for p in a["positions"]]
+        if a["do"] == "move":
+            moved, why = 0, ""
+            for pid in pids:
+                try:
+                    lab.move_closer(user_id, pid, a["level"], symbol, kind)
+                    moved += 1
+                except lab.LabError as exc:
+                    why = str(exc)
+            if moved:
+                change["auto"] = {"level": a["level"], "bar": a["bar"], "at": now.isoformat(timespec="seconds")}
+                notes.append(f"MarketNavi moved your safety exit to {a['level']:,.6g} on {moved} part(s)"
+                             + (f" (it was at {a['was']:,.6g})" if a.get("was") else "") + f", after the {a['bar']} close."
+                             + (" eToro may set it a little further away: the ticket shows where it is." if kind == "crypto" else ""))
+            if why and moved < len(pids):
+                notes.append(f"MarketNavi couldn't move the safety exit on {len(pids) - moved} part(s) ({why.replace('_', ' ')}). "
+                             "Check it in the ticket and move it by hand.")
+        elif a["do"] == "close":
+            try:
+                quote = lab.live_rate(user_id, int(plan["instrument_id"])) if plan.get("instrument_id") else None
+            except Exception:
+                quote = None
+            px = _f((quote or {}).get("bid" if side == "long" else "ask"))
+            # eToro's own price must agree: a chart print alone never closes a position
+            if kind != "equity" and not (px and sign * (px - a["level"]) <= 0):
+                notes.append(f"The {a['bar']} close was past the trailing exit ({a['level']:,.6g}), but eToro's price "
+                             + (f"({px:,.6g}) isn't, " if px else "couldn't be read, ") + "so MarketNavi didn't close the position. "
+                             "Decide in the ticket.")
+                continue
+            done, why = 0, ""
+            for pid in pids:
+                rid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"marketnavi:auto-close:{plan['id']}:{a['key']}:{pid}"))
+                try:
+                    lab.close(user_id, pid, {"instrumentId": plan.get("instrument_id"), "symbol": symbol, "requestId": rid})
+                    done += 1
+                except lab.LabError as exc:
+                    if str(exc) == "already_sent":
+                        done += 1
+                    else:
+                        why = str(exc)
+            if done:
+                notes.append(f"MarketNavi closed the position ({done} part(s)): {a['why']}."
+                             + (" Shares close at the next open, at the price then." if kind == "equity" else ""))
+            if why:
+                notes.append(f"MarketNavi couldn't close {len(pids) - done} part(s) ({why.replace('_', ' ')}). Close it by hand in the ticket.")
+    return notes, change
 
 
 def check_plans(db, user_id: str, snap: dict, events: list[dict]) -> int:
@@ -271,6 +410,7 @@ def check_plans(db, user_id: str, snap: dict, events: list[dict]) -> int:
     plans = db.table("trade_ticket_plans").select("*").eq("user_id", user_id).eq("account", "demo") \
         .eq("status", "open").limit(50).execute().data or []
     now, n = datetime.now(timezone.utc), 0
+    auto = bool(plans) and auto_allowed(db, user_id)
     for plan in plans:
         try:
             key = plan["asset_key"]
@@ -287,7 +427,18 @@ def check_plans(db, user_id: str, snap: dict, events: list[dict]) -> int:
                 except Exception:
                     live = None
             earnings = [e for e in tt._events(asset_type, aid, kind, now) if e.get("what") == "earnings"] if kind == "equity" else []
-            alerts, save = evaluate(plan, snap, events, frame, kind, now, live, earnings)
+            alerts, save = evaluate(plan, snap, events, frame, kind, now, live, earnings, auto)
+            acts = save.pop("acts", [])
+            if acts:
+                # saved first, so a crash after sending can't send the same action again on the next look
+                db.table("trade_ticket_plans").update(save).eq("id", plan["id"]).execute()
+                notes, change = carry_out(db, user_id, plan, acts, kind, plan.get("symbol") or aid, now)
+                if change:
+                    save["trail"] = {**save.get("trail", {}), **change}
+                save["events"] = list(save.get("events") or []) + [
+                    {"t": now.isoformat(timespec="seconds"), "k": "auto", "do": a["do"], "level": a.get("level"), "parts": a["positions"]}
+                    for a in acts]
+                alerts = alerts + [{"view": "", "text": t, "key": "auto"} for t in notes]
             for a in alerts:
                 db.table("user_notifications").insert({
                     "user_id": user_id, "asset_symbol": f"ticket:{key}:{a['view']}", "asset_name": plan.get("symbol") or aid,

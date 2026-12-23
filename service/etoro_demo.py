@@ -594,7 +594,8 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
     - no new orders while orders in this asset are still waiting, unless the member said so (plan["more"]).
     eToro can't sell part of a position at a price, so each order is sent as two: a third with take profit 1 and
     two thirds without (they trail by hand), unless a part would be under eToro's $10, when it goes whole; a Bareboat
-    ticket (plan["whole"]) sends each order whole with the take profit the member typed. Each part
+    ticket (plan["whole"]) sends each order whole with the take profit the member typed. The member's setting
+    plan["split"] can instead send each order whole: "all" with take profit 1, "none" without any. Each part
     is claimed with its own stable request ID before it is sent, so a resend never opens it twice."""
     side = plan.get("side")
     if side not in ("long", "short"):
@@ -654,13 +655,20 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
         raise LabError("over_limit")                      # crypto moves together: 3% for all of it
     if sum(o["amount"] for o in clean) / capital * 100 > POSITION_MAX_PCT + 0.5:
         raise LabError("over_size")
+    # what happens at take profit 1, from Settings › Trading (Angus, 23 Dec 2026); Bareboat sends as typed
+    split = plan.get("split") if plan.get("split") in ("third", "all", "none") and not plan.get("whole") else "third"
     out = []
     stop_all = False
     for i, o in enumerate(clean):
         third = round(o["amount"] / 3, 2)
-        legs = ([("tp", third, o["target"]), ("rest", round(o["amount"] - third, 2), None)]
-                if o["target"] and third >= MIN_ORDER_USD and not plan.get("whole")
-                else [("all", o["amount"], o["target"] or None)])          # Bareboat: as typed, the whole order
+        if split == "none":                               # the member's setting: no take profit, it all trails
+            legs = [("all", o["amount"], None)]
+        elif split == "all":                              # the member's setting: it all closes at take profit 1
+            legs = [("all", o["amount"], o["target"] or None)]
+        else:
+            legs = ([("tp", third, o["target"]), ("rest", round(o["amount"] - third, 2), None)]
+                    if o["target"] and third >= MIN_ORDER_USD and not plan.get("whole")
+                    else [("all", o["amount"], o["target"] or None)])          # Bareboat: as typed, the whole order
         res = {"n": i + 1, "ok": True, "legs": []}
         for leg, amt, tp in legs:
             if stop_all:

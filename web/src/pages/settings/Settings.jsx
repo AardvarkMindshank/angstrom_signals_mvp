@@ -27,6 +27,7 @@ const SECTIONS = () => [
   ["markets", T("Markets & watchlists"), "chart-candlestick"],
   ["alerts", T("Alerts & email"), "bell"],
   ["logbook", T("Logbook & podcasts"), "notebook"],
+  ["trading", T("Trading"), "ticket"],
   ["ai", T("AI"), "sparkles"],
   ["privacy", T("Chat & communities"), "users"],
   ["canvas", T("Canvas"), "sailboat"],
@@ -37,7 +38,8 @@ const SECTIONS = () => [
 // what each section holds: the hover note, and on a phone a long press (21 Dec 2026)
 const SECTION_TIP = () => ({ account: T("Your profile and card, your plan, sign-in, and inviting a friend."), display: T("Day or night, and the app's language."),
   markets: T("The markets you trade, and your watchlist for each one."), alerts: T("What MarketNavi tells you about and how: notifications, reading alerts, funnel and Radar alerts, emails, news and company alerts, and sounds."),
-  logbook: T("The daily video and, on Pro, your Passage Plan, its voice and the podcast feeds."), ai: T("Your settings for the AI Navigator."),
+  logbook: T("The daily video and, on Pro, your Passage Plan, its voice and the podcast feeds."),
+  trading: T("How the trade ticket's orders are looked after: the trailing safety exit and take profit 1."), ai: T("Your settings for the AI Navigator."),
   privacy: T("Communities, the crew, sharing your trades, private messages and blocked people."), canvas: T("Whether Canvas shows MarketNavi's starter Groups and example Sets."),
   ripples: T("How Ripples looks: the assets beside the pond, ripple strength and heat haze."), about: T("Which version you're on, and what changed lately.") });
 
@@ -47,7 +49,9 @@ export default function Settings({ account, section }) {
   const [saved, setSaved] = useState("");
   const timer = useRef(null);
   useEffect(() => { acct.preferences().then(setPrefs).catch(() => setPrefs({ settings: {}, crypto: {}, equity: {} })); acct.alertPrefs().then(setAlerts); }, []);
-  const on = SECTIONS().some((s) => s[0] === section) ? section : "account";
+  // the trade ticket is admins-only for now, so its settings are too
+  const sections = SECTIONS().filter(([k]) => k !== "trading" || (account && account.admin));
+  const on = sections.some((s) => s[0] === section) ? section : "account";
   const [shown, go, pending] = useSwitch(on);                  // ⚡ the section lights up at once
   const flash = (ok) => { setSaved(ok ? T("Saved") : T("That didn't save. Please try again.")); clearTimeout(timer.current); timer.current = setTimeout(() => setSaved(""), 2200); };
   const set = async (updates) => {
@@ -65,7 +69,7 @@ export default function Settings({ account, section }) {
     <div className="settings">
       <nav className="snav" aria-label={T("Settings")}>
         <h1>{T("Settings")}</h1>
-        {SECTIONS().map(([k, l, d]) => (
+        {sections.map(([k, l, d]) => (
           <a key={k} {...linkProps(k, `settings/${k}`, go)} className={shown === k ? "on" : ""} aria-current={shown === k ? "page" : undefined} title={SECTION_TIP()[k]}>
             <Tile n={d} size={17} />{l}
           </a>
@@ -77,6 +81,7 @@ export default function Settings({ account, section }) {
         {on === "markets" && <Markets {...props} />}
         {on === "alerts" && <Alerts {...props} />}
         {on === "logbook" && <Logbook {...props} />}
+        {on === "trading" && <Trading {...props} />}
         {on === "ai" && <AI {...props} />}
         {on === "privacy" && <Privacy {...props} />}
         {on === "canvas" && <LatticeSet {...props} />}
@@ -464,6 +469,28 @@ function Alerts({ s, set, alerts, setAlert, account }) {
 }
 
 // ---- 📓 Logbook & podcasts: the daily video, your Passage Plan, and the podcast feeds ------------------------------
+
+// 🎯 Trading (Angus, 23 Dec 2026; trader and compliance reviews). One setting each, for every plan the ticket sends.
+// Moving the safety exit by itself is for the eToro demo only: with real money that would be managing money, which
+// needs a lawyer's sign-off first.
+function Trading({ s, set }) {
+  const split = s.tp1_split === "all" || s.tp1_split === "none" ? s.tp1_split : "third";
+  return (
+    <Section title={<><Icon n="ticket" /> {T("Trade ticket")}</>}>
+      <Row title={<><Icon n="shield" size={16} /> {T("Move my safety exit automatically")}</>}
+        help={T("eToro demo: after each daily close (weekly for long-term plans), MarketNavi moves the safety exit closer behind the best close so far, never further away, and closes the position if a close is already past it. You get a note each time. A safety exit isn't guaranteed: prices can jump past it. With real money you move it yourself for now.")}>
+        <Switch label={T("Move my safety exit automatically")} on={s.auto_trail !== false} onChange={(v) => set({ auto_trail: v })} />
+      </Row>
+      <Row wide title={<><Icon n="target" size={16} /> {T("At take profit 1")}</>}
+        help={split === "all" ? T("It all closes at take profit 1: you bank about twice the risk, but never catch a big run.")
+          : split === "none" ? T("No take profit: it all trails from take profit 1. You catch big runs, but a trade that turns back gives up more of its gain.")
+          : T("Our default: a third closes at take profit 1 and locks in some profit; two thirds trail, so a big trend can still pay.")}>
+        <Seg label={T("At take profit 1")} value={split} onChange={(v) => set({ tp1_split: v })}
+          options={[["third", T("Take a third")], ["all", T("Take it all")], ["none", T("Trail it all")]]} />
+      </Row>
+    </Section>
+  );
+}
 
 function Logbook({ s, set, account }) {
   const [m, setM] = useState(null);

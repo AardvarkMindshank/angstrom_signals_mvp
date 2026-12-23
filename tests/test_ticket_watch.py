@@ -176,3 +176,104 @@ def test_the_plan_log_records_fills_cancels_moves_and_reminders():
     snap3 = {"orders": {}, "positions": {"20": {"order": 1, "stop": 95, "open": 100}}}
     _, s3 = tw.evaluate(plan3, snap3, [], None, "crypto", t0 + timedelta(hours=2), {"bid": 111, "ask": 112})
     assert [e["k"] for e in s3["events"]][-3:] == ["cancel", "move", "tp1"] and s3["events"][-2]["to"] == 95
+
+
+# 🛡️ automatic (Settings › Trading "Move my safety exit automatically", eToro demo)
+
+def test_auto_moves_instead_of_reminding_once_per_bar():
+    frame = _frame(list(np.linspace(100, 130, 30)), rng=2.0)
+    pos = {"20": {"order": 1, "stop": 90.0}, "21": {"order": 1, "stop": 90.0}}
+    plan = _plan(tp1_at="2027-01-12T00:00:00+00:00", links={"orders": [1], "positions": []},
+                 plan={"orders": [{"price": 100}], "avg": 100.0, "tp1": 110.0})
+    alerts, save = tw.evaluate(plan, _snap([], pos), [], frame, "equity", NOW, None, auto=True)
+    assert alerts == [] and save["acts"] == [{"key": "trail:2027-01-15", "do": "move", "positions": ["20", "21"],
+                                              "bar": "2027-01-15", "level": 125.0, "was": 90.0}]
+    plan["trail"] = save["trail"]                       # the same bar again: nothing more
+    _, again = tw.evaluate(plan, _snap([], pos), [], frame, "equity", NOW, None, auto=True)
+    assert "acts" not in again
+
+
+def test_auto_closes_when_the_close_is_past_the_trail():
+    frame = _frame(list(np.linspace(100, 140, 26)) + [130, 120, 112, 108], rng=1.0)
+    plan = _plan(tp1_at="2027-01-11T00:00:00+00:00", plan={"orders": [{"price": 100}], "avg": 100.0, "tp1": 110.0})
+    alerts, save = tw.evaluate(plan, _snap([], {"20": {"order": 1, "stop": 90}}), [], frame, "crypto", NOW, None, auto=True)
+    assert alerts == [] and [a["do"] for a in save["acts"]] == ["close"] and save["acts"][0]["close"] == 108
+
+
+def test_auto_long_term_exit_closes():
+    closes = [200.0] * 300 + list(np.linspace(200, 150, 40))
+    frame = _frame(closes, end="2027-01-14")
+    plan = _plan(style="long", created_at="2026-06-01T00:00:00+00:00", plan={"orders": [{"price": 200}], "avg": 200.0, "tp1": None})
+    alerts, save = tw.evaluate(plan, _snap([], {"20": {"order": 1, "stop": 140}}), [], frame, "equity", NOW, None, auto=True)
+    assert any(a["do"] == "close" and "10-month average" in a["why"] for a in save["acts"])
+    assert not any("10-month average" in a["text"] for a in alerts)
+
+
+def test_auto_pauses_when_the_member_widens_the_stop():
+    frame = _frame(list(np.linspace(100, 130, 30)), rng=2.0)
+    plan = _plan(tp1_at="2027-01-12T00:00:00+00:00", links={"orders": [1], "positions": ["20"]},
+                 trail={"seen": {"orders": [], "stops": {"20": 100.0}}},
+                 plan={"orders": [{"price": 100}], "avg": 100.0, "tp1": 110.0})
+    alerts, save = tw.evaluate(plan, _snap([], {"20": {"order": 1, "stop": 95.0}}), [], frame, "equity", NOW, None, auto=True)
+    assert save["trail"]["paused"] and "stopped moving it" in alerts[0]["text"]
+    assert "acts" not in save and any(a["view"] == "trail-125" for a in alerts)    # back to reminders
+
+
+def test_auto_holds_back_on_a_freak_bar_or_stale_prices():
+    closes = list(np.linspace(100, 130, 30))
+    frame = _frame(closes, rng=2.0)
+    frame.iloc[-1, frame.columns.get_loc("high")] = 160.0          # a bad print: 30 ranges tall
+    plan = _plan(tp1_at="2027-01-12T00:00:00+00:00", plan={"orders": [{"price": 100}], "avg": 100.0, "tp1": 110.0})
+    _, save = tw.evaluate(plan, _snap([], {"20": {"order": 1, "stop": 90.0}}), [], frame, "equity", NOW, None, auto=True)
+    assert "acts" not in save
+    old = _frame(closes, end="2027-01-05", rng=2.0)                  # prices stopped ten days ago
+    _, save2 = tw.evaluate(_plan(tp1_at="2027-01-02T00:00:00+00:00", created_at="2026-12-20T00:00:00+00:00",
+                                 plan={"orders": [{"price": 100}], "avg": 100.0, "tp1": 110.0}),
+                           _snap([], {"20": {"order": 1, "stop": 90.0}}), [], old, "equity", NOW, None, auto=True)
+    assert "acts" not in save2
+
+
+def test_auto_reports_a_move_eToro_did_not_apply():
+    frame = _frame(list(np.linspace(100, 130, 30)), rng=2.0)
+    plan = _plan(tp1_at="2027-01-12T00:00:00+00:00", links={"orders": [1], "positions": ["20"]},
+                 trail={"bar": "2027-01-15", "auto": {"level": 125.0, "bar": "2027-01-15", "at": (NOW - timedelta(minutes=20)).isoformat()}},
+                 plan={"orders": [{"price": 100}], "avg": 100.0, "tp1": 110.0})
+    alerts, save = tw.evaluate(plan, _snap([], {"20": {"order": 1, "stop": 90.0}}), [], frame, "equity", NOW, None, auto=True)
+    assert "still has it at 90" in alerts[0]["text"] and "auto" not in save["trail"]
+    ok = _plan(**{**plan, "trail": {**plan["trail"]}})
+    _, save2 = tw.evaluate(ok, _snap([], {"20": {"order": 1, "stop": 125.0}}), [], frame, "equity", NOW, None, auto=True)
+    assert "auto" not in save2["trail"]
+
+
+class _Lab:
+    class LabError(Exception):
+        pass
+
+    def __init__(self, quote):
+        self.quote, self.calls = quote, []
+
+    def live_rate(self, uid, iid):
+        return self.quote
+
+    def move_closer(self, uid, pid, level, symbol, kind):
+        self.calls.append(("move", pid, level))
+
+    def close(self, uid, pid, o):
+        self.calls.append(("close", pid, o["requestId"]))
+
+
+def test_carry_out_closes_only_when_eToros_price_agrees(monkeypatch):
+    import sys
+    plan = _plan(instrument_id=100000)
+    act = {"key": "past:2027-01-15", "do": "close", "positions": ["20"], "bar": "2027-01-15", "level": 110.0, "close": 108.0, "why": "x"}
+    lab = _Lab({"bid": 112.0, "ask": 112.1})
+    monkeypatch.setitem(sys.modules, "service.etoro_demo", lab)
+    import service
+    monkeypatch.setattr(service, "etoro_demo", lab, raising=False)
+    notes, _ = tw.carry_out(None, "u", plan, [act], "crypto", "BTC", NOW)
+    assert lab.calls == [] and "didn't close" in notes[0]
+    lab.quote = {"bid": 109.0, "ask": 109.1}
+    notes, _ = tw.carry_out(None, "u", plan, [act], "crypto", "BTC", NOW)
+    rid = lab.calls[0][2]
+    tw.carry_out(None, "u", plan, [act], "crypto", "BTC", NOW)
+    assert lab.calls[0][0] == "close" and lab.calls[1][2] == rid and "closed the position" in notes[0]   # same request ID: never twice

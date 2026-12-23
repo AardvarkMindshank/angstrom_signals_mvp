@@ -8,7 +8,7 @@ import { plan as makePlan, checks as makeChecks } from "../../lib/ticket.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
 import { KINDS, PURPOSE, PurposeIcon, outLabel } from "../journal/Purpose.jsx";
 import { OUT_STEPS } from "../../lib/plans.js";
-import { tradeMode } from "../../lib/trademode.js";
+import { tradeMode, tp1Split, autoTrail } from "../../lib/trademode.js";
 import Mic from "../../components/Mic.jsx";
 import { stepPassed } from "../../components/TwoStep.jsx";
 
@@ -498,6 +498,14 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const onDemo = !!(ch && ch.platform === "etoro_demo" && ctx && ctx.demo && ctx.demo.connected);
   const pctx = useMemo(() => (ctx && ctx.ok ? (onDemo ? { ...ctx, account: ctx.demo } : ctx) : ctx), [ctx, onDemo]);
   const p = useMemo(() => (pctx && pctx.ok && ch && tradeMode() !== "bareboat" ? makePlan(pctx, onDemo ? { ...ch, capital: null } : ch) : null), [pctx, ch, onDemo]);   // Bareboat: no plan worked out
+  const split = tp1Split();
+  // how the trailing part is looked after: by MarketNavi after each close (eToro demo, the setting on), else by hand
+  const autoOn = onDemo && autoTrail();
+  const trailWhy = p && p.style === "long"
+    ? (autoOn ? T("A trailing exit that MarketNavi moves for you: after each weekly close, to about 3 weekly moves behind the best close so far, only ever closer. If a close is already past it, MarketNavi closes the position.")
+      : T("A trailing exit, by hand: once a week, move the safety exit to about 3 weekly moves behind the best close so far, only ever closer."))
+    : (autoOn ? T("A trailing exit that MarketNavi moves for you: from take profit 1, after each daily close, to 2.5 daily moves behind the best close so far (never below your average entry plus costs), only ever closer. If a close is already past it, MarketNavi closes the position.")
+      : T("A trailing exit, by hand: after take profit 1, move the safety exit to your average entry. Then once a day after the close, move it to 2.5 daily moves behind the best close so far, only ever closer."));
   const sentIds = useRef({});                         // the request IDs of each plan's orders, kept across Review boxes
 
   if (ctx === undefined || (ctx && ctx.ok && !ch && !ctx.demo_pending)) return <div className="page"><TicketLoading /></div>;
@@ -615,9 +623,9 @@ export default function TradeTicket({ assetKey, view: askedView }) {
                   }{p.tooClose ? ` · ${T("Closer than {platform} allows: each order's safety exit sits {pct}% from its own price (shown in the orders above), and the size is worked out on those.", { platform: pf.name, pct: p.minPct })}` : ""}</span></td>
                   <td className="r" data-l={T("Price")}><PriceBox value={p.stop} label={T("Safety exit price")} onChange={(v) => setCh((c) => ({ ...c, stop: v }))} /></td><td className="r" data-l={T("Share")}>{T("all")}</td></tr>
                 {p.tp1 && <tr><td><b>{T("Take profit 1")}</b><span className="why">{T("{r}R from the average entry (R = the amount at risk)", { r: p.rr.toFixed(1) })}</span></td>
-                  <td className="r" data-l={T("Price")}><PriceBox value={p.tp1} label={T("Take profit 1 price")} onChange={(v) => setCh((c) => ({ ...c, tp1: v }))} /></td><td className="r" data-l={T("Share")}>{T("a third")}</td></tr>}
-                <tr><td><b>{T("The rest")}</b><span className="why">{p.style === "long" ? T("A trailing exit, by hand for now: once a week, move the safety exit to about 3 weekly moves behind the best close so far, only ever closer.") : T("A trailing exit, by hand for now: after take profit 1, move the safety exit to your average entry. Then once a day after the close, move it to 2.5 daily moves behind the best close so far, only ever closer.")}</span></td>
-                  <td className="r" data-l={T("Price")}>{T("trails")}</td><td className="r" data-l={T("Share")}>{p.tp1 ? T("two thirds") : T("all")}</td></tr>
+                  <td className="r" data-l={T("Price")}><PriceBox value={p.tp1} label={T("Take profit 1 price")} onChange={(v) => setCh((c) => ({ ...c, tp1: v }))} /></td><td className="r" data-l={T("Share")}>{split === "all" ? T("all") : split === "none" ? T("none: the trail starts here") : T("a third")}</td></tr>}
+                {(split !== "all" || !p.tp1) && <tr><td><b>{split === "none" || !p.tp1 ? T("All of it") : T("The rest")}</b><span className="why">{trailWhy}</span></td>
+                  <td className="r" data-l={T("Price")}>{T("trails")}</td><td className="r" data-l={T("Share")}>{p.tp1 && split === "third" ? T("two thirds") : T("all")}</td></tr>}
               </tbody></table></div>
           </div>
 
@@ -650,7 +658,9 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           <h3><Icon n="sparkles" size={16} /> {T("Insights")}</h3>
           <div className="tk-deskchecks">{checkFirst}</div>
           <div className="grp"><div className="lbl">{T("The plan")}</div>
-            {p.rr && p.breakEven != null && <Insight icon="target">{T("Take profit 1 is {rr} times the risk away, and a third sells there. After {platform}'s fees, a trade that ended fully at either take profit 1 or the safety exit would need to win {be} of the time to break even. The trailing rest is what pays for the losing trades.", { rr: p.rr.toFixed(1), platform: pf.name, be: `${Math.round(p.breakEven * 100)}%` })}</Insight>}
+            {p.rr && p.breakEven != null && split === "third" && <Insight icon="target">{T("Take profit 1 is {rr} times the risk away, and a third sells there. After {platform}'s fees, a trade that ended fully at either take profit 1 or the safety exit would need to win {be} of the time to break even. The trailing rest is what pays for the losing trades.", { rr: p.rr.toFixed(1), platform: pf.name, be: `${Math.round(p.breakEven * 100)}%` })}</Insight>}
+            {p.rr && p.breakEven != null && split === "all" && <Insight icon="target">{T("Take profit 1 is {rr} times the risk away, and all of it sells there. After {platform}'s fees, a trade that ended at either take profit 1 or the safety exit would need to win {be} of the time to break even.", { rr: p.rr.toFixed(1), platform: pf.name, be: `${Math.round(p.breakEven * 100)}%` })}</Insight>}
+            {p.rr && split === "none" && <Insight icon="target">{T("No take profit: all of it trails from take profit 1 ({rr} times the risk away). Big trends pay more, but a trade that turns back gives up more of its gain.", { rr: p.rr.toFixed(1) })}</Insight>}
             <Insight icon="ruler">{T("Safety exit {n} from the average entry.", { n: `${p.stopMoves.toFixed(1)} ${p.style === "long" ? T("weekly moves") : T("daily moves")}` })}
               {p.stopMoves < 1 ? ` ${T("Inside ordinary daily noise: an ordinary day could reach it.")}` : ""}</Insight>
             {p.fees != null && (p.feesKnown ? <Insight icon="receipt">{T("Costs about {fees} in {platform} fees (in and out), already counted in the size: {r} of the amount at risk.", { fees: usd(p.fees), platform: pf.name, r: `${Math.round((p.costR || 0) * 100)}%` })}</Insight>
@@ -800,6 +810,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
 }
 
 function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
+  const split = tp1Split(), autoOn = autoTrail();
   const others = ((ctx.demo || {}).orders || []).length;      // orders already waiting on this asset
   const shut = useRef(onClose);
   const [busy, setBusy] = useState(false), [res, setRes] = useState(null), [err, setErr] = useState(""), [waiting, setWaiting] = useState(false);
@@ -817,7 +828,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
   const send = async (more) => {
     setBusy(true); setErr(""); setWaiting(false);
     try {
-      const got = await call("/trade/demo/send", { method: "POST", timeout: 120000, body: { key: assetKey, side: p.side, more: !!more || !!res, whole: p.mode === "bareboat",
+      const got = await call("/trade/demo/send", { method: "POST", timeout: 120000, body: { key: assetKey, side: p.side, more: !!more || !!res, whole: p.mode === "bareboat", split: p.mode === "bareboat" ? undefined : split,
         orders: p.rows.map((r, i) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null, requestId: ids.current[i] })),
         // what the ticket showed, kept with the write-once plan record for the Journal (never used for an order)
         note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
@@ -869,8 +880,12 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
             : T("Take profit 1 at {price}: close a third by hand when it's reached.", { price: priceText(p.tp1) })}</li>}
         </ol>
         <p className="reason">{T("If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.", { total: usd(p.total), avg: priceText(p.avg), loss: usd(p.loss) })}</p>
-        {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason">{T("Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}</p>}
-        {demo && p.mode !== "bareboat" && <p className="reason">{T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.")}</p>}
+        {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason">{split === "all" ? T("Each order goes to eToro whole, with take profit 1 at {price}: it all closes there.", { price: priceText(p.tp1) })
+          : split === "none" ? T("Each order goes to eToro whole, with no take profit: it all trails from take profit 1 ({price}).", { price: priceText(p.tp1) })
+          : T("Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open and trails. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}
+          {" "}<a className="linkish" href="#settings/trading">{T("Change in Settings")}</a></p>}
+        {demo && p.mode !== "bareboat" && split !== "all" && <p className="reason">{autoOn ? T("MarketNavi moves the safety exit closer for you after each close, and closes the position if a close is already past it. A safety exit isn't guaranteed: prices can jump past it.")
+          : T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.")}</p>}
         {(pf.code === "etoro" || demo) && <p className="reason">{T("On eToro the safety exit is called Stop Loss.")}</p>}
         {demo ? (!allNow && <p className="reason">{T("eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.")}</p>)
           : <p className="reason">{T("Check {platform}'s live price first: this plan uses the last daily close. If the price is already past order 1, that order fills straight away.", { platform: pf.name })}</p>}
@@ -1322,7 +1337,7 @@ function PendingStep({ st, n, of, onDone }) {
     {st.stop ? <span className="m"> · {T("safety exit {price}", { price: priceText(st.stop) })}</span> : null}
     {tp && rest ? <ul className="tk-parts">
         <li><span className="tk-frac">⅓</span> {usd(tp.amount)} {T("closes by itself at take profit 1 ({price})", { price: priceText(tp.target) })}</li>
-        <li><span className="tk-frac">⅔</span> {usd(rest.amount)} {T("stays open for you to trail")}</li></ul>
+        <li><span className="tk-frac">⅔</span> {usd(rest.amount)} {autoTrail() ? T("stays open and trails") : T("stays open for you to trail")}</li></ul>
       : tp ? <span className="m"> · {T("take profit 1 {price}", { price: priceText(tp.target) })}</span> : null}</div>
     {sure ? <span className="tk-go"><button type="button" className="primary" disabled={busy} onClick={go}>{st.parts.length > 1 ? T("Yes, cancel both parts") : T("Yes, cancel it")}</button><button type="button" className="ghost" disabled={busy} onClick={() => setSure(false)}>{T("Keep it")}</button></span>
       : <button type="button" className="rowact" onClick={() => setSure(true)} title={st.parts.length > 1 ? T("Cancel this step (both its parts)") : T("Cancel this order")}>{of > 1 ? T("Cancel step") : T("Cancel")}</button>}

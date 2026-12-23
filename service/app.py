@@ -1331,6 +1331,7 @@ class TicketSend(BaseModel):
     orders: list[TicketOrder] = Field(..., max_length=5)
     more: bool = False
     whole: bool = False                                   # Bareboat: the take profit on the whole order, not a third
+    split: str | None = Field(None, pattern=r"^(third|all|none)$")   # Settings › Trading: what happens at take profit 1
     note: dict = Field(default_factory=dict)              # what the ticket showed (kept with the plan record only)
 
 
@@ -1357,7 +1358,7 @@ def trade_demo_send(ask: TicketSend, who: Member = Depends(member)):
     _demo_trader(who)
     from service import trade_ticket
 
-    plan = {"side": ask.side, "orders": [o.model_dump() for o in ask.orders], "more": ask.more, "whole": ask.whole, "note": ask.note}
+    plan = {"side": ask.side, "orders": [o.model_dump() for o in ask.orders], "more": ask.more, "whole": ask.whole, "split": ask.split, "note": ask.note}
     return _lab(lambda lab: trade_ticket.send_demo(who.db, who.id, ask.key, plan))
 
 
