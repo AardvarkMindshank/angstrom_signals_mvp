@@ -1,11 +1,13 @@
 {
- "about": "Shore Leave (weekly, 23 Dec 2026): every crew member's quayside clip set, 7 lines x 2 versions. No brand name spoken.",
+ "about": "Shore Leave (weekly, 23 Dec 2026): every crew member's quayside clip set, 7 lines x 2 versions. No brand name spoken. Each line has 0.6 s of silence before and 1.5 s after, so clips can crossfade while nobody talks.",
  "jobs": [
   {
    "id": "say_shorecap_welcome_1",
    "speak": "Evening, all. Ship's tied up, the crew's ashore, so let's see what the cargo and the coin did this week.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_welcome_1",
@@ -14,14 +16,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_welcome_1.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_welcome_2",
    "speak": "Shore leave at last. Before I find a quiet table, here's the week in commodities and currencies.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_welcome_2",
@@ -30,14 +34,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_welcome_2.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_cargo_1",
    "speak": "First, the cargo on the quay.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_cargo_1",
@@ -46,14 +52,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_cargo_1.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_cargo_2",
    "speak": "Let's start with what's sitting on the quay.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_cargo_2",
@@ -62,14 +70,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_cargo_2.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_money_1",
    "speak": "Now, over to the money-changer.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_money_1",
@@ -78,14 +88,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_money_1.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_money_2",
    "speak": "And what did the money-changer's board say?",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_money_2",
@@ -94,14 +106,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_money_2.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_news_1",
    "speak": "So, what was the talk of the harbour?",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_news_1",
@@ -110,14 +124,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_news_1.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_news_2",
    "speak": "Here's the story everyone in port was talking about.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_news_2",
@@ -126,14 +142,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_news_2.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_drivers_1",
    "speak": "A few things worth knowing, from below deck.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_drivers_1",
@@ -142,14 +160,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_drivers_1.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_drivers_2",
    "speak": "Below deck, the bits that drive it all.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_drivers_2",
@@ -158,14 +178,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_drivers_2.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_week_1",
    "speak": "And here's what's coming in on the tide next week.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_week_1",
@@ -174,14 +196,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_week_1.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_sign_week_2",
    "speak": "Next week's arrivals and departures.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_sign_week_2",
@@ -190,14 +214,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_sign_week_2.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_signoff_1",
    "speak": "That's shore leave done. See you on deck in the morning.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_signoff_1",
@@ -206,14 +232,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_signoff_1.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecap_signoff_2",
    "speak": "Right, last orders. Back aboard tomorrow, crew.",
    "voice": "bm_george",
-   "speed": 1.1
+   "speed": 1.1,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecap_signoff_2",
@@ -222,14 +250,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
     "audio_url": "out:say_shorecap_signoff_2.wav",
-    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_welcome_1",
    "speak": "Evening! I've set up shop at the money-changer's. Let's see how the week went for cargo and coin.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_welcome_1",
@@ -238,14 +268,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_welcome_1.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_welcome_2",
    "speak": "Shore leave, and I'm still working. Here's the week in commodities and currencies.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_welcome_2",
@@ -254,14 +286,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_welcome_2.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_cargo_1",
    "speak": "First up, the cargo on the quay.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_cargo_1",
@@ -270,14 +304,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_cargo_1.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_cargo_2",
    "speak": "Let's check the crates on the quay first.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_cargo_2",
@@ -286,14 +322,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_cargo_2.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_money_1",
    "speak": "Now, my favourite stall. The money-changer.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_money_1",
@@ -302,14 +340,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_money_1.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_money_2",
    "speak": "And over here, the rates on my board.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_money_2",
@@ -318,14 +358,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_money_2.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_news_1",
    "speak": "The talk of the harbour this week.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_news_1",
@@ -334,14 +376,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_news_1.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_news_2",
    "speak": "Here's what everyone was gossiping about at the bar.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_news_2",
@@ -350,14 +394,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_news_2.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_drivers_1",
    "speak": "A few things from below deck worth knowing.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_drivers_1",
@@ -366,14 +412,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_drivers_1.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_drivers_2",
    "speak": "Now the bits that move the prices.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_drivers_2",
@@ -382,14 +430,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_drivers_2.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_week_1",
    "speak": "Coming in on the tide next week.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_week_1",
@@ -398,14 +448,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_week_1.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_sign_week_2",
    "speak": "Here's what's due in port next week.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_sign_week_2",
@@ -414,14 +466,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_sign_week_2.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_signoff_1",
    "speak": "That's the week squared away. See you aboard in the morning.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_signoff_1",
@@ -430,14 +484,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_signoff_1.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoremate_signoff_2",
    "speak": "Books balanced. Back on deck tomorrow, everyone.",
    "voice": "af_bella",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoremate_signoff_2",
@@ -446,14 +502,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
     "audio_url": "out:say_shoremate_signoff_2.wav",
-    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_welcome_1",
    "speak": "Good evening from the harbour wall. Here's where commodities and currencies sailed this week.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_welcome_1",
@@ -462,14 +520,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_welcome_1.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_welcome_2",
    "speak": "Shore leave, but the charts came with me. Here's the week in cargo and coin.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_welcome_2",
@@ -478,14 +538,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_welcome_2.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_cargo_1",
    "speak": "First, the cargo on the quay.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_cargo_1",
@@ -494,14 +556,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_cargo_1.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_cargo_2",
    "speak": "Let's chart the cargo first.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_cargo_2",
@@ -510,14 +574,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_cargo_2.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_money_1",
    "speak": "Next, the money-changer.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_money_1",
@@ -526,14 +592,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_money_1.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_money_2",
    "speak": "Now, the currencies, plotted.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_money_2",
@@ -542,14 +610,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_money_2.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_news_1",
    "speak": "The story that set the course this week.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_news_1",
@@ -558,14 +628,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_news_1.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_news_2",
    "speak": "Here's what the harbour was talking about.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_news_2",
@@ -574,14 +646,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_news_2.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_drivers_1",
    "speak": "Below deck, the currents underneath.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_drivers_1",
@@ -590,14 +664,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_drivers_1.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_drivers_2",
    "speak": "A few readings from below deck.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_drivers_2",
@@ -606,14 +682,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_drivers_2.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_week_1",
    "speak": "And the course for next week.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_week_1",
@@ -622,14 +700,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_week_1.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_sign_week_2",
    "speak": "Here's what's on next week's chart.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_sign_week_2",
@@ -638,14 +718,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_sign_week_2.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_signoff_1",
    "speak": "That's the week plotted. See you on deck in the morning.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_signoff_1",
@@ -654,14 +736,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_signoff_1.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorenav_signoff_2",
    "speak": "Charts rolled up. Back aboard tomorrow.",
    "voice": "af_sarah",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorenav_signoff_2",
@@ -670,14 +754,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
     "audio_url": "out:say_shorenav_signoff_2.wav",
-    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_welcome_1",
    "speak": "Evening! Shore leave! And I've still got to read you the week's cargo and coin. Here we go.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_welcome_1",
@@ -686,14 +772,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_welcome_1.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_welcome_2",
    "speak": "Hello from the quay! Barrels for a seat, and the week in commodities and currencies.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_welcome_2",
@@ -702,14 +790,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_welcome_2.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_cargo_1",
    "speak": "Right, the cargo on the quay!",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_cargo_1",
@@ -718,14 +808,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_cargo_1.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_cargo_2",
    "speak": "First, what's in all these crates.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_cargo_2",
@@ -734,14 +826,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_cargo_2.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_money_1",
    "speak": "Now, the money-changer. I counted my coins twice.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_money_1",
@@ -750,14 +844,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_money_1.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_money_2",
    "speak": "Over to the money-changer's board!",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_money_2",
@@ -766,14 +862,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_money_2.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_news_1",
    "speak": "Here's what everyone in port was on about.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_news_1",
@@ -782,14 +880,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_news_1.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_news_2",
    "speak": "The big story round the harbour this week.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_news_2",
@@ -798,14 +898,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_news_2.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_drivers_1",
    "speak": "Below deck stuff. The bits that make it all move.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_drivers_1",
@@ -814,14 +916,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_drivers_1.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_drivers_2",
    "speak": "A few things from down below.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_drivers_2",
@@ -830,14 +934,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_drivers_2.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_week_1",
    "speak": "And here's what's coming next week.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_week_1",
@@ -846,14 +952,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_week_1.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_sign_week_2",
    "speak": "Next week, on the tide.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_sign_week_2",
@@ -862,14 +970,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_sign_week_2.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_signoff_1",
    "speak": "That's it! See you on deck in the morning.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_signoff_1",
@@ -878,14 +988,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_signoff_1.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoredeck_signoff_2",
    "speak": "Done! Back aboard tomorrow. Don't be late.",
    "voice": "bm_lewis",
-   "speed": 1.08
+   "speed": 1.08,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoredeck_signoff_2",
@@ -894,7 +1006,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
     "audio_url": "out:say_shoredeck_signoff_2.wav",
-    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -902,7 +1014,9 @@
    "speak": "Shore leave! No stove, no sauce. Only the market. Let's see what the cargo and the coin did this week.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_welcome_1",
@@ -911,7 +1025,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_welcome_1.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -919,7 +1033,9 @@
    "speak": "Ah, the market at last. Fresh prices, the whole week. Commodities and currencies. Come.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_welcome_2",
@@ -928,7 +1044,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_welcome_2.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -936,7 +1052,9 @@
    "speak": "First, the cargo. My favourite part.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_cargo_1",
@@ -945,7 +1063,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_cargo_1.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -953,7 +1071,9 @@
    "speak": "Look at these crates. The cargo on the quay.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_cargo_2",
@@ -962,7 +1082,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_cargo_2.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -970,7 +1090,9 @@
    "speak": "Now, the money-changer. He always cheats me.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_money_1",
@@ -979,7 +1101,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_money_1.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -987,7 +1109,9 @@
    "speak": "And the money-changer. Count your change, eh?",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_money_2",
@@ -996,7 +1120,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_money_2.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1004,7 +1128,9 @@
    "speak": "The gossip of the harbour this week.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_news_1",
@@ -1013,7 +1139,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_news_1.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1021,7 +1147,9 @@
    "speak": "Everybody in the market was talking about this.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_news_2",
@@ -1030,7 +1158,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_news_2.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1038,7 +1166,9 @@
    "speak": "Below deck. The ingredients behind the prices.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_drivers_1",
@@ -1047,7 +1177,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_drivers_1.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1055,7 +1185,9 @@
    "speak": "Now the secret ingredients, from below deck.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_drivers_2",
@@ -1064,7 +1196,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_drivers_2.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1072,7 +1204,9 @@
    "speak": "What arrives next week. Write it down.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_week_1",
@@ -1081,7 +1215,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_week_1.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1089,7 +1223,9 @@
    "speak": "Next week's deliveries. Listen.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_sign_week_2",
@@ -1098,15 +1234,17 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_sign_week_2.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecook_signoff_1",
-   "speak": "Basta. Shore leave over. Back to my galley tomorrow.",
+   "speak": "Prego. Now I'm off to Soi 6. Shore leave is over tonight. Back to my galley tomorrow.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_signoff_1",
@@ -1115,7 +1253,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_signoff_1.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1123,7 +1261,9 @@
    "speak": "That's all. Tomorrow, the stove again. Ciao.",
    "voice": "im_nicola",
    "speed": 1.05,
-   "pitch": -3
+   "pitch": -3,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecook_signoff_2",
@@ -1132,14 +1272,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
     "audio_url": "out:say_shorecook_signoff_2.wav",
-    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_welcome_1",
    "speak": "Good evening. Even an admiral takes shore leave. The week in commodities and currencies.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_welcome_1",
@@ -1148,14 +1290,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_welcome_1.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_welcome_2",
    "speak": "From the harbourmaster's window, a review of the week's cargo and coin.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_welcome_2",
@@ -1164,14 +1308,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_welcome_2.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_cargo_1",
    "speak": "First, the cargo on the quay.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_cargo_1",
@@ -1180,14 +1326,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_cargo_1.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_cargo_2",
    "speak": "Let us inspect the cargo.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_cargo_2",
@@ -1196,14 +1344,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_cargo_2.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_money_1",
    "speak": "Now, the money-changer.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_money_1",
@@ -1212,14 +1362,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_money_1.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_money_2",
    "speak": "Next, the currencies. Steady, I hope.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_money_2",
@@ -1228,14 +1380,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_money_2.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_news_1",
    "speak": "The week's principal story.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_news_1",
@@ -1244,14 +1398,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_news_1.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_news_2",
    "speak": "What the whole harbour was discussing.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_news_2",
@@ -1260,14 +1416,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_news_2.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_drivers_1",
    "speak": "From below deck, the forces at work.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_drivers_1",
@@ -1276,14 +1434,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_drivers_1.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_drivers_2",
    "speak": "Below deck, the matters of substance.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_drivers_2",
@@ -1292,14 +1452,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_drivers_2.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_week_1",
    "speak": "Next week's orders of business.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_week_1",
@@ -1308,14 +1470,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_week_1.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_sign_week_2",
    "speak": "The week ahead, in order.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_sign_week_2",
@@ -1324,14 +1488,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_sign_week_2.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_signoff_1",
    "speak": "That concludes the inspection. Carry on.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_signoff_1",
@@ -1340,14 +1506,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_signoff_1.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shoreadmiral_signoff_2",
    "speak": "Shore leave is over. Back aboard in the morning.",
    "voice": "bm_fable",
-   "speed": 1.0
+   "speed": 1.0,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shoreadmiral_signoff_2",
@@ -1356,14 +1524,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
     "audio_url": "out:say_shoreadmiral_signoff_2.wav",
-    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_welcome_1",
    "speak": "Shore leave. Fish market. Best night of my week. Fine, the cargo and the coin first.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_welcome_1",
@@ -1372,14 +1542,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_welcome_1.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_welcome_2",
    "speak": "Evening. I'm on a crate full of fish, so let's be quick. The week in commodities and currencies.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_welcome_2",
@@ -1388,14 +1560,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_welcome_2.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_cargo_1",
    "speak": "The cargo on the quay.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_cargo_1",
@@ -1404,14 +1578,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_cargo_1.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_cargo_2",
    "speak": "First, the crates. Sadly not all fish.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_cargo_2",
@@ -1420,14 +1596,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_cargo_2.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_money_1",
    "speak": "The money-changer. I prefer payment in sardines.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_money_1",
@@ -1436,14 +1614,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_money_1.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_money_2",
    "speak": "Now the currencies. Do try to keep up.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_money_2",
@@ -1452,14 +1632,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_money_2.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_news_1",
    "speak": "What the harbour gossiped about this week.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_news_1",
@@ -1468,14 +1650,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_news_1.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_news_2",
    "speak": "The big story. Even the gulls were talking.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_news_2",
@@ -1484,14 +1668,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_news_2.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_drivers_1",
    "speak": "Below deck. Where I usually nap.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_drivers_1",
@@ -1500,14 +1686,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_drivers_1.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_drivers_2",
    "speak": "A few things from below deck.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_drivers_2",
@@ -1516,14 +1704,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_drivers_2.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_week_1",
    "speak": "Next week. Pay attention.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_week_1",
@@ -1532,14 +1722,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_week_1.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_sign_week_2",
    "speak": "Here's what's coming. Write it down, humans.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_sign_week_2",
@@ -1548,14 +1740,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_sign_week_2.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_signoff_1",
    "speak": "That's it. I'll be by the fish stall.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_signoff_1",
@@ -1564,14 +1758,16 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_signoff_1.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
    "id": "say_shorecat_signoff_2",
    "speak": "Done. Back aboard tomorrow. Bring treats.",
    "voice": "af_nicole",
-   "speed": 1.25
+   "speed": 1.25,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorecat_signoff_2",
@@ -1580,7 +1776,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
     "audio_url": "out:say_shorecat_signoff_2.wav",
-    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1588,7 +1784,9 @@
    "speak": "Psst. Shore leave! The cat's at the fish stall, so I'm doing the week. Cargo and coin, quick.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_welcome_1",
@@ -1597,7 +1795,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_welcome_1.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1605,7 +1803,9 @@
    "speak": "Evening, from the grain sacks. Best seat in the harbour. Here's the week in commodities and currencies.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_welcome_2",
@@ -1614,7 +1814,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_welcome_2.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1622,7 +1822,9 @@
    "speak": "The cargo on the quay. I've checked every sack.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_cargo_1",
@@ -1631,7 +1833,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_cargo_1.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1639,7 +1841,9 @@
    "speak": "First, the crates. Some of them already nibbled.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_cargo_2",
@@ -1648,7 +1852,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_cargo_2.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1656,7 +1860,9 @@
    "speak": "Now the money-changer. I'm saving up.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_money_1",
@@ -1665,7 +1871,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_money_1.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1673,7 +1879,9 @@
    "speak": "The currencies. Shiny coins everywhere.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_money_2",
@@ -1682,7 +1890,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_money_2.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1690,7 +1898,9 @@
    "speak": "The talk of the harbour. I heard it under the table.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_news_1",
@@ -1699,7 +1909,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_news_1.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1707,7 +1917,9 @@
    "speak": "Here's what everyone was whispering about.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_news_2",
@@ -1716,7 +1928,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_news_2.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1724,7 +1936,9 @@
    "speak": "Below deck. My neighbourhood.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_drivers_1",
@@ -1733,7 +1947,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_drivers_1.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1741,7 +1955,9 @@
    "speak": "A few things from down below, where I live.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_drivers_2",
@@ -1750,7 +1966,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_drivers_2.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1758,7 +1974,9 @@
    "speak": "Next week. Quick, before the cat's back.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_week_1",
@@ -1767,7 +1985,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_week_1.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1775,7 +1993,9 @@
    "speak": "Here's what's coming. Shh.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_sign_week_2",
@@ -1784,7 +2004,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_sign_week_2.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1792,7 +2012,9 @@
    "speak": "That's it. Run before the cat sees me!",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_signoff_1",
@@ -1801,7 +2023,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_signoff_1.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   },
   {
@@ -1809,7 +2031,9 @@
    "speak": "Done! Back to the ship before anyone notices.",
    "voice": "am_echo",
    "speed": 1.2,
-   "pitch": 7
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
   },
   {
    "id": "shorerat_signoff_2",
@@ -1818,7 +2042,7 @@
    "input": {
     "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
     "audio_url": "out:say_shorerat_signoff_2.wav",
-    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe."
    }
   }
  ]

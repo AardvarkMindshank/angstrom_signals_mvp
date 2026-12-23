@@ -158,6 +158,8 @@ def speak_job(job: dict, out: Path) -> list[Path]:
     # "tail": seconds of silence after the words (23 Dec 2026 test: does the talking tool then close the mouth instead of
     # mouthing on past the voice?)
     tail = np.zeros(int(rate * float(job.get("tail", 0.12))), dtype=np.int16)
+    # "lead": silence before the words, so a clip can crossfade in while nobody is talking (Angus, 23 Dec 2026)
+    pad = np.zeros(int(rate * float(job.get("lead", 0.12))), dtype=np.int16)
     path = out / f"{job['id']}.wav"
     with wave.open(str(path), "wb") as wf:
         wf.setnchannels(1)
