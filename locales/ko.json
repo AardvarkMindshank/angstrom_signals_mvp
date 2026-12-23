@@ -6068,5 +6068,8 @@
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "{asset}에서 대기 중인 주문은 그대로 둡니다. 이것은 새 계획을 보냅니다.",
   "eToro is still applying your last change: wait a few seconds": "eToro가 아직 마지막 변경을 적용하는 중입니다: 몇 초 기다리세요",
   "No take profit: trail it all by hand from take profit 1 ({price}).": "익절 없음: 익절 1({price})부터 전부 직접 추적합니다.",
-  "Yes, cancel {n}": "네, {n}건 취소"
+  "Yes, cancel {n}": "네, {n}건 취소",
+  "take profit 1": "익절 1",
+  "safety exit": "안전 청산선",
+  "share banked": "확정되는 몫"
 }

@@ -6068,5 +6068,8 @@
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "คำสั่งที่รออยู่ของ {asset} คงไว้ตามเดิม นี่คือการส่งแผนใหม่",
   "eToro is still applying your last change: wait a few seconds": "eToro ยังใช้การเปลี่ยนแปลงล่าสุดของคุณอยู่: รอสักครู่",
   "No take profit: trail it all by hand from take profit 1 ({price}).": "ไม่มีจุดทำกำไร: เลื่อนตามทั้งหมดด้วยตัวเองตั้งแต่จุดทำกำไร 1 ({price})",
-  "Yes, cancel {n}": "ใช่ ยกเลิก {n}"
+  "Yes, cancel {n}": "ใช่ ยกเลิก {n}",
+  "take profit 1": "จุดทำกำไร 1",
+  "safety exit": "จุดออกปลอดภัย",
+  "share banked": "ส่วนที่เก็บกำไร"
 }

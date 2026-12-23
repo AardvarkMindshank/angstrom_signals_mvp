@@ -6068,5 +6068,8 @@
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "Tu orden pendiente en {asset} se queda como está. Esto envía un plan nuevo.",
   "eToro is still applying your last change: wait a few seconds": "eToro aún está aplicando tu último cambio: espera unos segundos",
   "No take profit: trail it all by hand from take profit 1 ({price}).": "Sin take profit: sigue todo a mano con salida dinámica desde el take profit 1 ({price}).",
-  "Yes, cancel {n}": "Sí, cancelar {n}"
+  "Yes, cancel {n}": "Sí, cancelar {n}",
+  "take profit 1": "take profit 1",
+  "safety exit": "salida de seguridad",
+  "share banked": "parte asegurada"
 }

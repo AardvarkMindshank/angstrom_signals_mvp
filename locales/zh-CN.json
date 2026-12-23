@@ -6068,5 +6068,8 @@
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "你在 {asset} 上等待中的订单保持不变。这会发送一个新计划。",
   "eToro is still applying your last change: wait a few seconds": "eToro 仍在应用你上一次的更改：请稍等几秒",
   "No take profit: trail it all by hand from take profit 1 ({price}).": "不设止盈：从止盈 1（{price}）开始全部手动跟踪。",
-  "Yes, cancel {n}": "是，取消 {n} 笔"
+  "Yes, cancel {n}": "是，取消 {n} 笔",
+  "take profit 1": "止盈 1",
+  "safety exit": "安全退出位",
+  "share banked": "落袋的部分"
 }

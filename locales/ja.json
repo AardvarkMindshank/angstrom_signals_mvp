@@ -6068,5 +6068,8 @@
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "{asset}で待機中の注文はそのままです。これは新しい計画を送ります。",
   "eToro is still applying your last change: wait a few seconds": "eToroが前回の変更をまだ反映中です：数秒お待ちください",
   "No take profit: trail it all by hand from take profit 1 ({price}).": "利確なし：利確1（{price}）から全部を手動で追随させます。",
-  "Yes, cancel {n}": "はい、{n}件取り消す"
+  "Yes, cancel {n}": "はい、{n}件取り消す",
+  "take profit 1": "利確1",
+  "safety exit": "セーフティエグジット",
+  "share banked": "確定する割合"
 }

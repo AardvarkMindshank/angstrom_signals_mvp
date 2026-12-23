@@ -1,22 +1,25 @@
 // 🎯 What happens at take profit 1, as three small pictures (Angus, 23 Dec 2026; ui-reviewer idea). Each sketch shows a
-// price rising through take profit 1 (gold dashes): a third banked there (green ⅓) with the rest trailing under a
-// stepped safety exit (red dashes); all of it banked there, the rest of the run missed (faint); or nothing banked
-// and all of it trailing. The words are on the card, and its fuller meaning on a long press (title).
+// price rising through take profit 1 (green dashes): a third banked there (a third of a coin) with the rest trailing
+// under a stepped safety exit (red dashes); all of it banked there (a full coin), the rest of the run missed (faint);
+// or nothing banked (an empty ring) and all of it trailing. The words are on the card, and its fuller meaning on a long press (title).
 import { T } from "../lib/i18n.js";
 
-const PATH = "M6 54 L20 46 L32 50 L46 30 L60 34 L74 22 L88 26 L104 12 L114 14";
-const UPTO = "M6 54 L20 46 L32 50 L46 30";
-const AFTER = "M46 30 L60 34 L74 22 L88 26 L104 12 L114 14";
-const TRAIL = "M46 46 H64 V40 H86 V32 H114";
+const PATH = "M6 56 L20 48 L32 52 L46 34 L60 38 L74 24 L88 28 L104 10 L114 12";
+const UPTO = "M6 56 L20 48 L32 52 L46 34";
+const AFTER = "M46 34 L60 38 L74 24 L88 28 L104 10 L114 12";
+const TRAIL = "M46 50 H62 V42 H80 V30 H98 V22 H114";       // steps up behind the price, past take profit 1 (UI review)
 
+// the take profit 1 line and the safety exit drawn as on every chart in the app (.tdtp green, .tdsl red); at the
+// crossing a coin shows the share banked: a third of a pie, a full coin, or an empty ring where the trail starts
 export function Sketch({ k }) {
   return (
     <svg viewBox="0 0 120 64" aria-hidden="true" className="splitsk">
-      <line x1="4" x2="116" y1="30" y2="30" className="sk-tp" />
+      <line x1="4" x2="116" y1="34" y2="34" className="sk-tp" />
       {k === "all" ? <><path d={UPTO} className="sk-px" /><path d={AFTER} className="sk-miss" /></> : <path d={PATH} className="sk-px" />}
       {k !== "all" && <path d={TRAIL} className="sk-exit" />}
-      {k === "third" && <><circle cx="46" cy="30" r="8" className="sk-bank" /><text x="46" y="33.5" className="sk-t">⅓</text></>}
-      {k === "all" && <><circle cx="46" cy="30" r="9" className="sk-bank" /><path d="M41.5 30.5 L44.8 33.6 L50.5 27" className="sk-tick" /></>}
+      {k === "third" && <><circle cx="46" cy="34" r="8" className="sk-ring" /><path d="M46 34 L46 26 A8 8 0 0 1 52.93 38 Z" className="sk-bank" /></>}
+      {k === "all" && <circle cx="46" cy="34" r="8" className="sk-bank" />}
+      {k === "none" && <circle cx="46" cy="34" r="7" className="sk-ring" />}
     </svg>
   );
 }
@@ -31,12 +34,15 @@ export default function SplitPick({ value, onChange, label }) {
   const tips = splitTips();
   const opts = [["third", T("Take a third")], ["all", T("Take it all")], ["none", T("Trail it all")]];
   return (
-    <div className="splitcards" role="radiogroup" aria-label={label}>
+    <div className="splitcards" role="radiogroup" aria-label={label}
+      onKeyDown={(e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+        e.preventDefault(); const i = (opts.findIndex(([k]) => k === value) + d + opts.length) % opts.length; onChange(opts[i][0]); }}>
       {opts.map(([k, l]) => (
         <button key={k} type="button" role="radio" aria-checked={value === k} className={"splitcard" + (value === k ? " on" : "")}
           title={tips[k]} onClick={() => onChange(k)}>
           <Sketch k={k} /><span>{l}</span>
         </button>))}
+      <p className="splitkey"><i className="k-tp" />{T("take profit 1")}<i className="k-sl" />{T("safety exit")}<i className="k-coin" />{T("share banked")}</p>
     </div>
   );
 }

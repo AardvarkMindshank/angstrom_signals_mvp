@@ -6068,5 +6068,8 @@
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "Lệnh đang chờ của bạn ở {asset} giữ nguyên. Đây là gửi một kế hoạch mới.",
   "eToro is still applying your last change: wait a few seconds": "eToro vẫn đang áp dụng thay đổi gần nhất của bạn: chờ vài giây",
   "No take profit: trail it all by hand from take profit 1 ({price}).": "Không có chốt lời: tự kéo theo toàn bộ từ chốt lời 1 ({price}).",
-  "Yes, cancel {n}": "Có, hủy {n}"
+  "Yes, cancel {n}": "Có, hủy {n}",
+  "take profit 1": "chốt lời 1",
+  "safety exit": "điểm thoát an toàn",
+  "share banked": "phần chốt được"
 }

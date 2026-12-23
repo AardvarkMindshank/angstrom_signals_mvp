@@ -6068,5 +6068,8 @@
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "Order Anda yang menunggu di {asset} tetap seperti apa adanya. Ini mengirim rencana baru.",
   "eToro is still applying your last change: wait a few seconds": "eToro masih menerapkan perubahan terakhir Anda: tunggu beberapa detik",
   "No take profit: trail it all by hand from take profit 1 ({price}).": "Tanpa take profit: geser semuanya secara manual mulai dari take profit 1 ({price}).",
-  "Yes, cancel {n}": "Ya, batalkan {n}"
+  "Yes, cancel {n}": "Ya, batalkan {n}",
+  "take profit 1": "take profit 1",
+  "safety exit": "exit pengaman",
+  "share banked": "bagian diamankan"
 }
