@@ -1,0 +1,135 @@
+{
+ "about": "Shore Leave: one test clip per crew member (welcome, version 1), to check the half-body lip-sync before the full sets.",
+ "jobs": [
+  {
+   "id": "say_shorecap_welcome_1",
+   "speak": "Evening, all. Ship's tied up, the crew's ashore, so let's see what the cargo and the coin did this week.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "shorecap_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/cap.png",
+    "audio_url": "out:say_shorecap_welcome_1.wav",
+    "prompt": "The animated ship's captain from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_shoremate_welcome_1",
+   "speak": "Evening! I've set up shop at the money-changer's. Let's see how the week went for cargo and coin.",
+   "voice": "af_bella",
+   "speed": 1.08
+  },
+  {
+   "id": "shoremate_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/mate.png",
+    "audio_url": "out:say_shoremate_welcome_1.wav",
+    "prompt": "The animated female First Mate from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_shorenav_welcome_1",
+   "speak": "Good evening from the harbour wall. Here's where commodities and currencies sailed this week.",
+   "voice": "af_sarah",
+   "speed": 1.08
+  },
+  {
+   "id": "shorenav_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/nav.png",
+    "audio_url": "out:say_shorenav_welcome_1.wav",
+    "prompt": "The animated female Navigator from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_shoredeck_welcome_1",
+   "speak": "Evening! Shore leave! And I've still got to read you the week's cargo and coin. Here we go.",
+   "voice": "bm_lewis",
+   "speed": 1.08
+  },
+  {
+   "id": "shoredeck_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
+    "audio_url": "out:say_shoredeck_welcome_1.wav",
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_shorecook_welcome_1",
+   "speak": "Shore leave! No stove, no sauce. Only the market. Let's see what the cargo and the coin did this week.",
+   "voice": "im_nicola",
+   "speed": 1.05,
+   "pitch": -3
+  },
+  {
+   "id": "shorecook_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/cook.png",
+    "audio_url": "out:say_shorecook_welcome_1.wav",
+    "prompt": "The animated grumpy, theatrical Italian ship's cook from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_shoreadmiral_welcome_1",
+   "speak": "Good evening. Even an admiral takes shore leave. The week in commodities and currencies.",
+   "voice": "bm_fable",
+   "speed": 1.0
+  },
+  {
+   "id": "shoreadmiral_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/admiral.png",
+    "audio_url": "out:say_shoreadmiral_welcome_1.wav",
+    "prompt": "The animated distinguished Admiral from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_shorecat_welcome_1",
+   "speak": "Shore leave. Fish market. Best night of my week. Fine, the cargo and the coin first.",
+   "voice": "af_nicole",
+   "speed": 1.25
+  },
+  {
+   "id": "shorecat_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/cat.png",
+    "audio_url": "out:say_shorecat_welcome_1.wav",
+    "prompt": "The animated black-and-white ship's cat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_shorerat_welcome_1",
+   "speak": "Psst. Shore leave! The cat's at the fish stall, so I'm doing the week. Cargo and coin, quick.",
+   "voice": "am_echo",
+   "speed": 1.2,
+   "pitch": 7
+  },
+  {
+   "id": "shorerat_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
+    "audio_url": "out:say_shorerat_welcome_1.wav",
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  }
+ ]
+}
