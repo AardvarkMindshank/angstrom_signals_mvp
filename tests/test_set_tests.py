@@ -76,3 +76,23 @@ def test_tail_test_sees_smaller_losses():
     assert got["estimate"] > 0 and got["p"] < 0.01
     same = T.tail_test(t, rng.normal(0, 0.05, n), is_set, 7, 1.0)
     assert same["p"] > 0.01
+
+
+def test_shifts_keep_every_asset_and_a_missing_shift_fails():
+    """23 Dec 2026 (quant review): an asset without shifted answers keeps its base answers; a shift that should have
+    run but has no answers is a failure, not a pass; the exempt cards are named in set_claims."""
+    import set_tests as T
+    import set_claims as SC
+    ans = {("crypto", "1D"): {"A": {"days": ["2021-01-01", "2021-01-02"], "pv:B1|long|1D": "yn"},
+                              "B": {"days": ["2021-01-01", "2021-01-02"], "pv:B1|long|1D": "ny"}},
+           ("crypto", "1D-shifts"): {"A": {"days": ["2021-01-01", "2021-01-02"], "pv:B1|long|1D|shift0lo": "nn"}}}
+    out = T.with_shift(ans, "crypto", "pv:B1|long|1D|shift0lo", "pv:B1|long|1D")[("crypto", "1D")]
+    assert out["A"]["pv:B1|long|1D"] == "nn" and out["B"]["pv:B1|long|1D"] == "ny"
+    card = next(c for c in SC.FIRST if c["id"] == "B1|1D|long|crypto")
+    want = T.expected_shift_keys(card, ans)
+    assert "pv:B1|long|1D|shift0lo" in want and len(want) == 4
+    assert ("pv:E1", "1D") in SC.SHIFT_EXEMPT and ("pv:B2", "4h") in SC.SHIFT_EXEMPT
+    rs = [{"status": "ok", "edge": {"p": 0.0001}, "subperiods_same_sign": True, "shifts_same_sign": None},
+          {"status": "ok", "edge": {"p": 0.0001}, "subperiods_same_sign": True, "shifts_same_sign": None, "shift_exempt": "x"}]
+    T.final_verdicts(rs, 0.05)
+    assert rs[0]["verdict"] != "Edge holds" and rs[1]["verdict"] == "Edge holds"

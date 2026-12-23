@@ -248,11 +248,18 @@ def _cards():
 FIRST, LATER = _cards()
 
 
+# Cards whose thresholds are not moved 20% (23 Dec 2026, quant review: said here, not skipped silently). E1's two
+# thresholds are whole days around a report (8-12 days before, 0.8-1.2 days after rounds back to 1), and the shift run
+# has no earnings-date answers; the 4-hour Trend cards have no hourly shift run. Their verdict rests on Holm and the
+# sub-periods, and their cards say so.
+SHIFT_EXEMPT = {("pv:E1", "1D"): "thresholds not moved: whole days around earnings reports, no shifted earnings answers",
+                ("pv:B2", "4h"): "thresholds not moved: no shifted four-hour answers"}
+
 VERDICT_RULE = ("Holds (the edge test passes) only when all of these hold: enough data by the card's minimums; Holm's "
                 "step-down at the batch's alpha passes, counted over every card in the batch, Not enough data "
                 "included as p = 1; the same sign in each of the three sub-periods; and the same sign with each "
                 "threshold moved 20% either way (M1 long: the worst fall smaller and the yearly lag within its budget "
-                "in each). Otherwise: No edge, or Not enough data. The risk question, a second family with its own "
+                "in each; a shift that should have run and has no answers counts as failing; the cards in SHIFT_EXEMPT are not moved, and say so). Otherwise: No edge, or Not enough data. The risk question, a second family with its own "
                 "Holm step-down at the same alpha (22 Dec 2026): on every trade card, the 5th percentile of the Set's "
                 "trades minus the comparison's (in the card's units; at least 60 trades a side), Cuts losses only with "
                 "the same sign in each sub-period and with each threshold moved.")
@@ -274,7 +281,8 @@ def frozen_body(cards: list[dict]) -> dict:
                        "min_tail": MIN_TAIL, "one_position": ONE_POSITION, "spells_on": SPELLS_ON,
                        "shortable": SHORTABLE_RULE, "comparison_min": COMPARISON_MIN,
                        "share_exclude": SHARE_EXCLUDE, "survivorship": SURVIVORSHIP, "atr_floor": ATR_FLOOR,
-                       "verdict": VERDICT_RULE},
+                       "verdict": VERDICT_RULE,
+                       "shift_exempt": {f"{k[0]} {k[1]}": v for k, v in SHIFT_EXEMPT.items()}},
             "market_cost": market_cost.params(),
             "set_documents": {k: provided.sets()[k] for k in sets}}
 

@@ -60,6 +60,8 @@ def load_answers(folder: str) -> dict:
         if not isinstance(part, dict) or "assets" not in part:
             continue
         chart = part["chart"] + ("-shifts" if part.get("kind") == "shifts" else "")
+        if part.get("kind") == "shifts":                   # shifts the signal itself can't take (named in the run)
+            out[(part["market"], "refused_shifts")].update({x: True for x in part.get("refused_shifts", [])})
         for asset, rec in part["assets"].items():          # parts of the same asset add keys (a later run wins)
             out[(part["market"], chart)].setdefault(asset, {}).update(rec)
     return out
@@ -996,8 +998,12 @@ def _code_hash() -> str:
     root = Path(__file__).resolve().parent
     h = hashlib.sha256()
     for name in ("set_tests.py", "set_claims.py", "market_cost.py", "set_tests_answers.py", "set_history.py",
-                 "group_readings.py", "research_guard.py", "provided.py", "scoring.py"):
-        h.update((root / name).read_bytes().replace(b"\r\n", b"\n"))
+                 "group_readings.py", "research_guard.py", "provided.py", "scoring.py", "group_library.py", "prism.py",
+                 "funnel_templates.py", ".github/workflows/set-tests.yml", ".github/scripts/save_to_reports.sh"):
+        if (root / name).exists():
+            h.update((root / name).read_bytes().replace(b"\r\n", b"\n"))
+    for p in sorted((root / "signal_groups").glob("*.py")):    # what provided.py builds the Sets from
+        h.update(p.read_bytes().replace(b"\r\n", b"\n"))
     from signal_library import certification         # the signal code itself (the certified files)
     h.update(certification.code_hash().encode())
     return h.hexdigest()
@@ -1010,8 +1016,9 @@ def with_shift(answers: dict, market: str, shift_key: str, base_key: str) -> dic
     new = {}
     for asset, rec in base.items():
         srec = sh.get(asset, {})
-        if shift_key not in srec:
-            continue
+        if shift_key not in srec or not srec.get("days") or len(srec[shift_key]) != len(srec["days"]):
+            new[asset] = rec      # no shifted answer for this asset (too short a history): it keeps its base answers,
+            continue              # so each shifted run has the same assets as the base run (quant review)
         # the base answers before the shifted days, then the shifted ones: episodes before the window stay as they
         # were, so the window's first day can't open an episode the base run doesn't have (quant review)
         first = srec["days"][0] if srec.get("days") else None
@@ -1024,12 +1031,30 @@ def with_shift(answers: dict, market: str, shift_key: str, base_key: str) -> dic
     return out
 
 
+def expected_shift_keys(card: dict, answers: dict) -> set:
+    """The shifted answers a 1D card must have: each threshold moved down and up (set_claims.shifts_for), less a shift
+    that rounds back to the value and one the shift run refused as impossible for the signal (listed in its files)."""
+    refused = answers.get((card["market"], "refused_shifts"), {})
+    d = "long" if card["set"] == "pv:E3" else card["direction"]
+    out = set()
+    for i, sh_ in enumerate(SC.shifts_for(card)):
+        for side, v in zip(("lo", "hi"), sh_["shifted"]):
+            if v == sh_["value"] or f"{card['set']} {sh_['path']} = {v}" in {x.split(":")[0] for x in refused}:
+                continue
+            out.add(f"{card['set']}|{d}|1D|shift{i}{side}")
+    return out
+
+
 def shift_checks(card: dict, answers: dict, prices, months, w, kappa) -> list[dict]:
     """The +-20% check: the card's estimate with each threshold moved, from the shifted answers (confirmation)."""
     base_key = f"{card['set']}|{'long' if card['set'] == 'pv:E3' else card['direction']}|1D"
     keys = sorted({k for rec in answers.get((card["market"], "1D-shifts"), {}).values() for k in rec
                    if k.startswith(f"{card['set']}|{card['direction'] if card['set'] != 'pv:E3' else 'long'}|1D|shift")})
     out = []
+    missing = sorted(expected_shift_keys(card, answers) - set(keys))
+    for k in missing:                 # a shift that should have run and didn't: the card can't pass (quant review)
+        out.append({"shift": k.rsplit("|", 1)[1], "estimate": None, "p": None, "holds": False, "risk_estimate": None,
+                    "risk_holds": False, "status": "shift answers missing"})
     for k in keys:
         alt = with_shift(answers, card["market"], k, base_key)
         if card["set"] == "pv:M1":
@@ -1062,7 +1087,7 @@ def final_verdicts(results: list[dict], alpha: float) -> None:
         r["holm_pass"] = ok
         if r.get("status") != "ok":
             r["verdict"] = "Not enough data"
-        elif ok and r.get("subperiods_same_sign") is not False and r.get("shifts_same_sign") is not False:
+        elif ok and r.get("subperiods_same_sign") is not False and (r.get("shifts_same_sign") is True or r.get("shift_exempt")):
             r["verdict"] = "Edge holds"
         else:
             r["verdict"] = "No edge"
@@ -1082,7 +1107,7 @@ def final_verdicts(results: list[dict], alpha: float) -> None:
         k["holm_pass"] = ok
         if k.get("estimate") is None:
             k["verdict"] = "Not enough data"
-        elif ok and k.get("subperiods_same_sign") is not False and k.get("shifts_same_sign") is not False:
+        elif ok and k.get("subperiods_same_sign") is not False and (k.get("shifts_same_sign") is True or k.get("shift_exempt")):
             k["verdict"] = "Cuts losses"
         else:
             k["verdict"] = "No difference in losses"
@@ -1119,6 +1144,37 @@ def load_rf(data: Path) -> pd.Series | None:
     return s[s.index <= DATA_END]
 
 
+def freeze_state(cards, answer_files, data_dir, kappa_file) -> tuple[dict, list]:
+    """The hashes the confirmation run is checked against (cards, code, kappa, answers, prices), and what is wrong."""
+    import set_tests_answers as STA
+    k_ok = bool(kappa_file and Path(kappa_file).exists()) and all(
+        v.get("converged") for v in json.loads(Path(kappa_file).read_text()).values())
+    stamps = set()
+    for p in answer_files:
+        raw = p.read_bytes()
+        stamps.add(json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).get("code"))
+    price_files = [p for sub in ("research_1d", "prices_equity", "research_1h") for p in (Path(data_dir) / sub).glob("*.csv.gz")]
+    price_files += [p for p in (Path(data_dir) / n for n in ("coin_list.json", "IRX.csv.gz", "crypto_shortable.json")) if p.exists()]
+    now = {"cards": SC.freeze(cards)["sha256"], "code": _code_hash(),
+           "kappa": _hash_files([kappa_file]) if k_ok else None,
+           "answers": _hash_files(answer_files), "prices": _hash_files(price_files)}
+    problems = []
+    if not k_ok:
+        problems.append("kappa missing or not converged")
+    if stamps != {STA.answers_code_hash()}:
+        problems.append("answers not all made by the current answers code")
+    if not any((Path(data_dir) / "research_1h").glob("*.csv.gz")):
+        problems.append("no hourly prices")
+    irx = Path(data_dir) / "IRX.csv.gz"
+    try:
+        d = pd.read_csv(irx)
+        if len(d) < 3000 or str(d["date"].iloc[-1])[:10] < "2024-10-01":
+            problems.append(f"T-bill file short ({len(d)} rows to {str(d['date'].iloc[-1])[:10]})")
+    except Exception as exc:  # noqa: BLE001
+        problems.append(f"T-bill file unreadable ({type(exc).__name__})")
+    return now, problems
+
+
 def main(argv) -> int:
     def arg(name, default=None):
         return argv[argv.index(name) + 1] if name in argv else default
@@ -1133,32 +1189,25 @@ def main(argv) -> int:
     kappas = load_kappa(kappa_file)
     win = SC.DEV_DAILY if window == "dev" else SC.CONFIRM_DAILY
     answer_files = [p for p in Path(answers_dir).rglob("*.json*")]
+    if window == "hashes":            # the freeze: what set_tests_frozen.json must hold; reads no outcome at all
+        now, problems = freeze_state(cards, answer_files, data_dir, kappa_file)
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        (Path(out_dir) / "freeze_now.json").write_text(json.dumps({**now, "problems": problems}, indent=1))
+        print(json.dumps({**now, "problems": problems}, indent=1))
+        return 1 if problems else 0
     if window != "dev":
         # The confirmation window is read once, only with the frozen cards, code, kappa and answers (quant review).
         frozen = Path(__file__).resolve().parent / "docs" / "research" / "set_tests_frozen.json"
         want = json.loads(frozen.read_text()) if frozen.exists() else {}
-        import set_tests_answers as STA
-        k_ok = bool(kappa_file and Path(kappa_file).exists()) and all(
-            v.get("converged") for v in json.loads(Path(kappa_file).read_text()).values())
-        stamps = set()
-        for p in answer_files:
-            raw = p.read_bytes()
-            stamps.add(json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).get("code"))
-        price_files = [p for sub in ("research_1d", "prices_equity", "research_1h") for p in (Path(data_dir) / sub).glob("*.csv.gz")]
-        price_files += [p for p in (Path(data_dir) / n for n in ("coin_list.json", "IRX.csv.gz", "crypto_shortable.json")) if p.exists()]
-        now = {"cards": SC.freeze(cards)["sha256"], "code": _code_hash(),
-               "kappa": _hash_files([kappa_file]) if k_ok else None,
-               "answers": _hash_files(answer_files), "prices": _hash_files(price_files)}
-        problems = []
-        if not k_ok:
-            problems.append("kappa missing or not converged")
-        if stamps != {STA.answers_code_hash()}:
-            problems.append("answers not all made by the current answers code")
+        now, problems = freeze_state(cards, answer_files, data_dir, kappa_file)
         if not want or any(want.get(k) != v for k, v in now.items()) or control or problems:
             print("Refused:", "; ".join(problems))
             print(f"Refused: the confirmation window needs the frozen cards, code, kappa and answers "
                   f"({frozen.name}); now {now}")
             return 2
+        if "--gate-only" in argv:     # the workflow marks the one run as used before any outcome is read
+            print("Gate passed")
+            return 0
     data = Path(data_dir)
     answers = load_answers(answers_dir)
     months = list_months(data)
@@ -1205,12 +1254,16 @@ def main(argv) -> int:
                 e = (run_c4(c, answers, prices["crypto"], h4, months, w, kappa, True, n).get("edge") or {})
                 r["shifts"].append({"shift": f"trigger {n}", "estimate": e.get("estimate"), "p": e.get("p")})
             r["shifts_same_sign"] = all((x["estimate"] or 0) > 0 for x in r["shifts"])
+        if confirm and not control and (c["set"], c["chart"]) in SC.SHIFT_EXEMPT:
+            r["shift_exempt"] = SC.SHIFT_EXEMPT[(c["set"], c["chart"])]
+            if r.get("risk"):
+                r["risk"]["shift_exempt"] = r["shift_exempt"]
         if confirm and not control and c["chart"] == "1D" and c["set"] != "pv:E1":
             r["shifts"] = shift_checks(c, answers, prices, months, w, kappa)
             r["shifts_same_sign"] = all(x["holds"] for x in r["shifts"]) if r["shifts"] else None
             if r.get("risk"):
                 r["risk"]["shifts_same_sign"] = (all(x["risk_holds"] for x in r["shifts"] if x["risk_holds"] is not None)
-                                                 if r["shifts"] else None)
+                                                 if r["shifts"] else None)   # None (no shift ran) is not a pass
         tr = r.pop("_trades", None)
         if tr is not None and not control:          # every trade, Set and comparison: the platform step reads these
             Path(out_dir, "trades").mkdir(parents=True, exist_ok=True)
