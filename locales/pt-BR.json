@@ -5602,7 +5602,6 @@
   "refused": "recusada",
   "sent": "enviada",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "Se todas as ordens forem executadas: {total} no total, média {avg}; cerca de {loss} perdidos se a saída de segurança for executada no seu preço, e um gap pode aumentar isso.",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "A eToro não consegue vender parte de uma posição a um preço, então cada ordem vai para a eToro como duas: um terço com take profit 1 em {price} e dois terços sem, que você move à mão (uma ordem abaixo de US$ 30 vai inteira, sem take profit 1).",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "A API da eToro não tem ordens limitadas. Uma ordem abaixo do preço de hoje (acima, numa venda a descoberto) espera o preço da eToro chegar e então é executada no próximo preço disponível. Depois de um gap, pode ficar abaixo do seu preço (acima, numa venda a descoberto), até além da saída de segurança.",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "Há ordens deste ativo esperando execução. Enviar estas também? Partes deste plano já enviadas não serão enviadas de novo.",
   "Done: see the position": "Pronto: ver a posição",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Mover a saída de segurança para {price} na posição aberta a {entry} na demo da eToro?",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Definir o take profit em {price} na posição aberta a {entry} na demo da eToro?",
   "Checking for earnings and market events": "Verificando resultados e eventos de mercado",
-  "Checking your platforms": "Verificando suas plataformas"
+  "Checking your platforms": "Verificando suas plataformas",
+  "Step {n}": "Etapa {n}",
+  "Step {n} cancelled.": "Etapa {n} cancelada.",
+  "stays open for you to trail": "fica aberta para você acompanhar",
+  "Yes, cancel both parts": "Sim, cancelar as duas partes",
+  "Cancel this step (both its parts)": "Cancelar esta etapa (as duas partes)",
+  "Cancel this order": "Cancelar esta ordem",
+  "Cancel step": "Cancelar etapa",
+  "closes by itself at take profit 1 ({price})": "fecha sozinha no take profit 1 ({price})",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "Cada ordem vai para a eToro em duas partes: ⅓ fecha sozinha no take profit 1 ({price}) e ⅔ fica aberta para você acompanhar. Em Ordens aguardando execução, elas aparecem como uma etapa (uma etapa abaixo de US$ 30 vai inteira, sem take profit 1).",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "Só parte da etapa {n} foi cancelada: o terço com take profit 1 ainda está aguardando, ou acabou de ser executado (veja Suas posições).",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "Só parte da etapa {n} foi cancelada: os dois terços sem take profit 1 ainda estão aguardando, ou acabaram de ser executados (veja Suas posições).",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "A etapa {n} não foi cancelada: pode ter acabado de ser executada (veja Suas posições), ou a eToro não respondeu. A lista é lida de novo."
 }

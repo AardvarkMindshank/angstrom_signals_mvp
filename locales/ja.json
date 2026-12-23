@@ -5602,7 +5602,6 @@
   "refused": "拒否",
   "sent": "送信済み",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "全注文が約定した場合：合計{total}、平均{avg}。セーフティエグジットがその価格で約定すれば損失は約{loss}ですが、窓が開くとさらに大きくなることがあります。",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToroはポジションの一部を指定価格で売れないため、各注文を2つに分けてeToroに送ります：{price}の利確1付きの3分の1と、利確なしの3分の2（手動で追随）です（30ドル未満の注文は利確1なしでまとめて送ります）。",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "eToroのAPIには指値注文がありません。今日の価格より下（ショートは上）の注文は、eToroの価格がそこに達するまで待ち、次に取引可能な価格で約定します。窓が開くと、あなたの価格より低く（ショートは高く）、セーフティエグジットを越えることもあります。",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "この銘柄にまだ約定待ちの注文があります。これらも送りますか？この計画で送信済みの部分は再送されません。",
   "Done: see the position": "完了：ポジションを見る",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "eToroデモで、{entry}で建てたポジションのセーフティエグジットを{price}に動かしますか？",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "eToroデモで、{entry}で建てたポジションのテイクプロフィットを{price}に設定しますか？",
   "Checking for earnings and market events": "決算と市場イベントを確認中",
-  "Checking your platforms": "プラットフォームを確認中"
+  "Checking your platforms": "プラットフォームを確認中",
+  "Step {n}": "ステップ{n}",
+  "Step {n} cancelled.": "ステップ{n}を取り消しました。",
+  "stays open for you to trail": "保有を続け、ご自身でトレール",
+  "Yes, cancel both parts": "はい、両方を取り消す",
+  "Cancel this step (both its parts)": "このステップを取り消す（両方）",
+  "Cancel this order": "この注文を取り消す",
+  "Cancel step": "ステップを取り消す",
+  "closes by itself at take profit 1 ({price})": "テイクプロフィット1（{price}）で自動的に決済",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "各注文はeToroに2つに分けて送られます。⅓はテイクプロフィット1（{price}）で自動的に決済、⅔は保有を続けてご自身でトレールします。約定待ちの注文では1つのステップとして表示されます（30ドル未満のステップはテイクプロフィット1なしで一括）。",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "ステップ{n}は一部のみ取り消されました。テイクプロフィット1付きの⅓はまだ待機中か、約定したばかりです（保有ポジションを確認してください）。",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "ステップ{n}は一部のみ取り消されました。テイクプロフィット1なしの⅔はまだ待機中か、約定したばかりです（保有ポジションを確認してください）。",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "ステップ{n}は取り消されませんでした。約定したばかりか（保有ポジションを確認してください）、eToroから応答がありませんでした。一覧を読み直します。"
 }

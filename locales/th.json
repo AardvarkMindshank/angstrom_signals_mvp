@@ -5602,7 +5602,6 @@
   "refused": "ถูกปฏิเสธ",
   "sent": "ส่งแล้ว",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "ถ้าทุกคำสั่งถูกจับคู่: รวม {total} เฉลี่ย {avg}; ขาดทุนราว {loss} ถ้าจุดออกปลอดภัยถูกจับคู่ที่ราคาของมัน และถ้าราคากระโดดอาจขาดทุนมากกว่านั้น",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToro ขายบางส่วนของสถานะที่ราคาหนึ่งไม่ได้ จึงส่งแต่ละคำสั่งไป eToro เป็นสองคำสั่ง: หนึ่งในสามพร้อมจุดทำกำไร 1 ที่ {price} และสองในสามไม่มีจุดทำกำไร ซึ่งคุณเลื่อนตามเอง (คำสั่งต่ำกว่า $30 ส่งทั้งก้อน โดยไม่มีจุดทำกำไร 1)",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "API ของ eToro ไม่มีคำสั่ง limit คำสั่งที่ต่ำกว่าราคาวันนี้ (สูงกว่าสำหรับ Short) จะรอจนราคา eToro ถึง แล้วจับคู่ที่ราคาถัดไปที่มี หลังราคากระโดดอาจต่ำกว่าราคาของคุณ (สูงกว่าสำหรับ Short) หรือแม้แต่เลยจุดออกปลอดภัย",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "ยังมีคำสั่งของสินทรัพย์นี้รอการจับคู่อยู่ ส่งคำสั่งเหล่านี้ด้วยไหม? ส่วนของแผนนี้ที่ส่งไปแล้วจะไม่ถูกส่งซ้ำ",
   "Done: see the position": "เสร็จแล้ว: ดูสถานะ",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "ย้ายจุดออกปลอดภัยไปที่ {price} สำหรับสถานะที่เปิดที่ {entry} บนบัญชีเดโม eToro ไหม",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "ตั้งจุดทำกำไรที่ {price} สำหรับสถานะที่เปิดที่ {entry} บนบัญชีเดโม eToro ไหม",
   "Checking for earnings and market events": "กำลังตรวจสอบงบกำไรและเหตุการณ์ตลาด",
-  "Checking your platforms": "กำลังตรวจสอบแพลตฟอร์มของคุณ"
+  "Checking your platforms": "กำลังตรวจสอบแพลตฟอร์มของคุณ",
+  "Step {n}": "ขั้นที่ {n}",
+  "Step {n} cancelled.": "ยกเลิกขั้นที่ {n} แล้ว",
+  "stays open for you to trail": "ยังเปิดอยู่ให้คุณเลื่อนตาม",
+  "Yes, cancel both parts": "ใช่ ยกเลิกทั้งสองส่วน",
+  "Cancel this step (both its parts)": "ยกเลิกขั้นนี้ (ทั้งสองส่วน)",
+  "Cancel this order": "ยกเลิกคำสั่งนี้",
+  "Cancel step": "ยกเลิกขั้น",
+  "closes by itself at take profit 1 ({price})": "ปิดเองที่จุดทำกำไร 1 ({price})",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "แต่ละคำสั่งส่งไป eToro เป็นสองส่วน: ⅓ ปิดเองที่จุดทำกำไร 1 ({price}) ⅔ ยังเปิดอยู่ให้คุณเลื่อนตาม ในคำสั่งที่รอจับคู่จะแสดงเป็นขั้นเดียว (ขั้นที่ต่ำกว่า $30 ส่งทั้งก้อนโดยไม่มีจุดทำกำไร 1)",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "ยกเลิกขั้นที่ {n} ได้เพียงบางส่วน: ส่วน ⅓ ที่มีจุดทำกำไร 1 ยังรออยู่ หรือเพิ่งจับคู่ไปแล้ว (ดูสถานะของคุณ)",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "ยกเลิกขั้นที่ {n} ได้เพียงบางส่วน: ส่วน ⅔ ที่ไม่มีจุดทำกำไร 1 ยังรออยู่ หรือเพิ่งจับคู่ไปแล้ว (ดูสถานะของคุณ)",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "ยกเลิกขั้นที่ {n} ไม่สำเร็จ: อาจเพิ่งจับคู่ไปแล้ว (ดูสถานะของคุณ) หรือ eToro ไม่ตอบกลับ กำลังอ่านรายการใหม่"
 }

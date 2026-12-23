@@ -5602,7 +5602,6 @@
   "refused": "ditolak",
   "sent": "terkirim",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "Jika semua order tereksekusi: total {total}, rata-rata {avg}; sekitar {loss} rugi jika exit pengaman tereksekusi di harganya, dan gap bisa membuatnya lebih besar.",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToro tidak bisa menjual sebagian posisi pada suatu harga, jadi setiap order dikirim ke eToro sebagai dua: sepertiga dengan take profit 1 di {price}, dan dua pertiga tanpa, yang Anda geser manual (order di bawah $30 dikirim utuh, tanpa take profit 1).",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "API eToro tidak punya limit order. Order di bawah harga hari ini (di atas, untuk short) menunggu sampai harga eToro mencapainya, lalu tereksekusi di harga tersedia berikutnya. Setelah gap, itu bisa lebih rendah dari harga Anda (lebih tinggi, untuk short), bahkan melewati exit pengaman.",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "Ada order di aset ini yang masih menunggu tereksekusi. Kirim ini juga? Bagian rencana ini yang sudah terkirim tidak akan dikirim lagi.",
   "Done: see the position": "Selesai: lihat posisinya",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Pindahkan exit pengaman ke {price} pada posisi yang dibuka di {entry} di demo eToro?",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Pasang take profit di {price} pada posisi yang dibuka di {entry} di demo eToro?",
   "Checking for earnings and market events": "Memeriksa laporan laba dan peristiwa pasar",
-  "Checking your platforms": "Memeriksa platform Anda"
+  "Checking your platforms": "Memeriksa platform Anda",
+  "Step {n}": "Langkah {n}",
+  "Step {n} cancelled.": "Langkah {n} dibatalkan.",
+  "stays open for you to trail": "tetap terbuka untuk Anda ikuti",
+  "Yes, cancel both parts": "Ya, batalkan kedua bagian",
+  "Cancel this step (both its parts)": "Batalkan langkah ini (kedua bagiannya)",
+  "Cancel this order": "Batalkan order ini",
+  "Cancel step": "Batalkan langkah",
+  "closes by itself at take profit 1 ({price})": "tertutup otomatis di take profit 1 ({price})",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "Setiap order dikirim ke eToro dalam dua bagian: ⅓ tertutup otomatis di take profit 1 ({price}), ⅔ tetap terbuka untuk Anda ikuti. Di Order yang menunggu, keduanya tampil sebagai satu langkah (langkah di bawah $30 dikirim utuh, tanpa take profit 1).",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "Langkah {n} hanya batal sebagian: sepertiga dengan take profit 1 masih menunggu, atau baru saja tereksekusi (lihat Posisi Anda).",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "Langkah {n} hanya batal sebagian: dua pertiga tanpa take profit 1 masih menunggu, atau baru saja tereksekusi (lihat Posisi Anda).",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "Langkah {n} tidak dibatalkan: mungkin baru saja tereksekusi (lihat Posisi Anda), atau eToro tidak menjawab. Daftar dibaca ulang."
 }

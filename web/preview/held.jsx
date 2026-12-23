@@ -18,6 +18,7 @@ const holding = [
 const params = new URLSearchParams(location.search);
 createRoot(document.getElementById("root")).render(params.get("loading") ? <div className="page"><TicketLoading /></div> :
   <div className="tk-page" style={{ padding: 16 }}>
-    <Manage ctx={ctx} assetKey="Crypto|ethereum" holding={params.get("real") ? holding.slice(0, 2) : holding} pending={[]}
+    <Manage ctx={ctx} assetKey="Crypto|ethereum" holding={params.get("real") ? holding.slice(0, 2) : holding} pending={params.get("orders") ? [[1490, 1340, 221.6, 1720], [1490, 1340, 443.2, null], [1460, 1310, 443.2, 1720], [1460, 1310, 886.39, null], [1430, 1280, 664.8, 1720], [1430, 1280, 1330, null]]
+      .map(([price, stop, amount, target], i) => ({ order_id: 100 + i, side: "long", price, stop, amount, target })) : []}
       head={(t) => <h2>Ethereum · {t}</h2>} onNew={() => {}} onReload={() => {}} which={null} onWhich={() => {}} view={null} />
   </div>);

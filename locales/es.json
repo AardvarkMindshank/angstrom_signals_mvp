@@ -5602,7 +5602,6 @@
   "refused": "rechazada",
   "sent": "enviada",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "Si se ejecutan todas las órdenes: {total} en total, media {avg}; unos {loss} perdidos si la salida de seguridad se ejecuta a su precio, y un hueco puede hacerlo más.",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToro no puede vender parte de una posición a un precio, así que cada orden va a eToro como dos: un tercio con take profit 1 en {price} y dos tercios sin él, que mueves a mano (una orden de menos de 30 $ va entera, sin take profit 1).",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "La API de eToro no tiene órdenes limitadas. Una orden por debajo del precio de hoy (por encima, en un corto) espera a que el precio de eToro llegue y entonces se ejecuta al siguiente precio disponible. Tras un hueco puede ser menor que tu precio (mayor, en un corto), incluso más allá de la salida de seguridad.",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "Hay órdenes de este activo esperando ejecutarse. ¿Enviar estas también? Las partes de este plan ya enviadas no se volverán a enviar.",
   "Done: see the position": "Listo: ver la posición",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "¿Mover la salida de seguridad a {price} en la posición abierta a {entry} en la demo de eToro?",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "¿Poner el take profit en {price} en la posición abierta a {entry} en la demo de eToro?",
   "Checking for earnings and market events": "Buscando resultados y eventos del mercado",
-  "Checking your platforms": "Comprobando tus plataformas"
+  "Checking your platforms": "Comprobando tus plataformas",
+  "Step {n}": "Paso {n}",
+  "Step {n} cancelled.": "Paso {n} cancelado.",
+  "stays open for you to trail": "queda abierta para que la sigas",
+  "Yes, cancel both parts": "Sí, cancelar ambas partes",
+  "Cancel this step (both its parts)": "Cancelar este paso (sus dos partes)",
+  "Cancel this order": "Cancelar esta orden",
+  "Cancel step": "Cancelar paso",
+  "closes by itself at take profit 1 ({price})": "se cierra sola en el take profit 1 ({price})",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "Cada orden va a eToro en dos partes: ⅓ se cierra sola en el take profit 1 ({price}) y ⅔ queda abierta para que la sigas. En Órdenes pendientes aparecen como un solo paso (un paso de menos de 30 $ va entero, sin take profit 1).",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "Solo se canceló parte del paso {n}: el tercio con take profit 1 sigue pendiente o acaba de ejecutarse (mira Tus posiciones).",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "Solo se canceló parte del paso {n}: los dos tercios sin take profit 1 siguen pendientes o acaban de ejecutarse (mira Tus posiciones).",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "El paso {n} no se canceló: puede que se acabe de ejecutar (mira Tus posiciones) o que eToro no respondiera. La lista se vuelve a leer."
 }

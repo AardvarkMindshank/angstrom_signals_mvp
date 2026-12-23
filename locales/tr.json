@@ -5602,7 +5602,6 @@
   "refused": "reddedildi",
   "sent": "gönderildi",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "Tüm emirler gerçekleşirse: toplam {total}, ortalama {avg}; güvenlik çıkışı kendi fiyatından gerçekleşirse yaklaşık {loss} zarar, bir fiyat boşluğu bunu artırabilir.",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToro bir pozisyonun bir kısmını belli bir fiyattan satamaz, bu yüzden her emir eToro'ya iki emir olarak gider: {price} kâr al 1'li üçte bir ve kâr al'sız, elle izlediğiniz üçte iki (30 $'ın altındaki bir emir kâr al 1 olmadan tek parça gider).",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "eToro'nun API'sinde limit emir yok. Bugünkü fiyatın altındaki (kısa pozisyonda üstündeki) bir emir, eToro'nun fiyatı oraya ulaşana kadar bekler, sonra bir sonraki uygun fiyattan gerçekleşir. Bir fiyat boşluğundan sonra bu fiyat sizinkinden düşük (kısa pozisyonda yüksek), hatta güvenlik çıkışının ötesinde olabilir.",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "Bu varlıkta gerçekleşmeyi bekleyen emirler var. Bunlar da gönderilsin mi? Bu planın zaten gönderilmiş kısımları yeniden gönderilmez.",
   "Done: see the position": "Tamam: pozisyonu gör",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "eToro demosunda {entry} fiyatından açılan pozisyonun güvenlik çıkışı {price} seviyesine taşınsın mı?",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "eToro demosunda {entry} fiyatından açılan pozisyonun kâr al seviyesi {price} olsun mu?",
   "Checking for earnings and market events": "Bilançolar ve piyasa olayları kontrol ediliyor",
-  "Checking your platforms": "Platformlarınız kontrol ediliyor"
+  "Checking your platforms": "Platformlarınız kontrol ediliyor",
+  "Step {n}": "Adım {n}",
+  "Step {n} cancelled.": "Adım {n} iptal edildi.",
+  "stays open for you to trail": "açık kalır, siz takip edersiniz",
+  "Yes, cancel both parts": "Evet, iki kısmı da iptal et",
+  "Cancel this step (both its parts)": "Bu adımı iptal et (iki kısmı da)",
+  "Cancel this order": "Bu emri iptal et",
+  "Cancel step": "Adımı iptal et",
+  "closes by itself at take profit 1 ({price})": "kâr al 1'de ({price}) kendiliğinden kapanır",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "Her emir eToro'ya iki kısım olarak gider: ⅓ kâr al 1'de ({price}) kendiliğinden kapanır, ⅔ açık kalır ve siz takip edersiniz. Bekleyen emirlerde tek adım olarak görünürler (30 $'ın altındaki bir adım kâr al 1 olmadan tek parça gider).",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "Adım {n} yalnızca kısmen iptal edildi: kâr al 1'li üçte bir hâlâ bekliyor ya da az önce gerçekleşti (Pozisyonlarınıza bakın).",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "Adım {n} yalnızca kısmen iptal edildi: kâr al 1'siz üçte iki hâlâ bekliyor ya da az önce gerçekleşti (Pozisyonlarınıza bakın).",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "Adım {n} iptal edilmedi: az önce gerçekleşmiş olabilir (Pozisyonlarınıza bakın) ya da eToro yanıt vermedi. Liste yeniden okunuyor."
 }

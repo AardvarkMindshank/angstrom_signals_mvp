@@ -868,7 +868,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
             : T("Take profit 1 at {price}: close a third by hand when it's reached.", { price: priceText(p.tp1) })}</li>}
         </ol>
         <p className="reason">{T("If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.", { total: usd(p.total), avg: priceText(p.avg), loss: usd(p.loss) })}</p>
-        {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason">{T("eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}</p>}
+        {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason">{T("Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}</p>}
         {demo && p.mode !== "bareboat" && <p className="reason">{T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.")}</p>}
         {(pf.code === "etoro" || demo) && <p className="reason">{T("On eToro the safety exit is called Stop Loss.")}</p>}
         {demo ? (!allNow && <p className="reason">{T("eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.")}</p>)
@@ -1034,7 +1034,7 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
       </div>}
       {pending.length > 0 && <div className="tk-sec" ref={pendRef}>
         <h3><Icon n="hourglass" size={16} /> {T("Orders waiting to fill")} <span className="m">{T("eToro demo")}</span></h3>
-        <ul className="tk-pend">{pending.map((o) => <PendingOrder key={o.order_id} o={o} onDone={done} />)}</ul>
+        <ul className="tk-pend">{pendingSteps(pending, plans).map((st, i, all) => <PendingStep key={st.parts.map((o) => o.order_id).join("-")} st={st} n={i + 1} of={all.length} onDone={done} />)}</ul>
         {!bare && plans.filter((pl) => pending.some((o) => (pl.order_ids || []).includes(String(o.order_id)))).map((pl) => <Snooze key={pl.id} plan={pl} onDone={done} />)}
         {!bare && <p className="reason">{T("Nothing cancels by itself yet: cancel an order here once the plan no longer holds. Once take profit 1 is reached, cancel the orders still waiting: they belong to this plan.")}</p>}
       </div>}
@@ -1198,18 +1198,51 @@ function ClosePos({ h, ctx, onDone, onCancel }) {
     {err && <p className="reason bad">{err}</p>}</div>;
 }
 
-// One demo order that hasn't filled yet, with Cancel (after a confirm)
-function PendingOrder({ o, onDone }) {
+// 🪜 The waiting orders as the ladder's steps (Angus, 23 Dec 2026: six orders for a 3-step ladder were confusing).
+// eToro can't sell part of a position at a price, so each step went as two orders at the same price and safety exit:
+// a third with take profit 1 and two thirds without. They're shown, and cancelled, as one step; nearest the price first.
+// Two orders pair only when they belong to the same sent plan, sit at the same price and safety exit, one has the take
+// profit and the other none, and their amounts are about 1 : 2; anything else shows on its own (code review).
+export function pendingSteps(orders, plans = []) {
+  const planOf = (o) => (plans.find((pl) => (pl.order_ids || []).map(String).includes(String(o.order_id))) || {}).id;
+  const ratioOk = (a, b) => { const [third, rest] = a.target ? [a, b] : [b, a];
+    return Math.abs((rest.amount || 0) - 2 * (third.amount || 0)) <= 0.05 + 0.01 * (rest.amount || 0); };
+  const steps = [];
+  for (const o of orders) {
+    const st = steps.find((x) => x.parts.length === 1 && x.side === o.side && x.price != null && x.price === o.price && x.stop === o.stop
+      && planOf(x.parts[0]) != null && planOf(x.parts[0]) === planOf(o) && !x.parts[0].target !== !o.target && ratioOk(x.parts[0], o));
+    if (st) st.parts.push(o); else steps.push({ side: o.side, price: o.price, stop: o.stop, parts: [o] });
+  }
+  steps.forEach((st) => { st.amount = st.parts.reduce((a, o) => a + (o.amount || 0), 0); st.parts.sort((a, b) => !!b.target - !!a.target); });
+  return steps.sort((a, b) => (a.side === "short" ? (a.price || 0) - (b.price || 0) : (b.price || 0) - (a.price || 0)));
+}
+
+function PendingStep({ st, n, of, onDone }) {
   const [sure, setSure] = useState(false), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+  const going = useRef(false);
   const go = async () => {
-    setBusy(true); setErr("");
-    try { await call(`/demo/order/${o.order_id}`, { method: "DELETE" }); onDone(T("Order cancelled.")); }
-    catch (e) { setErr(why(e)); }
-    setBusy(false);
+    if (going.current) return;
+    going.current = true; setBusy(true); setErr("");
+    const left = [];
+    for (const o of st.parts) {
+      try { await call(`/demo/order/${o.order_id}`, { method: "DELETE" }); } catch (e) { left.push(o); setErr(why(e)); }
+    }
+    setBusy(false); going.current = false;
+    if (!left.length) onDone(of > 1 ? T("Step {n} cancelled.", { n }) : T("Order cancelled."));
+    else if (left.length < st.parts.length) onDone(left[0].target ? T("Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).", { n })
+      : T("Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).", { n }));
+    else onDone(T("Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.", { n }));
   };
-  return <li><span>{o.side === "short" ? T("Sell short") : T("Buy")} {usd(o.amount)}{o.price ? ` ${T("at {price}", { price: priceText(o.price) })}` : ""}
-    {o.stop ? <span className="m"> · {T("safety exit {price}", { price: priceText(o.stop) })}</span> : null}{o.target ? <span className="m"> · {T("take profit 1 {price}", { price: priceText(o.target) })}</span> : null}</span>
-    {sure ? <span className="tk-go"><button type="button" className="primary" disabled={busy} onClick={go}>{T("Yes, cancel it")}</button><button type="button" className="ghost" onClick={() => setSure(false)}>{T("Keep it")}</button></span>
-      : <button type="button" className="rowact" onClick={() => setSure(true)}>{T("Cancel")}</button>}
+  const tp = st.parts.find((o) => o.target), rest = st.parts.find((o) => !o.target);
+  const verb = st.side === "short" ? T("Sell short") : T("Buy");
+  return <li className="tk-step"><div>
+    <b>{of > 1 ? `${T("Step {n}", { n })}: ` : ""}{verb} {usd(st.amount)}{st.price ? ` ${T("at {price}", { price: priceText(st.price) })}` : ""}</b>
+    {st.stop ? <span className="m"> · {T("safety exit {price}", { price: priceText(st.stop) })}</span> : null}
+    {tp && rest ? <ul className="tk-parts">
+        <li><span className="tk-frac">⅓</span> {usd(tp.amount)} {T("closes by itself at take profit 1 ({price})", { price: priceText(tp.target) })}</li>
+        <li><span className="tk-frac">⅔</span> {usd(rest.amount)} {T("stays open for you to trail")}</li></ul>
+      : tp ? <span className="m"> · {T("take profit 1 {price}", { price: priceText(tp.target) })}</span> : null}</div>
+    {sure ? <span className="tk-go"><button type="button" className="primary" disabled={busy} onClick={go}>{st.parts.length > 1 ? T("Yes, cancel both parts") : T("Yes, cancel it")}</button><button type="button" className="ghost" disabled={busy} onClick={() => setSure(false)}>{T("Keep it")}</button></span>
+      : <button type="button" className="rowact" onClick={() => setSure(true)} title={st.parts.length > 1 ? T("Cancel this step (both its parts)") : T("Cancel this order")}>{of > 1 ? T("Cancel step") : T("Cancel")}</button>}
     {err && <span className="reason bad">{err}</span>}</li>;
 }

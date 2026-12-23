@@ -5602,7 +5602,6 @@
   "refused": "abgelehnt",
   "sent": "gesendet",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "Wenn alle Orders ausgeführt werden: insgesamt {total}, Durchschnitt {avg}; etwa {loss} Verlust, wenn der Sicherheitsausstieg zu seinem Kurs ausgeführt wird, und eine Kurslücke kann es mehr machen.",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToro kann einen Teil einer Position nicht zu einem Kurs verkaufen, daher geht jede Order als zwei an eToro: ein Drittel mit Take-Profit 1 bei {price} und zwei Drittel ohne, die du von Hand nachziehst (eine Order unter $30 geht ganz, ohne Take-Profit 1).",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "eToros API hat keine Limit-Orders. Eine Order unter dem heutigen Kurs (darüber bei einem Short) wartet, bis eToros Kurs sie erreicht, und wird dann zum nächsten verfügbaren Kurs ausgeführt. Nach einer Kurslücke kann das unter deinem Kurs liegen (darüber bei einem Short), sogar jenseits des Sicherheitsausstiegs.",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "Orders in diesem Asset warten noch auf Ausführung. Diese auch senden? Bereits gesendete Teile dieses Plans werden nicht erneut gesendet.",
   "Done: see the position": "Fertig: Position ansehen",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Sicherheitsausstieg auf {price} verschieben, bei der Position eröffnet zu {entry} im eToro-Demokonto?",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Take-Profit auf {price} setzen, bei der Position eröffnet zu {entry} im eToro-Demokonto?",
   "Checking for earnings and market events": "Prüfe auf Quartalszahlen und Marktereignisse",
-  "Checking your platforms": "Prüfe Ihre Plattformen"
+  "Checking your platforms": "Prüfe Ihre Plattformen",
+  "Step {n}": "Stufe {n}",
+  "Step {n} cancelled.": "Stufe {n} storniert.",
+  "stays open for you to trail": "bleibt offen, Sie ziehen sie nach",
+  "Yes, cancel both parts": "Ja, beide Teile stornieren",
+  "Cancel this step (both its parts)": "Diese Stufe stornieren (beide Teile)",
+  "Cancel this order": "Diese Order stornieren",
+  "Cancel step": "Stufe stornieren",
+  "closes by itself at take profit 1 ({price})": "schließt sich selbst bei Take-Profit 1 ({price})",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "Jede Order geht in zwei Teilen an eToro: ⅓ schließt sich selbst bei Take-Profit 1 ({price}), ⅔ bleibt offen und Sie ziehen sie nach. Unter „Orders, die auf Ausführung warten“ erscheinen sie als eine Stufe (eine Stufe unter 30 $ geht ganz, ohne Take-Profit 1).",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "Stufe {n} wurde nur teilweise storniert: Das Drittel mit Take-Profit 1 wartet noch oder wurde gerade ausgeführt (siehe Ihre Positionen).",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "Stufe {n} wurde nur teilweise storniert: Die zwei Drittel ohne Take-Profit 1 warten noch oder wurden gerade ausgeführt (siehe Ihre Positionen).",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "Stufe {n} wurde nicht storniert: Sie wurde vielleicht gerade ausgeführt (siehe Ihre Positionen), oder eToro hat nicht geantwortet. Die Liste wird neu gelesen."
 }

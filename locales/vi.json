@@ -5602,7 +5602,6 @@
   "refused": "bị từ chối",
   "sent": "đã gửi",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "Nếu mọi lệnh khớp: tổng {total}, trung bình {avg}; lỗ khoảng {loss} nếu điểm thoát an toàn khớp đúng giá, và nhảy giá có thể khiến lỗ nhiều hơn.",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToro không thể bán một phần vị thế tại một mức giá, nên mỗi lệnh được gửi tới eToro thành hai: một phần ba có chốt lời 1 tại {price}, và hai phần ba không có, do bạn tự kéo theo (lệnh dưới 30 USD gửi nguyên, không có chốt lời 1).",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "API của eToro không có lệnh giới hạn. Lệnh dưới giá hôm nay (trên, với bán khống) sẽ chờ tới khi giá eToro chạm tới, rồi khớp ở giá có sẵn tiếp theo. Sau một lần nhảy giá, giá đó có thể thấp hơn giá của bạn (cao hơn, với bán khống), thậm chí vượt qua điểm thoát an toàn.",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "Còn lệnh của tài sản này đang chờ khớp. Gửi cả những lệnh này? Phần nào của kế hoạch đã gửi sẽ không bị gửi lại.",
   "Done: see the position": "Xong: xem vị thế",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Dời điểm thoát an toàn về {price} cho vị thế mở ở {entry} trên tài khoản demo eToro?",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Đặt chốt lời ở {price} cho vị thế mở ở {entry} trên tài khoản demo eToro?",
   "Checking for earnings and market events": "Đang kiểm tra báo cáo lợi nhuận và sự kiện thị trường",
-  "Checking your platforms": "Đang kiểm tra các nền tảng của bạn"
+  "Checking your platforms": "Đang kiểm tra các nền tảng của bạn",
+  "Step {n}": "Bước {n}",
+  "Step {n} cancelled.": "Đã hủy bước {n}.",
+  "stays open for you to trail": "vẫn mở để bạn tự dời theo",
+  "Yes, cancel both parts": "Có, hủy cả hai phần",
+  "Cancel this step (both its parts)": "Hủy bước này (cả hai phần)",
+  "Cancel this order": "Hủy lệnh này",
+  "Cancel step": "Hủy bước",
+  "closes by itself at take profit 1 ({price})": "tự đóng ở chốt lời 1 ({price})",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "Mỗi lệnh được gửi tới eToro thành hai phần: ⅓ tự đóng ở chốt lời 1 ({price}), ⅔ vẫn mở để bạn tự dời theo. Trong Lệnh chờ khớp, chúng hiện là một bước (bước dưới $30 được gửi nguyên, không có chốt lời 1).",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "Bước {n} chỉ được hủy một phần: phần ⅓ có chốt lời 1 vẫn đang chờ, hoặc vừa khớp (xem Vị thế của bạn).",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "Bước {n} chỉ được hủy một phần: phần ⅔ không có chốt lời 1 vẫn đang chờ, hoặc vừa khớp (xem Vị thế của bạn).",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "Bước {n} chưa được hủy: có thể vừa khớp (xem Vị thế của bạn), hoặc eToro không phản hồi. Danh sách được đọc lại."
 }

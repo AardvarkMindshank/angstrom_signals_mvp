@@ -5602,7 +5602,6 @@
   "refused": "refusé",
   "sent": "envoyé",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "Si tous les ordres sont exécutés : {total} au total, moyenne {avg} ; environ {loss} perdus si la sortie de sécurité est exécutée à son prix, et un gap peut aggraver la perte.",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToro ne peut pas vendre une partie d'une position à un prix, donc chaque ordre part chez eToro en deux : un tiers avec le take profit 1 à {price}, et deux tiers sans, que vous faites suivre à la main (un ordre de moins de 30 $ part entier, sans take profit 1).",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "L'API d'eToro n'a pas d'ordres limites. Un ordre sous le cours du jour (au-dessus pour un short) attend que le cours eToro l'atteigne, puis s'exécute au prix disponible suivant. Après un gap, ce prix peut être inférieur au vôtre (supérieur pour un short), voire au-delà de la sortie de sécurité.",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "Des ordres sur cet actif attendent encore d'être exécutés. Envoyer aussi ceux-ci ? Les parties de ce plan déjà envoyées ne seront pas renvoyées.",
   "Done: see the position": "Terminé : voir la position",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "Déplacer la sortie de sécurité à {price} sur la position ouverte à {entry} sur la démo eToro ?",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "Placer le take profit à {price} sur la position ouverte à {entry} sur la démo eToro ?",
   "Checking for earnings and market events": "Recherche des résultats et des événements de marché",
-  "Checking your platforms": "Vérification de vos plateformes"
+  "Checking your platforms": "Vérification de vos plateformes",
+  "Step {n}": "Étape {n}",
+  "Step {n} cancelled.": "Étape {n} annulée.",
+  "stays open for you to trail": "reste ouverte, vous la suivez",
+  "Yes, cancel both parts": "Oui, annuler les deux parties",
+  "Cancel this step (both its parts)": "Annuler cette étape (ses deux parties)",
+  "Cancel this order": "Annuler cet ordre",
+  "Cancel step": "Annuler l'étape",
+  "closes by itself at take profit 1 ({price})": "se clôture seul au take profit 1 ({price})",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "Chaque ordre part chez eToro en deux parties : ⅓ se clôture seul au take profit 1 ({price}), ⅔ reste ouvert et vous le suivez. Dans les ordres en attente, elles apparaissent comme une seule étape (une étape de moins de 30 $ part entière, sans take profit 1).",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "L'étape {n} n'a été annulée qu'en partie : le tiers avec le take profit 1 attend encore, ou vient d'être exécuté (voir Vos positions).",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "L'étape {n} n'a été annulée qu'en partie : les deux tiers sans take profit 1 attendent encore, ou viennent d'être exécutés (voir Vos positions).",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "L'étape {n} n'a pas été annulée : elle vient peut-être d'être exécutée (voir Vos positions), ou eToro n'a pas répondu. La liste est relue."
 }

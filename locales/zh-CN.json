@@ -5602,7 +5602,6 @@
   "refused": "被拒绝",
   "sent": "已发送",
   "If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.": "如果所有订单都成交：合计 {total}，均价 {avg}；若安全退出位按其价格成交约亏损 {loss}，跳空可能使亏损更大。",
-  "eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).": "eToro 无法在某个价格卖出仓位的一部分，因此每笔订单会拆成两笔发送：三分之一带 {price} 的止盈 1，三分之二不带止盈，由你手动跟踪（低于 30 美元的订单整笔发送，不带止盈 1）。",
   "eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.": "eToro 的 API 没有限价单。低于今日价格（做空时为高于）的订单会等到 eToro 价格到达后，再以下一个可用价格成交。跳空后成交价可能低于你的价格（做空时为高于），甚至越过安全退出位。",
   "Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.": "该资产还有订单在等待成交。也发送这些吗？本计划中已发送的部分不会重复发送。",
   "Done: see the position": "完成：查看持仓",
@@ -6011,5 +6010,17 @@
   "Move the safety exit to {price} on the position opened at {entry} on the eToro demo?": "要把 eToro 模拟账户中开仓价 {entry} 的持仓的安全退出位移到 {price} 吗？",
   "Set the take profit at {price} on the position opened at {entry} on the eToro demo?": "要把 eToro 模拟账户中开仓价 {entry} 的持仓的止盈设为 {price} 吗？",
   "Checking for earnings and market events": "正在检查财报和市场事件",
-  "Checking your platforms": "正在检查您的平台"
+  "Checking your platforms": "正在检查您的平台",
+  "Step {n}": "第 {n} 步",
+  "Step {n} cancelled.": "已取消第 {n} 步。",
+  "stays open for you to trail": "保持持仓，由你手动跟踪",
+  "Yes, cancel both parts": "是，取消两部分",
+  "Cancel this step (both its parts)": "取消此步（两部分）",
+  "Cancel this order": "取消此订单",
+  "Cancel step": "取消此步",
+  "closes by itself at take profit 1 ({price})": "在止盈 1（{price}）自动平仓",
+  "Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open for you to trail. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).": "每笔订单都分两部分发送到 eToro：⅓ 在止盈 1（{price}）自动平仓，⅔ 保持持仓由你手动跟踪。在“等待成交的订单”中它们显示为一步（低于 30 美元的一步整笔发送，不设止盈 1）。",
+  "Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).": "第 {n} 步只取消了一部分：带止盈 1 的三分之一仍在等待，或刚刚成交（请查看你的持仓）。",
+  "Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).": "第 {n} 步只取消了一部分：不带止盈 1 的三分之二仍在等待，或刚刚成交（请查看你的持仓）。",
+  "Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.": "第 {n} 步未取消：可能刚刚成交（请查看你的持仓），或 eToro 没有回应。正在重新读取列表。"
 }
