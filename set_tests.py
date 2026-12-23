@@ -436,7 +436,9 @@ def summarise(card: dict, rows: list, kappa: float, confirm: bool = False, spell
         # the same asset's own No decisions, each return first taken over that date's average of every decision
         # (23 Dec 2026, quant review: a pooled same-date comparison let Yes lean on shares that stay strong for years,
         # which random labels showed as +0.12 daily moves; this compares timing within each asset, as the card says)
-        day = df.groupby("t")["x"].mean()
+        # the date's average over the No decisions only: an average that includes the Yes trades would take part of
+        # a real edge away (the planted-edge control showed it: 22% coverage on B2 shares)
+        day = df[df.side != "set"].groupby("t")["x"].mean()
         df["res"] = df["x"] - df["t"].map(day)
         own_no = df[df.side != "set"].groupby("asset")["res"].mean()
         setr = df[df.side == "set"].copy()
@@ -951,7 +953,7 @@ def control_runs(control, cards, answers, prices, months, win, runs, out_dir, sh
     for r in range(runs):
         seed = SEED + 1 + shard * runs + r
         for c in cards:
-            if c["set"] in ("pv:M1", "pv:C4", "pv:E1") or c["chart"] != "1D":
+            if c["set"] in ("pv:M1", "pv:C4", "pv:E1") or c["chart"] != "1D" or (c["set"], c["market"]) in SC.NOT_TESTED:
                 continue
             res = run_card(c, answers, prices[c["market"]], months, win, 1.0, control, seed=seed)
             e = res.get("edge") or {}
