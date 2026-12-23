@@ -1,0 +1,117 @@
+{
+ "all": {
+  "covered": 0.8667763157894737,
+  "b_low_below": 0.9790883458646616,
+  "runs": 4256
+ },
+ "B1|1D|long|crypto": {
+  "covered": 0.9,
+  "b_low_below": 0.96,
+  "runs": 200
+ },
+ "B1|1D|long|shares": {
+  "covered": 0.56,
+  "b_low_below": 0.985,
+  "runs": 200
+ },
+ "B1|1D|short|shares": {
+  "covered": 0.915,
+  "b_low_below": 1.0,
+  "runs": 200
+ },
+ "B2|1D|long|crypto": {
+  "covered": 0.795,
+  "b_low_below": 0.96,
+  "runs": 200
+ },
+ "B2|1D|long|shares": {
+  "covered": 0.41,
+  "b_low_below": 1.0,
+  "runs": 200
+ },
+ "B2|1D|short|crypto": {
+  "covered": 0.865,
+  "b_low_below": 0.945,
+  "runs": 200
+ },
+ "B2|1D|short|shares": {
+  "covered": 0.22,
+  "b_low_below": 1.0,
+  "runs": 200
+ },
+ "B5|1D|long|shares": {
+  "covered": 1.0,
+  "b_low_below": 1.0,
+  "runs": 200
+ },
+ "B5|1D|short|shares": {
+  "covered": 1.0,
+  "b_low_below": 1.0,
+  "runs": 200
+ },
+ "B6|1D|long|shares": {
+  "covered": 0.99,
+  "b_low_below": 0.99,
+  "runs": 200
+ },
+ "B6|1D|short|shares": {
+  "covered": 0.99,
+  "b_low_below": 0.99,
+  "runs": 200
+ },
+ "C1|1D|long|crypto": {
+  "covered": 0.935,
+  "b_low_below": 0.97,
+  "runs": 200
+ },
+ "C1|1D|long|shares": {
+  "covered": 0.985,
+  "b_low_below": 0.995,
+  "runs": 200
+ },
+ "C1|1D|short|crypto": {
+  "covered": 0.915,
+  "b_low_below": 0.92,
+  "runs": 200
+ },
+ "C1|1D|short|shares": {
+  "covered": 0.98,
+  "b_low_below": 0.99,
+  "runs": 200
+ },
+ "C2|1D|long|crypto": {
+  "covered": 0.93,
+  "b_low_below": 0.97,
+  "runs": 200
+ },
+ "C2|1D|long|shares": {
+  "covered": 0.995,
+  "b_low_below": 0.995,
+  "runs": 200
+ },
+ "C2|1D|short|shares": {
+  "covered": 0.95,
+  "b_low_below": 0.97,
+  "runs": 200
+ },
+ "C3|1D|long|shares": {
+  "covered": 0.9941176470588236,
+  "b_low_below": 0.9941176470588236,
+  "runs": 170
+ },
+ "E3|1D|long|crypto": {
+  "covered": 0.9651162790697675,
+  "b_low_below": 1.0,
+  "runs": 86
+ },
+ "E3|1D|long|shares": {
+  "covered": 0.94,
+  "b_low_below": 0.97,
+  "runs": 200
+ },
+ "E3|1D|short|shares": {
+  "covered": 0.91,
+  "b_low_below": 0.95,
+  "runs": 200
+ }
+}
