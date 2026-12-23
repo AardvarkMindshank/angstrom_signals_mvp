@@ -9,6 +9,7 @@ import { trendTone, toneColour } from "../../lib/trend.js";
 import { KINDS, PURPOSE, PurposeIcon, outLabel } from "../journal/Purpose.jsx";
 import { OUT_STEPS } from "../../lib/plans.js";
 import { tradeMode, tp1Split, autoTrail } from "../../lib/trademode.js";
+import { Sketch } from "../../components/SplitPick.jsx";
 import Mic from "../../components/Mic.jsx";
 import { stepPassed } from "../../components/TwoStep.jsx";
 
@@ -883,7 +884,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
             : T("Take profit 1 at {price}: close a third by hand when it's reached.", { price: priceText(p.tp1) })}</li>}
         </ol>
         <p className="reason">{T("If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.", { total: usd(p.total), avg: priceText(p.avg), loss: usd(p.loss) })}</p>
-        {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason">{split === "all" ? T("Each order goes to eToro whole, with take profit 1 at {price}: it all closes there.", { price: priceText(p.tp1) })
+        {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason tk-splitnote"><Sketch k={split} />{split === "all" ? T("Each order goes to eToro whole, with take profit 1 at {price}: it all closes there.", { price: priceText(p.tp1) })
           : split === "none" ? T("Each order goes to eToro whole, with no take profit: it all trails from take profit 1 ({price}).", { price: priceText(p.tp1) })
           : T("Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open and trails. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}
           </p>}

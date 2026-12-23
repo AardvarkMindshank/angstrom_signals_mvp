@@ -1,4 +1,5 @@
 import { flagOf, countryName } from "../../components/MemberCard.jsx";
+import SplitPick, { splitTips } from "../../components/SplitPick.jsx";
 import { MARKETS, marketLabel, marketOfKey, cfOf } from "../../lib/markets.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { TwoStepSettings } from "../../components/TwoStep.jsx";
@@ -490,12 +491,9 @@ function Trading({ s, set }) {
       <Row wide title={<><Icon n="target" size={16} /> {T("At take profit 1")}</>}
         help={T("For swing trades the trail starts at take profit 1 and never goes below your average entry plus costs.")}>
         <div className="splitpick">
-          <Seg label={T("At take profit 1")} value={split} onChange={(v) => set({ tp1_split: v })}
-            options={[["third", T("Take a third")], ["all", T("Take it all")], ["none", T("Trail it all")]]} />
-          {/* the choice explained under the control, in a fixed space, so the control never moves (UI review) */}
-          <p className="shelp splitwhy">{split === "all" ? T("It all closes at take profit 1: you bank that gain, but never catch a big run.")
-            : split === "none" ? T("No take profit: it all trails from take profit 1. You catch big runs, but a trade that turns back gives up more of its gain.")
-            : T("Our default: a third closes at take profit 1 and locks in some profit; two thirds trail, so a big trend can still pay.")}</p>
+          <SplitPick label={T("At take profit 1")} value={split} onChange={(v) => set({ tp1_split: v })} />
+          {/* the choice explained under the pictures, in a fixed space, so nothing moves (UI review) */}
+          <p className="shelp splitwhy">{splitTips()[split]}</p>
         </div>
       </Row>
     </Section>

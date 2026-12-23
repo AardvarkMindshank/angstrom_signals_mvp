@@ -4144,3 +4144,18 @@ button.tk-wait::before { content: ""; position: absolute; inset: -11px -8px; }  
 .srow2 .sctl:has(.splitpick) { flex-basis: 100%; width: 100%; }   /* always under its title, whatever the explanation's length (QA) */
 .switch::before { content: ""; position: absolute; inset: -9px -4px; }   /* a 44px tap area */
 .srow2:has(.splitpick) { flex-wrap: wrap; }
+/* 🎯 take profit 1 choice as three small pictures (Settings › Trading) */
+.splitcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 420px; }
+.splitcard { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; padding: 8px 6px 9px; border-radius: 12px;
+  border: 1.5px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-soft); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.splitcard.on { border-color: var(--gold); background: var(--note-bg); color: var(--ang-text); }
+.splitcard:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.splitsk { width: 100%; max-width: 120px; height: auto; display: block; }
+.splitsk .sk-tp { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.splitsk .sk-px { fill: none; stroke: var(--ang-text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.splitsk .sk-miss { fill: none; stroke: var(--grey); stroke-width: 1.5; stroke-dasharray: 2 3; opacity: .6; }
+.splitsk .sk-exit { fill: none; stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.splitsk .sk-bank { fill: var(--good); }
+.splitsk .sk-t { fill: #fff; font-size: 10px; font-weight: 700; text-anchor: middle; }
+.splitsk .sk-tick { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-splitnote { display: flex; align-items: flex-start; gap: 10px; } .tk-splitnote .splitsk { flex: none; width: 84px; margin-top: 2px; }
