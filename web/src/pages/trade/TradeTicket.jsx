@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
-import { usd, moment, dayMonthOf, dayOf } from "../../lib/format.js";
+import { usd, moment, dayMonthOf, dayOf, when as whenText } from "../../lib/format.js";
 import { saveSettings, currentSettings } from "../../lib/account.js";
 import { plan as makePlan, checks as makeChecks } from "../../lib/ticket.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
@@ -999,8 +999,9 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
       {holding.length > 0 && <div className="tk-sec">
         <h3><Icon n="layers" size={16} /> {T("Your positions")} <button type="button" className="ghost icon tk-refresh" onClick={onReload} title={T("Refresh")} aria-label={T("Refresh")}><Icon n="refresh-cw" size={15} /></button></h3>
         <div className="latscroll"><table className="lattbl cards">
-          <thead><tr><th>{T("Position")}</th><th className="r">{T("Entry")}</th><th className="r">{T("Value")}</th><th className="r">{T("Safety exit")}</th><th className="r">{T("Take profit")}</th><th>{T("Platform")}</th></tr></thead>
-          <tbody>{holding.map((h) => {
+          <thead><tr><th>{T("Position")}</th><th className="r">{T("Opened")}</th><th className="r">{T("Entry")}</th><th className="r">{T("Value")}</th><th className="r">{T("Safety exit")}</th><th className="r">{T("Take profit")}</th><th>{T("Platform")}</th></tr></thead>
+          {/* newest first (Angus, 23 Dec 2026); the chart keeps every position */}
+          <tbody>{[...holding].sort((a, b) => String(b.opened_at || "").localeCompare(String(a.opened_at || ""))).map((h) => {
             const live = h.platform === "etoro_demo";
             const id = h.position_id, on = open && open[0] === id ? open[1] : null;
             const why = T("MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.", { pf: PF_NAME()[h.platform] || h.platform });
@@ -1009,6 +1010,7 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
               <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "close" ? " on" : "")} aria-disabled={live ? undefined : "true"}
                 title={live ? T("Close this position, all or part") : why} aria-label={T("Close this position, all or part")}
                 onClick={() => setOpen(live ? (on === "close" ? null : [id, "close"]) : (on === "real" ? null : [id, "real"]))}><Icon n="octagon-x" size={18} /></button></div></td>
+              <td className="r" data-l={T("Opened")}><div className="tk-stopcell"><span title={h.opened_at ? whenText(h.opened_at) : undefined}>{h.opened_at ? dayOf(h.opened_at) : "—"}</span><span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Entry")}><div className="tk-stopcell">{priceText(h.entry)}<span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Value")}><div className="tk-stopcell">{usd(h.value)}<span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Safety exit")}><div className="tk-stopcell">{h.stop ? priceText(h.stop) : <span className="bad b">{T("No safety exit")}</span>}
@@ -1020,8 +1022,8 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
                   title={!live ? why : h.target ? T("Change the take profit") : T("Set a take profit")} aria-label={h.target ? T("Change the take profit") : T("Set a take profit")}
                   onClick={() => setOpen(live ? (on === "target" ? null : [id, "target"]) : (on === "real" ? null : [id, "real"]))}><Icon n="target" size={18} /></button></div></td>
               <td className="r" data-l={T("Platform")}><div className="tk-stopcell">{PF_NAME()[h.platform] || h.platform}<span className="tk-ibsp" /></div></td></tr>
-              {on === "real" && <tr className="tk-act"><td colSpan={6}><p className="tk-dragwhy bad" role="status">✕ {why}</p></td></tr>}
-              {on && on !== "real" && <tr className="tk-act"><td colSpan={6}>{on === "move" ? <MoveExit h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
+              {on === "real" && <tr className="tk-act"><td colSpan={7}><p className="tk-dragwhy bad" role="status">✕ {why}</p></td></tr>}
+              {on && on !== "real" && <tr className="tk-act"><td colSpan={7}>{on === "move" ? <MoveExit h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
                 : on === "target" ? <SetTarget h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
                 : <ClosePos h={h} ctx={ctx} onDone={done} onCancel={() => setOpen(null)} />}</td></tr>}</React.Fragment>;
           })}</tbody>
