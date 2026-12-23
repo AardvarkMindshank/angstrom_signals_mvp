@@ -1239,12 +1239,13 @@
   },
   {
    "id": "say_shorecook_signoff_1",
-   "speak": "Prego. Now I'm off to Soi 6. Shore leave is over tonight. Back to my galley tomorrow.",
+   "speak": "Prego. Now I'm off to Soy six. Shore leave is over tonight. Back to my galley tomorrow.",
    "voice": "im_nicola",
    "speed": 1.05,
    "pitch": -3,
    "lead": 0.6,
-   "tail": 1.5
+   "tail": 1.5,
+   "shown": "Prego. Now I'm off to Soi 6. Shore leave is over tonight. Back to my galley tomorrow."
   },
   {
    "id": "shorecook_signoff_1",
