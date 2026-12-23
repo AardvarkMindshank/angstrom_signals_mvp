@@ -4122,3 +4122,10 @@ tr.tkposrow.sel > td:first-child { box-shadow: inset 3px 0 0 var(--t-blue); }
 .tk-pend .tk-parts li { display: flex; gap: 8px; align-items: center; justify-content: flex-start; flex-wrap: nowrap; min-height: 0; padding: 0; border: 0; font-size: 14px; color: var(--ang-muted); }
 .tk-pend .tk-frac { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 22px; border-radius: 999px;
   background: var(--ang-track); color: var(--ang-text); font-weight: 700; font-size: 13px; }
+
+/* ⚡ A change eToro has accepted but not yet applied: shown at once, marked */
+.tk-wait { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--warn); white-space: nowrap; }
+.tk-wait .spin { width: 10px; height: 10px; }
+
+.tk-sec h3 .tk-cancelall { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+.tk-sec h3 button.tk-cancelall, .tk-sec h3 .tk-cancelall button { min-height: 44px; }

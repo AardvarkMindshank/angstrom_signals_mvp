@@ -800,6 +800,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
 }
 
 function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
+  const others = ((ctx.demo || {}).orders || []).length;      // orders already waiting on this asset
   const shut = useRef(onClose);
   const [busy, setBusy] = useState(false), [res, setRes] = useState(null), [err, setErr] = useState(""), [waiting, setWaiting] = useState(false);
   // the same plan keeps its request IDs even if this box is closed and opened again: never sent twice
@@ -877,13 +878,14 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
         {!demo && canSave && <p className="note">{saved ? T("Plan saved. Place the orders on {platform}: the next time the Trade log reads {platform}, the new position gets this plan and its purpose.", { platform: pf.name })
           : T("Sending from the ticket comes later for real accounts. Save the plan now, then place the orders on {platform} yourself: the Trade log links the new position to it.", { platform: pf.name })}</p>}
         {demo && !canSend && <p className="note">{pf.note}</p>}
-        {waiting && <p className="note bad">{T("Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.")}</p>}
+        {/* other orders already waiting on this asset are left alone: say so plainly before sending, no extra step (Angus, 23 Dec 2026) */}
+        {(others > 0 || waiting) && !res && <p className="reason">{others > 1 ? T("Your {n} orders already waiting on {asset} stay as they are. This sends a new order.", { n: others, asset: ctx.name })
+          : T("Your order already waiting on {asset} stays as it is. This sends a new order.", { asset: ctx.name })}</p>}
         {err && <p className="note bad">{err}</p>}
         <div className="tk-go">
           {sent ? <button type="button" className="primary" onClick={onSent}><Icon n="check" size={16} /> {allNow ? T("Done: see the position") : T("Done: see your orders")}</button>
-            : waiting ? <button type="button" className="primary" disabled={busy} onClick={() => send(true)}><Icon n="send" size={16} /> {T("Send these as well")}</button>
             : !demo ? <button type="button" className="primary" disabled={!canSave || busy || saved} onClick={save} title={canSave ? undefined : T("Connect {platform} in the Trade log first.", { platform: pf.name })}><Icon n={saved ? "check" : "notebook-pen"} size={16} /> {saved ? T("Plan saved") : busy ? T("Saving…") : T("Save the plan")}</button>
-            : <button type="button" className="primary" disabled={!canSend || busy} onClick={() => send(false)}><Icon n="send" size={16} /> {busy ? T("Sending…") : res ? T("Send the rest again") : T("Send to {platform}", { platform: pf.name })}</button>}
+            : <button type="button" className="primary" disabled={!canSend || busy} onClick={() => send(others > 0 || waiting)}><Icon n="send" size={16} /> {busy ? T("Sending…") : res ? T("Send the rest again") : T("Send to {platform}", { platform: pf.name })}</button>}
           <button type="button" className="ghost" onClick={res ? onSent : onClose} disabled={busy}>{res ? T("Close") : T("Back to the plan")}</button></div>
       </div>
     </div>
@@ -949,8 +951,27 @@ export function PurposeBox({ ctx, side, style, value, onChange, suggest = true }
 // can be changed here: move a safety exit closer, close all or part of a position, cancel an order that hasn't
 // filled. Real accounts follow with the locked-down order service.
 const PF_NAME = () => ({ etoro: "eToro", binance: "Binance", coinbase: "Coinbase", etoro_demo: T("eToro demo") });
-export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which, onWhich, view }) {
+export function Manage({ ctx, assetKey, holding: heldNow, pending: waitingNow, head, onNew, onReload, which, onWhich, view }) {
   const plans = ((ctx.demo || {}).plans || []);
+  // ⚡ Shown at once, then checked (Angus, 23 Dec 2026: "show it immediately and self-correct if it didn't get set"):
+  // a change eToro accepted is shown straight away, marked as waiting, until a read shows eToro has applied it; if it
+  // still hasn't after 40 seconds the row goes back to what eToro has, with a note saying what didn't happen. Display
+  // only: the summary figures stay eToro's own, and a row that is waiting can't be changed again (code review).
+  const [optim, setOptim] = useState({});                       // position id → {stop?, target?, close?, at, was}
+  const [gone, setGone] = useState({});                         // cancelled order id → when
+  const near = (a, b) => (a || 0) > 0 && (b || 0) > 0 && Math.abs(a - b) <= Math.max(a, b) * 2e-4;   // within a tick
+  const applied = (c, h) => (c.close === "all" ? !h
+    : !!h && (c.stop === undefined || near(h.stop, c.stop)) && (c.target === undefined || (c.target ? near(h.target, c.target) : !h.target))
+      && (!(c.close > 0) || (h.units || 0) < (c.was.units || 0) - c.close / 2));
+  const findHeld = (id) => heldNow.find((x) => String(x.position_id) === String(id));
+  const live = Object.fromEntries(Object.entries(optim).filter(([id, c]) => !applied(c, findHeld(id))));   // still waiting
+  const holding = heldNow.filter((h) => !(live[h.position_id] && live[h.position_id].close === "all"))
+    .map((h) => { const o = live[h.position_id]; if (!o) return h;
+      const keep = o.close > 0 && h.units ? Math.max(0, 1 - o.close / h.units) : 1;
+      return { ...h, stop: o.stop !== undefined ? o.stop : h.stop, target: o.target !== undefined ? (o.target || null) : h.target,
+        value: (h.value || 0) * keep, invested: (h.invested || 0) * keep, pnl: h.pnl == null ? h.pnl : h.pnl * keep,
+        units: (h.units || 0) * keep, waiting: true }; });
+  const pending = waitingNow.filter((o) => !gone[o.order_id]);
   // from a trailing alert: only a level the server worked out for one of this asset's plans, never the link's own number
   const asked = /^trail-/.test(view || "") ? Number(String(view).slice(6)) : null;
   const trailPlan = asked > 0 ? plans.find((pl) => Number(pl.trail) > 0 && Math.abs(Number(pl.trail) - asked) <= Number(pl.trail) * 1e-6) : null;
@@ -963,24 +984,57 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
   const [sel, setSel] = useState(null);                         // the position picked on the chart or in the list
   const [note, setNote] = useState("");
   useEffect(() => { setNote(""); setOpen(null); setDropped(null); setSel(null); }, [ctx, which]);
-  const value = holding.reduce((a, h) => a + (h.value || 0), 0), inv = holding.reduce((a, h) => a + (h.invested || 0), 0);
-  const units = holding.reduce((a, h) => a + (h.units || 0), 0);
-  const avg = units ? holding.reduce((a, h) => a + (h.entry || 0) * (h.units || 0), 0) / units : null;
+  useEffect(() => { setOptim({}); setGone({}); }, [which]);     // another account: nothing of this one is waiting
+  const value = heldNow.reduce((a, h) => a + (h.value || 0), 0), inv = heldNow.reduce((a, h) => a + (h.invested || 0), 0);
+  const units = heldNow.reduce((a, h) => a + (h.units || 0), 0);
+  const avg = units ? heldNow.reduce((a, h) => a + (h.entry || 0) * (h.units || 0), 0) / units : null;
   const stops = holding.map((h) => h.stop).filter(Boolean);
   const long = holding.every((h) => h.direction !== "short");
   const stop = stops.length ? (long ? Math.max(...stops) : Math.min(...stops)) : null;
   // per position: a position with no safety exit counts at its full value (as the server counts it)
-  const risk = holding.reduce((a, h) => a + (h.stop ? Math.max(0, (h.direction === "short" ? h.stop - (h.current || ctx.price) : (h.current || ctx.price) - h.stop) * (h.units || 0)) : (h.value || 0)), 0);
-  const firstRisk = holding.length && holding.every((h) => h.stop && h.entry) ? holding.reduce((a, h) => a + Math.abs(h.entry - h.stop) * (h.units || 0), 0) : null;
-  const pnl = holding.reduce((a, h) => a + (h.pnl ?? ((h.value || 0) - (h.invested || 0))), 0);
+  const risk = heldNow.reduce((a, h) => a + (h.stop ? Math.max(0, (h.direction === "short" ? h.stop - (h.current || ctx.price) : (h.current || ctx.price) - h.stop) * (h.units || 0)) : (h.value || 0)), 0);
+  const firstRisk = heldNow.length && heldNow.every((h) => h.stop && h.entry) ? heldNow.reduce((a, h) => a + Math.abs(h.entry - h.stop) * (h.units || 0), 0) : null;
+  const pnl = heldNow.reduce((a, h) => a + (h.pnl ?? ((h.value || 0) - (h.invested || 0))), 0);
   const inR = firstRisk ? pnl / firstRisk : null;
   const missing = holding.filter((h) => !h.stop).length;
   const p = { rows: [], avg, stop: missing ? null : stop, realStop: missing ? null : stop, tp1: null };
   const first = holding.map((h) => h.opened_at).filter(Boolean).sort()[0];
   const demoRows = holding.some((h) => h.platform === "etoro_demo");
   // eToro applies a change some seconds after accepting it (Angus, 23 Dec 2026: a take profit showed only on a later
-  // read), so the positions are read again three times, not once
-  const done = (text) => { setOpen(null); setNote(text); [3000, 10000, 25000].forEach((ms) => setTimeout(onReload, ms)); };
+  // read), so the positions are read again until nothing is waiting (at most four times); leaving the page stops it
+  const waitingRef = useRef(0), timers = useRef([]);
+  waitingRef.current = Object.keys(live).length + Object.keys(gone).length;
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const done = (text, change) => {
+    setOpen(null); setNote(text);
+    if (change && change.orders) setGone((g) => ({ ...g, ...Object.fromEntries(change.orders.map((id) => [id, Date.now()])) }));
+    if (change && change.positions) setOptim((o) => { const out = { ...o };
+      Object.entries(change.positions).forEach(([id, c]) => { const h = heldNow.find((x) => String(x.position_id) === String(id));
+        if (h) out[id] = { ...(o[id] || {}), ...c, at: Date.now(), was: { units: h.units } }; });
+      return out; });
+    timers.current.forEach(clearTimeout);
+    timers.current = [3000, 10000, 25000, 45000].map((ms, i) => setTimeout(() => { if (i === 0 || waitingRef.current > 0) onReload(); }, ms));
+  };
+  // each new read: what eToro now shows is done; what it still doesn't show after 40 seconds is dropped, with a note
+  useEffect(() => {
+    const late = [];
+    setOptim((o) => { const out = {};
+      Object.entries(o).forEach(([id, c]) => { const h = findHeld(id);
+        if (applied(c, h)) return;
+        if (Date.now() - c.at <= 40000) { out[id] = c; return; }
+        const at = h ? priceText(h.entry) : "";
+        if (c.close) late.push(T("Not closed: eToro still has the position opened at {entry}. Close it again.", { entry: at }));
+        else if (c.stop !== undefined) late.push(h && h.stop ? T("Safety exit not moved on the position opened at {entry}: eToro still has it at {price}. Set it again.", { entry: at, price: priceText(h.stop) })
+          : T("Safety exit not set on the position opened at {entry}: eToro still has none. Set it again.", { entry: at }));
+        else late.push(h && h.target ? T("Take profit not changed on the position opened at {entry}: eToro still has {price}. Set it again.", { entry: at, price: priceText(h.target) })
+          : T("Take profit not set on the position opened at {entry}: eToro still has none. Set it again.", { entry: at })); });
+      return out; });
+    setGone((g) => { const out = {};
+      Object.entries(g).forEach(([id, at]) => { if (!waitingNow.some((x) => String(x.order_id) === String(id))) return;
+        if (Date.now() - at <= 40000) out[id] = at; else late.push(T("eToro still lists an order you cancelled: it shows again. Cancel it again.")); });
+      return out; });
+    if (late.length) setNote([...new Set(late)].join(" "));
+  }, [ctx]);
   const bare = tradeMode() === "bareboat";             // Bareboat: the same actions, no reminders or advice
   return (
     <div className="page"><div className="tk-wrap one"><div className="tk">
@@ -988,7 +1042,7 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
       {which && <Seg value={which} label={T("Account")} onPick={onWhich} options={[["real", T("Real accounts")], ["demo", T("eToro demo")]]} />}
       <HeldChart ctx={ctx} holding={holding} locked={!!dropped} onDrop={demoRows ? (k, v, parts) => setDropped({ k, v, parts }) : null} sel={sel}
         onSel={(k) => { if (dropped) return; setSel(sel === k ? null : k); const row = document.getElementById(`tkpos-${k.replace(/[^A-Za-z0-9_-]/g, "_")}`); if (row) row.scrollIntoView({ block: "center", behavior: "smooth" }); }} />
-      {dropped && <DropConfirm key={dropped.k + ":" + dropped.v + ":" + dropped.parts.map((h) => h.position_id).join(",")} what={dropped} parts={dropped.parts} assetKey={assetKey} onDone={(t) => { setDropped(null); done(t); }} onCancel={(any) => { setDropped(null); if (any) onReload(); }} />}
+      {dropped && <DropConfirm key={dropped.k + ":" + dropped.v + ":" + dropped.parts.map((h) => h.position_id).join(",")} what={dropped} parts={dropped.parts} assetKey={assetKey} onDone={(t, c) => { setDropped(null); done(t, c); }} onCancel={(any) => { setDropped(null); if (any) onReload(); }} />}
       {holding.length > 0 && <div className="figs">
         <div className="fig"><span className="m">{T("Holding")}</span><span className="v">{usd(value)}</span></div>
         <div className="fig"><span className="m">{T("Profit or loss")}</span><span className={"v " + (value - inv >= 0 ? "good" : "bad")}>{inv ? `${value - inv >= 0 ? "+" : ""}${((value / inv - 1) * 100).toFixed(1)}%` : "—"}</span></div>
@@ -1008,19 +1062,20 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
             const id = h.position_id, on = open && open[0] === id ? open[1] : null;
             const why = T("MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.", { pf: PF_NAME()[h.platform] || h.platform });
             return <React.Fragment key={h.platform + id}><tr id={`tkpos-${`${h.platform}:${id}`.replace(/[^A-Za-z0-9_-]/g, "_")}`} className={"tkposrow" + (sel === `${h.platform}:${id}` ? " sel" : "")}
-              onClick={(e) => { if (!dropped && !e.target.closest("button, a, input")) setSel(sel === `${h.platform}:${id}` ? null : `${h.platform}:${id}`); }}><td><div className="tk-poshead"><span>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}</span>
-              <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "close" ? " on" : "")} aria-disabled={live ? undefined : "true"}
+              onClick={(e) => { if (!dropped && !e.target.closest("button, a, input")) setSel(sel === `${h.platform}:${id}` ? null : `${h.platform}:${id}`); }}><td><div className="tk-poshead"><span>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}
+                {h.waiting && <span className="tk-wait" title={T("eToro has accepted the change and applies it in a moment; this row shows it already.")}><span className="spin" aria-hidden="true" /> {T("eToro applying")}</span>}</span>
+              <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "close" ? " on" : "")} aria-disabled={live ? undefined : "true"} disabled={!!h.waiting}
                 title={live ? T("Close this position, all or part") : why} aria-label={T("Close this position, all or part")}
                 onClick={() => setOpen(live ? (on === "close" ? null : [id, "close"]) : (on === "real" ? null : [id, "real"]))}><Icon n="octagon-x" size={18} /></button></div></td>
               <td className="r" data-l={T("Opened")}><div className="tk-stopcell"><span title={h.opened_at ? whenText(h.opened_at) : undefined}>{h.opened_at ? dayOf(h.opened_at) : "—"}</span><span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Entry")}><div className="tk-stopcell">{priceText(h.entry)}<span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Value")}><div className="tk-stopcell">{usd(h.value)}<span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Safety exit")}><div className="tk-stopcell">{h.stop ? priceText(h.stop) : <span className="bad b">{T("No safety exit")}</span>}
-                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "move" ? " on" : "")} aria-disabled={live ? undefined : "true"}
+                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "move" ? " on" : "")} aria-disabled={live ? undefined : "true"} disabled={!!h.waiting}
                   title={!live ? why : h.stop ? T("Move the safety exit closer") : T("Set a safety exit")} aria-label={h.stop ? T("Move the safety exit closer") : T("Set a safety exit")}
                   onClick={() => setOpen(live ? (on === "move" ? null : [id, "move"]) : (on === "real" ? null : [id, "real"]))}><Icon n="shield" size={18} /></button></div></td>
               <td className="r" data-l={T("Take profit")}><div className="tk-stopcell">{h.target ? priceText(h.target) : <span className="m">—</span>}
-                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "target" ? " on" : "")} aria-disabled={live ? undefined : "true"}
+                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "target" ? " on" : "")} aria-disabled={live ? undefined : "true"} disabled={!!h.waiting}
                   title={!live ? why : h.target ? T("Change the take profit") : T("Set a take profit")} aria-label={h.target ? T("Change the take profit") : T("Set a take profit")}
                   onClick={() => setOpen(live ? (on === "target" ? null : [id, "target"]) : (on === "real" ? null : [id, "real"]))}><Icon n="target" size={18} /></button></div></td>
               <td className="r" data-l={T("Platform")}><div className="tk-stopcell">{PF_NAME()[h.platform] || h.platform}<span className="tk-ibsp" /></div></td></tr>
@@ -1035,7 +1090,8 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
         {(ctx.account || {}).at && holding.some((h) => h.platform !== "etoro_demo") && <p className="reason">{T("Real positions show as at the last sync, {when}.", { when: moment(ctx.account.at) })}</p>}
       </div>}
       {pending.length > 0 && <div className="tk-sec" ref={pendRef}>
-        <h3><Icon n="hourglass" size={16} /> {T("Orders waiting to fill")} <span className="m">{T("eToro demo")}</span></h3>
+        <h3><Icon n="hourglass" size={16} /> {T("Orders waiting to fill")} <span className="m">{T("eToro demo")}</span>
+          {pending.length > 1 && <CancelAll orders={pending} onDone={done} />}</h3>
         <ul className="tk-pend">{pendingSteps(pending, plans).map((st, i, all) => <PendingStep key={st.parts.map((o) => o.order_id).join("-")} st={st} n={i + 1} of={all.length} onDone={done} />)}</ul>
         {!bare && plans.filter((pl) => pending.some((o) => (pl.order_ids || []).includes(String(o.order_id)))).map((pl) => <Snooze key={pl.id} plan={pl} onDone={done} />)}
         {!bare && <p className="reason">{T("Nothing cancels by itself yet: cancel an order here once the plan no longer holds. Once take profit 1 is reached, cancel the orders still waiting: they belong to this plan.")}</p>}
@@ -1062,7 +1118,8 @@ function TrailAll({ level, parts, ctx, assetKey, onDone }) {
     }
     setRes(out); setBusy(false); going.current = false;
     const moved = Object.values(out).filter((x) => x === true).length;
-    if (Object.values(out).every((x) => x === true)) onDone(T("Safety exit moved to {price} on {n} part(s). eToro applies it in a moment.", { price: priceText(level), n: moved }));
+    if (Object.values(out).every((x) => x === true)) onDone(T("Safety exit moved to {price} on {n} part(s). eToro applies it in a moment.", { price: priceText(level), n: moved }),
+      { positions: Object.fromEntries(Object.entries(out).filter(([, x]) => x === true).map(([id]) => [id, { stop: tick(level) }])) });
   };
   const failed = Object.values(res).find((x) => x !== true);
   if (!todo.length) return <p className="note">{T("Every part's safety exit is already at {price} or closer.", { price: priceText(level) })}</p>;
@@ -1110,7 +1167,7 @@ function MoveExit({ h, ctx, assetKey, onDone, onCancel }) {
     if (!closer) { setErr(short ? T("Pick a price below the current safety exit and at least 0.2% above today's price.") : T("Pick a price above the current safety exit and at least 0.2% below today's price.")); return; }
     if (!roomy) { setErr(T("eToro keeps crypto safety exits at least {pct}% from the price, so this one would be refused.", { pct: minPct })); return; }
     going.current = true; setBusy(true); setErr("");
-    try { await call(`/trade/demo/move/${h.position_id}`, { method: "POST", body: { key: assetKey, stop: tick(v) } }); onDone(T("Safety exit moved to {price}. eToro applies it in a moment.", { price: priceText(tick(v)) })); }
+    try { await call(`/trade/demo/move/${h.position_id}`, { method: "POST", body: { key: assetKey, stop: tick(v) } }); onDone(T("Safety exit moved to {price}. eToro applies it in a moment.", { price: priceText(tick(v)) }), { positions: { [h.position_id]: { stop: tick(v) } } }); }
     catch (e) { setErr(why(e)); }
     setBusy(false); going.current = false;
   };
@@ -1133,7 +1190,8 @@ function SetTarget({ h, ctx, assetKey, onDone, onCancel }) {
     if (target != null && !ok) { setErr(short ? T("A take profit must sit at least 0.2% below today's price.") : T("A take profit must sit at least 0.2% above today's price.")); return; }
     going.current = true; setBusy(true); setErr("");
     try { await call(`/trade/demo/target/${h.position_id}`, { method: "POST", body: { key: assetKey, target: target == null ? null : tick(target) } });
-      onDone(target == null ? T("Take profit removed. eToro applies it in a moment.") : T("Take profit set at {price}. eToro applies it in a moment.", { price: priceText(tick(target)) })); }
+      onDone(target == null ? T("Take profit removed. eToro applies it in a moment.") : T("Take profit set at {price}. eToro applies it in a moment.", { price: priceText(tick(target)) }),
+        { positions: { [h.position_id]: { target: target == null ? 0 : tick(target) } } }); }
     catch (e) { setErr(why(e)); }
     setBusy(false); going.current = false;
   };
@@ -1165,7 +1223,8 @@ function DropConfirm({ what, parts, assetKey, onDone, onCancel }) {
     setRes(out); setBusy(false); going.current = false;
     const n = Object.values(out).filter((x) => x === true).length;
     if (Object.values(out).every((x) => x === true)) onDone(stop ? T("Safety exit moved to {price} on {n} part(s). eToro applies it in a moment.", { price: priceText(what.v), n })
-      : T("Take profit set at {price} on {n} part(s). eToro applies it in a moment.", { price: priceText(what.v), n }));
+      : T("Take profit set at {price} on {n} part(s). eToro applies it in a moment.", { price: priceText(what.v), n }),
+      { positions: Object.fromEntries(Object.entries(out).filter(([, x]) => x === true).map(([id]) => [id, stop ? { stop: what.v } : { target: what.v }])) });
   };
   const failed = Object.values(res).find((x) => x !== true), some = parts.length - todo.length;
   return <div className="tk-actbox tk-drop">
@@ -1186,7 +1245,8 @@ function ClosePos({ h, ctx, onDone, onCancel }) {
   const units = how === "all" ? null : Math.round((h.units || 0) * pct / 100 * 1e6) / 1e6;
   const go = async () => {
     setBusy(true); setErr("");
-    try { await call(`/demo/close/${h.position_id}`, { method: "POST", body: { instrumentId: Number(h.instrument_id), units, symbol: ctx.symbol, requestId: rid.current } }); onDone(how === "all" ? T("Closing the whole position. eToro applies it in a moment.") : T("Closing {pct}% of the position. eToro applies it in a moment.", { pct })); }
+    try { await call(`/demo/close/${h.position_id}`, { method: "POST", body: { instrumentId: Number(h.instrument_id), units, symbol: ctx.symbol, requestId: rid.current } }); onDone(how === "all" ? T("Closing the whole position. eToro applies it in a moment.") : T("Closing {pct}% of the position. eToro applies it in a moment.", { pct }),
+      { positions: { [h.position_id]: { close: how === "all" ? "all" : units } } }); }
     catch (e) { setErr(why(e)); }
     setBusy(false);
   };
@@ -1219,6 +1279,25 @@ export function pendingSteps(orders, plans = []) {
   return steps.sort((a, b) => (a.side === "short" ? (a.price || 0) - (b.price || 0) : (b.price || 0) - (a.price || 0)));
 }
 
+// Cancel every waiting order at once, after a confirm (Angus, 23 Dec 2026)
+function CancelAll({ orders, onDone }) {
+  const [sure, setSure] = useState(false), [busy, setBusy] = useState(false);
+  const going = useRef(false);
+  const go = async () => {
+    if (going.current) return;
+    going.current = true; setBusy(true);
+    const ok = [];
+    for (const o of orders) { try { await call(`/demo/order/${o.order_id}`, { method: "DELETE" }); ok.push(o.order_id); } catch (e) { /* counted below */ } }
+    setBusy(false); going.current = false; setSure(false);
+    onDone(ok.length === orders.length ? T("All {n} waiting orders cancelled.", { n: orders.length })
+      : T("{n} of {all} waiting orders cancelled; the rest may have just filled (check Your positions) or eToro didn't answer.", { n: ok.length, all: orders.length }), { orders: ok });
+  };
+  return sure ? <span className="tk-cancelall"><span className="m">{T("Cancel all {n} waiting orders?", { n: orders.length })}</span>
+      <button type="button" className="primary" disabled={busy} onClick={go}>{busy ? T("Cancelling…") : T("Yes, cancel all")}</button>
+      <button type="button" className="ghost" disabled={busy} onClick={() => setSure(false)}>{T("Keep them")}</button></span>
+    : <button type="button" className="ghost bordered tk-cancelall" onClick={() => setSure(true)} title={T("Cancel every order waiting to fill on this asset (you confirm first)")}>{T("Cancel all")}</button>;
+}
+
 function PendingStep({ st, n, of, onDone }) {
   const [sure, setSure] = useState(false), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const going = useRef(false);
@@ -1230,9 +1309,10 @@ function PendingStep({ st, n, of, onDone }) {
       try { await call(`/demo/order/${o.order_id}`, { method: "DELETE" }); } catch (e) { left.push(o); setErr(why(e)); }
     }
     setBusy(false); going.current = false;
-    if (!left.length) onDone(of > 1 ? T("Step {n} cancelled.", { n }) : T("Order cancelled."));
+    const cancelled = { orders: st.parts.filter((o) => !left.includes(o)).map((o) => o.order_id) };
+    if (!left.length) onDone(of > 1 ? T("Step {n} cancelled.", { n }) : T("Order cancelled."), cancelled);
     else if (left.length < st.parts.length) onDone(left[0].target ? T("Only part of step {n} was cancelled: the third with take profit 1 is still waiting, or it has just filled (check Your positions).", { n })
-      : T("Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).", { n }));
+      : T("Only part of step {n} was cancelled: the two thirds without take profit 1 are still waiting, or have just filled (check Your positions).", { n }), cancelled);
     else onDone(T("Step {n} wasn't cancelled: it may have just filled (check Your positions), or eToro didn't answer. The list is read again.", { n }));
   };
   const tp = st.parts.find((o) => o.target), rest = st.parts.find((o) => !o.target);
