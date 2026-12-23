@@ -194,7 +194,7 @@ def test_auto_moves_instead_of_reminding_once_per_bar():
 
 
 def test_auto_closes_when_the_close_is_past_the_trail():
-    frame = _frame(list(np.linspace(100, 140, 26)) + [130, 120, 112, 108], rng=1.0)
+    frame = _frame(list(np.linspace(100, 140, 26)) + [130, 120, 112, 108], rng=3.0)
     plan = _plan(tp1_at="2027-01-11T00:00:00+00:00", plan={"orders": [{"price": 100}], "avg": 100.0, "tp1": 110.0})
     alerts, save = tw.evaluate(plan, _snap([], {"20": {"order": 1, "stop": 90}}), [], frame, "crypto", NOW, None, auto=True)
     assert alerts == [] and [a["do"] for a in save["acts"]] == ["close"] and save["acts"][0]["close"] == 108
@@ -277,3 +277,49 @@ def test_carry_out_closes_only_when_eToros_price_agrees(monkeypatch):
     rid = lab.calls[0][2]
     tw.carry_out(None, "u", plan, [act], "crypto", "BTC", NOW)
     assert lab.calls[0][0] == "close" and lab.calls[1][2] == rid and "closed the position" in notes[0]   # same request ID: never twice
+
+
+def test_auto_holds_back_after_a_freak_close_earlier_in_the_trade():
+    closes = list(np.linspace(100, 130, 30))
+    closes[-4] = 260.0                                   # a bad print three days ago would set the trail itself
+    frame = _frame(closes, rng=2.0)
+    plan = _plan(tp1_at="2027-01-12T00:00:00+00:00", plan={"orders": [{"price": 100}], "avg": 100.0, "tp1": 110.0, "split": "third"})
+    _, save = tw.evaluate(plan, _snap([], {"20": {"order": 1, "stop": 90.0}}), [], frame, "equity", NOW, None, auto=True)
+    assert "acts" not in save
+
+
+def test_long_term_auto_exit_waits_while_orders_wait():
+    closes = [200.0] * 300 + list(np.linspace(200, 150, 40))
+    frame = _frame(closes, end="2027-01-14")
+    plan = _plan(style="long", created_at="2026-06-01T00:00:00+00:00", plan={"orders": [{"price": 200}], "avg": 200.0, "tp1": None})
+    alerts, save = tw.evaluate(plan, _snap([2], {"20": {"order": 1, "stop": 140}}), [], frame, "equity", NOW, None, auto=True)
+    assert "acts" not in save and any("10-month average" in a["text"] for a in alerts)
+
+
+class _DB:
+    def __init__(self, tables):
+        self.tables, self.t = tables, None
+
+    def table(self, name):
+        self.t = name
+        return self
+
+    def select(self, *a):
+        return self
+
+    def eq(self, *a):
+        return self
+
+    def limit(self, *a):
+        return self
+
+    def execute(self):
+        return type("R", (), {"data": self.tables.get(self.t, [])})()
+
+
+def test_auto_allowed_needs_the_setting_an_admin_and_no_master_switch():
+    ok = {"app_settings": [], "profiles": [{"role": "admin"}], "user_preferences": [{"settings": {}}]}
+    assert tw.auto_allowed(_DB(ok), "u") is True
+    assert tw.auto_allowed(_DB({**ok, "user_preferences": [{"settings": {"auto_trail": False}}]}), "u") is False
+    assert tw.auto_allowed(_DB({**ok, "profiles": [{"role": "member"}]}), "u") is False
+    assert tw.auto_allowed(_DB({**ok, "app_settings": [{"value": {"off": True}}]}), "u") is False

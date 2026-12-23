@@ -676,6 +676,10 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
                 res["legs"].append({"leg": leg, "ok": False, "error": "not_sent"})
                 continue
             rid, done = _fresh_id(user_id, o["rid"], leg)
+            if not done and len(legs) == 1 and any(_fresh_id(user_id, o["rid"], part)[1] for part in ("tp", "rest")):
+                done = True                              # sent before as two parts (another split): never again whole (code review)
+            elif not done and leg in ("tp", "rest") and _fresh_id(user_id, o["rid"], "all")[1]:
+                done = True                              # sent before whole: never again as parts
             if done:                                     # this part went before: never send it again
                 res["legs"].append({"leg": leg, "ok": True, "again": True, "check": True, "rid": rid})
                 continue

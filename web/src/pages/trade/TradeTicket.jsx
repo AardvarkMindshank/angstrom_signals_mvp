@@ -245,7 +245,7 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel, locked }) {
   const units = holding.reduce((a, h) => a + (h.units || (h.invested && h.entry ? h.invested / h.entry : 0)), 0);
   const avg = units ? holding.reduce((a, h) => a + (h.units || (h.invested && h.entry ? h.invested / h.entry : 0)) * h.entry, 0) / units : null;
   const now = ctx.price;
-  const demoAll = holding.filter((h) => h.platform === "etoro_demo");
+  const demoAll = holding.filter((h) => h.platform === "etoro_demo" && !h.waiting);   // a row eToro is still applying can't be dragged (code review)
   // 🎯 a picked position is changed on its own; none picked, every demo position together (Angus, 23 Dec 2026)
   const keyOf = (h) => `${h.platform}:${h.position_id}`;
   const picked = sel ? holding.find((h) => keyOf(h) === sel) : null;
@@ -810,12 +810,13 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
 }
 
 function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
-  const split = tp1Split(), autoOn = autoTrail();
+  // fixed while this box is open, so "Send the rest again" sends the same parts (code review)
+  const [split] = useState(() => tp1Split()), autoOn = autoTrail();
   const others = ((ctx.demo || {}).orders || []).length;      // orders already waiting on this asset
   const shut = useRef(onClose);
   const [busy, setBusy] = useState(false), [res, setRes] = useState(null), [err, setErr] = useState(""), [waiting, setWaiting] = useState(false);
   // the same plan keeps its request IDs even if this box is closed and opened again: never sent twice
-  const sig = JSON.stringify([assetKey, p.mode || "flotilla", p.side, p.rows.map((r) => [r.price, Math.round(r.amount * 100), r.stop]), p.tp1]);
+  const sig = JSON.stringify([assetKey, p.mode || "flotilla", p.side, p.rows.map((r) => [r.price, Math.round(r.amount * 100), r.stop]), p.tp1, split]);   // a new split is a new plan
   if (!store[sig]) store[sig] = p.rows.map(() => uuid());
   const ids = useRef(store[sig]);
   shut.current = res ? onSent : onClose;               // after a send, closing it any way reloads what eToro has
@@ -1030,24 +1031,26 @@ export function Manage({ ctx, assetKey, holding: heldNow, pending: waitingNow, h
     timers.current.forEach(clearTimeout);
     timers.current = [3000, 10000, 25000, 45000].map((ms, i) => setTimeout(() => { if (i === 0 || waitingRef.current > 0) onReload(); }, ms));
   };
-  // each new read: what eToro now shows is done; what it still doesn't show after 40 seconds is dropped, with a note
+  // each new read: what eToro now shows is done; what it still doesn't show after 40 seconds is dropped, with a note.
+  // Worked out from the current values first, then set (code review: notes built inside a state updater were lost)
+  const optimRef = useRef(optim), goneRef = useRef(gone);
+  optimRef.current = optim; goneRef.current = gone;
   useEffect(() => {
-    const late = [];
-    setOptim((o) => { const out = {};
-      Object.entries(o).forEach(([id, c]) => { const h = findHeld(id);
-        if (applied(c, h)) return;
-        if (Date.now() - c.at <= 40000) { out[id] = c; return; }
-        const at = h ? priceText(h.entry) : "";
-        if (c.close) late.push(T("Not closed: eToro still has the position opened at {entry}. Close it again.", { entry: at }));
-        else if (c.stop !== undefined) late.push(h && h.stop ? T("Safety exit not moved on the position opened at {entry}: eToro still has it at {price}. Set it again.", { entry: at, price: priceText(h.stop) })
-          : T("Safety exit not set on the position opened at {entry}: eToro still has none. Set it again.", { entry: at }));
-        else late.push(h && h.target ? T("Take profit not changed on the position opened at {entry}: eToro still has {price}. Set it again.", { entry: at, price: priceText(h.target) })
-          : T("Take profit not set on the position opened at {entry}: eToro still has none. Set it again.", { entry: at })); });
-      return out; });
-    setGone((g) => { const out = {};
-      Object.entries(g).forEach(([id, at]) => { if (!waitingNow.some((x) => String(x.order_id) === String(id))) return;
-        if (Date.now() - at <= 40000) out[id] = at; else late.push(T("eToro still lists an order you cancelled: it shows again. Cancel it again.")); });
-      return out; });
+    const late = [], keepO = {}, keepG = {};
+    Object.entries(optimRef.current).forEach(([id, c]) => { const h = findHeld(id);
+      if (applied(c, h)) return;
+      if (Date.now() - c.at <= 40000) { keepO[id] = c; return; }
+      const at = h ? priceText(h.entry) : "";
+      if (c.close) late.push(T("Not closed: eToro still has the position opened at {entry}. Close it again.", { entry: at }));
+      else if (c.stop !== undefined) late.push(h && h.stop ? T("Safety exit not moved on the position opened at {entry}: eToro still has it at {price}. Set it again.", { entry: at, price: priceText(h.stop) })
+        : T("Safety exit not set on the position opened at {entry}: eToro still has none. Set it again.", { entry: at }));
+      else late.push(h && h.target ? T("Take profit not changed on the position opened at {entry}: eToro still has {price}. Set it again.", { entry: at, price: priceText(h.target) })
+        : T("Take profit not set on the position opened at {entry}: eToro still has none. Set it again.", { entry: at })); });
+    Object.entries(goneRef.current).forEach(([id, at]) => { if (!waitingNow.some((x) => String(x.order_id) === String(id))) return;
+      if (Date.now() - at <= 40000) keepG[id] = at; else late.push(T("eToro still lists an order you cancelled: it shows again. Cancel it again.")); });
+    // a change made after this read began stays (its time is newer than the read)
+    setOptim((o) => ({ ...Object.fromEntries(Object.entries(o).filter(([id, c]) => !optimRef.current[id] || c !== optimRef.current[id])), ...keepO }));
+    setGone((g) => ({ ...Object.fromEntries(Object.entries(g).filter(([id, at]) => goneRef.current[id] !== at)), ...keepG }));
     if (late.length) setNote([...new Set(late)].join(" "));
   }, [ctx]);
   const bare = tradeMode() === "bareboat";             // Bareboat: the same actions, no reminders or advice

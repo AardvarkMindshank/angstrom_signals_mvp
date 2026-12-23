@@ -330,3 +330,15 @@ def test_the_demo_open_summary_has_the_trade_logs_shape(monkeypatch):
     assert out["rows"][0]["since"] == "2026-12-01T10:00:00Z"
     demo_journal.open_summary("u1")
     assert len(calls) == 1                                  # read once in 45 seconds
+
+
+def test_the_take_profit_1_setting_sends_each_order_whole(monkeypatch):
+    placed = _plan_env(monkeypatch, live=_now_quote(99.5, 100.5))
+    lab.send_plan("u", {"side": "long", "split": "all", "orders": [_o(price=100.4, amount=300, stop=88, requestId=RID)]}, 97.0, "BTC")
+    assert len(placed) == 1 and placed[0]["amount"] == 300 and placed[0]["takeProfitRate"] == 120
+    placed = _plan_env(monkeypatch, live=_now_quote(99.5, 100.5))
+    lab.send_plan("u", {"side": "long", "split": "none", "orders": [_o(price=100.4, amount=300, stop=88, requestId=RID)]}, 97.0, "BTC")
+    assert len(placed) == 1 and placed[0]["amount"] == 300 and placed[0]["takeProfitRate"] is None
+    placed = _plan_env(monkeypatch, live=_now_quote(99.5, 100.5))      # anything else: the default third
+    lab.send_plan("u", {"side": "long", "split": "bogus", "orders": [_o(price=100.4, amount=300, stop=88, requestId=RID)]}, 97.0, "BTC")
+    assert [p["amount"] for p in placed] == [100, 200]
