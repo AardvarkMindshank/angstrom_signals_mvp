@@ -295,7 +295,7 @@ def edit(user_id: str, position_id: int, o: dict) -> dict:
     rid = _rid(o.get("requestId"))
     status, data, rid = _call("PATCH", DEMO_PATHS["edit"].format(id=int(position_id)), keys, body=body, request_id=rid)
     record(user_id, "edit", request_id=rid, sent=body, status=status, reply=data, position_id=int(position_id),
-           instrument_id=o.get("instrumentId"), symbol=str(o.get("symbol") or ""))
+           instrument_id=o.get("instrumentId"), symbol=str(o.get("symbol") or ""), note=str(o.get("note") or ""))
     _touch(user_id, status)
     _check(status, data)
     return {"status": status, "reply": data, "requestId": rid}
@@ -316,7 +316,7 @@ def close(user_id: str, position_id: int, o: dict) -> dict:
     body = {"InstrumentID": inst, **({"UnitsToDeduct": units} if units else {})}
     name = "documented"
     rid = _rid(o.get("requestId"))
-    what = "whole position" if not units else "part of the position"
+    what = ("whole position" if not units else "part of the position") + (f" · {o['note']}" if o.get("note") else "")
     row = claim(user_id, "close", rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
                 position_id=int(position_id), note=what)
     status, data, rid = _call("POST", DEMO_PATHS["close"].format(id=int(position_id)), keys, body=body, request_id=rid)
@@ -745,7 +745,7 @@ def set_target(user_id: str, position_id: int, target: float | None, symbol: str
     return got
 
 
-def move_closer(user_id: str, position_id: int, stop: float, symbol: str, kind: str | None = None) -> dict:
+def move_closer(user_id: str, position_id: int, stop: float, symbol: str, kind: str | None = None, note: str = "") -> dict:
     """Move a demo position's safety exit closer, never further away (checked here against eToro's own position and
     its current price, whatever the page sent)."""
     import tradelog
@@ -759,6 +759,6 @@ def move_closer(user_id: str, position_id: int, stop: float, symbol: str, kind: 
     cur, old, short = row["current_price"], row["stop_loss"], row["direction"] == "short"
     if not cur or (short and not (stop > cur and (not old or stop < old))) or (not short and not (stop < cur and (not old or stop > old))):
         raise LabError("not_closer")
-    got = edit(user_id, int(position_id), {"stopLossRate": stop, "instrumentId": pos.get("instrumentID"), "symbol": symbol})
+    got = edit(user_id, int(position_id), {"stopLossRate": stop, "instrumentId": pos.get("instrumentID"), "symbol": symbol, "note": note})
     _STATE.pop((user_id, str(symbol).upper(), kind), None)
     return got

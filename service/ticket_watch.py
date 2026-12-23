@@ -211,7 +211,7 @@ def _evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now:
         out.append({"view": view, "text": text, "key": key})
 
     def act(key, what, **kw):                            # once per key, like an alert
-        if key in sent:
+        if key in sent or (what == "close" and any(a["do"] == "close" for a in acts)):   # one close is enough (security review)
             return
         sent.append(key)
         acts.append({"key": key, "do": what, "positions": sorted(mine), **kw})
@@ -365,7 +365,8 @@ def auto_allowed(db, user_id: str) -> bool:
         return False                                   # unsure: do nothing by itself; the reminders still go
 
 
-def carry_out(db, user_id: str, plan: dict, acts: list[dict], kind: str, symbol: str, now: datetime) -> tuple[list[str], dict]:
+def carry_out(db, user_id: str, plan: dict, acts: list[dict], kind: str, symbol: str, now: datetime,
+              snap: dict | None = None) -> tuple[list[str], dict]:
     """Do the plan's automatic actions on the eToro demo. Returns the notes for the member, and the trail changes."""
     import uuid
 
@@ -373,13 +374,19 @@ def carry_out(db, user_id: str, plan: dict, acts: list[dict], kind: str, symbol:
 
     notes, change, side = [], {}, plan["side"]
     sign = 1 if side == "long" else -1
+    inst = int(plan.get("instrument_id") or 0)
     for a in acts:
-        pids = [int(p) for p in a["positions"]]
+        # only positions of the plan's own asset (security review: a backup to the plan's own order links)
+        pos = (snap or {}).get("positions") or {}
+        pids = [int(p) for p in a["positions"] if not snap or (inst and int(((pos.get(str(p)) or {}).get("inst")) or 0) == inst)]
+        if not pids:
+            continue
+        note = f"auto · plan {plan.get('id')} · {a['key']}"
         if a["do"] == "move":
             moved, why = 0, ""
             for pid in pids:
                 try:
-                    lab.move_closer(user_id, pid, a["level"], symbol, kind)
+                    lab.move_closer(user_id, pid, a["level"], symbol, kind, note=note)
                     moved += 1
                 except lab.LabError as exc:
                     why = str(exc)
@@ -410,7 +417,7 @@ def carry_out(db, user_id: str, plan: dict, acts: list[dict], kind: str, symbol:
             for pid in pids:
                 rid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"marketnavi:auto-close:{plan['id']}:{a['key']}:{pid}"))
                 try:
-                    lab.close(user_id, pid, {"instrumentId": plan.get("instrument_id"), "symbol": symbol, "requestId": rid})
+                    lab.close(user_id, pid, {"instrumentId": plan.get("instrument_id"), "symbol": symbol, "requestId": rid, "note": note})
                     done += 1
                 except lab.LabError as exc:
                     if str(exc) == "already_sent":       # sent on an earlier look: say so only if eToro has it
@@ -418,7 +425,7 @@ def carry_out(db, user_id: str, plan: dict, acts: list[dict], kind: str, symbol:
                             found = lab.lookup_reference(user_id, rid).get("reply") or {}
                         except Exception:
                             found = {}
-                        if found:
+                        if found.get("orderId") or found.get("orders") or found.get("positions"):
                             done += 1
                         else:
                             why = "sent before, and eToro doesn't show it"
@@ -468,7 +475,7 @@ def check_plans(db, user_id: str, snap: dict, events: list[dict]) -> int:
                 # saved first, so a crash after sending can't send the same action again on the next look
                 db.table("trade_ticket_plans").update(save).eq("id", plan["id"]).execute()
                 try:
-                    notes, change = carry_out(db, user_id, plan, acts, kind, plan.get("symbol") or aid, now)
+                    notes, change = carry_out(db, user_id, plan, acts, kind, plan.get("symbol") or aid, now, snap)
                 except Exception as exc:                 # never lose the notes or the log (code review)
                     print(f"ticket watch: an automatic action failed ({type(exc).__name__})", flush=True)
                     notes, change = ["MarketNavi couldn't finish an automatic step on this plan. Check the safety exit in the ticket."], {}

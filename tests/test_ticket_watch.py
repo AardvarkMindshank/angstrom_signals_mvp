@@ -255,7 +255,7 @@ class _Lab:
     def live_rate(self, uid, iid):
         return self.quote
 
-    def move_closer(self, uid, pid, level, symbol, kind):
+    def move_closer(self, uid, pid, level, symbol, kind, note=""):
         self.calls.append(("move", pid, level))
 
     def close(self, uid, pid, o):
@@ -323,3 +323,23 @@ def test_auto_allowed_needs_the_setting_an_admin_and_no_master_switch():
     assert tw.auto_allowed(_DB({**ok, "user_preferences": [{"settings": {"auto_trail": False}}]}), "u") is False
     assert tw.auto_allowed(_DB({**ok, "profiles": [{"role": "member"}]}), "u") is False
     assert tw.auto_allowed(_DB({**ok, "app_settings": [{"value": {"off": True}}]}), "u") is False
+
+
+def test_carry_out_touches_only_the_plans_own_asset(monkeypatch):
+    import sys
+    import service
+    lab = _Lab({"bid": 100.0, "ask": 100.1})
+    monkeypatch.setitem(sys.modules, "service.etoro_demo", lab)
+    monkeypatch.setattr(service, "etoro_demo", lab, raising=False)
+    act = {"key": "trail:2027-01-15", "do": "move", "positions": ["20", "21"], "bar": "2027-01-15", "level": 95.0, "was": 90.0}
+    snap = {"orders": {}, "positions": {"20": {"inst": 100000}, "21": {"inst": 999}}}
+    tw.carry_out(None, "u", _plan(instrument_id=100000), [act], "equity", "X", NOW, snap)
+    assert [c[1] for c in lab.calls] == [20]
+
+
+def test_only_one_close_per_look():
+    closes = [200.0] * 300 + list(np.linspace(200, 150, 40))
+    frame = _frame(closes, end="2027-01-14")
+    plan = _plan(style="long", created_at="2026-06-01T00:00:00+00:00", plan={"orders": [{"price": 200}], "avg": 150.0, "tp1": None})
+    _, save = tw.evaluate(plan, _snap([], {"20": {"order": 1, "stop": 140}}), [], frame, "equity", NOW, None, auto=True)
+    assert sum(a["do"] == "close" for a in save.get("acts", [])) <= 1
