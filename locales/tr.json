@@ -6067,5 +6067,6 @@
   "Your {n} orders already waiting on {asset} stay as they are. This sends a new plan.": "{asset} için bekleyen {n} emriniz olduğu gibi kalır. Bu yeni bir plan gönderir.",
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "{asset} için bekleyen emriniz olduğu gibi kalır. Bu yeni bir plan gönderir.",
   "eToro is still applying your last change: wait a few seconds": "eToro son değişikliğinizi hâlâ uyguluyor: birkaç saniye bekleyin",
-  "Yes, cancel all {n}": "Evet, {n} emrin tümünü iptal et"
+  "No take profit: trail it all by hand from take profit 1 ({price}).": "Kâr al yok: kâr al 1'den ({price}) itibaren hepsini elle izletin.",
+  "Yes, cancel {n}": "Evet, {n} iptal"
 }

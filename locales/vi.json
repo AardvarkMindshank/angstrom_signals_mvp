@@ -6067,5 +6067,6 @@
   "Your {n} orders already waiting on {asset} stay as they are. This sends a new plan.": "{n} lệnh đang chờ của bạn ở {asset} giữ nguyên. Đây là gửi một kế hoạch mới.",
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "Lệnh đang chờ của bạn ở {asset} giữ nguyên. Đây là gửi một kế hoạch mới.",
   "eToro is still applying your last change: wait a few seconds": "eToro vẫn đang áp dụng thay đổi gần nhất của bạn: chờ vài giây",
-  "Yes, cancel all {n}": "Có, hủy cả {n} lệnh"
+  "No take profit: trail it all by hand from take profit 1 ({price}).": "Không có chốt lời: tự kéo theo toàn bộ từ chốt lời 1 ({price}).",
+  "Yes, cancel {n}": "Có, hủy {n}"
 }

@@ -4124,18 +4124,23 @@ tr.tkposrow.sel > td:first-child { box-shadow: inset 3px 0 0 var(--t-blue); }
   background: var(--ang-track); color: var(--ang-text); font-weight: 700; font-size: 13px; }
 
 /* ⚡ A change eToro has accepted but not yet applied: shown at once, marked */
-button.tk-wait { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; min-width: 28px; min-height: 28px; margin-left: 4px; padding: 0; border: 0; background: none; color: var(--muted); }   /* a grey spinner, its reason on a tap; no text, so the row keeps its width (QA, UI review) */
+button.tk-wait { position: relative; display: flex; align-items: center; justify-content: center; width: 28px; height: 22px; margin: 2px 0 0; padding: 0; border: 0; background: none; color: var(--muted); }   /* on its own line under Long/Short, so the column keeps its width */
+button.tk-wait::before { content: ""; position: absolute; inset: -11px -8px; }   /* a 44px tap area without taking room */   /* a grey spinner, its reason on a tap; no text, so the row keeps its width (QA, UI review) */
 .tk-ib[data-wait] { opacity: .35; cursor: not-allowed; }
 .tk-wait .spin { width: 10px; height: 10px; }
 
 .tk-sec h3 .tk-cancelall { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
 .tk-sec h3 button.tk-cancelall, .tk-sec h3 .tk-cancelall button { min-height: 44px; }
 .tk-cancelall.sure { display: inline-flex; flex-wrap: nowrap; gap: 4px; }
-.tk-cancelall.sure .danger-btn { min-height: 44px; white-space: nowrap; }
+.tk-cancelall.sure .danger-btn { min-height: 44px; white-space: nowrap; padding: 8px 12px; }
 .tk-cancelall.sure .ghost.icon { min-width: 44px; min-height: 44px; }
-.tk-setchip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 8px; }
+.tk-setchip { display: inline-flex; align-self: flex-start; width: max-content; max-width: 100%; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 8px; }
 @media (pointer: coarse) { .seg button { min-height: 44px; } .switch { min-width: 52px; min-height: 30px; } .sctl:has(.switch) { min-height: 44px; display: flex; align-items: center; } }
 .tk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.splitpick { display: flex; flex-direction: column; gap: 6px; }
+.splitpick { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; }
 .splitpick .splitwhy { min-height: 3.2em; margin: 0; }
 .taptitle { font: inherit; color: inherit; text-decoration: none; text-align: left; padding: 0; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.tk-sec h3:has(.tk-cancelall.sure) > .m { display: none; }   /* the confirm takes the label's room, so the heading stays one line (QA) */
+.srow2 .sctl:has(.splitpick) { flex-basis: 100%; width: 100%; }   /* always under its title, whatever the explanation's length (QA) */
+.switch::before { content: ""; position: absolute; inset: -9px -4px; }   /* a 44px tap area */
+.srow2:has(.splitpick) { flex-wrap: wrap; }

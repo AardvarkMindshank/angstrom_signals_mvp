@@ -6067,5 +6067,6 @@
   "Your {n} orders already waiting on {asset} stay as they are. This sends a new plan.": "Tus {n} órdenes pendientes en {asset} se quedan como están. Esto envía un plan nuevo.",
   "Your order already waiting on {asset} stays as it is. This sends a new plan.": "Tu orden pendiente en {asset} se queda como está. Esto envía un plan nuevo.",
   "eToro is still applying your last change: wait a few seconds": "eToro aún está aplicando tu último cambio: espera unos segundos",
-  "Yes, cancel all {n}": "Sí, cancelar las {n}"
+  "No take profit: trail it all by hand from take profit 1 ({price}).": "Sin take profit: sigue todo a mano con salida dinámica desde el take profit 1 ({price}).",
+  "Yes, cancel {n}": "Sí, cancelar {n}"
 }

@@ -636,7 +636,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               <div className="fig"><span className="m">{T("Total if all fill")}</span><span className="v">{usd(p.total)}</span></div>
               <div className="fig"><span className="m">{T("Average entry")}</span><span className="v">{priceText(p.avg)}</span></div>
               <div className="fig"><span className="m">{T("Loss at the safety exit")}</span><span className="v bad">{p.loss != null ? `−${usd(p.loss)}` : "—"}</span></div>
-              <div className="fig"><span className="m">{split === "all" ? T("Take profit 1 (all of it sold)") : split === "none" ? T("Take profit 1 (nothing sold: it trails)") : T("Take profit 1 (on the third sold)")}</span>
+              <div className="fig"><span className="m">{!p.tp1 ? T("Take profit 1") : split === "all" ? T("Take profit 1 (all of it sold)") : split === "none" ? T("Take profit 1 (nothing sold: it trails)") : T("Take profit 1 (on the third sold)")}</span>
                 <span className="v good">{p.gain1 != null && split !== "none" ? `+${usd(split === "all" && p.share1 ? p.gain1 / p.share1 : p.gain1)}` : "—"}</span></div>
             </div>
             <p className="reason">{p.capital ? T("Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.", { capital: usd(p.capital) }) : T("Connect a platform or set your trading capital to size the trade.")}
@@ -878,6 +878,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
           })}
           {!demo && (p.tooClose ? p.rows.map((r, i) => <li key={"s" + i}>{T("Safety exit on order {n} at {price}", { n: i + 1, price: priceText(r.stop) })}</li>)
             : <li>{T("Safety exit at {price} on every order", { price: priceText(p.stop) })}</li>)}
+          {!demo && p.tp1 && split === "none" && <li>{T("No take profit: trail it all by hand from take profit 1 ({price}).", { price: priceText(p.tp1) })}</li>}
           {!demo && p.tp1 && split !== "none" && <li>{p.mode === "bareboat" || split === "all" ? T("Take profit at {price}", { price: priceText(p.tp1) }) : p.rows.length > 1 ? T("Take profit 1 at {price}: {platform} can't sell part of a position at a price. Set it on order 2, or close a third by hand when it's reached.", { price: priceText(p.tp1), platform: pf.name })
             : T("Take profit 1 at {price}: close a third by hand when it's reached.", { price: priceText(p.tp1) })}</li>}
         </ol>
@@ -886,7 +887,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
           : split === "none" ? T("Each order goes to eToro whole, with no take profit: it all trails from take profit 1 ({price}).", { price: priceText(p.tp1) })
           : T("Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open and trails. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}
           </p>}
-        {demo && p.tp1 && p.mode !== "bareboat" && <a className="chip tk-setchip" href="#settings/trading" title={T("Change what happens at take profit 1, and whether MarketNavi moves the safety exit, in Settings › Trading")}><Icon n="settings" size={15} /> {T("Change in Settings")}</a>}
+        {demo && p.mode !== "bareboat" && <a className="chip tk-setchip" href="#settings/trading" title={T("Change what happens at take profit 1, and whether MarketNavi moves the safety exit, in Settings › Trading")}><Icon n="settings" size={15} /> {T("Change in Settings")}</a>}
         {demo && p.mode !== "bareboat" && (split !== "all" || p.style === "long") && <p className="reason">{autoOn ? T("MarketNavi moves the safety exit closer for you after each close, and closes the position if a close is already past it. A safety exit isn't guaranteed: prices can jump past it.")
           : T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.")}</p>}
         {(pf.code === "etoro" || demo) && <p className="reason">{T("On eToro the safety exit is called Stop Loss.")}</p>}
@@ -897,7 +898,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
           : T("Sending from the ticket comes later for real accounts. Save the plan now, then place the orders on {platform} yourself: the Trade log links the new position to it.", { platform: pf.name })}</p>}
         {demo && !canSend && <p className="note">{pf.note}</p>}
         {/* other orders already waiting on this asset are left alone: say so plainly before sending, no extra step (Angus, 23 Dec 2026) */}
-        {(others > 0 || waiting) && !res && <p className="reason">{others > 1 ? T("Your {n} orders already waiting on {asset} stay as they are. This sends a new plan.", { n: others, asset: ctx.name })
+        {demo && (others > 0 || waiting) && !res && <p className="reason">{others > 1 ? T("Your {n} orders already waiting on {asset} stay as they are. This sends a new plan.", { n: others, asset: ctx.name })
           : T("Your order already waiting on {asset} stays as it is. This sends a new plan.", { asset: ctx.name })}</p>}
         {err && <p className="note bad">{err}</p>}
         <div className="tk-go">
@@ -1083,7 +1084,7 @@ export function Manage({ ctx, assetKey, holding: heldNow, pending: waitingNow, h
             const why = T("MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.", { pf: PF_NAME()[h.platform] || h.platform });
             return <React.Fragment key={h.platform + id}><tr id={`tkpos-${`${h.platform}:${id}`.replace(/[^A-Za-z0-9_-]/g, "_")}`} className={"tkposrow" + (sel === `${h.platform}:${id}` ? " sel" : "")}
               onClick={(e) => { if (!dropped && !e.target.closest("button, a, input")) setSel(sel === `${h.platform}:${id}` ? null : `${h.platform}:${id}`); }}><td><div className="tk-poshead"><span>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}
-                {h.waiting && <Tap className="tk-wait" tip={T("eToro has accepted the change and applies it in a moment; this row shows it already.")}><span className="spin" aria-hidden="true" /><span className="tk-sr">{T("eToro applying")}</span></Tap>}</span>
+                {h.waiting && <button type="button" className="tk-wait" title={T("eToro has accepted the change and applies it in a moment; this row shows it already.")} onClick={() => setNote(T("eToro has accepted the change and applies it in a moment; this row shows it already."))}><span className="spin" aria-hidden="true" /><span className="tk-sr">{T("eToro applying")}</span></button>}</span>
               <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "close" ? " on" : "")} aria-disabled={live ? undefined : "true"} data-wait={h.waiting ? "1" : undefined}
                 title={h.waiting ? T("eToro is still applying your last change: wait a few seconds") : live ? T("Close this position, all or part") : why} aria-label={T("Close this position, all or part")}
                 onClick={() => h.waiting ? setNote(T("eToro is still applying your last change: wait a few seconds")) : setOpen(live ? (on === "close" ? null : [id, "close"]) : (on === "real" ? null : [id, "real"]))}><Icon n="octagon-x" size={18} /></button></div></td>
@@ -1317,7 +1318,7 @@ function CancelAll({ steps, onDone }) {
   };
   // the confirm takes the button's place at the same height, so nothing below moves (UI review)
   return sure ? <span className="tk-cancelall sure">
-      <button type="button" className="danger-btn" disabled={busy} onClick={go} title={T("Cancel all {n} waiting orders?", { n: steps.length })}>{busy ? T("Cancelling…") : T("Yes, cancel all {n}", { n: steps.length })}</button>
+      <button type="button" className="danger-btn" disabled={busy} onClick={go} title={T("Cancel all {n} waiting orders?", { n: steps.length })}>{busy ? T("Cancelling…") : T("Yes, cancel {n}", { n: steps.length })}</button>
       <button type="button" className="ghost icon" disabled={busy} onClick={() => setSure(false)} title={T("Keep them")} aria-label={T("Keep them")}><Icon n="x" size={18} /></button></span>
     : <button type="button" className="ghost bordered tk-cancelall" onClick={() => setSure(true)} title={T("Cancel every order waiting to fill on this asset (you confirm first)")}>{T("Cancel all")}</button>;
 }
