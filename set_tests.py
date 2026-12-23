@@ -1219,8 +1219,12 @@ def freeze_state(cards, answer_files, data_dir, kappa_file) -> tuple[dict, list]
     problems = []
     if not k_ok:
         problems.append("kappa missing or not converged")
-    elif json.loads(Path(kappa_file).read_text()).get("biased"):
-        problems.append("controls found biased comparisons: " + ", ".join(json.loads(Path(kappa_file).read_text())["biased"]))
+    else:   # a biased card passes only when it is not tested, or its bias is against the Set and accepted (quant review)
+        bad = [c for c, m in json.loads(Path(kappa_file).read_text()).get("biased", {}).items()
+               if ("pv:" + c.split("|")[0], c.split("|")[-1]) not in SC.NOT_TESTED
+               and not (c in SC.ACCEPTED_BIAS and m < 0 and SC.ACCEPTED_BIAS[c] < 0)]
+        if bad:
+            problems.append("controls found biased comparisons: " + ", ".join(bad))
     if stamps != {STA.answers_code_hash()}:
         problems.append("answers not all made by the current answers code")
     if not any((Path(data_dir) / "research_1h").glob("*.csv.gz")):
@@ -1331,6 +1335,8 @@ def main(argv) -> int:
             if r.get("risk"):
                 # every shift needs its own risk answer: one with none (too few trades) is not a pass (quant review)
                 r["risk"]["shifts_same_sign"] = (all(x["risk_holds"] is True for x in r["shifts"]) if r["shifts"] else None)
+        if c["id"] in SC.CARD_NOTES:
+            r["note"] = SC.CARD_NOTES[c["id"]]
         tr = r.pop("_trades", None)
         if tr is not None and not control:          # every trade, Set and comparison: the platform step reads these
             Path(out_dir, "trades").mkdir(parents=True, exist_ok=True)

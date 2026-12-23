@@ -120,6 +120,17 @@ TRIES_CHART = {("B2", "4h"): 2}
 #   and condition across all eligible assets, known at the signal. A bias shown on development data, not a result
 #   we disliked (quant review).
 # - B1 and M1: development outcomes were computed in that run; their windows stay 2021-2024 (no extension).
+# Tries register (23 Dec 2026, controls 2026-12-23_0713_controls; quant review):
+# - B1 and B2: compare each asset's Yes with its own No decisions, every return first taken over that date's average of
+#   the No decisions (a pooled same-date comparison let shares that stay strong for years carry random labels: +0.12
+#   daily moves; an average over all decisions diluted a real edge: B2 shares coverage 22%).
+# - C3 and E3: the same asset and year only (the pooled fallback gave random labels +0.3 daily moves).
+# - B6 and B5 shares: not tested in this batch (they pick assets; random labels beat the comparison; they need a
+#   same-date asset-shuffle control). Counted as p = 1 in the batch's 42-card Holm step-down.
+# - The bias threshold (a random-label mean beyond 0.5 of its spread) was set after seeing the controls.
+# - Kappa: crypto 1.0, shares 1.3; per card C2 long crypto 1.1, C2 short shares 1.4, E3 short shares 1.4.
+# - B1 shares: a cautious bias accepted (ACCEPTED_BIAS); C2 shares a bias just under the threshold; C1 short crypto
+#   coverage 88.5% (target 90%): each said on its card (CARD_NOTES).
 COMPARISON_MIN = ("C3 and E3 need at least as many comparison episodes as the episode minimum (20 in the "
                   "confirmation window), or read Not enough data.")
 SHARE_EXCLUDE = {   # today's ticker belongs to another company than the 4 Jan 2016 S&P 500 member (quant review)
@@ -258,7 +269,23 @@ FIRST, LATER = _cards()
 # its comparison by 0.35 daily moves (lasting strength of the 2016 list's shares), so its comparison is biased; it
 # needs a control that shuffles assets on the same date. Counted as p = 1 in the batch's Holm step-down.
 NOT_TESTED = {("pv:B6", "shares"): "not tested in this batch: with random labels its comparison came out biased "
-                                   "(+0.35 daily moves), so it needs a different control"}
+                                   "(+0.35 daily moves), so it needs a different control",
+              ("pv:B5", "shares"): "not tested in this batch: with random labels its comparison came out biased "
+                                   "(+0.6% a trade), so it needs a different control"}
+# Biases the controls found against the Set (cautious: they make a pass harder), accepted with a note (quant review).
+# Only a negative bias can be listed; any other biased card stops the freeze.
+ACCEPTED_BIAS = {"B1|1D|long|shares": -0.060, "B1|1D|short|shares": -0.068}
+CARD_NOTES = {
+    "B1|1D|long|shares": "With random labels this comparison came out about 0.06 daily moves against the Set, so B "
+                         "here reads a little low and a No edge may hide a small real edge.",
+    "B1|1D|short|shares": "With random labels this comparison came out about 0.07 daily moves against the Set, so B "
+                          "here reads a little low and a No edge may hide a small real edge.",
+    "C2|1D|long|shares": "With random labels this comparison leaned slightly towards the Set (just under the bias "
+                         "limit): shares that stay strong carry some of it.",
+    "C2|1D|short|shares": "With random labels this comparison leaned slightly towards the Set (just under the bias "
+                          "limit): shares that stay weak carry some of it.",
+    "C1|1D|short|crypto": "The planted-edge control covered the true edge in 88.5% of runs (target 90%).",
+}
 
 # Cards whose thresholds are not moved 20% (23 Dec 2026, quant review: said here, not skipped silently). E1's two
 # thresholds are whole days around a report (8-12 days before, 0.8-1.2 days after rounds back to 1), and the shift run
@@ -271,7 +298,7 @@ VERDICT_RULE = ("Holds (the edge test passes) only when all of these hold: enoug
                 "step-down at the batch's alpha passes, counted over every card in the batch, Not enough data "
                 "included as p = 1; the same sign in each of the three sub-periods; and the same sign with each "
                 "threshold moved 20% either way (M1 long: the worst fall smaller and the yearly lag within its budget "
-                "in each; a shift that should have run and has no answers counts as failing; the cards in SHIFT_EXEMPT are not moved, and say so). Otherwise: No edge, or Not enough data. The risk question, a second family with its own "
+                "in each; a shift that should have run and has no answers counts as failing; the cards in SHIFT_EXEMPT are not moved, and say so; the cards in NOT_TESTED stay in the batch and count as p = 1). Otherwise: No edge, or Not enough data. The risk question, a second family with its own "
                 "Holm step-down at the same alpha (22 Dec 2026): on every trade card, the 5th percentile of the Set's "
                 "trades minus the comparison's (in the card's units; at least 60 trades a side), Cuts losses only with "
                 "the same sign in each sub-period and with each threshold moved.")
@@ -295,7 +322,8 @@ def frozen_body(cards: list[dict]) -> dict:
                        "share_exclude": SHARE_EXCLUDE, "survivorship": SURVIVORSHIP, "atr_floor": ATR_FLOOR,
                        "verdict": VERDICT_RULE,
                        "shift_exempt": {f"{k[0]} {k[1]}": v for k, v in SHIFT_EXEMPT.items()},
-                       "not_tested": {f"{k[0]} {k[1]}": v for k, v in NOT_TESTED.items()}},
+                       "not_tested": {f"{k[0]} {k[1]}": v for k, v in NOT_TESTED.items()},
+                       "accepted_bias": ACCEPTED_BIAS, "card_notes": CARD_NOTES},
             "market_cost": market_cost.params(),
             "set_documents": {k: provided.sets()[k] for k in sets}}
 

@@ -80,6 +80,8 @@ def main(src: str, out: str) -> int:
         if r.get("why") and verdict == "Not enough data":
             verdict = ("Not tested in this run (hourly data starts in 2021)" if "Hourly data starts" in r["why"]
                        else f"{verdict} ({r['why']})")
+        if r.get("note"):
+            verdict = f"{verdict} ({r['note']})" if verdict else r["note"]
         lines.append(f"| {name} | {market} | {side} | {trades} | {_pct(r.get('B'))} | {_pct(r.get('B_comparison'))} | "
                      f"{gap} | {worst} | {verdict} | {loss_verdict} |")
     Path(out).write_text("\n".join(lines) + "\n")
