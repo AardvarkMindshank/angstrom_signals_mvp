@@ -473,20 +473,30 @@ function Alerts({ s, set, alerts, setAlert, account }) {
 // 🎯 Trading (Angus, 23 Dec 2026; trader and compliance reviews). One setting each, for every plan the ticket sends.
 // Moving the safety exit by itself is for the eToro demo only: with real money that would be managing money, which
 // needs a lawyer's sign-off first.
+// a title whose fuller explanation shows on hover and on a tap
+function Tap({ tip, children }) {
+  const [open, setOpen] = useState(false);
+  return <><button type="button" className="linkish taptitle" title={tip} aria-expanded={open} onClick={() => setOpen(!open)}>{children}</button>{open && <span className="shelp">{tip}</span>}</>;
+}
+
 function Trading({ s, set }) {
   const split = s.tp1_split === "all" || s.tp1_split === "none" ? s.tp1_split : "third";
   return (
     <Section title={<><Icon n="ticket" /> {T("Trade ticket")}</>}>
-      <Row title={<><Icon n="shield" size={16} /> {T("Move my safety exit automatically")}</>}
-        help={T("eToro demo: after each daily close (weekly for long-term plans), MarketNavi moves the safety exit closer behind the best close so far, never further away, and closes the position if a close is already past it. You get a note each time. A safety exit isn't guaranteed: prices can jump past it. With real money you move it yourself for now.")}>
+      <Row title={<Tap tip={T("eToro demo: after each daily close (weekly for long-term plans), MarketNavi moves the safety exit closer behind the best close so far, never further away, and closes the position if a close is already past it. You get a note each time. A safety exit isn't guaranteed: prices can jump past it. With real money you move it yourself for now.")}><Icon n="shield" size={16} /> {T("Move my safety exit automatically")}</Tap>}
+        help={T("eToro demo: MarketNavi moves it up after each close, never down, and closes the position if a close is past it. Tap the title for more.")}>
         <Switch label={T("Move my safety exit automatically")} on={s.auto_trail !== false} onChange={(v) => set({ auto_trail: v })} />
       </Row>
       <Row wide title={<><Icon n="target" size={16} /> {T("At take profit 1")}</>}
-        help={split === "all" ? T("It all closes at take profit 1: you bank about twice the risk, but never catch a big run.")
-          : split === "none" ? T("No take profit: it all trails from take profit 1. You catch big runs, but a trade that turns back gives up more of its gain.")
-          : T("Our default: a third closes at take profit 1 and locks in some profit; two thirds trail, so a big trend can still pay.")}>
-        <Seg label={T("At take profit 1")} value={split} onChange={(v) => set({ tp1_split: v })}
-          options={[["third", T("Take a third")], ["all", T("Take it all")], ["none", T("Trail it all")]]} />
+        help={T("For swing trades the trail starts at take profit 1 and never goes below your average entry plus costs.")}>
+        <div className="splitpick">
+          <Seg label={T("At take profit 1")} value={split} onChange={(v) => set({ tp1_split: v })}
+            options={[["third", T("Take a third")], ["all", T("Take it all")], ["none", T("Trail it all")]]} />
+          {/* the choice explained under the control, in a fixed space, so the control never moves (UI review) */}
+          <p className="shelp splitwhy">{split === "all" ? T("It all closes at take profit 1: you bank that gain, but never catch a big run.")
+            : split === "none" ? T("No take profit: it all trails from take profit 1. You catch big runs, but a trade that turns back gives up more of its gain.")
+            : T("Our default: a third closes at take profit 1 and locks in some profit; two thirds trail, so a big trend can still pay.")}</p>
+        </div>
       </Row>
     </Section>
   );

@@ -624,7 +624,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
                   <td className="r" data-l={T("Price")}><PriceBox value={p.stop} label={T("Safety exit price")} onChange={(v) => setCh((c) => ({ ...c, stop: v }))} /></td><td className="r" data-l={T("Share")}>{T("all")}</td></tr>
                 {p.tp1 && <tr><td><b>{T("Take profit 1")}</b><span className="why">{T("{r}R from the average entry (R = the amount at risk)", { r: p.rr.toFixed(1) })}</span></td>
                   <td className="r" data-l={T("Price")}><PriceBox value={p.tp1} label={T("Take profit 1 price")} onChange={(v) => setCh((c) => ({ ...c, tp1: v }))} /></td><td className="r" data-l={T("Share")}>{split === "all" ? T("all") : split === "none" ? T("none: the trail starts here") : T("a third")}</td></tr>}
-                {(split !== "all" || !p.tp1) && <tr><td><b>{split === "none" || !p.tp1 ? T("All of it") : T("The rest")}</b><span className="why">{trailWhy}</span></td>
+                {(split !== "all" || !p.tp1 || p.style === "long") && <tr><td><b>{split === "none" ? T("Trail it all") : !p.tp1 ? T("All of it") : T("The rest")}</b><span className="why">{trailWhy}</span></td>
                   <td className="r" data-l={T("Price")}>{T("trails")}</td><td className="r" data-l={T("Share")}>{p.tp1 && split === "third" ? T("two thirds") : T("all")}</td></tr>}
               </tbody></table></div>
           </div>
@@ -636,7 +636,8 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               <div className="fig"><span className="m">{T("Total if all fill")}</span><span className="v">{usd(p.total)}</span></div>
               <div className="fig"><span className="m">{T("Average entry")}</span><span className="v">{priceText(p.avg)}</span></div>
               <div className="fig"><span className="m">{T("Loss at the safety exit")}</span><span className="v bad">{p.loss != null ? `−${usd(p.loss)}` : "—"}</span></div>
-              <div className="fig"><span className="m">{T("Take profit 1 (on the third sold)")}</span><span className="v good">{p.gain1 != null ? `+${usd(p.gain1)}` : "—"}</span></div>
+              <div className="fig"><span className="m">{split === "all" ? T("Take profit 1 (all of it sold)") : split === "none" ? T("Take profit 1 (nothing sold: it trails)") : T("Take profit 1 (on the third sold)")}</span>
+                <span className="v good">{p.gain1 != null && split !== "none" ? `+${usd(split === "all" && p.share1 ? p.gain1 / p.share1 : p.gain1)}` : "—"}</span></div>
             </div>
             <p className="reason">{p.capital ? T("Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.", { capital: usd(p.capital) }) : T("Connect a platform or set your trading capital to size the trade.")}
               {p.halve ? ` ${T("Halved because {event} falls inside the holding time.", { event: major.name })}` : ""}{p.capped ? ` ${T("Capped at 20% of your capital in one position.")}` : ""}</p>
@@ -812,7 +813,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
 function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
   // fixed while this box is open, so "Send the rest again" sends the same parts (code review)
   const [split] = useState(() => tp1Split()), autoOn = autoTrail();
-  const others = ((ctx.demo || {}).orders || []).length;      // orders already waiting on this asset
+  const others = pendingSteps((ctx.demo || {}).orders || [], (ctx.demo || {}).plans || []).length;   // orders already waiting on this asset, as the list shows them
   const shut = useRef(onClose);
   const [busy, setBusy] = useState(false), [res, setRes] = useState(null), [err, setErr] = useState(""), [waiting, setWaiting] = useState(false);
   // the same plan keeps its request IDs even if this box is closed and opened again: never sent twice
@@ -877,15 +878,16 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
           })}
           {!demo && (p.tooClose ? p.rows.map((r, i) => <li key={"s" + i}>{T("Safety exit on order {n} at {price}", { n: i + 1, price: priceText(r.stop) })}</li>)
             : <li>{T("Safety exit at {price} on every order", { price: priceText(p.stop) })}</li>)}
-          {!demo && p.tp1 && <li>{p.mode === "bareboat" ? T("Take profit at {price}", { price: priceText(p.tp1) }) : p.rows.length > 1 ? T("Take profit 1 at {price}: {platform} can't sell part of a position at a price. Set it on order 2, or close a third by hand when it's reached.", { price: priceText(p.tp1), platform: pf.name })
+          {!demo && p.tp1 && split !== "none" && <li>{p.mode === "bareboat" || split === "all" ? T("Take profit at {price}", { price: priceText(p.tp1) }) : p.rows.length > 1 ? T("Take profit 1 at {price}: {platform} can't sell part of a position at a price. Set it on order 2, or close a third by hand when it's reached.", { price: priceText(p.tp1), platform: pf.name })
             : T("Take profit 1 at {price}: close a third by hand when it's reached.", { price: priceText(p.tp1) })}</li>}
         </ol>
         <p className="reason">{T("If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.", { total: usd(p.total), avg: priceText(p.avg), loss: usd(p.loss) })}</p>
         {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason">{split === "all" ? T("Each order goes to eToro whole, with take profit 1 at {price}: it all closes there.", { price: priceText(p.tp1) })
           : split === "none" ? T("Each order goes to eToro whole, with no take profit: it all trails from take profit 1 ({price}).", { price: priceText(p.tp1) })
           : T("Each order goes to eToro in two parts: ⅓ closes by itself at take profit 1 ({price}), ⅔ stays open and trails. Under Orders waiting to fill they show together as one step (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}
-          {" "}<a className="linkish" href="#settings/trading">{T("Change in Settings")}</a></p>}
-        {demo && p.mode !== "bareboat" && split !== "all" && <p className="reason">{autoOn ? T("MarketNavi moves the safety exit closer for you after each close, and closes the position if a close is already past it. A safety exit isn't guaranteed: prices can jump past it.")
+          </p>}
+        {demo && p.tp1 && p.mode !== "bareboat" && <a className="chip tk-setchip" href="#settings/trading" title={T("Change what happens at take profit 1, and whether MarketNavi moves the safety exit, in Settings › Trading")}><Icon n="settings" size={15} /> {T("Change in Settings")}</a>}
+        {demo && p.mode !== "bareboat" && (split !== "all" || p.style === "long") && <p className="reason">{autoOn ? T("MarketNavi moves the safety exit closer for you after each close, and closes the position if a close is already past it. A safety exit isn't guaranteed: prices can jump past it.")
           : T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand with the shield beside it in Your positions.")}</p>}
         {(pf.code === "etoro" || demo) && <p className="reason">{T("On eToro the safety exit is called Stop Loss.")}</p>}
         {demo ? (!allNow && <p className="reason">{T("eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.")}</p>)
@@ -895,8 +897,8 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
           : T("Sending from the ticket comes later for real accounts. Save the plan now, then place the orders on {platform} yourself: the Trade log links the new position to it.", { platform: pf.name })}</p>}
         {demo && !canSend && <p className="note">{pf.note}</p>}
         {/* other orders already waiting on this asset are left alone: say so plainly before sending, no extra step (Angus, 23 Dec 2026) */}
-        {(others > 0 || waiting) && !res && <p className="reason">{others > 1 ? T("Your {n} orders already waiting on {asset} stay as they are. This sends a new order.", { n: others, asset: ctx.name })
-          : T("Your order already waiting on {asset} stays as it is. This sends a new order.", { asset: ctx.name })}</p>}
+        {(others > 0 || waiting) && !res && <p className="reason">{others > 1 ? T("Your {n} orders already waiting on {asset} stay as they are. This sends a new plan.", { n: others, asset: ctx.name })
+          : T("Your order already waiting on {asset} stays as it is. This sends a new plan.", { asset: ctx.name })}</p>}
         {err && <p className="note bad">{err}</p>}
         <div className="tk-go">
           {sent ? <button type="button" className="primary" onClick={onSent}><Icon n="check" size={16} /> {allNow ? T("Done: see the position") : T("Done: see your orders")}</button>
@@ -1081,21 +1083,21 @@ export function Manage({ ctx, assetKey, holding: heldNow, pending: waitingNow, h
             const why = T("MarketNavi can't change real {pf} positions yet. Change this one in {pf} for now.", { pf: PF_NAME()[h.platform] || h.platform });
             return <React.Fragment key={h.platform + id}><tr id={`tkpos-${`${h.platform}:${id}`.replace(/[^A-Za-z0-9_-]/g, "_")}`} className={"tkposrow" + (sel === `${h.platform}:${id}` ? " sel" : "")}
               onClick={(e) => { if (!dropped && !e.target.closest("button, a, input")) setSel(sel === `${h.platform}:${id}` ? null : `${h.platform}:${id}`); }}><td><div className="tk-poshead"><span>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}
-                {h.waiting && <span className="tk-wait" title={T("eToro has accepted the change and applies it in a moment; this row shows it already.")}><span className="spin" aria-hidden="true" /> {T("eToro applying")}</span>}</span>
-              <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "close" ? " on" : "")} aria-disabled={live ? undefined : "true"} disabled={!!h.waiting}
-                title={live ? T("Close this position, all or part") : why} aria-label={T("Close this position, all or part")}
-                onClick={() => setOpen(live ? (on === "close" ? null : [id, "close"]) : (on === "real" ? null : [id, "real"]))}><Icon n="octagon-x" size={18} /></button></div></td>
+                {h.waiting && <Tap className="tk-wait" tip={T("eToro has accepted the change and applies it in a moment; this row shows it already.")}><span className="spin" aria-hidden="true" /><span className="tk-sr">{T("eToro applying")}</span></Tap>}</span>
+              <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "close" ? " on" : "")} aria-disabled={live ? undefined : "true"} data-wait={h.waiting ? "1" : undefined}
+                title={h.waiting ? T("eToro is still applying your last change: wait a few seconds") : live ? T("Close this position, all or part") : why} aria-label={T("Close this position, all or part")}
+                onClick={() => h.waiting ? setNote(T("eToro is still applying your last change: wait a few seconds")) : setOpen(live ? (on === "close" ? null : [id, "close"]) : (on === "real" ? null : [id, "real"]))}><Icon n="octagon-x" size={18} /></button></div></td>
               <td className="r" data-l={T("Opened")}><div className="tk-stopcell"><span title={h.opened_at ? whenText(h.opened_at) : undefined}>{h.opened_at ? dayOf(h.opened_at) : "—"}</span><span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Entry")}><div className="tk-stopcell">{priceText(h.entry)}<span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Value")}><div className="tk-stopcell">{usd(h.value)}<span className="tk-ibsp" /></div></td>
               <td className="r" data-l={T("Safety exit")}><div className="tk-stopcell">{h.stop ? priceText(h.stop) : <span className="bad b">{T("No safety exit")}</span>}
-                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "move" ? " on" : "")} aria-disabled={live ? undefined : "true"} disabled={!!h.waiting}
-                  title={!live ? why : h.stop ? T("Move the safety exit closer") : T("Set a safety exit")} aria-label={h.stop ? T("Move the safety exit closer") : T("Set a safety exit")}
-                  onClick={() => setOpen(live ? (on === "move" ? null : [id, "move"]) : (on === "real" ? null : [id, "real"]))}><Icon n="shield" size={18} /></button></div></td>
+                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "move" ? " on" : "")} aria-disabled={live ? undefined : "true"} data-wait={h.waiting ? "1" : undefined}
+                  title={h.waiting ? T("eToro is still applying your last change: wait a few seconds") : !live ? why : h.stop ? T("Move the safety exit closer") : T("Set a safety exit")} aria-label={h.stop ? T("Move the safety exit closer") : T("Set a safety exit")}
+                  onClick={() => h.waiting ? setNote(T("eToro is still applying your last change: wait a few seconds")) : setOpen(live ? (on === "move" ? null : [id, "move"]) : (on === "real" ? null : [id, "real"]))}><Icon n="shield" size={18} /></button></div></td>
               <td className="r" data-l={T("Take profit")}><div className="tk-stopcell">{h.target ? priceText(h.target) : <span className="m">—</span>}
-                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "target" ? " on" : "")} aria-disabled={live ? undefined : "true"} disabled={!!h.waiting}
-                  title={!live ? why : h.target ? T("Change the take profit") : T("Set a take profit")} aria-label={h.target ? T("Change the take profit") : T("Set a take profit")}
-                  onClick={() => setOpen(live ? (on === "target" ? null : [id, "target"]) : (on === "real" ? null : [id, "real"]))}><Icon n="target" size={18} /></button></div></td>
+                <button type="button" className={"tk-ib" + (live ? "" : " off") + (on === "target" ? " on" : "")} aria-disabled={live ? undefined : "true"} data-wait={h.waiting ? "1" : undefined}
+                  title={h.waiting ? T("eToro is still applying your last change: wait a few seconds") : !live ? why : h.target ? T("Change the take profit") : T("Set a take profit")} aria-label={h.target ? T("Change the take profit") : T("Set a take profit")}
+                  onClick={() => h.waiting ? setNote(T("eToro is still applying your last change: wait a few seconds")) : setOpen(live ? (on === "target" ? null : [id, "target"]) : (on === "real" ? null : [id, "real"]))}><Icon n="target" size={18} /></button></div></td>
               <td className="r" data-l={T("Platform")}><div className="tk-stopcell">{PF_NAME()[h.platform] || h.platform}<span className="tk-ibsp" /></div></td></tr>
               {on === "real" && <tr className="tk-act"><td colSpan={7}><p className="tk-dragwhy bad" role="status">✕ {why}</p></td></tr>}
               {on && on !== "real" && <tr className="tk-act"><td colSpan={7}>{on === "move" ? <MoveExit h={h} ctx={ctx} assetKey={assetKey} onDone={done} onCancel={() => setOpen(null)} />
@@ -1109,7 +1111,7 @@ export function Manage({ ctx, assetKey, holding: heldNow, pending: waitingNow, h
       </div>}
       {pending.length > 0 && <div className="tk-sec" ref={pendRef}>
         <h3><Icon n="hourglass" size={16} /> {T("Orders waiting to fill")} <span className="m">{T("eToro demo")}</span>
-          {pending.length > 1 && <CancelAll orders={pending} onDone={done} />}</h3>
+          {pendingSteps(pending, plans).length > 1 && <CancelAll steps={pendingSteps(pending, plans)} onDone={done} />}</h3>
         <ul className="tk-pend">{pendingSteps(pending, plans).map((st, i, all) => <PendingStep key={st.parts.map((o) => o.order_id).join("-")} st={st} n={i + 1} of={all.length} onDone={done} />)}</ul>
         {!bare && plans.filter((pl) => pending.some((o) => (pl.order_ids || []).includes(String(o.order_id)))).map((pl) => <Snooze key={pl.id} plan={pl} onDone={done} />)}
         {!bare && <p className="reason">{T("Nothing cancels by itself yet: cancel an order here once the plan no longer holds. Once take profit 1 is reached, cancel the orders still waiting: they belong to this plan.")}</p>}
@@ -1291,14 +1293,16 @@ export function pendingSteps(orders, plans = []) {
   for (const o of orders) {
     const st = steps.find((x) => x.parts.length === 1 && x.side === o.side && x.price != null && x.price === o.price && x.stop === o.stop
       && planOf(x.parts[0]) != null && planOf(x.parts[0]) === planOf(o) && !x.parts[0].target !== !o.target && ratioOk(x.parts[0], o));
-    if (st) st.parts.push(o); else steps.push({ side: o.side, price: o.price, stop: o.stop, parts: [o] });
+    if (st) st.parts.push(o); else steps.push({ side: o.side, price: o.price, stop: o.stop, parts: [o], auto: !!(plans.find((pl) => pl.id != null && pl.id === planOf(o)) || {}).auto });
   }
   steps.forEach((st) => { st.amount = st.parts.reduce((a, o) => a + (o.amount || 0), 0); st.parts.sort((a, b) => !!b.target - !!a.target); });
   return steps.sort((a, b) => (a.side === "short" ? (a.price || 0) - (b.price || 0) : (b.price || 0) - (a.price || 0)));
 }
 
-// Cancel every waiting order at once, after a confirm (Angus, 23 Dec 2026)
-function CancelAll({ orders, onDone }) {
+// Cancel every waiting order at once, after a confirm (Angus, 23 Dec 2026). Counted as the steps the list shows,
+// not eToro's parts (QA: "4 orders" for 2 steps on screen)
+function CancelAll({ steps, onDone }) {
+  const orders = steps.flatMap((st) => st.parts);
   const [sure, setSure] = useState(false), [busy, setBusy] = useState(false);
   const going = useRef(false);
   const go = async () => {
@@ -1307,12 +1311,14 @@ function CancelAll({ orders, onDone }) {
     const ok = [];
     for (const o of orders) { try { await call(`/demo/order/${o.order_id}`, { method: "DELETE" }); ok.push(o.order_id); } catch (e) { /* counted below */ } }
     setBusy(false); going.current = false; setSure(false);
-    onDone(ok.length === orders.length ? T("All {n} waiting orders cancelled.", { n: orders.length })
-      : T("{n} of {all} waiting orders cancelled; the rest may have just filled (check Your positions) or eToro didn't answer.", { n: ok.length, all: orders.length }), { orders: ok });
+    const whole = steps.filter((st) => st.parts.every((o) => ok.includes(o.order_id))).length;
+    onDone(whole === steps.length ? T("All {n} waiting orders cancelled.", { n: steps.length })
+      : T("{n} of {all} waiting orders cancelled; the rest may have just filled (check Your positions) or eToro didn't answer.", { n: whole, all: steps.length }), { orders: ok });
   };
-  return sure ? <span className="tk-cancelall"><span className="m">{T("Cancel all {n} waiting orders?", { n: orders.length })}</span>
-      <button type="button" className="primary" disabled={busy} onClick={go}>{busy ? T("Cancelling…") : T("Yes, cancel all")}</button>
-      <button type="button" className="ghost" disabled={busy} onClick={() => setSure(false)}>{T("Keep them")}</button></span>
+  // the confirm takes the button's place at the same height, so nothing below moves (UI review)
+  return sure ? <span className="tk-cancelall sure">
+      <button type="button" className="danger-btn" disabled={busy} onClick={go} title={T("Cancel all {n} waiting orders?", { n: steps.length })}>{busy ? T("Cancelling…") : T("Yes, cancel all {n}", { n: steps.length })}</button>
+      <button type="button" className="ghost icon" disabled={busy} onClick={() => setSure(false)} title={T("Keep them")} aria-label={T("Keep them")}><Icon n="x" size={18} /></button></span>
     : <button type="button" className="ghost bordered tk-cancelall" onClick={() => setSure(true)} title={T("Cancel every order waiting to fill on this asset (you confirm first)")}>{T("Cancel all")}</button>;
 }
 
@@ -1340,7 +1346,7 @@ function PendingStep({ st, n, of, onDone }) {
     {st.stop ? <span className="m"> · {T("safety exit {price}", { price: priceText(st.stop) })}</span> : null}
     {tp && rest ? <ul className="tk-parts">
         <li><span className="tk-frac">⅓</span> {usd(tp.amount)} {T("closes by itself at take profit 1 ({price})", { price: priceText(tp.target) })}</li>
-        <li><span className="tk-frac">⅔</span> {usd(rest.amount)} {autoTrail() ? T("stays open and trails") : T("stays open for you to trail")}</li></ul>
+        <li><span className="tk-frac">⅔</span> {usd(rest.amount)} {autoTrail() && st.auto ? T("stays open and trails") : T("stays open for you to trail")}</li></ul>
       : tp ? <span className="m"> · {T("take profit 1 {price}", { price: priceText(tp.target) })}</span> : null}</div>
     {sure ? <span className="tk-go"><button type="button" className="primary" disabled={busy} onClick={go}>{st.parts.length > 1 ? T("Yes, cancel both parts") : T("Yes, cancel it")}</button><button type="button" className="ghost" disabled={busy} onClick={() => setSure(false)}>{T("Keep it")}</button></span>
       : <button type="button" className="rowact" onClick={() => setSure(true)} title={st.parts.length > 1 ? T("Cancel this step (both its parts)") : T("Cancel this order")}>{of > 1 ? T("Cancel step") : T("Cancel")}</button>}

@@ -220,7 +220,9 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                      "trail": (r.get("trail") or {}).get("level"),
                      "orders": (r.get("plan") or {}).get("orders") or [],
                      "order_ids": [str(o) for o in (r.get("links") or {}).get("orders") or []],
-                     "positions": [str(q) for q in (r.get("links") or {}).get("positions") or []]} for r in rows]}
+                     "positions": [str(q) for q in (r.get("links") or {}).get("positions") or []],
+                     # trailed by MarketNavi: sent since the setting exists, not Bareboat, not paused by a hand move
+                     "auto": (r.get("plan") or {}).get("split") in ("third", "all", "none") and not (r.get("trail") or {}).get("paused")} for r in rows]}
             except Exception:     # noqa: BLE001
                 pass
         lap("demo")

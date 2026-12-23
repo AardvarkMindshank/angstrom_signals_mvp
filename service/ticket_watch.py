@@ -461,7 +461,7 @@ def check_plans(db, user_id: str, snap: dict, events: list[dict]) -> int:
                     live = None
             earnings = [e for e in tt._events(asset_type, aid, kind, now) if e.get("what") == "earnings"] if kind == "equity" else []
             # only plans sent since the setting exists (sent with "trail by hand" otherwise: left as they were)
-            mine_auto = auto and bool((plan.get("plan") or {}).get("split"))
+            mine_auto = auto and (plan.get("plan") or {}).get("split") in ("third", "all", "none")   # never Bareboat ("whole")
             alerts, save = evaluate(plan, snap, events, frame, kind, now, live, earnings, mine_auto)
             acts = save.pop("acts", [])
             if acts:
