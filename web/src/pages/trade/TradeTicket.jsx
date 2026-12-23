@@ -978,7 +978,9 @@ export function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload,
   const p = { rows: [], avg, stop: missing ? null : stop, realStop: missing ? null : stop, tp1: null };
   const first = holding.map((h) => h.opened_at).filter(Boolean).sort()[0];
   const demoRows = holding.some((h) => h.platform === "etoro_demo");
-  const done = (text) => { setOpen(null); setNote(text); setTimeout(onReload, 2500); };
+  // eToro applies a change some seconds after accepting it (Angus, 23 Dec 2026: a take profit showed only on a later
+  // read), so the positions are read again three times, not once
+  const done = (text) => { setOpen(null); setNote(text); [3000, 10000, 25000].forEach((ms) => setTimeout(onReload, ms)); };
   const bare = tradeMode() === "bareboat";             // Bareboat: the same actions, no reminders or advice
   return (
     <div className="page"><div className="tk-wrap one"><div className="tk">
