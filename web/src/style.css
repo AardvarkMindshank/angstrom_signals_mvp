@@ -4152,13 +4152,6 @@ button.tk-wait::before { content: ""; position: absolute; inset: -11px -8px; }  
 .splitcard.on { background: var(--acc); border-color: var(--acc); color: var(--ang-surface); }
 .splitcard:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .splitsk { width: 100%; max-width: 120px; height: auto; display: block; }
-.splitsk .sk-tp { stroke: #007f73; stroke-width: 1.5; stroke-dasharray: 6 5; }
-.splitsk .sk-px { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.splitsk .sk-miss { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 2 3; opacity: .35; }
-.splitsk .sk-exit { fill: none; stroke: #c2333f; stroke-width: 1.5; stroke-dasharray: 6 5; }
-.splitcard.on .splitsk .sk-exit { stroke: #f0626e; } .splitcard.on .splitsk .sk-tp { stroke: #2bb3a5; }
-.splitsk .sk-bank { fill: #007f73; } .splitcard.on .splitsk .sk-bank { fill: #2bb3a5; }
-.splitsk .sk-ring { fill: var(--ang-surface); stroke: #007f73; stroke-width: 2; } .splitcard.on .splitsk .sk-ring { stroke: #2bb3a5; fill: var(--acc); }
 .splitkey { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0 0; font-size: 12.5px; color: var(--ang-muted); }
 .splitkey i { display: inline-block; width: 18px; height: 0; border-top: 2px dashed; vertical-align: middle; }
 .splitkey .k-tp { border-color: #007f73; } .splitkey .k-sl { border-color: #c2333f; margin-left: 4px; }
@@ -4166,3 +4159,14 @@ button.tk-wait::before { content: ""; position: absolute; inset: -11px -8px; }  
 .splitpick .splitwhy { min-height: 4.8em; }
 .tk-splitnote { display: flex; flex-direction: column; gap: 8px; } .tk-splitnote .splitsk { width: 160px; max-width: 160px; color: var(--ang-text); }
 @media (min-width: 720px) { .tk-splitnote { flex-direction: row; align-items: flex-start; gap: 14px; } .tk-splitnote .splitsk { flex: none; width: 140px; } }
+/* sketch colours: the theme's own green and red; on the chosen (filled) card the other theme's, so they stand out (QA) */
+.splitsk { --tp: var(--good); --sl: var(--bad); }
+.splitcard.on .splitsk { --tp: #2bb3a5; --sl: #f0626e; }
+.night .splitcard.on .splitsk { --tp: #007f73; --sl: #c2333f; }
+.splitsk .sk-tp { stroke: var(--tp); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.splitsk .sk-px { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.splitsk .sk-miss { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 2 3; opacity: .35; }
+.splitsk .sk-exit { fill: none; stroke: var(--sl); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.splitsk .sk-bank { fill: var(--tp); }
+.splitsk .sk-ring { fill: var(--ang-surface); stroke: var(--tp); stroke-width: 2; } .splitcard.on .splitsk .sk-ring { fill: var(--acc); }
+.splitkey .k-tp { border-color: var(--good); } .splitkey .k-sl { border-color: var(--bad); } .splitkey .k-coin { background: var(--good); }

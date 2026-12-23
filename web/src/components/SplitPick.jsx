@@ -36,9 +36,10 @@ export default function SplitPick({ value, onChange, label }) {
   return (
     <div className="splitcards" role="radiogroup" aria-label={label}
       onKeyDown={(e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
-        e.preventDefault(); const i = (opts.findIndex(([k]) => k === value) + d + opts.length) % opts.length; onChange(opts[i][0]); }}>
+        e.preventDefault(); const i = (opts.findIndex(([k]) => k === value) + d + opts.length) % opts.length; onChange(opts[i][0]);
+        const next = e.currentTarget.querySelectorAll(".splitcard")[i]; if (next) next.focus(); }}>
       {opts.map(([k, l]) => (
-        <button key={k} type="button" role="radio" aria-checked={value === k} className={"splitcard" + (value === k ? " on" : "")}
+        <button key={k} type="button" role="radio" aria-checked={value === k} className={"splitcard" + (value === k ? " on" : "")} tabIndex={value === k ? 0 : -1}
           title={tips[k]} onClick={() => onChange(k)}>
           <Sketch k={k} /><span>{l}</span>
         </button>))}
