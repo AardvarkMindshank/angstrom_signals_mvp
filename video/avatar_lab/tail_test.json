@@ -1,0 +1,56 @@
+{
+ "about": "Test (23 Dec 2026): stop the mouth moving after the words: (a) as now, (b) 1.5 s of silence after the words, (c) the same plus a prompt to close the mouth.",
+ "jobs": [
+  {
+   "id": "say_tail_a",
+   "speak": "That's it! See you on deck in the morning.",
+   "voice": "bm_lewis",
+   "speed": 1.08,
+   "tail": 0.12
+  },
+  {
+   "id": "tail_a",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
+    "audio_url": "out:say_tail_a.wav",
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_tail_b",
+   "speak": "That's it! See you on deck in the morning.",
+   "voice": "bm_lewis",
+   "speed": 1.08,
+   "tail": 1.5
+  },
+  {
+   "id": "tail_b",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
+    "audio_url": "out:say_tail_b.wav",
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  },
+  {
+   "id": "say_tail_c",
+   "speak": "That's it! See you on deck in the morning.",
+   "voice": "bm_lewis",
+   "speed": 1.08,
+   "tail": 1.5
+  },
+  {
+   "id": "tail_c",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
+    "audio_url": "out:say_tail_c.wav",
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. When the voice stops, the mouth closes and stays closed; he just smiles and breathes."
+   }
+  }
+ ]
+}

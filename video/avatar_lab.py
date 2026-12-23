@@ -155,12 +155,15 @@ def speak_job(job: dict, out: Path) -> list[Path]:
                                   lang=job.get("lang") or ("en-gb" if voice.startswith("b") else "en-us"))
     pcm = (np.clip(np.asarray(samples, dtype=np.float32), -1, 1) * 32767).astype(np.int16)
     pad = np.zeros(int(rate * 0.12), dtype=np.int16)             # a short breath before and after
+    # "tail": seconds of silence after the words (23 Dec 2026 test: does the talking tool then close the mouth instead of
+    # mouthing on past the voice?)
+    tail = np.zeros(int(rate * float(job.get("tail", 0.12))), dtype=np.int16)
     path = out / f"{job['id']}.wav"
     with wave.open(str(path), "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(rate)
-        wf.writeframes(np.concatenate([pad, pcm, pad]).tobytes())
+        wf.writeframes(np.concatenate([pad, pcm, tail]).tobytes())
     if job.get("pitch"):
         pitch_shift(path, float(job["pitch"]))
     return [path]
