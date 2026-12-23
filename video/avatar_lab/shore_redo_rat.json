@@ -1,0 +1,24 @@
+{
+ "about": "Shore Leave: redo of the rat's sign cargo 1 (24 Dec 2026): the first take had made-up writing across the bottom.",
+ "jobs": [
+  {
+   "id": "say_shorerat_sign_cargo_1",
+   "speak": "The cargo on the quay. I've checked every sack.",
+   "voice": "am_echo",
+   "speed": 1.2,
+   "pitch": 7,
+   "lead": 0.6,
+   "tail": 1.5
+  },
+  {
+   "id": "shorerat_sign_cargo_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/rat.png",
+    "audio_url": "out:say_shorerat_sign_cargo_1.wav",
+    "prompt": "The animated cheeky ship's rat from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still. Before and after the voice, the mouth stays closed; they just smile and breathe. No text, captions or subtitles anywhere in the picture."
+   }
+  }
+ ]
+}
