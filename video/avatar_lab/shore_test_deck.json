@@ -1,0 +1,21 @@
+{
+ "about": "Shore Leave: the deckhand's test clip with his new picture (C).",
+ "jobs": [
+  {
+   "id": "say_shoredeck_welcome_1",
+   "speak": "Evening! Shore leave! And I've still got to read you the week's cargo and coin. Here we go.",
+   "voice": "bm_lewis",
+   "speed": 1.08
+  },
+  {
+   "id": "shoredeck_welcome_1",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/shore/deck.png",
+    "audio_url": "out:say_shoredeck_welcome_1.wav",
+    "prompt": "The animated young deckhand from the picture, off duty on a lantern-lit evening quayside, speaking to camera, relaxed and warm, natural head movement and blinking, body mostly still."
+   }
+  }
+ ]
+}
