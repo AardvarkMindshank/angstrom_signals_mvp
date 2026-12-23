@@ -1,0 +1,102 @@
+{
+ "B1|1D|long|crypto": {
+  "false_passes": 2,
+  "runs": 200,
+  "rate": 0.01
+ },
+ "B1|1D|long|shares": {
+  "false_passes": 0,
+  "runs": 200,
+  "rate": 0.0
+ },
+ "B1|1D|short|shares": {
+  "false_passes": 0,
+  "runs": 200,
+  "rate": 0.0
+ },
+ "B2|1D|long|crypto": {
+  "false_passes": 4,
+  "runs": 200,
+  "rate": 0.02
+ },
+ "B2|1D|long|shares": {
+  "false_passes": 10,
+  "runs": 200,
+  "rate": 0.05
+ },
+ "B2|1D|short|crypto": {
+  "false_passes": 10,
+  "runs": 200,
+  "rate": 0.05
+ },
+ "B2|1D|short|shares": {
+  "false_passes": 0,
+  "runs": 200,
+  "rate": 0.0
+ },
+ "B5|1D|long|shares": {
+  "false_passes": 17,
+  "runs": 200,
+  "rate": 0.085
+ },
+ "B5|1D|short|shares": {
+  "false_passes": 20,
+  "runs": 200,
+  "rate": 0.1
+ },
+ "C1|1D|long|crypto": {
+  "false_passes": 8,
+  "runs": 200,
+  "rate": 0.04
+ },
+ "C1|1D|long|shares": {
+  "false_passes": 2,
+  "runs": 200,
+  "rate": 0.01
+ },
+ "C1|1D|short|crypto": {
+  "false_passes": 9,
+  "runs": 200,
+  "rate": 0.045
+ },
+ "C1|1D|short|shares": {
+  "false_passes": 4,
+  "runs": 200,
+  "rate": 0.02
+ },
+ "C2|1D|long|crypto": {
+  "false_passes": 8,
+  "runs": 200,
+  "rate": 0.04
+ },
+ "C2|1D|long|shares": {
+  "false_passes": 8,
+  "runs": 200,
+  "rate": 0.04
+ },
+ "C2|1D|short|shares": {
+  "false_passes": 8,
+  "runs": 200,
+  "rate": 0.04
+ },
+ "C3|1D|long|shares": {
+  "false_passes": 1,
+  "runs": 170,
+  "rate": 0.0058823529411764705
+ },
+ "E3|1D|long|crypto": {
+  "false_passes": 1,
+  "runs": 86,
+  "rate": 0.011627906976744186
+ },
+ "E3|1D|long|shares": {
+  "false_passes": 7,
+  "runs": 200,
+  "rate": 0.035
+ },
+ "E3|1D|short|shares": {
+  "false_passes": 10,
+  "runs": 200,
+  "rate": 0.05
+ }
+}
