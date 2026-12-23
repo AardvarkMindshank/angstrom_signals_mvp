@@ -1,0 +1,93 @@
+{
+ "about": "Shore Leave (weekly commodities and currencies, 23 Dec 2026): each crew member off duty on an evening quayside, two options each, for Angus to pick before any clips are made.",
+ "jobs": [
+  {
+   "id": "shore_cap",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/cap.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the captain is now off duty on shore leave, his peaked cap tucked under his arm and his jacket unbuttoned over a relaxed open-collar shirt. The place: the open doorway of a cosy harbour tavern, a wooden sign and a lantern beside the door, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "shore_mate",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/mate.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the first mate is now off duty on shore leave, sleeves rolled up, a casual waistcoat over a loose shirt. The place: a money-changer's wooden booth on the quay, a chalkboard of currency rates and stacks of coins on the counter behind, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "shore_nav",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/nav.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the navigator is now off duty on shore leave, a light knitted jumper, a rolled sea chart under one arm. The place: the stone harbour wall with a small lighthouse glowing in the distance, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "shore_deck",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/deck.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the deckhand is now off duty on shore leave, a loose shirt and a knotted neckerchief, relaxed and cheerful. The place: sitting on a stack of cargo barrels and rope coils on the quay, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "shore_cook",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/cook.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the cook is now off duty on shore leave, no apron, a striped shirt with the sleeves rolled up, still with his big moustache. The place: a busy market stall on the quay with crates of oranges, sacks of coffee beans and a hanging scale, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "shore_admiral",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/admiral.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the admiral is now off duty on shore leave, a smart civilian coat instead of the dress uniform, holding a cup of tea. The place: the window of the harbourmaster's office, ship models and brass instruments behind, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "shore_cat",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/cat.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the ship's cat is now off duty on shore leave, a small knitted scarf, sitting on a wooden cargo crate. The place: crates and a basket of fish by the quay, a lantern glowing above, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "shore_rat",
+   "model": "fal-ai/flux-pro/kontext/max",
+   "input": {
+    "image_url": "repo:web/public/crew/rat.jpg",
+    "prompt": "Keep the same character exactly: the same face, features, hairstyle, colouring and the same 3D animated film style. Same head-and-shoulders framing, looking at the camera, mouth closed, friendly. Change only the clothes and the place: the ship's rat is now off duty on shore leave, a tiny flat cap, perched on a burlap sack of grain. The place: sacks of grain and wheat ears spilling on the quay, a lantern glowing above, on a harbour quayside at early evening, lit warmly by hanging brass lanterns and the last golden light, the background softly blurred. Rich warm tones of dark mahogany wood, brass and amber; no blue night, no rain.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  }
+ ]
+}
