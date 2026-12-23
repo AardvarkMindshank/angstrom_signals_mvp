@@ -79,9 +79,10 @@ SPEC = {
                          "cash earns nothing on both sides",
            "lag_budget_points": {"shares": 2.0, "crypto": 10.0}, "b_type_short": "variable_hold",
            "p_value_long": "max(p for the smaller worst fall, p for a yearly lag within the budget): both parts must pass"},
-    "B1": {"measure": "ret_atr", "comparison": "No decisions of the same assets", "b_type": "matched"},
+    "B1": {"measure": "ret_atr", "comparison": "No decisions of the same assets (each asset's Yes against its own No "
+                                                      "decisions, every return first taken over that date's average)", "b_type": "matched"},
     "B2": {"measure": "ret_atr", "tested": "Decisions where Long-term trend (B1) is Yes and Trend agrees (this tests Trend added to Long-term trend; B2 used alone is not tested by this claim)",
-           "comparison": "Decisions where Long-term trend (B1) is Yes and Trend does not agree (Neutral or the opposite way)", "b_type": "matched",
+           "comparison": "Decisions of the same asset where Long-term trend (B1) is Yes and Trend does not agree (Neutral or the opposite way), every return first taken over that date's average", "b_type": "matched",
            "comparison_4h": "Every coin where Long-term trend (B1) reads Yes at the same 4-hour close, Trend-agrees candles "
                             "included (a conservative comparison; no random draw)"},
     "B5": {"measure": "excess_market", "comparison": "No assets over the same windows (excess over Bitcoin for crypto, "
@@ -108,7 +109,7 @@ SPEC = {
            "comparison": "The same episodes where the Earnings risk Group read Earnings due at entry (the Group's own window, so the test checks the rule members run; past report dates are estimates)",
            "b_type": "risk"},
     "E3": {"measure": "ret_atr", "population": "C2 episodes in the card's direction",
-           "comparison": "C2 episodes on Expanded days (volatility in its top fifth)", "b_type": "matched"},
+           "comparison": "C2 episodes of the same asset and year on Expanded days (volatility in its top fifth)", "b_type": "matched"},
 }
 
 TRIES = {"C1": 3, "C2": 3}
@@ -140,7 +141,9 @@ BLOCK_RULE = {"days": "max(14, 2 x horizon in calendar days)", "unit": "whole ca
 KAPPA_RULE = {"start": 1.0, "step": 0.1, "max_false_pass": 0.05, "on": "development data, per market",
               "per_card": "then a card with at least card_min_runs random runs whose own false-pass rate at its "
                           "market's kappa is above max_false_pass gets its own larger kappa (23 Dec 2026)",
-              "card_min_runs": 100}
+              "card_min_runs": 100, "max_bias_sd": 0.5,
+              "bias": "a card whose random-label estimates centre more than max_bias_sd of their spread away from zero "
+                      "has a biased comparison: it gets no kappa of its own and stops the freeze until fixed"}
 
 # Must-pass cases (19 Dec cards): labels only, checked before any outcome is computed. Dates before 2013 need the
 # longer S&P 500 history (data/markets/sp500tr, from 1988).
@@ -251,6 +254,12 @@ def _cards():
 FIRST, LATER = _cards()
 
 
+# Cards not tested in this batch (23 Dec 2026, quant review): with random labels, Near its 52-week high in shares beat
+# its comparison by 0.35 daily moves (lasting strength of the 2016 list's shares), so its comparison is biased; it
+# needs a control that shuffles assets on the same date. Counted as p = 1 in the batch's Holm step-down.
+NOT_TESTED = {("pv:B6", "shares"): "not tested in this batch: with random labels its comparison came out biased "
+                                   "(+0.35 daily moves), so it needs a different control"}
+
 # Cards whose thresholds are not moved 20% (23 Dec 2026, quant review: said here, not skipped silently). E1's two
 # thresholds are whole days around a report (8-12 days before, 0.8-1.2 days after rounds back to 1), and the shift run
 # has no earnings-date answers; the 4-hour Trend cards have no hourly shift run. Their verdict rests on Holm and the
@@ -285,7 +294,8 @@ def frozen_body(cards: list[dict]) -> dict:
                        "shortable": SHORTABLE_RULE, "comparison_min": COMPARISON_MIN,
                        "share_exclude": SHARE_EXCLUDE, "survivorship": SURVIVORSHIP, "atr_floor": ATR_FLOOR,
                        "verdict": VERDICT_RULE,
-                       "shift_exempt": {f"{k[0]} {k[1]}": v for k, v in SHIFT_EXEMPT.items()}},
+                       "shift_exempt": {f"{k[0]} {k[1]}": v for k, v in SHIFT_EXEMPT.items()},
+                       "not_tested": {f"{k[0]} {k[1]}": v for k, v in NOT_TESTED.items()}},
             "market_cost": market_cost.params(),
             "set_documents": {k: provided.sets()[k] for k in sets}}
 

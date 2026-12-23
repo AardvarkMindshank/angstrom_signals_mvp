@@ -432,17 +432,26 @@ def summarise(card: dict, rows: list, kappa: float, confirm: bool = False, spell
         pool = df.groupby("t")["r"].mean()
         df["x"] = (df["r"] - df["t"].map(pool)) / df["atr"]
         setr, cmp_ = df[df.side == "set"].copy(), df[df.side != "set"]
-    if s in ("pv:B1", "pv:B2", "pv:B5", "pv:B6"):                 # Yes vs No decisions on the same date
+    if s in ("pv:B1", "pv:B2"):
+        # the same asset's own No decisions, each return first taken over that date's average of every decision
+        # (23 Dec 2026, quant review: a pooled same-date comparison let Yes lean on shares that stay strong for years,
+        # which random labels showed as +0.12 daily moves; this compares timing within each asset, as the card says)
+        day = df.groupby("t")["x"].mean()
+        df["res"] = df["x"] - df["t"].map(day)
+        own_no = df[df.side != "set"].groupby("asset")["res"].mean()
+        setr = df[df.side == "set"].copy()
+        setr["base"] = setr["asset"].map(own_no) + setr["t"].map(day)
+    elif s in ("pv:B5", "pv:B6"):                               # Yes vs No assets on the same date
         mean_no = cmp_.groupby("t")["x"].mean()
         setr["base"] = setr["t"].map(mean_no)
     elif s in ("pv:C1", "pv:C2"):                               # same asset, same condition, same year
         # the same date and condition across every eligible asset: known at the signal (quant review, 22 Dec 2026)
         base = cmp_.groupby(["t", "cond"])["x"].mean()
         setr["base"] = [base.get((r.t, r.cond), np.nan) for r in setr.itertuples()]
-    else:                    # C3, E3: the No episodes of the same asset and year (pooled over assets if none)
-        cy = cmp_.assign(year=cmp_.t.dt.year)
-        own, pooled = cy.groupby(["asset", "year"])["x"].mean(), cy.groupby("year")["x"].mean()
-        setr["base"] = [own.get((r.asset, r.t.year), pooled.get(r.t.year, np.nan)) for r in setr.itertuples()]
+    else:                    # C3, E3: the No episodes of the same asset and year only (23 Dec 2026: the pooled
+        cy = cmp_.assign(year=cmp_.t.dt.year)              # fallback let random labels gain +0.3 daily moves)
+        own = cy.groupby(["asset", "year"])["x"].mean()
+        setr["base"] = [own.get((r.asset, r.t.year), np.nan) for r in setr.itertuples()]
     setr = setr.dropna(subset=["base", "x"])
     setr["excess"] = setr["x"] - setr["base"]
     hd = _hdays(card)
@@ -979,10 +988,14 @@ def control_merge(folder: str) -> int:
     by_card: dict = defaultdict(list)
     for x in rows["random"]:
         by_card[(x["market"], x["card"])].append((x["estimate"], x["se"], x["df"]))
-    cards_k = {}
+    cards_k, biased = {}, {}
     for (market, card), runs in sorted(by_card.items()):
         k = out[market]["kappa"]
         if len(runs) < rule["card_min_runs"]:
+            continue
+        ests = np.array([e for e, _, _ in runs], float)
+        if abs(ests.mean()) > rule["max_bias_sd"] * ests.std():
+            biased[card] = float(ests.mean())   # a shifted centre is a biased comparison: kappa can't fix it
             continue
         while sum(tdist.sf(est / (se * k), df) < SC.ALPHA_FIRST for est, se, df in runs) / len(runs) > rule["max_false_pass"] and k < 5:
             k = round(k + rule["step"], 2)
@@ -990,6 +1003,8 @@ def control_merge(folder: str) -> int:
             cards_k[card] = k
     if cards_k:
         out["cards"] = cards_k
+    if biased:
+        out["biased"] = biased
     Path(folder, "kappa.json").write_text(json.dumps(out, indent=1))
     per_card: dict = defaultdict(lambda: [0, 0])          # each card's false passes at its market's kappa
     for x in rows["random"]:
@@ -1121,7 +1136,9 @@ def final_verdicts(results: list[dict], alpha: float) -> None:
             break                                     # step-down: the first failure stops it
     for r, ok in zip(results, holm):
         r["holm_pass"] = ok
-        if r.get("status") != "ok":
+        if r.get("status") == "not tested":
+            r["verdict"] = "Not tested in this batch"
+        elif r.get("status") != "ok":
             r["verdict"] = "Not enough data"
         elif ok and r.get("subperiods_same_sign") is not False and (r.get("shifts_same_sign") is True or r.get("shift_exempt")):
             r["verdict"] = "Edge holds"
@@ -1164,6 +1181,7 @@ def load_kappa(path: str | None) -> dict:
         return {}
     got = json.loads(Path(path).read_text())
     cards = got.pop("cards", {})
+    got.pop("biased", None)
     out = {m: float(v["kappa"]) for m, v in got.items()}
     if out and any(v.get("cards_run", 0) < 6 * 20 for v in got.values()):   # few cards behind a market's kappa:
         out = {m: max(out.values()) for m in out}                          # use the larger (quant review)
@@ -1186,7 +1204,7 @@ def freeze_state(cards, answer_files, data_dir, kappa_file) -> tuple[dict, list]
     """The hashes the confirmation run is checked against (cards, code, kappa, answers, prices), and what is wrong."""
     import set_tests_answers as STA
     k_ok = bool(kappa_file and Path(kappa_file).exists()) and all(
-        v.get("converged") for m, v in json.loads(Path(kappa_file).read_text()).items() if m != "cards")
+        v.get("converged") for m, v in json.loads(Path(kappa_file).read_text()).items() if m not in ("cards", "biased"))
     stamps = set()
     for p in answer_files:
         raw = p.read_bytes()
@@ -1199,6 +1217,8 @@ def freeze_state(cards, answer_files, data_dir, kappa_file) -> tuple[dict, list]
     problems = []
     if not k_ok:
         problems.append("kappa missing or not converged")
+    elif json.loads(Path(kappa_file).read_text()).get("biased"):
+        problems.append("controls found biased comparisons: " + ", ".join(json.loads(Path(kappa_file).read_text())["biased"]))
     if stamps != {STA.answers_code_hash()}:
         problems.append("answers not all made by the current answers code")
     if not any((Path(data_dir) / "research_1h").glob("*.csv.gz")):
@@ -1271,6 +1291,9 @@ def main(argv) -> int:
             # is worked out before the confirmation run (quant review): the 4-hour cards use the crypto kappa.
             out.append({"id": c["id"], "status": "no development run",
                         "why": "Hourly data starts in 2021, inside the daily confirmation window."})
+            continue
+        if (c["set"], c["market"]) in SC.NOT_TESTED:
+            out.append({"id": c["id"], "status": "not tested", "why": SC.NOT_TESTED[(c["set"], c["market"])]})
             continue
         if control and (c["set"] in ("pv:M1", "pv:C4", "pv:E1") or c["chart"] != "1D"):
             continue                                   # the controls are for the trade-by-trade daily cards

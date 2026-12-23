@@ -73,6 +73,8 @@ def main(src: str, out: str) -> int:
                      f"{_pct(k.get('tail5_set'), 1)} / {_pct(k.get('tail5_cmp'), 1)}")
         if verdict == "No edge" and (e.get("p") or 1) < 0.05:
             verdict = "No edge (did not pass the bar for testing many Sets)"
+        if verdict == "Not tested in this batch" and r.get("why"):
+            verdict = r["why"][0].upper() + r["why"][1:]
         if verdict == "Not enough data" and r.get("n_set") == 0:          # the harness's reason names the wrong side
             r = {**r, "why": "no Yes trades"}
         if r.get("why") and verdict == "Not enough data":
