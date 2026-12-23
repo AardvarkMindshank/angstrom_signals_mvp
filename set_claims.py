@@ -137,7 +137,10 @@ BLOCK_RULE = {"days": "max(14, 2 x horizon in calendar days)", "unit": "whole ca
 # kappa is set in this harness, not borrowed: the smallest value (from 1.0 in steps of 0.1) at which the random-Yes
 # control passes no more than 5% of the time on development data, per market. The rule is frozen; the value it gives is
 # written into the tries register before any confirmation result.
-KAPPA_RULE = {"start": 1.0, "step": 0.1, "max_false_pass": 0.05, "on": "development data, per market"}
+KAPPA_RULE = {"start": 1.0, "step": 0.1, "max_false_pass": 0.05, "on": "development data, per market",
+              "per_card": "then a card with at least card_min_runs random runs whose own false-pass rate at its "
+                          "market's kappa is above max_false_pass gets its own larger kappa (23 Dec 2026)",
+              "card_min_runs": 100}
 
 # Must-pass cases (19 Dec cards): labels only, checked before any outcome is computed. Dates before 2013 need the
 # longer S&P 500 history (data/markets/sp500tr, from 1988).

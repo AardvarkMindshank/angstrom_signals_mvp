@@ -974,19 +974,55 @@ def control_merge(folder: str) -> int:
             k = round(k + rule["step"], 2)
         out[market] = {"kappa": k, "false_pass_rate": float(rate), "cards_run": len(runs),   # plain types for JSON
                        "converged": bool(rate <= rule["max_false_pass"])}
+    # then per card (23 Dec 2026, quant review): a card whose own false passes at its market's kappa are above the
+    # limit (B6 long shares: 15%, as shifted labels keep each share's lasting strength) gets its own larger kappa
+    by_card: dict = defaultdict(list)
+    for x in rows["random"]:
+        by_card[(x["market"], x["card"])].append((x["estimate"], x["se"], x["df"]))
+    cards_k = {}
+    for (market, card), runs in sorted(by_card.items()):
+        k = out[market]["kappa"]
+        if len(runs) < rule["card_min_runs"]:
+            continue
+        while sum(tdist.sf(est / (se * k), df) < SC.ALPHA_FIRST for est, se, df in runs) / len(runs) > rule["max_false_pass"] and k < 5:
+            k = round(k + rule["step"], 2)
+        if k > out[market]["kappa"]:
+            cards_k[card] = k
+    if cards_k:
+        out["cards"] = cards_k
     Path(folder, "kappa.json").write_text(json.dumps(out, indent=1))
     per_card: dict = defaultdict(lambda: [0, 0])          # each card's false passes at its market's kappa
     for x in rows["random"]:
-        k = out.get(x["market"], {}).get("kappa", 1.0)
+        k = out.get("cards", {}).get(x["card"], out.get(x["market"], {}).get("kappa", 1.0))
         per_card[x["card"]][0] += tdist.sf(x["estimate"] / (x["se"] * k), x["df"]) < SC.ALPHA_FIRST
         per_card[x["card"]][1] += 1
     Path(folder, "false_pass_by_card.json").write_text(json.dumps(
         {c: {"false_passes": int(a), "runs": b, "rate": float(a / b)} for c, (a, b) in sorted(per_card.items())}, indent=1))
     power: dict = defaultdict(lambda: [0, 0])
     for x in rows["planted"]:
-        k = out.get(x["market"], {}).get("kappa", 1.0)
+        k = out.get("cards", {}).get(x["card"], out.get(x["market"], {}).get("kappa", 1.0))
         power[x["card"]][0] += tdist.sf(x["estimate"] / (x["se"] * k), x["df"]) < SC.ALPHA_FIRST
         power[x["card"]][1] += 1
+    # coverage (quant review): the 90% interval should hold the planted edge plus the card's own random-label mean
+    # (shifted labels keep each asset's lasting strength) in about 90% of runs, and B-low sit below it in about 95%
+    null = defaultdict(list)
+    for x in rows["random"]:
+        null[x["card"]].append(x["estimate"])
+    cov: dict = defaultdict(lambda: [0, 0, 0])
+    for x in rows["planted"]:
+        if x.get("estimate") is None or x.get("se") is None:
+            continue
+        k = out.get("cards", {}).get(x["card"], out.get(x["market"], {}).get("kappa", 1.0))
+        plant = PLANT_ATR if SC.SPEC[x["card"].split("|")[0]]["measure"] in ("ret_atr", "excess_pool_atr") else PLANT_RET
+        true = plant + float(np.mean(null[x["card"]])) if null[x["card"]] else plant
+        q = tdist.ppf(0.95, x["df"]) * x["se"] * k
+        cov[x["card"]][0] += x["estimate"] - q <= true <= x["estimate"] + q
+        cov[x["card"]][1] += x["estimate"] - q <= true
+        cov[x["card"]][2] += 1
+    tot = [sum(v[i] for v in cov.values()) for i in range(3)]
+    Path(folder, "coverage.json").write_text(json.dumps(
+        {"all": {"covered": tot[0] / max(tot[2], 1), "b_low_below": tot[1] / max(tot[2], 1), "runs": tot[2]},
+         **{c: {"covered": a / n, "b_low_below": b / n, "runs": n} for c, (a, b, n) in sorted(cov.items())}}, indent=1))
     Path(folder, "power.json").write_text(json.dumps({c: {"detected": int(a), "runs": b, "power": float(a / b)}
                                                       for c, (a, b) in sorted(power.items())}, indent=1))
     print(json.dumps(out))
@@ -1039,7 +1075,7 @@ def expected_shift_keys(card: dict, answers: dict) -> set:
     out = set()
     for i, sh_ in enumerate(SC.shifts_for(card)):
         for side, v in zip(("lo", "hi"), sh_["shifted"]):
-            if v == sh_["value"] or f"{card['set']} {sh_['path']} = {v}" in {x.split(":")[0] for x in refused}:
+            if v == sh_["value"] or any(x.startswith(f"{card['set']} {sh_['path']} = {v}: ") for x in refused):
                 continue
             out.add(f"{card['set']}|{d}|1D|shift{i}{side}")
     return out
@@ -1127,9 +1163,11 @@ def load_kappa(path: str | None) -> dict:
     if not path or not Path(path).exists():
         return {}
     got = json.loads(Path(path).read_text())
+    cards = got.pop("cards", {})
     out = {m: float(v["kappa"]) for m, v in got.items()}
     if out and any(v.get("cards_run", 0) < 6 * 20 for v in got.values()):   # few cards behind a market's kappa:
         out = {m: max(out.values()) for m in out}                          # use the larger (quant review)
+    out.update({c: max(float(k), out.get(c.split("|")[-1], 1.0)) for c, k in cards.items()})   # a card's own, if larger
     return out
 
 
@@ -1148,7 +1186,7 @@ def freeze_state(cards, answer_files, data_dir, kappa_file) -> tuple[dict, list]
     """The hashes the confirmation run is checked against (cards, code, kappa, answers, prices), and what is wrong."""
     import set_tests_answers as STA
     k_ok = bool(kappa_file and Path(kappa_file).exists()) and all(
-        v.get("converged") for v in json.loads(Path(kappa_file).read_text()).values())
+        v.get("converged") for m, v in json.loads(Path(kappa_file).read_text()).items() if m != "cards")
     stamps = set()
     for p in answer_files:
         raw = p.read_bytes()
@@ -1225,7 +1263,7 @@ def main(argv) -> int:
     rf = load_rf(data)
     out, h4 = [], None
     for c in cards:
-        kappa = kappas.get(c["market"], 1.0)
+        kappa = kappas.get(c["id"], kappas.get(c["market"], 1.0))
         w = (SC.DEV_HOURLY if window == "dev" else SC.CONFIRM_HOURLY) if c["chart"] != "1D" else win
         confirm = window != "dev"
         if c["chart"] == "4h" and window == "dev":
@@ -1251,9 +1289,13 @@ def main(argv) -> int:
         if confirm and not control and c["set"] == "pv:C4":            # its +-20%: the trigger window 10 and 14
             r["shifts"] = []
             for n in (10, 14):
-                e = (run_c4(c, answers, prices["crypto"], h4, months, w, kappa, True, n).get("edge") or {})
-                r["shifts"].append({"shift": f"trigger {n}", "estimate": e.get("estimate"), "p": e.get("p")})
+                rr = run_c4(c, answers, prices["crypto"], h4, months, w, kappa, True, n)
+                e, rk = rr.get("edge") or {}, (rr.get("risk") or {}).get("estimate")
+                r["shifts"].append({"shift": f"trigger {n}", "estimate": e.get("estimate"), "p": e.get("p"),
+                                    "risk_estimate": rk, "risk_holds": None if rk is None else rk > 0})
             r["shifts_same_sign"] = all((x["estimate"] or 0) > 0 for x in r["shifts"])
+            if r.get("risk"):           # the risk question with the trigger moved too (quant review)
+                r["risk"]["shifts_same_sign"] = all(x["risk_holds"] is True for x in r["shifts"])
         if confirm and not control and (c["set"], c["chart"]) in SC.SHIFT_EXEMPT:
             r["shift_exempt"] = SC.SHIFT_EXEMPT[(c["set"], c["chart"])]
             if r.get("risk"):
@@ -1262,8 +1304,8 @@ def main(argv) -> int:
             r["shifts"] = shift_checks(c, answers, prices, months, w, kappa)
             r["shifts_same_sign"] = all(x["holds"] for x in r["shifts"]) if r["shifts"] else None
             if r.get("risk"):
-                r["risk"]["shifts_same_sign"] = (all(x["risk_holds"] for x in r["shifts"] if x["risk_holds"] is not None)
-                                                 if r["shifts"] else None)   # None (no shift ran) is not a pass
+                # every shift needs its own risk answer: one with none (too few trades) is not a pass (quant review)
+                r["risk"]["shifts_same_sign"] = (all(x["risk_holds"] is True for x in r["shifts"]) if r["shifts"] else None)
         tr = r.pop("_trades", None)
         if tr is not None and not control:          # every trade, Set and comparison: the platform step reads these
             Path(out_dir, "trades").mkdir(parents=True, exist_ok=True)

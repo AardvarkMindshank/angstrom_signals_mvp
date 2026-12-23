@@ -91,6 +91,10 @@ def test_shifts_keep_every_asset_and_a_missing_shift_fails():
     card = next(c for c in SC.FIRST if c["id"] == "B1|1D|long|crypto")
     want = T.expected_shift_keys(card, ans)
     assert "pv:B1|long|1D|shift0lo" in want and len(want) == 4
+    c1 = next(c for c in SC.FIRST if c["id"] == "C1|1D|long|crypto")
+    sh = SC.shifts_for(c1)[1]                      # the 200-day length moved to 160: refused by the signal
+    ans[("crypto", "refused_shifts")] = {f"pv:C1 {sh['path']} = {sh['shifted'][0]}: the signal offers only 200": True}
+    assert "pv:C1|long|1D|shift1lo" not in T.expected_shift_keys(c1, ans) and "pv:C1|long|1D|shift1hi" in T.expected_shift_keys(c1, ans)
     assert ("pv:E1", "1D") in SC.SHIFT_EXEMPT and ("pv:B2", "4h") in SC.SHIFT_EXEMPT
     rs = [{"status": "ok", "edge": {"p": 0.0001}, "subperiods_same_sign": True, "shifts_same_sign": None},
           {"status": "ok", "edge": {"p": 0.0001}, "subperiods_same_sign": True, "shifts_same_sign": None, "shift_exempt": "x"}]
