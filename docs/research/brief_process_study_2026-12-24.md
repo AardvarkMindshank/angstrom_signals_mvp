@@ -1,69 +1,85 @@
-# Whole-process study: design brief for review
+# Whole-process study: design brief (v2, after quant and trader reviews)
 
-24 Dec 2026 · MarketNavi · draft for quant-reviewer and trader-reviewer before anything runs
+24 Dec 2026 · MarketNavi · nothing has run yet
 
-## Why
+## Angus's words (24 Dec 2026)
 
-The Set tests (confirm run 24 Dec 2026, 2021-01-01 to 2024-10-29) found no Set with an edge on its own. That matches
-what practitioners expect: entry labels rarely predict; where trend methods earn, it comes from the whole process
-(screening, holding winners, cutting losers, sizing by volatility, spreading across markets) net of costs. Angus
-(24 Dec): "I am interested in a whole process viewpoint." The funnels stay as screens: they select what fits each step,
-and promise nothing.
+- "since it's a kinda already known fact that signals don't work, and your work has proven that again, I am interested
+  in a whole process viewpoint."
+- On funnels: "The funnel selects opportunities that conform to the tests at each step. That's it. Nothing guarantees
+  trading success of course."
+- On data: "The 2021-2024 data isn't used up lol. You can re-use it for this test."
 
-## The question (one per market: crypto, US shares)
+## The question and the decision it serves
 
-Does the app's own trading process, followed mechanically, beat simply holding the same market, after realistic costs,
-on a risk-adjusted basis? And which part of the process does the work?
+Does the app's own process, followed mechanically as one account across crypto and US shares, beat simply holding the
+market and beat plain textbook trend following, after every real cost, at matched risk? Which part does the work?
 
-## The process, exactly as the app runs it (no new rules invented for the test)
+Decision: whether the trend funnels plus the ticket's exits and sizing are shown to members as a tested process (with
+its dated result), whether take profit 1 and the trail stay as defaults, the default risk setting, and later whether
+George may run it.
 
-1. **Screen**: a provided trend funnel's stages up to "ready" (the Sets as screens, not predictions).
-2. **Entry**: the ticket's ladder (3 orders, the ticket's spacing), only while the screen holds.
-3. **Safety exit**: the ticket's stop (swing low / 2.5 ATR rules in web/src/lib/ticket.js), placed with the order.
-4. **Take profit 1**: a third at 2R (swing); none for long-term.
-5. **Trail**: the automatic trail (service/ticket_watch.py trail_level): 2.5 daily ranges behind the best close for swing,
-   3 weekly for long-term, only closer, floor at entry plus costs; close when a close is past it.
-6. **Sizing**: risk 1% of equity per trade to the safety exit; at most N open positions and a cap per asset (N to be set
-   by the trader review before any run, from the app's defaults).
-7. **Costs**: the market's spread plus a dated platform-cost table (eToro, Binance, Coinbase, Kraken), reported per
-   platform; financing for leveraged or short positions where it applies.
+## Data (decided by Angus, 24 Dec 2026)
 
-## Comparisons (to see which part does the work)
+- Main test: crypto 2018 to 29 Oct 2024, shares 2016 to 29 Oct 2024 (2013-15 left out: the shares list was fixed in
+  January 2016, so earlier years use stocks only later added). 2021-2024 is re-used: the Set tests read it, but they
+  measured single Sets, not this process. It is a fair test of the process only because every rule below is the
+  app's existing rule, fixed before any run; nothing is tuned on these years, and every setting is a try in the
+  register.
+- The protected hold-out (30 Oct 2024 to 31 Dec 2026) is not read. A forward test runs from when the design is frozen.
+- What any window can show (quant): the smallest Sharpe difference this test could detect is about 0.8 (shares) to
+  1.1 (crypto); real trend-following gains over holding are 0.1-0.4. So it can catch a broken or cost-eaten process;
+  it cannot prove a small edge. Results will say so.
 
-- **A. Hold the market**: Bitcoin (crypto) or the S&P 500 (shares), and an equal-weight hold of the same universe.
-- **B. Same process, random entries**: entries on random days among the universe at the same rate, same exits and
-  sizing. Process minus B = what the screen adds.
-- **C. Same entries, simple exit**: hold a fixed number of days, no stop or trail. Process minus C = what the exits add.
-- **D. Same process, equal size** instead of risk-based size. Process minus D = what sizing adds.
+## The process, from the code (no new rules)
 
-## Measures (fixed before the run)
+Rewritten from web/src/lib/ticket.js, service/ticket_watch.py, service/trade_ticket.py and ladder_helper.py, with
+line references, before coding. In short:
+- Screen: "Trend crypto longs" and "Trend equity longs", daily stages only (the 12h, 4h and 1h stages need hourly data,
+  which starts in 2021 for crypto and does not exist for shares). Labelled "daily version of the funnel". The full
+  funnel runs as a second, crypto-only check on 2021-2024.
+- Entry: the ticket's ladder (3 orders, its spacing); waiting orders cancelled by the app's stale rule (5 days, or a
+  close one range past order 1).
+- Safety exit: the ladder's stop (deepest order plus stop_beyond, moved to the swing point under the app's 2.5-ATR rule;
+  long-term 3 weekly ranges; eToro crypto at least 10% away).
+- Swing: a third at 2R; trail 2.5 daily ranges behind the best close only after take profit 1, floor at entry plus
+  costs; before take profit 1 only the first stop. Long-term: trail 3 weekly ranges once it clears entry, and exit on a
+  weekly close below the 10-month average. The two styles are tested separately. Longs only first; shorts later.
+- Sizing and limits (the app's own): 1% risk per trade (0.5% also shown), 5% total open risk, 3% crypto together, 3%
+  per sector, 20% largest position, no leverage, one plan per asset, no new entries after a 2% day or 4% week loss, at
+  most 8 open positions. When more qualify than fit: random choice with recorded seeds.
+- Shares: closed two sessions before earnings (holding through shown as a variant).
+- Fills: a ladder order fills when price trades through it; a stop fills at the worse of stop and open after a gap; a
+  bar that hits both fill and stop takes the worse order; close-based exits fill at the next open (crypto 00:00 UTC).
+- Costs: each platform is its own simulation (eToro, Binance, Coinbase, Kraken from a dated table), with spreads,
+  fixed share fees at $10k and $2k accounts, financing where it applies, dividends on both sides, and idle cash at
+  T-bill rates and at zero.
 
-Primary: return per unit of risk over the whole period (Sharpe on daily equity) against A, by block bootstrap.
-Also shown, not tested: yearly return, worst fall (max drawdown), time under water, number of trades, win rate,
-average win / average loss, break-even cost per platform. Results by sub-period (the same three as the Set tests).
+## Comparisons
 
-## Data and the honesty problem
+- A1: hold Bitcoin / the S&P 500 and an equal-weight hold of the same universe (total return).
+- A3: textbook trend following on the same universe: the 10-month average rule, sized by volatility. The bar to beat.
+- A4: the holds scaled to the process's volatility (the rest in cash), so returns compare in money, not just ratios.
+- B1 / B2: same process with a random asset on the same day / on random days; 500 seeds each, the process's rank shown.
+- C: same entries and sizing, hold 10 days (swing) or 90 (long-term); C2: stop only, no take profit or trail.
+- D: equal size at the same average exposure.
+- Variant fixed in advance, never tuned: no new longs while the S&P 500 is below its 10-month average (shares) or
+  Bitcoin below its 200-day average (crypto).
 
-- Development (design and tuning allowed): shares 2013-2020, crypto 2018-2020, and now also 2021-2024 (its single
-  confirmation use was spent on the Set tests on 24 Dec 2026, so any result on it is development, labelled so).
-- Confirmation must be on data the design has not seen. Options, for Angus to decide:
-  1. **The protected hold-out** (30 Oct 2024 to 31 Dec 2026), read once for this study only. About 2 years.
-  2. **The forward window** from the day the design is frozen (from 1 Jan 2027 at the earliest): clean but slow; a
-     daily swing process needs about 2 years to judge.
-  3. **Both**: hold-out once now, forward test running alongside.
-- No parameter is chosen on a confirmation window. Every choice is listed in a tries register.
+## Tests fixed before any run
 
-## Known traps to guard against
+- Primary, one per style: the one-account process against A1 on Sharpe above cash, after market costs; stationary block
+  bootstrap (about 20 days), whole dates kept together across assets; Holm across the two styles. Everything else is
+  descriptive with intervals; sub-periods check consistency only.
+- Also shown: yearly return, worst fall, longest time under water, longest losing streak, win rate, average R per
+  trade after costs, time invested, share of ladder orders filled, break-even cost per platform.
+- Must-pass: Bitcoin's late-2020 trend caught and held into 2021; March 2020 stops and gap losses; 2018 crypto bear and
+  2022 bear mostly flat after first stops; LUNA (May 2022) and FTT (Nov 2022) kept, gap losses counted; the equity
+  curve matches the trade list; zero costs matches the gross run; a random screen does not beat B; a planted edge is
+  found; 10 trades checked by hand against charts.
 
-- Survivorship (the shares list was fixed in Jan 2016; crypto coins that died must stay in).
-- Look-ahead in the screen and in the trail (closes only, decided after the bar).
-- Overlap and capacity: positions compete for the same equity; the test must run as one portfolio, not trade by trade.
-- Crypto short availability (Binance futures from the month a coin could be shorted).
-- Too few independent trends in a short window: report how big an edge the test could have detected.
+## First version
 
-## Reviewers, please
-
-1. Is the question right, and are A-D the right comparisons?
-2. What must be fixed before any run (rules, N and caps, costs, measures)?
-3. Which confirmation option do you recommend, and why?
-4. One small first version worth building and easy to check.
+One account, long only, swing style, daily screens, the app's limits, eToro and Binance, crypto 2018-2024 and shares
+2016-2024; against A1, A3, A4, B1 (200 seeds) and C; the must-pass cases. Then long-term style, the other platforms,
+B2, D and the variant.
