@@ -192,6 +192,14 @@ def summary(u: dict) -> str:
     return "\n".join(lines)
 
 
+def clean_row(row: dict) -> dict:
+    """A blank number (NaN, infinite) becomes None: JSON has no NaN, and one in a batch made the whole save fail
+    (18, 19, 23 and 24 Dec 2026, while the job still finished green)."""
+    import math
+
+    return {k: (None if isinstance(v, float) and not math.isfinite(v) else v) for k, v in row.items()}
+
+
 def save(supabase, u: dict) -> int:
     rows = [{"ticker": c["ticker"], "name": c["name"], "sector": c.get("sector"), "rank": c["rank"], "included": True,
              "reason": None, "volume_usd": c["volume_usd"], "price": c["price"], "next_earnings": c.get("next_earnings"),
@@ -199,6 +207,7 @@ def save(supabase, u: dict) -> int:
     rows += [{"ticker": c["ticker"], "name": c["name"], "sector": c.get("sector"), "rank": None, "included": False,
               "reason": c["reason"][:300], "volume_usd": None, "price": None, "next_earnings": None,
               "built_at": u["built_at"]} for c in u["excluded"]]
+    rows = [clean_row(r) for r in rows]
     for i in range(0, len(rows), 200):
         supabase.table("equity_universe").upsert(rows[i:i + 200]).execute()
     supabase.table("equity_universe").delete().lt("built_at", u["built_at"]).execute()
@@ -211,6 +220,7 @@ def main(argv: list[str]) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "equity_universe.json").write_text(json.dumps(u, indent=1))
     print(summary(u))
+    failed = False
     if "--save" in argv and u["included"]:
         import os
 
@@ -219,15 +229,16 @@ def main(argv: list[str]) -> int:
         try:
             n = save(create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"]), u)
             print(f"Saved {n} rows to equity_universe.")
-        except Exception as exc:          # the table may not be installed yet (sql/2026-11-18_equity_funnels.sql)
+        except Exception as exc:          # a failed save fails the job (24 Dec 2026: it used to pass silently)
             print(f"Not saved to the database: {str(exc)[:200]}")
+            failed = True
         try:                              # on its own: a day of report dates can't be fetched again later
             r = record_reports(create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"]), u,
                                pd.Timestamp.now(tz="America/New_York").date().isoformat())
             print(f"Recorded report dates for {r} of {u['rules']['size']} shares.")
         except Exception as exc:          # the tables may not be installed yet (sql/2027-01-31_recorders.sql)
             print(f"Report dates not recorded: {type(exc).__name__}")
-    return 0 if u["included"] else 1
+    return 0 if u["included"] and not failed else 1
 
 
 if __name__ == "__main__":

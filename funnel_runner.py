@@ -207,6 +207,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             plain_doc = stage_doc(f, stage)      # settled for this stage's chart and the funnel's direction
             tally = {"yes": 0, "no": 0, "unknown": 0}
             stale = 0
+            not_eval = 0                         # candles could not be loaded (counted, reported, not stored)
             # Commodities and forex have breaks (grain sessions, the CME daily break, weekends) where a close has no
             # candle; crypto has a candle at every close and equities' closes follow their sessions, so only those two
             # markets read candle times (newest_close), from the candles the check has just loaded.
@@ -218,6 +219,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                 for row in shared_evaluate(store, evaluate, plain_doc, part, cutoff, summary):
                     answer = row.get("answer") if row.get("answer") in tally else fn.UNKNOWN
                     tally[answer] += 1
+                    if str(row.get("reason") or "").startswith("Not evaluated"):
+                        not_eval += 1
                     at = (newest(cf_markets.engine(market), row["id"], stage["timeframe"], cutoff) if newest
                           else cutoff)
                     if at != cutoff:
@@ -229,8 +232,10 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                                   "checked": len(coins), "answers": {**tally, "version": version}})
             store.save_coins(f["id"], version, keep())
             log(f"Funnel {f['name']} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
-                + (f", {stale} with no new candle at this close (not counted again)" if stale else ""))
+                + (f", {stale} with no new candle at this close (not counted again)" if stale else "")
+                + (f", NOT EVALUATED {not_eval} (candles could not be loaded)" if not_eval else ""))
             summary["stages_run"] += 1
+            summary["not_evaluated"] = summary.get("not_evaluated", 0) + not_eval
         except Exception as exc:                 # this stage only; its coins keep their places
             for c, st in before.items():
                 states[c] = st
@@ -294,7 +299,8 @@ def shared_evaluate(store, evaluate, doc: dict, assets: list[tuple], cutoff, sum
     keys = {f"{kind}:{asset_id}": (kind, asset_id, name) for kind, asset_id, name in assets}
     try:
         stored = store.get_answers(lh, code, list(keys), cutoff)
-    except Exception:
+    except Exception as exc:
+        print(f"Funnel answer store: could not read ({type(exc).__name__}); working them out", flush=True)
         stored = {}
     rows = [{"id": keys[k][1], "answer": a["answer"], "reason": a.get("reason"), "shared": True}
             for k, a in stored.items() if k in keys]
@@ -309,8 +315,8 @@ def shared_evaluate(store, evaluate, doc: dict, assets: list[tuple], cutoff, sum
     if keep:
         try:
             store.put_answers(keep)
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"Funnel answer store: could not save {len(keep)} answers ({type(exc).__name__})", flush=True)
     if summary is not None:
         summary["shared"] = summary.get("shared", 0) + len(stored)
     return rows
@@ -633,10 +639,12 @@ def default_evaluate(supabase):
     from signal_library.replay_display import display_run
 
     def evaluate(doc, assets, cutoff):
-        prefetch(doc, assets)
+        failed = prefetch(doc, assets)
         run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True, candles=short_candles)
-        return prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))
+        rows = prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))
+        return not_evaluated(rows, failed, evaluate)
     evaluate.newest = newest_close
+    evaluate.failed_loads = 0
     return evaluate
 
 
@@ -680,7 +688,25 @@ def short_candles(kind: str, asset_id: str, timeframe: str):
     return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
 
 
-def prefetch(doc: dict, assets, workers: int = 8) -> None:
+def not_evaluated(rows: list[dict], failed: dict, counter=None) -> list[dict]:
+    """24 Dec 2026 (fixes register R2): an asset whose candles could not be loaded is "Not evaluated", not Unknown.
+    Its answer is then not stored (shared_evaluate), so the next pass at the same close tries again instead of a
+    moment of throttling spoiling every later check; and the failures are counted for the run's log and the daily
+    check."""
+    if not failed:
+        return rows
+    out = []
+    for r in rows:
+        why = failed.get(r.get("id"))
+        if why:
+            r = {**r, "answer": "unknown", "reason": f"Not evaluated: candles could not be loaded ({why})"[:300]}
+        out.append(r)
+    if counter is not None:
+        counter.failed_loads = getattr(counter, "failed_loads", 0) + len(failed)
+    return out
+
+
+def prefetch(doc: dict, assets, workers: int = 8) -> dict:
     """Load the candles every member needs for these assets at once (network-bound), into chart_data's cache, so the
     reconstruction that follows reads them from memory instead of one asset at a time."""
     from concurrent.futures import ThreadPoolExecutor
@@ -692,7 +718,13 @@ def prefetch(doc: dict, assets, workers: int = 8) -> None:
     if any(a[0] != "crypto" for a in assets):
         workers = min(workers, 3)        # Yahoo (shares, forex, commodities) throttles wider bursts (24 Dec 2026)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        list(pool.map(lambda j: _quiet(short_candles, *j), jobs))
+        got = list(pool.map(lambda j: _quiet(short_candles, *j), jobs))
+    failed: dict = {}                    # asset id -> why its candles could not be loaded (returned, never hidden)
+    for (kind, asset_id, tf), h in zip(jobs, got):
+        err = "no answer" if h is None else (h.get("error") if isinstance(h, dict) else None)
+        if err:
+            failed.setdefault(asset_id, f"{tf}: {str(err)[:120]}")
+    return failed
 
 
 def _quiet(fn_, *args):
