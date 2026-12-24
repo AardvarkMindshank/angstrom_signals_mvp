@@ -31,7 +31,7 @@ training_videos/2026-12-09_1854_39a4053/v2-groups
 training_videos/2026-12-09_1854_39a4053/v3-sets
 training_videos/2026-12-09_1854_39a4053/v4-radar
 training_videos/2026-12-09_1854_39a4053/v5-funnels
-training_videos/2026-12-08_1327_83e07bd/v6-soundings
+training_videos/2026-12-24_0448_cc73b1f/v6-soundings
 training_videos/2026-12-08_1409_83e07bd/u1-social
 training_videos/2026-12-08_1409_83e07bd/u2-navigator
 training_videos/2026-12-08_1409_83e07bd/u3-settings
