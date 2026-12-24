@@ -172,7 +172,7 @@ def collect(now: datetime, feed=None, search=None) -> tuple[list[dict], dict]:
     return out, stats
 
 
-def merge(stories: list[dict], headlines: list[dict], now: datetime) -> tuple[list[dict], dict]:
+def merge(stories: list[dict], headlines: list[dict], now: datetime, strict: bool = True) -> tuple[list[dict], dict]:
     """Fold the headlines into the stories: (new stories, {story id: updated story}). `stories` are the recent ones as
     stored ({id, story_key, words, sources, outlets, …}); each headline either joins one (adding its outlet) or starts one."""
     import news_filter
@@ -194,6 +194,8 @@ def merge(stories: list[dict], headlines: list[dict], now: datetime) -> tuple[li
             pool.append(story)
             fresh.append(story)
             continue
+        if strict and "sources" not in story:                    # its outlet list wasn't read: never overwrite it
+            continue
         names = {str(x.get("source") or "").lower() for x in story.get("sources") or []}
         if h["source"].lower() in names:
             continue                                            # the same outlet again: nothing new
@@ -214,7 +216,7 @@ def with_sources(db, stories: list[dict], headlines: list[dict], now: datetime) 
     """The stories this round's headlines join, with their outlet lists read (24 Dec 2026, data review step 3: the lists
     of all 11,000 recent stories were read every 10 minutes, most of the database's reading, to use a few hundred).
     A headline joins by its words alone, so a trial run without the lists names exactly the stories that need theirs."""
-    _fresh, joined = merge(stories, headlines, now)
+    _fresh, joined = merge(stories, headlines, now, strict=False)
     ids, got = sorted(joined), {}
     for i in range(0, len(ids), 150):
         # a read that fails stops the round: widening a story from an empty list would lose its outlets

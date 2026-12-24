@@ -214,7 +214,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     if (mode !== "live") return undefined;
     let live = true, held = new Map(), mark = 0, full = 0;
     const load = async () => {
-      const from = Date.now() - SPAN - HOUR, to = Date.now() + 10 * MIN;
+      const from = Date.now() - SPAN - HOUR, to = Date.now() + 70 * MIN;     // the wire takes a headline dated up to an hour ahead
       const whole = !mark || Date.now() - full > 30 * MIN;      // everything again every half hour, in case one was missed
       const got = await loadStories(from, to, whole ? 0 : mark - 15 * MIN);    // the wire stamps a round when it starts and saves it minutes later
       if (whole) { held = new Map(); full = Date.now(); }
@@ -223,7 +223,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
         mark = Math.max(mark, Date.parse(r.last_seen) || 0, Date.parse(r.tagged_at) || 0);
       });
       held.forEach((r, id) => { if (Date.parse(r.published_at) < from) held.delete(id); });
-      return [...held.values()].sort((a, b) => Date.parse(a.published_at) - Date.parse(b.published_at) || a.id - b.id);
+      return [...held.values()].filter((r) => Date.parse(r.published_at) < Date.now() + 10 * MIN).sort((a, b) => Date.parse(a.published_at) - Date.parse(b.published_at) || a.id - b.id);
     };
     const get = () => load().then((rows) => {
       if (!live) return;

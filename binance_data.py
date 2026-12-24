@@ -61,8 +61,19 @@ def _get(path: str, params: dict | None = None, timeout: float = 15):
 
 _DAY: dict = {"rows": {}, "retry": 0.0}            # rows: pair -> (when read, its figures or None)
 _DAY_LOCK = threading.Lock()
-_UNKNOWN_PAIRS: set[str] = set()                    # Binance refused these: never asked again by this process
-DAY_KEEP, DAY_LAST_GOOD, DAY_RETRY = 60, 300, 15    # seconds
+_UNKNOWN_PAIRS: dict[str, float] = {}               # pairs Binance says it doesn't know, and when each may be asked again
+DAY_KEEP, DAY_LAST_GOOD, DAY_RETRY, DAY_UNKNOWN = 60, 300, 15, 3600    # seconds
+
+
+def _bad_symbol(exc) -> bool:
+    """Did Binance answer "Invalid symbol" (its code -1121)? Any other refusal says nothing about the pairs."""
+    r = getattr(exc, "response", None)
+    if getattr(r, "status_code", None) != 400:
+        return False
+    try:
+        return (r.json() or {}).get("code") == -1121
+    except Exception:
+        return False
 
 
 def day_tickers(pairs, get=_get) -> dict[str, dict] | None:
@@ -72,16 +83,16 @@ def day_tickers(pairs, get=_get) -> dict[str, dict] | None:
     pair is alone."""
     import json
 
-    names = sorted({str(p) for p in pairs if p} - _UNKNOWN_PAIRS)
+    names = sorted({str(p) for p in pairs if p and _UNKNOWN_PAIRS.get(p, 0) <= time.time()})
     if not names:
         return {}
     try:
         rows = get("/api/v3/ticker/24hr", {"type": "MINI", "symbols": json.dumps(names, separators=(",", ":"))}, timeout=20)
     except Exception as exc:
-        if getattr(getattr(exc, "response", None), "status_code", None) != 400:
+        if not _bad_symbol(exc):
             return None
         if len(names) == 1:
-            _UNKNOWN_PAIRS.add(names[0])
+            _UNKNOWN_PAIRS[names[0]] = time.time() + DAY_UNKNOWN
             return {}
         half = len(names) // 2
         first, second = day_tickers(names[:half], get), day_tickers(names[half:], get)
@@ -100,7 +111,7 @@ def day_tickers(pairs, get=_get) -> dict[str, dict] | None:
 def day_ticker(pair: str | None, get=_get) -> dict | None:
     """One pair's last 24 hours, kept a minute. A look that finds it missing asks for every pair this process uses, in
     one request. When Binance can't be asked, the last figures stand for up to 5 minutes and it is tried again in 15 s."""
-    if not pair or pair in _UNKNOWN_PAIRS:
+    if not pair or _UNKNOWN_PAIRS.get(pair, 0) > time.time():
         return None
     with _DAY_LOCK:
         now = time.time()
@@ -109,7 +120,7 @@ def day_ticker(pair: str | None, get=_get) -> dict | None:
             want = {p for p in KNOWN_PAIRS.values() if p} | {pair}
             got = day_tickers(want, get)
             if got is None:
-                _DAY["retry"] = now + DAY_RETRY
+                _DAY["retry"] = time.time() + DAY_RETRY
             else:
                 _DAY["rows"].update({p: (now, got.get(p)) for p in want})
                 at, row = now, got.get(pair)

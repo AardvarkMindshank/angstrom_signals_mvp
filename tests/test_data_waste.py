@@ -11,7 +11,7 @@ CATALOG = {("Stock", "AAPL"): "Apple", ("Stock", "CC=F"): "Cocoa", ("Stock", "EU
 
 def _fresh(monkeypatch, known):
     monkeypatch.setattr(bn, "_DAY", {"rows": {}, "retry": 0.0})
-    monkeypatch.setattr(bn, "_UNKNOWN_PAIRS", set())
+    monkeypatch.setattr(bn, "_UNKNOWN_PAIRS", {})
     monkeypatch.setattr(bn, "KNOWN_PAIRS", known)
 
 
@@ -40,7 +40,7 @@ def test_one_unknown_pair_does_not_lose_the_others_and_is_not_asked_again(monkey
         calls.append(names)
         if "OLDUSDT" in names:
             exc = RuntimeError("bad symbol")
-            exc.response = SimpleNamespace(status_code=400)
+            exc.response = SimpleNamespace(status_code=400, json=lambda: {"code": -1121})
             raise exc
         return _answer(names)
     assert bn.day_ticker("OLDUSDT", get) is None and len(calls) < 20
@@ -64,6 +64,18 @@ def test_a_binance_timeout_keeps_the_last_figures_then_tries_again(monkeypatch):
     assert bn.day_ticker("BTCUSDT", get) is None             # but not for ever
     clock[0] += 20; down[0] = False
     assert bn.day_ticker("BTCUSDT", get)
+
+
+def test_another_refusal_does_not_strike_pairs_off(monkeypatch):
+    _fresh(monkeypatch, {"bitcoin": "BTCUSDT"})
+
+    def odd(path, params, timeout=0):
+        exc = RuntimeError("bad request")
+        exc.response = SimpleNamespace(status_code=400, json=lambda: {"code": -1100})
+        raise exc
+    assert bn.day_ticker("BTCUSDT", odd) is None and not bn._UNKNOWN_PAIRS
+    bn._DAY["retry"] = 0.0
+    assert bn.day_ticker("BTCUSDT", lambda p, params, timeout=0: _answer(json.loads(params["symbols"])))
 
 
 def test_futures_and_currencies_are_never_asked_for_options_or_analysts(monkeypatch):
@@ -171,9 +183,28 @@ def test_the_other_seasons_sec_run_stops():
     assert not sec.slot_taken(db(0), at(12, 23, 15, 27)) and not sec.slot_taken(db(0), at(12, 23, 21, 17))
     assert not sec.slot_taken(db(0), at(7, 23, 14, 27)) and not sec.slot_taken(db(0), at(7, 23, 20, 17))  # summer
     assert sec.slot_taken(db(500), at(7, 23, 15, 27)) and sec.slot_taken(db(500), at(7, 23, 21, 17))
+    # after the close only reads since 16:00 New York count, so a late morning read can't stand in for the evening's
+    seen = []
+    q = SimpleNamespace(execute=lambda: SimpleNamespace(data=[]))
+    q.select = q.limit = lambda *a: q
+    q.gte = lambda col, v: (seen.append(v), q)[1]
+    sec.slot_taken(SimpleNamespace(table=lambda n: q), at(12, 23, 21, 17))
+    assert seen == ["2026-12-23T21:00:00+00:00"]
     assert not sec.slot_taken(db(200), at(7, 23, 15, 27))                          # an incomplete read is tried again
 
 
 def test_the_order_book_saves_the_pictures_the_page_shows():
     from service import orderbook as ob
     assert [m for m in range(60) if ob.saved_minute(1_800_000_000 // 3600 * 3600 + m * 60)] == [0, 10, 20, 30, 40, 50]
+
+
+def test_a_story_whose_outlets_were_not_read_is_left_alone():
+    from datetime import timedelta
+
+    import news_filter
+    import news_wire as nw
+    now = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)
+    title = "Solana upgrade halts trading after exchange outage"
+    story = {"id": 1, "words": sorted(news_filter.content_words(title)), "outlets": 9}
+    head = {"title": title, "source": "New", "link": "x", "rail": "crypto", "published": now - timedelta(minutes=1)}
+    assert nw.merge([story], [head], now) == ([], {})

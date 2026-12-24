@@ -75,28 +75,30 @@ def save(db, filings: list[dict], ok: list[str], now: datetime) -> None:
                                                returning=ReturnMethod.minimal).execute()
 
 
-def slot_taken(db, now: datetime) -> str | None:
+def slot_taken(db, now: datetime, timed: bool = True) -> str | None:
     """Why a timed run has nothing to do, or None. GitHub's clock is UTC, so each New York time is planned twice, for
     summer and winter: the run at the wrong hour stops (before 10:00, or 15:00 to 16:00 New York), and so does one within
     3 hours of a full read (24 Dec 2026, data review step 4: all four ran, about 2,000 requests a day instead of 1,000)."""
     ny = now.astimezone(NY)
-    if ny.hour < 10 or ny.hour == 15:
+    if timed and (ny.hour < 10 or ny.hour == 15):        # the worker starts it by New York time already
         return f"{ny:%H:%M} New York is the other season's slot"
-    since = (now - timedelta(hours=3)).isoformat()
+    close = ny.replace(hour=16, minute=0, second=0, microsecond=0)
+    since = max(ny - timedelta(hours=3), close if ny >= close else ny - timedelta(hours=3))    # after 16:00: only reads since the close
+    since = since.astimezone(timezone.utc).isoformat()
     try:
         got = db.table("sec_reads").select("ticker").gte("read_at", since).limit(1000).execute().data or []
     except Exception as exc:
         print(f"Earlier reads not checked ({type(exc).__name__}): reading anyway")
         return None
-    return f"{len(got)} shares were read in the last 3 hours" if len(got) >= 480 else None
+    return f"{len(got)} shares were already read for this slot" if len(got) >= 480 else None
 
 
 def main() -> int:
     a = sys.argv
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and "--save" in a:
+    if os.environ.get("GITHUB_EVENT_NAME") and "--save" in a:
         from supabase import create_client
         why = slot_taken(create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"]),
-                         datetime.now(timezone.utc))
+                         datetime.now(timezone.utc), timed=os.environ["GITHUB_EVENT_NAME"] == "schedule")
         if why:
             print(f"Nothing to do: {why}.")
             return 0
