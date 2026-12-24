@@ -41,3 +41,21 @@ def test_a_timed_job_never_hides_a_failure_behind_tee():
                 run = str(step.get("run") or "")
                 if re.search(r"python[^|]*\|\s*tee", run):
                     assert step.get("shell") == "bash" or "pipefail" in run or "PIPESTATUS" in run, f"{job['file']}: {step.get('name')}"
+
+
+def test_a_run_on_a_work_branch_does_not_stop_the_real_job(tmp_path):
+    """W14: the starter asks only about runs on main. The real function, with a stand-in for gh that knows of one
+    recent run on a branch."""
+    import subprocess
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / ".github/workflows/alerts.yml").read_text()
+    body = text[text.index("start_if_quiet() {"):]
+    body = body[:body.index("\n          }") + len("\n          }")]
+    fake = tmp_path / "gh"
+    fake.write_text('#!/bin/bash\nif [ "$2" = list ]; then [[ "$*" == *"--branch main"* ]] && echo 0 || echo 1\n'
+                    'else echo "started $3"; fi\n')
+    fake.chmod(0o755)
+    out = subprocess.run(["bash", "-c", body + "\nstart_if_quiet equity-universe.yml 600"], capture_output=True,
+                         text=True, env={"PATH": f"{tmp_path}:/usr/bin:/bin", "GITHUB_REPOSITORY": "x/y"}).stdout
+    assert out.strip() == "started equity-universe.yml"

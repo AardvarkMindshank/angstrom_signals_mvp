@@ -43,7 +43,9 @@ jobs:
         run: |
           start_if_quiet() {   # workflow, minutes since its last start
             since=$(date -u -d "$2 minutes ago" +%Y-%m-%dT%H:%M:%SZ)
-            recent=$(gh run list -R "$GITHUB_REPOSITORY" --workflow "$1" -L 5 --json createdAt \
+            # main only: a test run on a work branch is not the real one (24 Dec 2026: two of them held back the
+            # night's share prices)
+            recent=$(gh run list -R "$GITHUB_REPOSITORY" --workflow "$1" --branch main -L 5 --json createdAt \
                      -q "[.[] | select(.createdAt > \"$since\")] | length" || echo 1)
             if [ "${recent:-1}" = "0" ]; then gh workflow run "$1" -R "$GITHUB_REPOSITORY" --ref main || true; fi
           }
