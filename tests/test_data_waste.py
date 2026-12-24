@@ -208,3 +208,10 @@ def test_a_story_whose_outlets_were_not_read_is_left_alone():
     story = {"id": 1, "words": sorted(news_filter.content_words(title)), "outlets": 9}
     head = {"title": title, "source": "New", "link": "x", "rail": "crypto", "published": now - timedelta(minutes=1)}
     assert nw.merge([story], [head], now) == ([], {})
+
+
+def test_the_order_book_says_how_long_it_has_run_since_the_last_break():
+    from service import orderbook as ob
+    assert ob.unbroken_minutes([]) == 0 and ob.unbroken_minutes([600]) == 1
+    assert ob.unbroken_minutes(list(range(0, 7201, 600))) == 121
+    assert ob.unbroken_minutes([0, 600, 1200] + list(range(40_000, 43_601, 600))) == 61
