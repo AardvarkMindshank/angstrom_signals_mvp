@@ -26,3 +26,30 @@ def test_equivalence_and_certification_are_still_compared():
     b = copy.deepcopy(_record())
     b["code_sha256"] = "other"
     assert rc._compared(_record()) != rc._compared(b)
+
+
+def test_a_run_without_data_the_record_used_is_refused_before_the_work(tmp_path, monkeypatch, capsys):
+    """W13: the record of 24 Dec 2026 silently lost the hourly coin prices."""
+    import argparse
+    import json
+    from types import SimpleNamespace
+
+    from signal_library import certify as cf
+
+    record = tmp_path / "certification.json"
+    record.write_text(json.dumps({"datasets": [{"name": "made-up"}, {"name": "hourly"}], "signals": {}}))
+    monkeypatch.setattr(rc, "RECORD", record)
+    monkeypatch.setattr(rc, "datasets", lambda *a: [SimpleNamespace(name="made-up", description="")])
+    monkeypatch.setattr(cf, "run_suite", lambda *a, **k: (_ for _ in ()).throw(AssertionError("ran")))
+    for flags in ({"write": True, "check": False}, {"write": False, "check": True}):
+        args = argparse.Namespace(prices=None, days=1, cutoffs=1, out=str(tmp_path), **flags)
+        assert rc.certify(args) == 1
+        assert "hourly" in capsys.readouterr().out
+
+
+def test_a_failed_check_says_what_differs():
+    old = {"datasets": [{"name": "a"}], "signals": {"s@1": {"1h": {"algorithm": "certified", "cutoffs": 5}}}}
+    new = {"datasets": [{"name": "a"}, {"name": "b"}],
+           "signals": {"s@1": {"1h": {"algorithm": "certified", "cutoffs": 9}}, "t@1": {"1D": {"algorithm": "certified"}}}}
+    said = "\n".join(rc._differences(old, new))
+    assert "not in the committed record: b" in said and "s@1 1h" in said and "cutoffs" in said and "t@1 1D: None" in said

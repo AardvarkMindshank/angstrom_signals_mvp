@@ -37,9 +37,13 @@ jobs:
           python replay_certify.py --prices prices --out out ${{ inputs.write && '--write' || '--check' }} > out/certification.log 2>&1
           code=$?
           set -e
-          tail -5 out/certification.log
+          tail -20 out/certification.log
           cat out/certification.md >> "$GITHUB_STEP_SUMMARY" || true
           exit $code
+      - name: The new record, in the log (gzip, base64)      # only names and counts; for a session that cannot download it
+        if: inputs.write
+        run: |
+          echo "RECORD-BEGIN"; gzip -nc signal_library/certification.json | base64 -w 400; echo "RECORD-END"
       - name: Replay benchmark
         if: always()
         run: |

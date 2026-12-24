@@ -53,6 +53,11 @@ def certify(args) -> int:
     data = datasets(args.prices, args.days)
     for ds in data:
         print(f"dataset {ds.name}: {ds.description}")
+    committed = json.loads(RECORD.read_text()) if RECORD.exists() else {}
+    gone = _left_out(committed, [d.name for d in data])
+    if gone and (args.write or args.check):      # before the hour's work, not after it
+        print(f"Not run: the committed record was tested on data this run does not have: {', '.join(gone)}.")
+        return 1
     signals = cf.run_suite(data, indicators=INDICATORS, cutoffs=args.cutoffs)
     record = {
         "suite_version": certification.SUITE_VERSION,
@@ -72,8 +77,9 @@ def certify(args) -> int:
         RECORD.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
         print(f"updated {RECORD}")
     if args.check:
-        committed = json.loads(RECORD.read_text()) if RECORD.exists() else {}
         if _compared(committed) != _compared(record):
+            for line in _differences(committed, record):
+                print(line)
             print("The committed certification record differs from this run: re-certify and commit "
                   "signal_library/certification.json (out/certification.json).")
             return 1
@@ -90,6 +96,33 @@ def _compared(record: dict) -> dict:
     out["signals"] = {key: {tf: {f: v for f, v in entry.items() if f not in INFORMATIONAL}
                             for tf, entry in (tfs or {}).items()}
                       for key, tfs in (out.get("signals") or {}).items()}
+    return out
+
+
+def _left_out(committed: dict, names: list[str]) -> list[str]:
+    """Data the committed record was tested on that this run lacks. The record of 24 Dec 2026 was made without the
+    hourly coin prices and nothing said so (fixes register W13)."""
+    return sorted({d["name"] for d in committed.get("datasets") or []} - set(names))
+
+
+def _differences(committed: dict, record: dict, most: int = 12) -> list[str]:
+    """What differs, in words, for the end of the log."""
+    a, b = _compared(committed), _compared(record)
+    new = _left_out(record, [d["name"] for d in committed.get("datasets") or []])
+    out = [f"Data in this run but not in the committed record: {', '.join(new)}"] if new else []
+    out += [f"{k} differs" for k in COMPARED if k != "signals" and a.get(k) != b.get(k)]
+    rows = []
+    for key in sorted(set(a["signals"]) | set(b["signals"])):
+        x, y = a["signals"].get(key, {}), b["signals"].get(key, {})
+        for tf in sorted(set(x) | set(y)):
+            fields = sorted(f for f in set(x.get(tf, {})) | set(y.get(tf, {}))
+                            if x.get(tf, {}).get(f) != y.get(tf, {}).get(f))
+            if fields:
+                status = f"{x.get(tf, {}).get('algorithm')} -> {y.get(tf, {}).get('algorithm')}"
+                rows.append((x.get(tf, {}).get("algorithm") == y.get(tf, {}).get("algorithm"),
+                             f"{key} {tf}: {status}; differs in {', '.join(fields)}"))
+    rows.sort()                                  # a changed status first
+    out += [r for _, r in rows[:most]] + ([f"... and {len(rows) - most} more"] if len(rows) > most else [])
     return out
 
 
