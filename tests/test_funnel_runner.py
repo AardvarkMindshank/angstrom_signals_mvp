@@ -339,6 +339,12 @@ def test_prices_that_cannot_be_read_and_a_bad_set_fail_only_their_stage(monkeypa
     store, ev, _checked = _shares(monkeypatch)
     out = fr.run_funnel(store, SHARES, store.universe("equity"), lambda *_: 1 / 0, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
     assert out["failed"] == 1 and [r["status"] for r in store.runs.values()] == ["failed"]
+    store, ev, checked = _shares(monkeypatch)                      # already on 4 hours: its later stages wait too
+    fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-21 23:10", tz="UTC"))
+    before = len(store.runs)
+    broken = lambda doc, *a: 1 / 0 if doc["n"] == 0 else ev(doc, *a)                         # noqa: E731
+    fr.run_funnel(store, SHARES, store.universe("equity"), broken, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
+    assert len(store.runs) == before + 1
     store, ev, _checked = _shares(monkeypatch)
     ev.waits = lambda doc, cutoff: False
     monkeypatch.setattr(fr, "stage_doc", lambda f, s: 1 / 0)

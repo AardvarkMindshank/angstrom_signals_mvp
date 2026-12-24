@@ -18,6 +18,7 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import math
 import threading
 from datetime import date, datetime, timedelta, timezone
 
@@ -190,6 +191,12 @@ def current(info: dict | None, day: date) -> bool:
     """Does the market hold this session for enough of its assets?"""
     newest = (info or {}).get("newest") or {}
     return bool(newest) and sum(d >= day.isoformat() for d in newest.values()) >= ENOUGH * len(newest)
+
+
+def held_by_enough(info: dict | None) -> str | None:
+    """The newest day that enough of the assets hold."""
+    days = sorted(((info or {}).get("newest") or {}).values(), reverse=True)
+    return days[max(0, math.ceil(ENOUGH * len(days)) - 1)] if days else None
 
 
 class Reader:

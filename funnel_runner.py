@@ -248,6 +248,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         except Exception as exc:                 # this stage only; its coins keep their places
             for c, st in before.items():
                 states[c] = st
+            if market == "equity":
+                held = cutoff                    # later stages at this close wait for it, as for prices still to come
             summary["failed"] += 1
             log(f"Funnel {f['id']} stage {k + 1} failed: {str(exc)[:200]}")
             store.finish(run_id, {"status": "failed", "error": str(exc)[:500],
@@ -736,7 +738,7 @@ def close_to_check(evaluate, doc: dict, timeframe: str, now: pd.Timestamp, marke
         return cutoff
     import price_store
 
-    last = (SAVED.newest() or {}).get("last") if SAVED is not None else None
+    last = price_store.held_by_enough(SAVED.newest()) if SAVED is not None else None
     if not last:
         return cutoff
     return latest_close(timeframe, price_store.close_of(pd.Timestamp(last).date()).tz_convert("UTC") + SETTLE, market)
@@ -760,27 +762,29 @@ def short_candles(kind: str, asset_id: str, timeframe: str):
     if kind != "equity" or timeframe not in ("1D", "1W") or cf_markets.market_of(asset_id) != "equity":
         return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
     saved = {"fetch": SAVED.fetch} if SAVED is not None and timeframe == "1D" else {}
-    return early_closes(live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe), **saved))
+    ends = lambda start: true_close(start, timeframe)       # noqa: E731
+    return early_closes(live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe), closes_at=ends, **saved))
+
+
+def true_close(start: pd.Timestamp, timeframe: str) -> pd.Timestamp | None:
+    """When a share's daily or weekly candle really closes, if not at 16:00 (on the Friday); None: the usual hour. Candles
+    are stamped midnight UTC on their own day, weeks on the Monday."""
+    import price_store
+
+    if timeframe == "1W":
+        return price_store.week_close(start.date())
+    return price_store.close_of(start.date()) if start.strftime("%Y-%m-%d") in US_EARLY_CLOSE else None
 
 
 def early_closes(history):
     """A daily candle ends at its own day's close, a weekly one at the close of its last trading day. Every one was taken
     to end at 16:00 (on the Friday), so on an early day (13:00 on 24 Dec 2026) and in a week with a holiday on Friday the
     newest candle seemed to close after the check, which then read the one before."""
-    if getattr(history, "ends", None) is None:
-        return history
-    import price_store
-
-    if history.timeframe == "1W":
-        for i, start in enumerate(history.raw.index):            # stamped midnight UTC on the Monday
-            close = price_store.week_close(start.date())
+    if getattr(history, "ends", None) is not None:
+        for i, start in enumerate(history.raw.index):
+            close = true_close(start, history.timeframe)
             if close is not None:
                 history.ends[i] = close.value
-        return history
-    days = history.raw.index.strftime("%Y-%m-%d")               # a daily candle is stamped midnight UTC on its own day
-    for i, day in enumerate(days):
-        if day in US_EARLY_CLOSE:
-            history.ends[i] = price_store.close_of(pd.Timestamp(day).date()).value
     return history
 
 

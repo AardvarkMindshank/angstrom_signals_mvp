@@ -55,6 +55,16 @@ def _market_closed(market: str, now: pd.Timestamp) -> bool:
         return True
 
 
+def _late_after(market: str, close: pd.Timestamp) -> pd.Timedelta:
+    """Shares' checks at the day's last close wait for the night's prices; the ones during the day don't."""
+    if market != "equity":
+        return LATE
+    from funnel_runner import latest_close
+
+    last = latest_close("1D", close + pd.Timedelta(minutes=30), "equity")
+    return LATE_SHARES if last == close else LATE
+
+
 def stage_clock(f: dict, state, now: pd.Timestamp) -> list[dict]:
     """Per stage: answer, checked close, held and since, the newest close, late or not, and the next close."""
     import funnel as fn
@@ -70,7 +80,7 @@ def stage_clock(f: dict, state, now: pd.Timestamp) -> list[dict]:
             newest = None
         checked = pd.Timestamp(s.checked_at) if s.checked_at else None
         late = bool(reachable and newest is not None and not f.get("paused")
-                    and (checked is None or checked < newest) and now - newest > (LATE_SHARES if market == "equity" else LATE))
+                    and (checked is None or checked < newest) and now - newest > _late_after(market, newest))
         nxt = next_close(stage["timeframe"], now, market) if reachable and not f.get("paused") else None
         out.append({"label": stage.get("label") or "", "set": (stage.get("set_body") or {}).get("name") or "",
                     "track": [list(x) for x in (s.track or [])], "timeframe": stage["timeframe"], "reachable": reachable,

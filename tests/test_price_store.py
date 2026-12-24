@@ -221,3 +221,30 @@ def test_a_job_that_cannot_wait_checks_the_last_saved_session(monkeypatch):
     now = pd.Timestamp("2026-12-23 21:30", tz="UTC")
     assert fr.close_to_check(ev, daily, "1D", now, "equity") == pd.Timestamp("2026-12-22 21:00", tz="UTC")
     assert fr.close_to_check(ev, hourly, "1h", now, "equity") == pd.Timestamp("2026-12-23 21:00", tz="UTC")
+
+
+def test_the_day_enough_shares_hold():
+    assert ps.held_by_enough({"newest": {**{f"A{i}": "2026-12-23" for i in range(50)}, **{f"B{i}": "2026-12-22" for i in range(50)}}}) == "2026-12-22"
+    assert ps.held_by_enough({"newest": {**{f"A{i}": "2026-12-23" for i in range(99)}, "B": "2026-12-20"}}) == "2026-12-23"
+    assert ps.held_by_enough({}) is None
+
+
+def test_a_week_cut_short_is_read_the_same_evening(monkeypatch):
+    """24 Dec 2026, 13:10 in New York: the week is over (Friday is Christmas), but its candle was dropped as unfinished
+    until Friday 16:00, so the check read the week before."""
+    import funnel_runner as fr
+    from signal_library import replay_display as rd
+    from signal_library.replay import window_positions
+    weeks = pd.date_range("2024-01-01", "2026-12-21", freq="7D", tz="UTC")
+    c = pd.DataFrame({k: np.linspace(50, 90, len(weeks)) for k in ("open", "high", "low", "close", "volume")}, index=weeks)
+    c["forming"] = [False] * (len(weeks) - 1) + [True]
+    monkeypatch.setattr(chart_data, "load_candles", lambda *a, **k: {"error": None, "candles": c, "session": ("America/New_York", 570, 960)})
+    clock = lambda t: type("T", (pd.Timestamp,), {"now": staticmethod(lambda tz=None: pd.Timestamp(t, tz="America/New_York").tz_convert("UTC"))})   # noqa: E731
+    pandas = type("P", (), {"__getattr__": lambda _s, n: getattr(pd, n)})()
+    monkeypatch.setattr(rd, "pd", pandas)
+    pandas.Timestamp = clock("2026-12-24 13:10")
+    h = fr.short_candles("equity", "AAPL", "1W")
+    _a, stop = window_positions(h, pd.Timestamp("2026-12-24 13:00", tz="America/New_York"))
+    assert h.raw.index[stop - 1].date() == date(2026, 12, 21)
+    pandas.Timestamp = clock("2026-12-23 16:10")                                            # not over yet
+    assert fr.short_candles("equity", "AAPL", "1W").raw.index[-1].date() == date(2026, 12, 14)
