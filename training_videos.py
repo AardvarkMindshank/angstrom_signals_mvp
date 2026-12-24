@@ -119,7 +119,7 @@ APP_SERIES = {
         ("v3-sets", "Signal Sets", "1:00"),
         ("v4-radar", "Radar Scan", "0:49"),
         ("v5-funnels", "Funnels", "1:05"),
-        ("v6-soundings", "Soundings", "0:50"),
+        ("v6-soundings", "Soundings", "2:47"),
     ]),
     "around": ("Around the app", [
         ("u1-social", "Social: the community alongside", "1:12"),
