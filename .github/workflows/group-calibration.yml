@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  id-token: write          # the private price files (.github/actions/private-files)
 jobs:
   shard:
     runs-on: ubuntu-latest
@@ -19,6 +20,8 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: ./.github/actions/private-files        # before anything is installed
+        with: { into: store, paths: "research_prices/2026-12-21_1618/1d data/prices_equity" }
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.12"
@@ -31,8 +34,8 @@ jobs:
           if [ -n "$r" ]; then git show "origin/reports:$r/earnings_8k_research.csv.gz" > data_in/earnings_8k_research.csv.gz; echo "earnings: $r"; fi
           mkdir -p data_in/research_1d data_in/prices_equity
           git show origin/reports:coin_list/2026-12-19_0521/coin_list/coin_list.json > data_in/coin_list.json
-          git archive origin/reports research_prices/2026-12-21_1618/1d | tar -x -C data_in && mv data_in/research_prices/2026-12-21_1618/1d/* data_in/research_1d/
-          git archive origin/reports data/prices_equity | tar -x -C data_in && mv data_in/data/prices_equity/* data_in/prices_equity/
+          mv store/research_prices/2026-12-21_1618/1d/* data_in/research_1d/
+          mv store/data/prices_equity/* data_in/prices_equity/
           python - <<'PY'
           import yfinance as yf, pandas as pd
           d = yf.download("SPY", start="1993-01-29", end="2024-10-30", auto_adjust=True, progress=False)
