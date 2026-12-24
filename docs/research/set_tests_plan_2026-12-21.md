@@ -235,3 +235,10 @@ the privacy wording. Added to the lawyer brief.
   the sign of the 6-month change (±0.0001), so moving them 20% either way leaves the same thresholds; no shifts exist,
   and without the exemption both B5 crypto cards could never pass, a failure the verdict rule did not state. The
   6-month window is not moved. Cards and code hashes change; answers unchanged. No outcome was read.
+- 24 Dec 2026, results review of the confirm run (quant and trader reviews): both C4 4h "Cuts losses" verdicts
+  withdrawn. C4 counts a missed trigger as a zero return; it fired on 132 of 1,630 (long) and 145 of 1,758 (short)
+  opportunities, so its worst 5% is 0 by construction (p about 1e-15). On the trades it took, losses were worse
+  (exploratory only). Design error found at results review; no replacement test is called confirmatory. Also recorded:
+  run_c4 and the B2 4h path never compute the risk sub-period check that VERDICT_RULE requires (it passes by default);
+  it changed nothing here. Result of the confirm run: no card holds on returns; after the withdrawal, none holds on
+  losses. Software identical to the hashes run (pip freeze), reports_ref 0e092d7b.
