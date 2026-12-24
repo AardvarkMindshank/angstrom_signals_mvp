@@ -228,3 +228,10 @@ Singapore bars retail crypto leverage; Thailand blocks some unlicensed exchanges
 naming platforms is a financial promotion in the UK (s21) or solicitation under MiCA in the EU; the Singapore (MAS)
 and Thai SEC position; which test defines "open to residents"; the US if ever served; any future platform payments;
 the privacy wording. Added to the lawyer brief.
+
+## Tries register (re-freezes before the confirmation window)
+
+- 24 Dec 2026, before the confirm run (quant review): B5 daily (pv:B5, 1D) added to SHIFT_EXEMPT. Its thresholds are
+  the sign of the 6-month change (±0.0001), so moving them 20% either way leaves the same thresholds; no shifts exist,
+  and without the exemption both B5 crypto cards could never pass, a failure the verdict rule did not state. The
+  6-month window is not moved. Cards and code hashes change; answers unchanged. No outcome was read.

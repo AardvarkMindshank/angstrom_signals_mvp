@@ -292,7 +292,10 @@ CARD_NOTES = {
 # has no earnings-date answers; the 4-hour Trend cards have no hourly shift run. Their verdict rests on Holm and the
 # sub-periods, and their cards say so.
 SHIFT_EXEMPT = {("pv:E1", "1D"): "thresholds not moved: whole days around earnings reports, no shifted earnings answers",
-                ("pv:B2", "4h"): "thresholds not moved: no shifted four-hour answers"}
+                ("pv:B2", "4h"): "thresholds not moved: no shifted four-hour answers",
+                # quant review before confirm (24 Dec 2026): B5's thresholds are the sign of the 6-month change
+                # (+-0.0001), so 20% either way is the same threshold; the 6-month window itself is not moved
+                ("pv:B5", "1D"): "thresholds not moved: the threshold is the sign of the 6-month change, so moving it 20% changes nothing"}
 
 VERDICT_RULE = ("Holds (the edge test passes) only when all of these hold: enough data by the card's minimums; Holm's "
                 "step-down at the batch's alpha passes, counted over every card in the batch, Not enough data "
