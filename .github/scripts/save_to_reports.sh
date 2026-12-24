@@ -28,7 +28,8 @@ for item in "$@"; do
   fi
 done
 if [ ! -s "$tmp/add" ]; then echo "Nothing new to save."; exit 0; fi
-if cut -f2 "$tmp/add" | grep -E '^(data/(prices|markets|cycle_finder|crash_playbook)|research_prices/.*/1[dh]/|(equity|crypto)-universe/)|(^|/)(\^?IRX\.csv|soundings_(equity_)?grid\.json)' | head -3 >&2; then
+cut -f2 "$tmp/add" > "$tmp/names"      # a file, not a pipe: with pipefail a long list once slipped through
+if grep -m3 -E '^(data/(prices|markets|cycle_finder|crash_playbook)|research_prices/.*/1[dh]/|(equity|crypto)-universe/)|(^|/)(\^?IRX\.csv|soundings_(equity_)?grid\.json)' "$tmp/names" >&2; then
   echo "Refused: raw prices must not be published (docs/design/private_files.md)" >&2; exit 4
 fi
 

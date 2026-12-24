@@ -128,6 +128,11 @@ def test_raw_prices_are_never_published(job):
         (work / "job.json").write_text("{}")
         r = run(work, "save_to_reports.sh", dest, item)
         assert r.returncode == 4 and "must not be published" in r.stderr, (dest, r.stderr)
+    many = work / "store" / "1d"
+    many.mkdir(parents=True)
+    for n in range(2000):
+        (many / f"COIN{n}.csv.gz").write_text("x")
+    assert run(work, "save_to_reports.sh", "research_prices/big", "store/1d").returncode == 4
     assert git(server, "rev-parse", "reports") == before
 
 

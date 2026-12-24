@@ -94,6 +94,6 @@ Only then code. After the run: check the must-pass cases first, then report.
 
 - Studies: repo root *_study.py / crash_playbook.py / trailing_stop.py / business_cycle.py; workflows in .github/workflows;
   reports saved to the reports branch under research/<study>/<time>/.
-- Saved prices: reports branch data/markets, data/prices. Rules for George: docs/backlog.md ("George").
+- Saved prices: private store (docs/design/private_files.md) data/markets, data/prices. Rules for George: docs/backlog.md ("George").
 - Certified files that must not change without re-certification: scoring.py, chart_data.py, signal_library/*,
   signals_v2.py, score_colours.py, regime.py, liquidation_levels.py.

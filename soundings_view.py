@@ -45,26 +45,30 @@ FILES = {"crypto": (DATA, GRID),
          "equity": (DATA.with_name("soundings_equity.json"), GRID.with_name("soundings_equity_grid.json.gz"))}
 
 
-_GRID_LOCK = threading.Lock()
+_GRID_LOCKS: dict[str, threading.Lock] = {}
 _GRID_TRIED: dict[str, float] = {}
 
 
 def load_grid(path: Path = GRID) -> dict | None:
     """The chart's data. It holds every closing price, so since 25 Dec 2026 it is read from the private store
-    (docs/design/private_files.md), not from the public repo. A failed read is tried again after a minute."""
+    (docs/design/private_files.md), not from the public repo. One caller reads it; the others don't wait (the page then
+    says the data isn't available yet), so a slow store never holds the app's threads. After a failure, a minute's rest."""
     import gzip
     import time
 
     key = str(path)
     if key in _GRID:
         return _GRID[key]
-    with _GRID_LOCK:
-        if key not in _GRID and time.monotonic() - _GRID_TRIED.get(key, -99.0) > 60:
-            _GRID_TRIED[key] = time.monotonic()
-            try:
-                _GRID[key] = json.loads(gzip.decompress(Path(path).read_bytes() if Path(path).exists() else _private(Path(path).name)))
-            except Exception as exc:
-                print(f"Soundings chart data not read: {type(exc).__name__}", flush=True)
+    lock = _GRID_LOCKS.setdefault(key, threading.Lock())
+    if time.monotonic() - _GRID_TRIED.get(key, -99.0) < 60 or not lock.acquire(blocking=False):
+        return None
+    try:
+        _GRID[key] = json.loads(gzip.decompress(Path(path).read_bytes() if Path(path).exists() else _private(Path(path).name)))
+    except Exception as exc:
+        _GRID_TRIED[key] = time.monotonic()
+        print(f"Soundings chart data not read: {type(exc).__name__}", flush=True)
+    finally:
+        lock.release()
     return _GRID.get(key)
 
 

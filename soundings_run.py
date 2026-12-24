@@ -1,5 +1,5 @@
 """
-Run Soundings on the saved daily prices (reports branch, data/prices), before the protected hold-out.
+Run Soundings on the saved daily prices (private store: .github/actions/private-files, data/prices), before the protected hold-out.
 
   python soundings_run.py table <prices> <out> [--shard i/n] [--coins BTC-USD,ETH-USD]
       the readings table for each coin: out/readings/<coin>.csv.gz (every reading at every daily close)
