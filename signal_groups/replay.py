@@ -197,7 +197,8 @@ def _first_reading(run, ref, kind: str, asset_id: str, candidates: list) -> tupl
     search after it. Returns (Timestamp or None, number of evaluations)."""
     from signal_library.replay import CERTIFICATION, ReplayRun
 
-    probe = ReplayRun(CERTIFICATION, run.candles_source, flows=run.flows_source, indicators=run.indicators)
+    probe = ReplayRun(CERTIFICATION, run.candles_source, flows=run.flows_source, indicators=run.indicators,
+                      drivers=getattr(run, "drivers_source", None))    # 24 Dec 2026: driver signals can be found too
     probe._histories = run._histories                  # share the loaded data, not the results
     lo, evaluations = 0, 0
     for _ in range(MAX_RESTARTS):

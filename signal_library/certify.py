@@ -71,6 +71,7 @@ class Dataset:
     tide_events: list | None = None  # scheduled release days [(kind, YYYY-MM-DD)]
     derivatives: dict | None = None  # a stored derivatives record (hourly series with first-seen times, the usual hour)
     news: dict | None = None         # stored news stories {"asset": [...], "market": [...]} (with candle histories)
+    drivers: dict | None = None      # a drivers history {"assets": {ticker: {part: [entries with first_seen_at]}}}
     description: str = ""
     others: dict = field(default_factory=dict)       # another asset's histories, e.g. a benchmark (phase 5)
 
@@ -108,6 +109,13 @@ class Dataset:
         def load(kind, asset_id, as_of):
             return json.loads(json.dumps(news)) if news else {"error": "none"}
         return load if news is not None else None
+
+    def drivers_loader(self, history=None):
+        history = self.drivers if history is None else history
+
+        def load():
+            return {"assets": {}, "history": json.loads(json.dumps(history))} if history else {"error": "none"}
+        return load if history is not None else None
 
     def tides_loader(self, rows=None):
         rows = self.tides if rows is None else rows
@@ -436,6 +444,9 @@ def _reference_worker(job: dict) -> list[dict]:
         def derivatives_loader(kind, asset, record=deriv):
             return json.loads(json.dumps(record)) if record else {"error": "none"}
 
+        def drivers_loader(history=step.get("drivers")):
+            return {"assets": {}, "history": json.loads(json.dumps(history))}
+
         def tides_loader(rows=tide_rows, events=step.get("tide_events")):
             return {"rows": [dict(r) for r in rows], "events": [list(e) for e in events or []]} if rows \
                 else {"error": f"No Tides reading first seen by {step['as_of'].isoformat()}."}
@@ -457,7 +468,8 @@ def _reference_worker(job: dict) -> list[dict]:
                             options_loader=options_loader if snaps is not None else None,
                             tides_loader=tides_loader if tide_rows is not None else None,
                             derivatives_loader=derivatives_loader if "derivatives" in step else None,
-                            news_loader=news_loader if "news" in step else None)
+                            news_loader=news_loader if "news" in step else None,
+                            drivers_loader=drivers_loader if "drivers" in step else None)
         results = worker_engine.evaluate(refs, ctx)
         out.append({k: canonical(v) for k, v in results.items()})
     worker_engine.clear_cache()
@@ -725,6 +737,12 @@ def _refs_for(dataset: Dataset, timeframe: str, include=None, only=None) -> list
             continue
         if only and d.id not in only:
             continue
+        if dataset.drivers is not None:
+            if "drivers" in d.requires and timeframe in d.timeframes and d.scope == "asset":
+                refs.append(SignalRef.make(d, timeframe))
+            continue
+        if "drivers" in d.requires:
+            continue
         if dataset.news is not None:
             if "news" in d.requires and timeframe in d.timeframes and d.scope == "asset":
                 refs.append(SignalRef.make(d, timeframe))
@@ -797,6 +815,17 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
             at = pd.Timestamp(x, unit="s", tz="UTC")
             points.update({at, at - pd.Timedelta(seconds=1)})
         times = sorted(points)
+    elif dataset.drivers is not None:
+        entries = [e for parts in dataset.drivers["assets"].values() for es in parts.values() for e in es]
+        days = sorted({str(e["as_of"])[:10] for e in entries})
+        lo = pd.Timestamp(days[len(days) // 3], tz="UTC")
+        hi = pd.Timestamp(days[-1], tz="UTC") + pd.Timedelta(days=20)
+        rng = np.random.default_rng(seed)
+        points = set(pd.to_datetime(rng.uniform(lo.value, hi.value, cutoffs), utc=True).floor("s"))
+        seen = sorted({utc(e["first_seen_at"]) for e in entries if lo <= utc(e["first_seen_at"]) <= hi})
+        for x in seen[-10:]:
+            points.update({x, x - pd.Timedelta(seconds=1)})
+        times = sorted(points)
     elif stored:
         rows = dataset.flows if dataset.flows is not None else (
             dataset.sentiment if dataset.sentiment is not None else
@@ -834,6 +863,8 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
             step["derivatives"] = cut_derivatives_reference(dataset.derivatives, t)
         if dataset.news is not None:
             step["news"] = cut_news_reference(dataset.news, t)
+        if dataset.drivers is not None:
+            step["drivers"] = cut_drivers_reference(dataset.drivers, t)
         if dataset.tides is not None:
             step["tides"] = cut_sentiment_rows_reference(dataset.tides, t)
             step["tide_events"] = [list(e) for e in dataset.tide_events or []]
@@ -852,10 +883,11 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
     tide = dataset.tides_loader()
     deriv = dataset.derivatives_loader()
     told = dataset.news_loader()
+    drv = dataset.drivers_loader()
     clean_run = ReplayRun(CERTIFICATION, dataset.candles, flows=flows, sentiment=feeling, options=snaps, tides=tide,
-                          derivatives=deriv, news=told, indicators=_INDICATORS["fn"])
+                          derivatives=deriv, news=told, drivers=drv, indicators=_INDICATORS["fn"])
     slice_run = ReplayRun(CERTIFICATION, dataset.candles, flows=flows, sentiment=feeling, options=snaps, tides=tide,
-                          derivatives=deriv, news=told, indicators=_INDICATORS["fn"], shortcut=True)
+                          derivatives=deriv, news=told, drivers=drv, indicators=_INDICATORS["fn"], shortcut=True)
     # The clean replay visits the cutoffs in a shuffled order, so state carried between evaluations (a later
     # cutoff seen first) shows up as a difference from the independent reference.
     order = np.random.default_rng(seed + 1).permutation(len(times))
@@ -874,6 +906,8 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
             variants = [DERIVATIVES_POISONS[(2 * i) % 3], DERIVATIVES_POISONS[(2 * i + 1) % 3]]
         elif dataset.options is not None:
             variants = [OPTIONS_POISONS[(2 * i) % 3], OPTIONS_POISONS[(2 * i + 1) % 3]]
+        elif dataset.drivers is not None:
+            variants = [DRIVERS_POISONS[(2 * i) % 4], DRIVERS_POISONS[(2 * i + 1) % 4]]
         elif dataset.tides is not None:
             variants = [TIDES_POISONS[(2 * i) % 3], TIDES_POISONS[(2 * i + 1) % 3]]
         else:
@@ -887,6 +921,19 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
             elif dataset.derivatives is not None:
                 prun = ReplayRun(CERTIFICATION, dataset.candles, indicators=_INDICATORS["fn"],
                                  derivatives=dataset.derivatives_loader(poisoned_derivatives(dataset.derivatives, t, v, seed + i)))
+            elif dataset.drivers is not None and v == "newer_file":
+                # a newest file about days after T, first seen by T in name only: the replay must never read it
+                newest = {tk: {p: {**_driver_entry(p, (t + pd.Timedelta(days=5)).normalize(),
+                                                   np.random.default_rng(seed + i)),
+                                   "first_seen_at": (t - pd.Timedelta(days=1)).isoformat()} for p in parts}
+                          for tk, parts in dataset.drivers["assets"].items()}
+
+                def newer(history=dataset.drivers, newest=newest):
+                    return {"assets": json.loads(json.dumps(newest)), "history": json.loads(json.dumps(history))}
+                prun = ReplayRun(CERTIFICATION, dataset.candles, indicators=_INDICATORS["fn"], drivers=newer)
+            elif dataset.drivers is not None:
+                prun = ReplayRun(CERTIFICATION, dataset.candles, indicators=_INDICATORS["fn"],
+                                 drivers=dataset.drivers_loader(poisoned_drivers(dataset.drivers, t, v, seed + i)))
             elif stored and dataset.tides is not None:
                 rows = poisoned_tides(dataset.tides, t, v, seed + i)
                 prun = ReplayRun(CERTIFICATION, dataset.candles, tides=dataset.tides_loader(rows),
@@ -918,7 +965,7 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
         if i % 5 == 0:
             later = [x for x in times if x > t][:2]
             warm = ReplayRun(CERTIFICATION, dataset.candles, flows=flows, sentiment=feeling, options=snaps, tides=tide,
-                             derivatives=deriv, news=told, indicators=_INDICATORS["fn"])
+                             derivatives=deriv, news=told, drivers=drv, indicators=_INDICATORS["fn"])
             for x in later:
                 engine.evaluate(refs, warm.context(dataset.kind, dataset.asset_id, x))
             cache_results.append(("warmed with later cutoffs",
@@ -1282,6 +1329,93 @@ def synthetic_options(seed: int = 11, days: int = 150, end="2024-06-28") -> list
 
 
 TIDES_POISONS = ("late_import", "later_days", "future_first_seen")
+DRIVERS_POISONS = ("late_import", "later_days", "future_first_seen", "newer_file")
+
+
+def cut_drivers_reference(history: dict, as_of) -> dict:
+    """Independent version of replay.cut_driver_history: history entries first seen by T, nothing else."""
+    t = utc(as_of)
+    out: dict = {}
+    for ticker, parts in history["assets"].items():
+        for part, entries in parts.items():
+            keep = []
+            for e in entries:
+                seen = e.get("first_seen_at")
+                if not seen:
+                    continue
+                s = pd.Timestamp(seen)
+                s = s.tz_localize("UTC") if s.tzinfo is None else s.tz_convert("UTC")
+                if s <= t:
+                    keep.append(dict(e))
+            if keep:
+                out.setdefault(ticker, {})[part] = keep
+    return {"assets": out}
+
+
+def poisoned_drivers(history: dict, as_of, variant: str, seed: int) -> dict:
+    """Entries that must not count at T: a value about a day before T first seen only after T (published late),
+    values about days after T, and changed copies of earlier values first seen after T."""
+    t = utc(as_of)
+    rng = np.random.default_rng(seed)
+    later = (t + pd.Timedelta(minutes=30)).isoformat()
+    out = json.loads(json.dumps(history))
+    for parts in out["assets"].values():
+        for part, entries in parts.items():
+            if variant == "late_import":
+                entries.append(_driver_entry(part, (t - pd.Timedelta(days=1)).normalize(), rng, seen=later))
+            elif variant == "later_days":
+                for k in (3, 10):
+                    day = (t + pd.Timedelta(days=k)).normalize()
+                    entries.append(_driver_entry(part, day, rng, seen=(day + pd.Timedelta(days=3)).isoformat()))
+            elif variant == "future_first_seen":
+                for e in [e for e in entries if e.get("first_seen_at") and utc(e["first_seen_at"]) <= t][-2:]:
+                    entries.append({**_driver_entry(part, pd.Timestamp(e["as_of"], tz="UTC"), rng, seen=later),
+                                    "as_of": e["as_of"]})
+    return out
+
+
+def _driver_entry(part: str, day: pd.Timestamp, rng, seen: str | None = None) -> dict:
+    e = {"as_of": day.date().isoformat(), "reading": int(rng.integers(-100, 101)),
+         "first_seen_at": seen or (day + pd.Timedelta(days=3, hours=1)).isoformat()}
+    if part == "positioning":
+        e.update(percentile=int(rng.integers(0, 101)), long_pct=round(float(rng.uniform(20, 80)), 1))
+    elif part == "rates":
+        e.update(gap=round(float(rng.normal(1, 1.5)), 2), change_3m=round(float(rng.normal(0, 0.5)), 2))
+    else:
+        e.update(vs_normal_pct=round(float(rng.normal(0, 6)), 1))
+    return e
+
+
+def synthetic_drivers(seed: int = 23, weeks: int = 60, end="2024-06-28") -> list[Dataset]:
+    """A drivers history like cf_drivers.py's: weekly positioning and stocks, monthly rate gaps, each value first
+    seen a few days after the day it describes, some published late, a missed week now and then."""
+    rng = np.random.default_rng(seed)
+    end_t = pd.Timestamp(end, tz="UTC")
+
+    def series(part: str, step: str) -> list[dict]:
+        days = pd.date_range(end=end_t, periods=weeks if step == "W" else weeks // 4, freq="W-TUE" if step == "W" else "MS")
+        out = []
+        for d in days:
+            if rng.random() < 0.05:
+                continue
+            e = _driver_entry(part, d, rng)
+            if rng.random() < 0.08:
+                e["first_seen_at"] = (pd.Timestamp(e["first_seen_at"]) + pd.Timedelta(days=9)).isoformat()   # late
+            elif rng.random() < 0.05:
+                e["first_seen_at"] = pd.Timestamp(e["first_seen_at"]).tz_localize(None).isoformat()   # no time zone
+            elif rng.random() < 0.03:
+                e["first_seen_at"] = None                                                      # never counts
+            if rng.random() < 0.05:                                                            # a revision
+                out.append(e)
+                e = {**e, "reading": int(rng.integers(-100, 101)),
+                     "first_seen_at": (pd.Timestamp(d) + pd.Timedelta(days=6)).isoformat()}
+            out.append(e)
+        return out
+    sets = (("EURUSD=X", {"positioning": series("positioning", "W"), "rates": series("rates", "M")}),
+            ("CL=F", {"positioning": series("positioning", "W"), "stocks": series("stocks", "W")}))
+    return [Dataset(f"synthetic-drivers-{t}", "equity", t, drivers={"assets": {t: parts}},
+                    description=f"synthetic drivers history (first-seen times, late values; seed {seed})")
+            for t, parts in sets]
 _TIDE_LABELS = (("tide", ("in", "slack", "out")), ("tide_raw", ("in", "slack", "out")),
                 ("sea", ("calm", "moderate", "rough", "storm")), ("wind_crypto", ("tailwind", "neither", "headwind")),
                 ("wind_equity", ("tailwind", "neither", "headwind")))

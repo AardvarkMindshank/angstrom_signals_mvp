@@ -145,7 +145,7 @@ class ReplayRun:
     """
 
     def __init__(self, mode: str, candles, *, flows=None, sentiment=None, options=None, tides=None, derivatives=None,
-                 news=None, indicators=None,
+                 news=None, drivers=None, indicators=None,
                  dataset: dict | None = None,
                  max_steps: int | None = None, shortcut: bool = False, check_certification: bool | None = None,
                  reuse_frames: bool = False, slice_allow: set | None = None,
@@ -171,6 +171,13 @@ class ReplayRun:
 
             tides = tides_store.replay_source
         self.tides_source = tides
+        # drivers() -> the drivers file with its history (cf_drivers.py); cut at T in ReplayContext.drivers (24 Dec 2026)
+        if drivers is None and mode not in (CERTIFICATION, RESEARCH):   # research reads frozen data only
+            def drivers():
+                from signal_library import signals_drivers
+
+                return signals_drivers.LOADER()       # looked up at call time, as DataContext does
+        self.drivers_source = drivers
         self.indicators = indicators or default_indicators
         self.dataset = dataset if dataset is not None else {}
         self.max_steps = max_steps
@@ -229,6 +236,9 @@ class ReplayRun:
                       else "The daily derivatives series have no first-seen times yet, so they are live only.")
         elif "news" in definition.requires and self.news_source is None:
             reason = "No news source in this replay."
+        elif "drivers" in definition.requires and self.drivers_source is None:
+            reason = ("The drivers have no frozen history (recorded from 13 Dec 2026), so research can't replay them."
+                      if self.mode == RESEARCH else "No drivers source in this replay.")
         elif "capital_flows" in definition.requires and not dict(ref.params).get("point_in_time"):
             reason = "Only point-in-time flows can be replayed (backfilled history has no known publication time)."
         elif self.check_certification:
@@ -503,10 +513,57 @@ class ReplayContext(DataContext):
         self._memo[key] = got
         return got
 
+    def drivers(self) -> dict:
+        key = ("drivers",)
+        if key in self._memo:
+            return self._memo[key]
+        if self.replay.drivers_source is None:
+            got = {"error": "No drivers source in this replay."}
+        else:
+            try:
+                got = self.replay.drivers_source()
+            except Exception as exc:
+                got = {"error": f"Could not load the drivers ({exc})"}
+        if not got.get("error") and got.get("history_error"):
+            got = {"error": got["history_error"]}                  # a replay reads only the history: say it's missing
+        if not got.get("error"):
+            got = cut_driver_history(got, self.as_of, ticker=str(self.asset_id or "").upper())
+            digest = hashlib.sha256(json.dumps(got, sort_keys=True, default=str).encode()).hexdigest()
+            self.replay.inputs[(self.subject, "drivers", self.as_of.value)] = {
+                "subject": self.subject, "source": "drivers", "series": "history", "cutoff": self.as_of.isoformat(),
+                "sha256": digest, "quality": POINT_IN_TIME}
+        self._memo[key] = got
+        return got
+
     def fingerprint(self, requires: tuple, timeframe: str) -> str:
         # Within one run the inputs at a cutoff are fixed, so the cutoff alone identifies them. (Loading candles here
         # would compute every indicator frame by the exact path before the signal runs, defeating the shortcuts.)
         return f"T={self.as_of.value}"
+
+
+def cut_driver_history(data: dict, as_of, ticker: str | None = None) -> dict:
+    """The drivers usable at T: only history values first seen by T (an entry without a readable first-seen time
+    never counts). The newest file is left out (its extra detail can be newer than T), so a value counts from when it
+    was first seen and nothing later leaks in. With `ticker`, only that asset's history (smaller, and its record
+    doesn't change when another asset's history does)."""
+    t = utc(as_of)
+    out: dict = {}
+    for name, parts in ((data.get("history") or {}).get("assets") or {}).items():
+        if ticker is not None and name != ticker:
+            continue
+        ticker_ = name
+        for part, entries in (parts or {}).items():
+            keep = []
+            for e in entries or []:
+                try:
+                    seen = utc(e.get("first_seen_at"))
+                except Exception:
+                    continue
+                if seen <= t:
+                    keep.append(dict(e))
+            if keep:
+                out.setdefault(ticker_, {})[part] = keep
+    return {"assets": {}, "history": {"assets": out}}
 
 
 def cut_sentiment_rows(rows: list[dict], as_of) -> list[dict]:
