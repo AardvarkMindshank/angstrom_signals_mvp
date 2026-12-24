@@ -118,13 +118,14 @@ def market_part(db, market: str) -> dict:
                 why = collections.Counter()
                 passed = []
                 if alive:
-                    key = json.dumps(stage["set_body"], sort_keys=True, default=str) + cutoff.isoformat()
+                    doc = fr.stage_doc(f, stage)   # as the live runner does: settled for the chart and direction
+                    key = json.dumps(doc, sort_keys=True, default=str) + cutoff.isoformat()
                     todo = [a for a in alive if (key, a) not in cache]
                     for i in range(0, len(todo), fr.CHUNK):
                         part = [(fr.cf_markets.engine(market), c, members[c].get("name") or c)
                                 for c in todo[i:i + fr.CHUNK]]
                         try:
-                            got = evaluate(stage["set_body"], part, cutoff)
+                            got = evaluate(doc, part, cutoff)
                         except Exception as exc:                       # the whole chunk failed
                             got = [{"id": a[1], "answer": "unknown", "reason": f"error: {str(exc)[:120]}"} for a in part]
                         for r in got:
@@ -164,7 +165,8 @@ def sets_part(db, market: str) -> dict:
             f = ft.provided_funnel(kind, direction, market)
             members = fr.pool_members(universe, f.get("pool"))
             for k, stage in enumerate(f["stages"]):
-                key = (json.dumps(stage["set_body"], sort_keys=True, default=str), stage["timeframe"], len(members))
+                doc = fr.stage_doc(f, stage)   # settled for the chart and direction, as the live runner does
+                key = (json.dumps(doc, sort_keys=True, default=str), stage["timeframe"], len(members))
                 if key in seen:
                     continue
                 seen.add(key)
@@ -174,7 +176,7 @@ def sets_part(db, market: str) -> dict:
                 for i in range(0, len(ids), fr.CHUNK):
                     part = [(fr.cf_markets.engine(market), c, members[c].get("name") or c) for c in ids[i:i + fr.CHUNK]]
                     try:
-                        got = evaluate(stage["set_body"], part, cutoff)
+                        got = evaluate(doc, part, cutoff)
                     except Exception as exc:
                         got = [{"id": a[1], "answer": "unknown", "reason": f"error: {str(exc)[:120]}"} for a in part]
                     for r in got:
