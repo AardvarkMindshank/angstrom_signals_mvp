@@ -675,7 +675,10 @@ def _newest_close(kind: str, asset_id: str, timeframe: str, cutoff: pd.Timestamp
 
 
 def short_candles(kind: str, asset_id: str, timeframe: str):
+    import chart_data
     from signal_library.replay_display import live_candles
+
+    chart_data.RETRY_WAITS = (0, 2, 6, 15)     # a batch check: retry a throttled Yahoo load (24 Dec 2026)
 
     return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
 
@@ -689,6 +692,8 @@ def prefetch(doc: dict, assets, workers: int = 8) -> None:
     for g in doc.get("groups") or []:
         timeframes |= {m["ref"]["timeframe"] for m in (g.get("snapshot") or {}).get("members") or []}
     jobs = [(a[0], a[1], tf) for a in assets for tf in timeframes]
+    if any(a[0] != "crypto" for a in assets):
+        workers = min(workers, 3)        # Yahoo (shares, forex, commodities) throttles wider bursts (24 Dec 2026)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(lambda j: _quiet(short_candles, *j), jobs))
 
