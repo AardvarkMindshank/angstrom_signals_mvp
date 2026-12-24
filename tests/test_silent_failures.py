@@ -71,3 +71,18 @@ def test_rates_fall_back_and_problems_are_recorded(monkeypatch):
     out = cd.build("k", today=date(2026, 12, 24), log=lambda *_: None)
     assert out["sources"]["rates:GBP"] == "IRSTCI01GBM156N"
     assert any(p.startswith("Stocks: WCESTUS1") for p in out["problems"])
+
+
+def test_eia_api_reads_weekly_values():
+    import cf_drivers as cd
+
+    class R:
+        def raise_for_status(self): pass
+        def json(self): return {"response": {"data": [{"period": "2026-12-12", "value": 421000},
+                                                      {"period": "2026-12-05", "value": "420500"}, {"period": "2019-01-04", "value": 1}]}}
+    seen = {}
+    def get(url, timeout, params):
+        seen.update(url=url, params=params); return R()
+    out = cd.fetch_eia_api("WCESTUS1", "2020-01-01", key="k", get=get)
+    assert out == [("2026-12-05", 420500.0), ("2026-12-12", 421000.0)]
+    assert seen["url"].endswith("/PET.WCESTUS1.W") and seen["params"]["api_key"] == "k"

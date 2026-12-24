@@ -61,13 +61,32 @@ PAIRS = {"EURUSD=X": ("EUR", "USD"), "USDJPY=X": ("USD", "JPY"), "GBPUSD=X": ("G
          "USDMXN=X": ("USD", "MXN"), "USDINR=X": ("USD", "INR")}
 # ticker -> the EIA's weekly stocks series and what it is: crude (excluding the strategic reserve) and gasoline in
 # thousand barrels, natural gas in working storage in billion cubic feet. Read from the EIA's public history files
-# (since about 10 Dec 2026 eia.gov refuses these downloads with 403: fixes register R3; the EIA's own API needs a free
-# key). A refusal is recorded in the file's problems list, which the daily check reports.
+# (since about 10 Dec 2026 eia.gov refuses these file downloads with 403: fixes register R3), so the EIA's own data
+# service comes first (free key, secret EIA_API_KEY, 24 Dec 2026). A failure is recorded in the file's problems list.
 STOCKS = {"CL=F": ("WCESTUS1", "crude"), "BZ=F": ("WCESTUS1", "crude"), "RB=F": ("WGTSTUS1", "gasoline"),
           "NG=F": ("NW2_EPG0_SWO_R48_BCF", "gas")}
 EIA_XLS = {"WCESTUS1": "https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls",
            "WGTSTUS1": "https://www.eia.gov/dnav/pet/hist_xls/WGTSTUS1w.xls",
            "NW2_EPG0_SWO_R48_BCF": "https://www.eia.gov/dnav/ng/hist_xls/NW2_EPG0_SWO_R48_BCFw.xls"}
+
+
+EIA_API = {"WCESTUS1": "PET.WCESTUS1.W", "WGTSTUS1": "PET.WGTSTUS1.W", "NW2_EPG0_SWO_R48_BCF": "NG.NW2_EPG0_SWO_R48_BCF.W"}
+
+
+def fetch_eia_api(series_id: str, start: str, key: str | None = None, get=None) -> list[tuple[str, float]]:
+    """(date, value) from the EIA's own data service (API v2, its route for the older series names), with the free
+    key Angus made on 24 Dec 2026 (secret EIA_API_KEY). The key never appears in logs."""
+    import requests
+
+    key = key if key is not None else os.environ.get("EIA_API_KEY", "")
+    if not key:
+        raise RuntimeError("no EIA_API_KEY")
+    r = (get or requests.get)(f"https://api.eia.gov/v2/seriesid/{EIA_API[series_id]}", timeout=60,
+                              params={"api_key": key, "start": start[:10]})
+    r.raise_for_status()
+    rows = (r.json().get("response") or {}).get("data") or []
+    out = [(str(x["period"])[:10], float(x["value"])) for x in rows if x.get("value") not in (None, "")]
+    return sorted(x for x in out if x[0] >= start)
 
 
 def fetch_eia(series_id: str, start: str) -> list[tuple[str, float]]:
@@ -249,7 +268,7 @@ def build(key: str, today: date | None = None, log=print) -> dict:
         if sid not in series:
             start = (today - timedelta(days=7 * 365)).isoformat()
             errors = []
-            for name, get in (("EIA", lambda: fetch_eia(sid, start)),):   # FRED doesn't carry these (checked 24 Dec)
+            for name, get in (("EIA API", lambda: fetch_eia_api(sid, start)), ("EIA file", lambda: fetch_eia(sid, start))):
                 try:
                     got = get()
                 except Exception as exc:
