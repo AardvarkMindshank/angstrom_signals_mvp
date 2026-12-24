@@ -101,4 +101,5 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ANSWERS_RESULT: ${{ needs.answers.result }}
+        shell: bash          # with pipefail: "| tee" must not hide a failure
         run: python what_followed_run.py finish prices/data/prices out | tee -a "$GITHUB_STEP_SUMMARY"

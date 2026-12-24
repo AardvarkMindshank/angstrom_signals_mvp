@@ -29,17 +29,18 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Also read by | price_join.py: step 5's comparison, until 27 Dec 2026 |
 | Also read by | price_health.py: the probe that shows what Yahoo returns beside what is stored |
 
-### Daily prices of all 704 assets the funnels cover
+### Daily prices of every asset the funnels cover (shares first)
 
 | | |
 |---|---|
-| How often | Nightly |
+| How often | Weekday nights after New York closes, with the share list; tried again every two hours until complete |
 | Why that often | A finished day never changes, except for splits, dividends and corrections |
-| From, in order | As above, in one loader |
-| Kept in | Not built: a private file per market |
-| Read by | Funnels, scans, charts, Tides, evidence, George |
-| Checked by | Newest day and share of assets current, per market |
-| Still to change | Step 6 (shares), step 7 (the rest), step 8 (charts and scans) |
+| From, in order | Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most |
+| Kept in | Private storage bucket: prices/daily (5 years, one file per market, and a list of each asset's newest day) |
+| Read by | Funnels' daily share stages, which wait for the night's file |
+| Checked by | admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current |
+| Still to change | Step 7: coins, futures and currencies. Step 8: charts and scans. A paid source before members are charged |
+| Code | price_store.py, equity_universe.py, funnel_runner.py |
 
 ### Candles for charts, funnels and scans, 15 minutes to 1 week
 
@@ -65,7 +66,6 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Kept in | Database: equity_universe, earnings_dates_seen |
 | Read by | Funnels, earnings |
 | Checked by | The job fails if the save fails |
-| Still to change | Step 6: keeps the 5 years of prices it downloads |
 | Code | equity_universe.py |
 
 ### Which of the top 500 coins the funnels use, and each one's checked price source

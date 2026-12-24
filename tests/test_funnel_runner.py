@@ -298,3 +298,55 @@ def test_crypto_does_not_read_candle_times():
     ev, _ = _evaluate({0: {}, 1: {}, 2: {}, 3: {}})
     ev.newest = lambda *a: (_ for _ in ()).throw(AssertionError("read candle times for crypto"))
     fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 00:20", tz="UTC"))
+
+
+SHARES = {**FUNNEL, "id": "s1", "market": "equity", "stages": [
+    {"label": "Daily", "timeframe": "1D", "set_body": {"n": 0}}, {"label": "4h", "timeframe": "4h", "set_body": {"n": 1}},
+    {"label": "Entry", "timeframe": "1h", "set_body": {"n": 2}}]}
+
+
+def _shares(monkeypatch):
+    monkeypatch.setattr(fr, "stage_doc", lambda f, s: s["set_body"])
+    store = Store()
+    store.saved["AAPL"] = (1, fn.CoinState.new(3))
+    ev, checked = _evaluate({n: {"AAPL": "yes"} for n in range(3)})
+    return store, ev, checked
+
+
+def test_later_stages_at_a_close_wait_with_the_daily_one(monkeypatch):
+    """25 Dec 2026 (review): the 4-hour stage took the 16:00 close with yesterday's daily answers, so a share that passed
+    when the night's prices came was not checked on 4 hours until the next day."""
+    store, ev, checked = _shares(monkeypatch)
+    ready = []
+    ev.waits = lambda doc, cutoff: doc["n"] == 0 and not ready
+    fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-22 21:10", tz="UTC"))
+    assert checked == {} and store.runs == {}
+    ready.append(True)
+    fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
+    assert sorted(checked) == [0, 1, 2]                            # all at that evening's close
+
+
+def test_a_stage_waiting_for_prices_does_not_hold_the_next_session(monkeypatch):
+    store, ev, checked = _shares(monkeypatch)
+    fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
+    checked.clear()
+    ev.waits = lambda doc, cutoff: doc["n"] == 0                   # the next night's prices never came... yet
+    fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-23 16:10", tz="UTC"))
+    assert 0 not in checked and checked
+
+
+def test_prices_that_cannot_be_read_and_a_bad_set_fail_only_their_stage(monkeypatch):
+    store, ev, _checked = _shares(monkeypatch)
+    out = fr.run_funnel(store, SHARES, store.universe("equity"), lambda *_: 1 / 0, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
+    assert out["failed"] == 1 and [r["status"] for r in store.runs.values()] == ["failed"]
+    store, ev, checked = _shares(monkeypatch)                      # already on 4 hours: its later stages wait too
+    fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-21 23:10", tz="UTC"))
+    before = len(store.runs)
+    broken = lambda doc, *a: 1 / 0 if doc["n"] == 0 else ev(doc, *a)                         # noqa: E731
+    fr.run_funnel(store, SHARES, store.universe("equity"), broken, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
+    assert len(store.runs) == before + 1
+    store, ev, _checked = _shares(monkeypatch)
+    ev.waits = lambda doc, cutoff: False
+    monkeypatch.setattr(fr, "stage_doc", lambda f, s: 1 / 0)
+    out = fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
+    assert out["failed"] == 1

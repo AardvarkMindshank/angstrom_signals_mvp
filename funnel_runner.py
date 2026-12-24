@@ -188,6 +188,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     first_pass = not any(r.get("stages_version") == version for r in saved.values())
     summary = {"stages_run": 0, "failed": 0, "alerted": 0}
     keep = lambda: {c: st for c, st in states.items() if st.to_dict() != fn.CoinState.new(n).to_dict() or c in saved}
+    held = None                                   # the close a stage is waiting for prices at
     for k, stage in enumerate(f["stages"]):
         if out_of_time():
             log(f"Funnel {f['name']}: out of time; stages from {k + 1} wait for the next pass.")
@@ -198,6 +199,13 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         coins = [c for c, st in states.items() if fn.reachable(st, k)]
         if not coins:                             # nothing reaches this stage yet: leave the close unclaimed, so
             continue                              # coins promoted later (at this close) are still checked
+        # A later stage at the same close waits too: run now, it would use the earlier stage's old answers, and a share
+        # that passes when the prices arrive would find that close already checked (review of 25 Dec 2026).
+        if market == "equity" and (cutoff == held or _waits(evaluate, f, stage, cutoff)):
+            held = cutoff
+            log(f"Funnel {f['name']} · stage {k + 1}: waits for the night's saved prices of this session.")
+            summary["for_prices"] = summary.get("for_prices", 0) + 1
+            continue                              # unclaimed: the next pass tries again
         run_id = store.claim(f["id"], k, cutoff, now, version=version, saved_at=f.get("updated_at"))
         if run_id is None:
             continue
@@ -240,6 +248,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         except Exception as exc:                 # this stage only; its coins keep their places
             for c, st in before.items():
                 states[c] = st
+            if market == "equity":
+                held = cutoff                    # later stages at this close wait for it, as for prices still to come
             summary["failed"] += 1
             log(f"Funnel {f['id']} stage {k + 1} failed: {str(exc)[:200]}")
             store.finish(run_id, {"status": "failed", "error": str(exc)[:500],
@@ -276,6 +286,13 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             log(f"Funnel {f['name']}: sentiment for new Candidates failed: {str(exc)[:160]}")
     store.save_coins(f["id"], version, keep())                      # the alert latches
     return summary
+
+
+def _waits(evaluate, f: dict, stage: dict, cutoff) -> bool:
+    try:
+        return getattr(evaluate, "waits", lambda *_: False)(stage_doc(f, stage), cutoff)
+    except Exception:
+        return False                              # a Set that can't be settled fails its own stage, below, and is recorded
 
 
 def _code_id() -> str:
@@ -636,15 +653,22 @@ def _coin_fields(row: dict) -> tuple:
 
 
 def default_evaluate(supabase):
+    global SAVED
+    import price_store
     import prism
     from signal_library.replay_display import display_run
 
+    SAVED = price_store.Reader(supabase, "equity") if supabase is not None else None
+
     def evaluate(doc, assets, cutoff):
+        if assets and cf_markets.market_of(assets[0][1]) == "equity" and assets[0][0] == "equity":
+            prices_ready(doc, cutoff)
         failed = prefetch(doc, assets)
         run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True, candles=short_candles)
         rows = prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))
         return not_evaluated(rows, failed, evaluate)
     evaluate.newest = newest_close
+    evaluate.waits = waits_for_prices
     evaluate.failed_loads = 0
     return evaluate
 
@@ -683,10 +707,85 @@ def _newest_close(kind: str, asset_id: str, timeframe: str, cutoff: pd.Timestamp
         return cutoff
 
 
+SAVED = None          # price_store.Reader: shares' daily prices, saved each night (data review step 6; default_evaluate)
+
+
+def timeframes_of(doc: dict) -> set[str]:
+    """Every candle size a settled Set reads."""
+    out = {m["ref"]["timeframe"] for m in doc.get("standalone") or []}
+    for g in doc.get("groups") or []:
+        out |= {m["ref"]["timeframe"] for m in (g.get("snapshot") or {}).get("members") or []}
+    return out
+
+
+def waits_for_prices(doc: dict, cutoff: pd.Timestamp) -> bool:
+    """A shares stage that reads daily candles, on any chart, waits until the saved prices hold the last session closed
+    by its cutoff (25 Dec 2026). Before, it ran minutes after the close and asked Yahoo for about 500 histories at once,
+    and most came back empty. It never gives up and guesses: the stage stays unclaimed, so it runs whenever the prices
+    come (the nightly job tries again every two hours), and the daily check reports them late."""
+    if SAVED is None or "1D" not in timeframes_of(doc):
+        return False
+    import price_store
+
+    return not price_store.current(SAVED.newest(), price_store.session_at(cutoff))
+
+
+def close_to_check(evaluate, doc: dict, timeframe: str, now: pd.Timestamp, market: str) -> pd.Timestamp:
+    """The close to check for a job that can't wait (George's daily build, the audit): the newest one, or, for shares
+    whose prices of that session aren't saved yet, the newest one of the last session that is."""
+    cutoff = latest_close(timeframe, now, market)
+    if market != "equity" or not getattr(evaluate, "waits", lambda *_: False)(doc, cutoff):
+        return cutoff
+    import price_store
+
+    last = price_store.held_by_enough(SAVED.newest()) if SAVED is not None else None
+    if not last:
+        return cutoff
+    return latest_close(timeframe, price_store.close_of(pd.Timestamp(last).date()).tz_convert("UTC") + SETTLE, market)
+
+
+def prices_ready(doc: dict, cutoff: pd.Timestamp) -> None:
+    """Read the saved prices for a stage just claimed. Raises when they can't be read, so the stage is marked failed and
+    tried again, instead of 470 shares counting as "Not evaluated" for that session."""
+    if SAVED is None or "1D" not in timeframes_of(doc):
+        return
+    import price_store
+
+    SAVED.need = price_store.session_at(cutoff)
+    if not SAVED.open():
+        raise RuntimeError(f"the saved share prices could not be read ({SAVED.problem})")
+
+
 def short_candles(kind: str, asset_id: str, timeframe: str):
     from signal_library.replay_display import live_candles
 
-    return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
+    if kind != "equity" or timeframe not in ("1D", "1W") or cf_markets.market_of(asset_id) != "equity":
+        return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
+    saved = {"fetch": SAVED.fetch} if SAVED is not None and timeframe == "1D" else {}
+    ends = lambda start: true_close(start, timeframe)       # noqa: E731
+    return early_closes(live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe), closes_at=ends, **saved))
+
+
+def true_close(start: pd.Timestamp, timeframe: str) -> pd.Timestamp | None:
+    """When a share's daily or weekly candle really closes, if not at 16:00 (on the Friday); None: the usual hour. Candles
+    are stamped midnight UTC on their own day, weeks on the Monday."""
+    import price_store
+
+    if timeframe == "1W":
+        return price_store.week_close(start.date())
+    return price_store.close_of(start.date()) if start.strftime("%Y-%m-%d") in US_EARLY_CLOSE else None
+
+
+def early_closes(history):
+    """A daily candle ends at its own day's close, a weekly one at the close of its last trading day. Every one was taken
+    to end at 16:00 (on the Friday), so on an early day (13:00 on 24 Dec 2026) and in a week with a holiday on Friday the
+    newest candle seemed to close after the check, which then read the one before."""
+    if getattr(history, "ends", None) is not None:
+        for i, start in enumerate(history.raw.index):
+            close = true_close(start, history.timeframe)
+            if close is not None:
+                history.ends[i] = close.value
+    return history
 
 
 def not_evaluated(rows: list[dict], failed: dict, counter=None) -> list[dict]:
@@ -712,9 +811,7 @@ def prefetch(doc: dict, assets, workers: int = 8) -> dict:
     reconstruction that follows reads them from memory instead of one asset at a time."""
     from concurrent.futures import ThreadPoolExecutor
 
-    timeframes = {m["ref"]["timeframe"] for m in doc.get("standalone") or []}
-    for g in doc.get("groups") or []:
-        timeframes |= {m["ref"]["timeframe"] for m in (g.get("snapshot") or {}).get("members") or []}
+    timeframes = timeframes_of(doc)
     jobs = [(a[0], a[1], tf) for a in assets for tf in timeframes]
     if any(a[0] != "crypto" for a in assets):
         workers = min(workers, 3)        # Yahoo (shares, forex, commodities) throttles wider bursts (24 Dec 2026)

@@ -31,4 +31,5 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_FROM: ${{ secrets.RESEND_FROM }}
           PROBE: ${{ inputs.probe }}
-        run: if [ -n "$PROBE" ]; then python price_health.py --probe "$PROBE"; exit 0; fi; python price_health.py | tee out.txt; { echo '### Price health'; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash          # with pipefail: "| tee" must not hide a failure
+        run: if [ -n "$PROBE" ]; then python price_health.py --probe "$PROBE"; exit 0; fi; python price_health.py | tee out.txt || failed=1; { echo '### Price health'; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit ${failed:-0}

@@ -39,7 +39,11 @@ beta, a paid source before charging. Tests: tests/test_data_waste.py, tests/test
 | W3 | Outlet lists of all recent stories read four times every 10 minutes; Ripples re-read 6 hours of stories every minute | done 24 Dec |
 | W4 | Order book saved every minute to show one in ten; SEC reads run at the other season's hour. liquidation_history (nobody reads it) waits for step 8 (certified file) | mostly done 24 Dec |
 | W5 | The 5-minute job downloads about 2 years per asset (R7) | in progress (development session): price_join.py, watched for three days first |
-| W6-W8 | One saved daily price history and one loader for all 704 assets (R2, R5, R6, R8, R10) | in progress (development session) |
+| Steps 7-8 | One saved daily price history and one loader for all 704 assets (R2, R5, R6, R8, R10) | in progress (development session) |
+| W6 | Shares (step 6): the nightly job threw away the 5 years it read, and the funnels asked Yahoo for about 500 histories at once. Now saved privately (price_store.py); daily stages wait for them, and later stages at that close with them | done 25 Dec: tests/test_price_store.py, tests/test_funnel_runner.py; daily check SAVED SHARE PRICES |
+| W7 | "python job.py \| tee" hid every failure of timed jobs: the share list failed to save on four nights and the runs were green (the path R4's fix missed) | done 25 Dec: tests/test_workflows_parse.py |
+| W8 | On an early New York close (24 Dec, 13:00) and in a week with a Friday holiday, the funnels read the candle before | done 25 Dec for the funnels (funnel_runner.true_close). Charts and live scans: open, step 8 (certified chart_data.py) |
+| W12 | Raw price files from Yahoo and Binance sit on the public reports branch (research folders, a 203 MB download). The two nightly lists stopped on 25 Dec. Moving and deleting the rest needs Angus | open |
 | W9 | A coin not on the coin list takes its symbol from the watchlist label when CoinGecko refuses, with no price check | open: with R6, step 8 |
 | W10 | save_to_reports.sh is in the Set tests' frozen code hash (set_tests.py), so re-running their gate will refuse; the confirm run is done | expected |
 | W11 | Ripples, older faults found by the tester: turning a phone sets off false ripples; dragging back after hours open shows an empty stretch | open |
