@@ -29,7 +29,7 @@ done
 if [ ! -s "$tmp/add" ]; then echo "Nothing new to save."; exit 0; fi
 
 export GIT_INDEX_FILE="$tmp/index"
-for attempt in 1 2 3 4 5; do
+for attempt in 1 2 3 4 5 6 7 8; do
   rm -f "$GIT_INDEX_FILE"
   parent=()
   # ls-remote's answer 2 means the branch isn't there yet; anything else that fails must stop, never start a new branch
@@ -44,10 +44,18 @@ for attempt in 1 2 3 4 5; do
   fi
   git update-index --index-info < "$tmp/add"
   tree="$(git write-tree --missing-ok)"
-  if [ "${#parent[@]}" -gt 0 ] && [ "$tree" = "$(git rev-parse "$base^{tree}")" ]; then echo "Nothing new to save."; exit 0; fi
+  # Nothing on the branch may be lost (a file saved where a folder is would remove the folder), and every file must be in
+  # (git skips a path it doesn't like without failing).
+  if [ "$code" = 0 ] && [ -n "$(git diff-tree -r --name-only --diff-filter=D "$base" "$tree")" ]; then
+    echo "Not saved: this would remove files already on the reports branch." >&2; exit 1
+  fi
+  cut -f2- "$tmp/add" | sort -u > "$tmp/want"
+  git -c core.quotePath=off ls-files | sort -u > "$tmp/have"
+  if [ -n "$(comm -23 "$tmp/want" "$tmp/have")" ]; then echo "Not saved: some files have names git refuses." >&2; exit 1; fi
+  if [ "$code" = 0 ] && [ "$tree" = "$(git rev-parse "$base^{tree}")" ]; then echo "Nothing new to save."; exit 0; fi
   commit="$(git commit-tree "$tree" "${parent[@]}" -m "Results: $dest")"
   if git push -q origin "$commit:refs/heads/reports"; then echo "Saved to reports/$dest"; exit 0; fi
-  sleep $((attempt * 2))                 # another job saved in between: start again on top of it
+  sleep $((attempt * 2 + RANDOM % 5))                 # another job saved in between: start again on top of it
 done
 echo "Could not push the results." >&2
 exit 1

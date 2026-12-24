@@ -10,8 +10,13 @@ CATALOG = {("Stock", "AAPL"): "Apple", ("Stock", "CC=F"): "Cocoa", ("Stock", "EU
 
 
 def _fresh(monkeypatch, known):
-    monkeypatch.setattr(bn, "_DAY", {"at": 0.0, "asked": set(), "rows": {}})
+    monkeypatch.setattr(bn, "_DAY", {"rows": {}, "retry": 0.0})
+    monkeypatch.setattr(bn, "_UNKNOWN_PAIRS", set())
     monkeypatch.setattr(bn, "KNOWN_PAIRS", known)
+
+
+def _answer(names):
+    return [{"symbol": s, "lastPrice": "2", "openPrice": "1", "closeTime": 0} for s in names]
 
 
 def test_the_day_change_asks_only_for_our_pairs_and_once(monkeypatch):
@@ -20,24 +25,45 @@ def test_the_day_change_asks_only_for_our_pairs_and_once(monkeypatch):
 
     def get(path, params, timeout=0):
         calls.append(json.loads(params["symbols"]))
-        return [{"symbol": s, "lastPrice": "2", "openPrice": "1", "closeTime": 0} for s in calls[-1]]
+        return _answer(calls[-1])
     assert bn.day_ticker("BTCUSDT", get)["last"] == 2
     assert bn.day_ticker("SOLUSDT", get)["open"] == 1
     assert calls == [["BTCUSDT", "SOLUSDT"]]
 
 
-def test_one_unknown_pair_does_not_lose_the_others(monkeypatch):
-    _fresh(monkeypatch, {"bitcoin": "BTCUSDT"})
+def test_one_unknown_pair_does_not_lose_the_others_and_is_not_asked_again(monkeypatch):
+    _fresh(monkeypatch, {f"c{i}": f"C{i}USDT" for i in range(100)})
+    calls = []
 
     def get(path, params, timeout=0):
         names = json.loads(params["symbols"])
+        calls.append(names)
         if "OLDUSDT" in names:
             exc = RuntimeError("bad symbol")
             exc.response = SimpleNamespace(status_code=400)
             raise exc
-        return [{"symbol": s, "lastPrice": "2", "openPrice": "1", "closeTime": 0} for s in names]
-    assert bn.day_ticker("OLDUSDT", get) is None
-    assert bn.day_ticker("BTCUSDT", get)["last"] == 2
+        return _answer(names)
+    assert bn.day_ticker("OLDUSDT", get) is None and len(calls) < 20
+    n = len(calls)
+    assert bn.day_ticker("OLDUSDT", get) is None and bn.day_ticker("C7USDT", get)["last"] == 2 and len(calls) == n
+
+
+def test_a_binance_timeout_keeps_the_last_figures_then_tries_again(monkeypatch):
+    _fresh(monkeypatch, {"bitcoin": "BTCUSDT"})
+    clock, down = [1000.0], [False]
+    monkeypatch.setattr(bn.time, "time", lambda: clock[0])
+
+    def get(path, params, timeout=0):
+        if down[0]:
+            raise TimeoutError("busy")
+        return _answer(json.loads(params["symbols"]))
+    assert bn.day_ticker("BTCUSDT", get)
+    clock[0] += 90; down[0] = True
+    assert bn.day_ticker("BTCUSDT", get)                     # the last figures stand
+    clock[0] += 300
+    assert bn.day_ticker("BTCUSDT", get) is None             # but not for ever
+    clock[0] += 20; down[0] = False
+    assert bn.day_ticker("BTCUSDT", get)
 
 
 def test_futures_and_currencies_are_never_asked_for_options_or_analysts(monkeypatch):
@@ -68,17 +94,32 @@ def test_a_search_with_no_headlines_waits(monkeypatch):
     sr.remember_no_news(db, "Stock|CC=F", "no_headlines")
     sr.remember_no_news(db, "Stock|AAPL", "model_error")            # the AI was busy: tried again next pass, as before
     waits = sr.no_news_until(db)
-    assert list(waits) == ["Stock|CC=F"]
+    assert list(waits) == [sr.no_news_id("Stock|CC=F")] and "CC=F" not in json.dumps(saved)
 
 
-def test_coingecko_is_not_asked_for_a_symbol_we_have(monkeypatch):
+def _no_prices(monkeypatch, coingecko):
     import data_fetchers as df
-    monkeypatch.setattr(df, "_coingecko_symbol", lambda c: (_ for _ in ()).throw(AssertionError("asked")))
-    monkeypatch.setattr(bn, "pair_for", lambda *a, **k: None)
+    monkeypatch.setattr(df, "_coingecko_symbol", coingecko)
     monkeypatch.setattr(df, "_history_from_yahoo", lambda *a: (_ for _ in ()).throw(RuntimeError("none")))
     monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a: (_ for _ in ()).throw(RuntimeError("none")))
-    frame, err = df._fetch_crypto("some-new-coin", 200, "SNC")
-    assert frame.empty and "asked" not in err
+    asked = []
+    monkeypatch.setattr(bn, "pair_for", lambda kind, cid, cand, cg: asked.append(cand))
+    return df, asked
+
+
+def test_a_coin_on_our_list_is_not_asked_of_coingecko(monkeypatch):
+    df, asked = _no_prices(monkeypatch, lambda c: (_ for _ in ()).throw(AssertionError("asked")))
+    monkeypatch.setattr(df, "COIN_LIST_SYMBOLS", {"some-new-coin": "SNC"})
+    df._fetch_crypto("some-new-coin", 200, "BTC")
+    assert set(asked) == {"SNC-USD"}
+
+
+def test_a_watchlist_label_never_chooses_the_coin(monkeypatch):
+    """A member's "Some coin (BTC)" must not store Bitcoin's prices for it: CoinGecko's symbol outranks the label."""
+    df, asked = _no_prices(monkeypatch, lambda c: "FOO")
+    monkeypatch.setattr(df, "COIN_LIST_SYMBOLS", {})
+    df._fetch_crypto("some-coin", 200, "BTC")
+    assert set(asked) == {"FOO-USD"}
 
 
 def test_news_matching_without_the_outlet_lists_gives_the_same_result(monkeypatch):

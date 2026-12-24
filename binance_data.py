@@ -59,38 +59,35 @@ def _get(path: str, params: dict | None = None, timeout: float = 15):
 # the app and the videos must agree, and a day that resets at midnight UTC, 07:00 Bangkok, is no day for a market that
 # never closes). One request gives every pair's figures; they are kept a minute.
 
-_DAY: dict = {"at": 0.0, "asked": set(), "rows": {}}      # kept a minute
+_DAY: dict = {"rows": {}, "retry": 0.0}            # rows: pair -> (when read, its figures or None)
 _DAY_LOCK = threading.Lock()
+_UNKNOWN_PAIRS: set[str] = set()                    # Binance refused these: never asked again by this process
+DAY_KEEP, DAY_LAST_GOOD, DAY_RETRY = 60, 300, 15    # seconds
 
 
-def day_tickers(pairs, get=_get) -> dict[str, dict]:
+def day_tickers(pairs, get=_get) -> dict[str, dict] | None:
     """{pair: {"last": price now, "open": price 24 hours earlier, "at": when "last" was (UTC)}} for these pairs only
-    (24 Dec 2026, data review step 1: it used to ask for every pair on Binance, about 0.8 MB, to use about 16). One pair
-    Binance doesn't know refuses the whole request, so then each is asked on its own."""
+    (24 Dec 2026, data review step 1: it used to ask for every pair on Binance, about 0.8 MB, to use about 16). None when
+    Binance couldn't be asked. One pair it doesn't know refuses the whole request, so the list is halved until that
+    pair is alone."""
     import json
 
-    def read(names) -> list:
-        got = get("/api/v3/ticker/24hr", {"type": "MINI", "symbols": json.dumps(sorted(names), separators=(",", ":"))},
-                  timeout=20)
-        return got if isinstance(got, list) else []
-
-    names = {str(p) for p in pairs if p}
+    names = sorted({str(p) for p in pairs if p} - _UNKNOWN_PAIRS)
     if not names:
         return {}
     try:
-        rows = read(names)
+        rows = get("/api/v3/ticker/24hr", {"type": "MINI", "symbols": json.dumps(names, separators=(",", ":"))}, timeout=20)
     except Exception as exc:
-        code = getattr(getattr(exc, "response", None), "status_code", None)
-        if code != 400 or len(names) == 1:              # busy or down: no change shown, and asked again in a minute
+        if getattr(getattr(exc, "response", None), "status_code", None) != 400:
+            return None
+        if len(names) == 1:
+            _UNKNOWN_PAIRS.add(names[0])
             return {}
-        rows = []
-        for name in sorted(names):
-            try:
-                rows += read({name})
-            except Exception:
-                continue
+        half = len(names) // 2
+        first, second = day_tickers(names[:half], get), day_tickers(names[half:], get)
+        return None if first is None or second is None else {**first, **second}
     out = {}
-    for r in rows:
+    for r in rows if isinstance(rows, list) else []:
         try:
             last, opn = float(r["lastPrice"]), float(r["openPrice"])
         except (KeyError, TypeError, ValueError):
@@ -101,17 +98,22 @@ def day_tickers(pairs, get=_get) -> dict[str, dict]:
 
 
 def day_ticker(pair: str | None, get=_get) -> dict | None:
-    """One pair's last 24 hours. The first look in a minute asks for every pair this process uses, in one request."""
-    if not pair:
+    """One pair's last 24 hours, kept a minute. A look that finds it missing asks for every pair this process uses, in
+    one request. When Binance can't be asked, the last figures stand for up to 5 minutes and it is tried again in 15 s."""
+    if not pair or pair in _UNKNOWN_PAIRS:
         return None
     with _DAY_LOCK:
-        if time.time() - _DAY["at"] > 60:
-            _DAY.update(at=time.time(), asked=set(), rows={})
-        if pair not in _DAY["asked"]:
-            want = ({p for p in KNOWN_PAIRS.values() if p} | {pair}) - _DAY["asked"]
-            _DAY["rows"].update(day_tickers(want, get))
-            _DAY["asked"] |= want
-        return _DAY["rows"].get(pair)
+        now = time.time()
+        at, row = _DAY["rows"].get(pair, (0.0, None))
+        if now - at > DAY_KEEP and now >= _DAY["retry"]:
+            want = {p for p in KNOWN_PAIRS.values() if p} | {pair}
+            got = day_tickers(want, get)
+            if got is None:
+                _DAY["retry"] = now + DAY_RETRY
+            else:
+                _DAY["rows"].update({p: (now, got.get(p)) for p in want})
+                at, row = now, got.get(pair)
+        return row if now - at <= DAY_LAST_GOOD else None
 
 
 # ----------------------------------------------------------------------------------------------- pairs

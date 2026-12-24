@@ -95,6 +95,9 @@ def with_crypto_sources(supabase, catalog: dict) -> dict:
 
         crypto_universe.register([r for r in rows if r.get("included") and r.get("pair")])
         symbols = {r["coin_id"]: str(r.get("symbol") or "").upper() for r in rows}
+        import data_fetchers
+
+        data_fetchers.COIN_LIST_SYMBOLS.update({c: s for c, s in symbols.items() if s.isalnum() and len(s) <= 12})
         out = dict(catalog)
         for (kind, aid), name in catalog.items():
             sym = symbols.get(str(aid)) if kind == "Crypto" else None
@@ -361,8 +364,17 @@ def _save_asset_sentiment(supabase, kind: str, asset_id: str, label: str, previo
     return False
 
 
-NO_NEWS_KEY = "sentiment_no_news"                       # app_settings: {asset key: when to look again (seconds)}
-NO_NEWS_WAIT = {"no_headlines": 6 * 3600, "headlines_error": 3600}
+NO_NEWS_KEY = "sentiment_no_news"                       # app_settings: {no_news_id(asset key): when to look again (seconds)}
+NO_NEWS_WAIT = {"no_headlines": 3 * 3600, "headlines_error": 1800}
+
+
+def no_news_id(key: str) -> str:
+    """The asset under a scrambled name: anyone can read app_settings, and which assets are watched is nobody's business."""
+    import hashlib
+    import hmac
+    import os
+
+    return hmac.new(os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").encode(), key.encode(), hashlib.sha256).hexdigest()[:20]
 
 
 def no_news_until(supabase) -> dict:
@@ -384,7 +396,7 @@ def remember_no_news(supabase, key: str, reason) -> None:
         return
     now = time.time()
     waits = {k: v for k, v in no_news_until(supabase).items() if v > now}
-    waits[key] = now + wait
+    waits[no_news_id(key)] = now + wait
     try:
         supabase.table("app_settings").upsert({"key": NO_NEWS_KEY, "value": waits}, on_conflict="key").execute()
     except Exception as exc:
@@ -435,7 +447,7 @@ def refresh_due_sentiment(supabase, catalog: dict) -> None:
     waits = no_news_until(supabase)
     due = []
     for (kind, asset_id), label in catalog.items():
-        if waits.get(asset_market_key(kind, asset_id), 0) > now:
+        if waits.get(no_news_id(asset_market_key(kind, asset_id)), 0) > now:
             continue
         row = stored.get(asset_market_key(kind, asset_id))
         stored_at = row_timestamp(row, "sentiment_updated_at")

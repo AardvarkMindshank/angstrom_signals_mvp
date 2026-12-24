@@ -99,3 +99,21 @@ def test_read_gets_only_the_wanted_files(job):
     assert held(work) < 10_000
     assert run(work, "read_reports.sh", "got", "data/none").returncode == 3
     assert run(work, "read_reports.sh", "got", "data/none", OPTIONAL="1").returncode == 0
+
+
+def test_save_refuses_to_replace_a_folder_or_drop_a_file(job):
+    server, work = job
+    before = git(server, "rev-parse", "reports")
+    (work / "hourly").write_text("a file where the branch has a folder")
+    r = run(work, "save_to_reports.sh", "data", "hourly")
+    assert r.returncode == 1 and "would remove" in r.stderr
+    (work / "x.txt").write_text("x")
+    r = run(work, "save_to_reports.sh", "a//b", "x.txt")
+    assert r.returncode == 1 and "Not saved" in r.stderr
+    assert git(server, "rev-parse", "reports") == before
+
+
+def test_save_with_an_accented_name(job):
+    server, work = job
+    (work / "Café.txt").write_text("x")
+    assert run(work, "save_to_reports.sh", "d", "Café.txt").returncode == 0

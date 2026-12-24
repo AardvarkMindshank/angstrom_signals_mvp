@@ -452,6 +452,9 @@ def _history_from_yahoo(ticker: str, period: str) -> pd.DataFrame:
     return adjust_share_changes(ticker, _ohlcv(df))
 
 
+COIN_LIST_SYMBOLS: dict[str, str] = {}      # coin id -> symbol, from the crypto universe (shared_refresh.with_crypto_sources)
+
+
 def _coingecko_symbol(coin_id: str) -> str | None:
     response = requests.get(
         f"https://api.coingecko.com/api/v3/coins/{coin_id}",
@@ -651,7 +654,9 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
         # Its answer used to replace the symbol we were given, so a refusal left no symbol at all, no Binance pair was
         # tried, and Stacks and Midnight went unpriced on every pass. A refusal now keeps the symbol we already had.
         try:
-            symbol = symbol or _coingecko_symbol(coin_id)      # 24 Dec 2026: asked only when we have none
+            # 24 Dec 2026: the coin list's own symbol when it has the coin; CoinGecko is asked only for the rest. The
+            # symbol we were given can come from a watchlist label, so it is only the last resort.
+            symbol = COIN_LIST_SYMBOLS.get(coin_id) or _coingecko_symbol(coin_id) or symbol
         except Exception as exc:
             yahoo_error = str(exc)
         if symbol:

@@ -154,7 +154,10 @@ def refresh_due(supabase, catalog: dict) -> None:
             coins = [a for k, a in catalog if k == "Crypto"]
             stats = crypto_market_stats(coins) if coins else {}
             # shares: hourly while New York trades (futures and currencies have no market cap; 24 Dec 2026)
-            stocks = shares[:STOCK_CAPS_PER_RUN] if minute < 5 and now.weekday() < 5 and 14 <= now.hour <= 22 else []
+            # one never looked up (just added): on the next hour, whatever the day
+            trading = now.weekday() < 5 and 14 <= now.hour <= 22
+            stocks = [t for t in shares if trading or not (rows.get(asset_market_key("Stock", t)) or {}).get("market_stats_updated_at")]
+            stocks = stocks[:STOCK_CAPS_PER_RUN] if minute < 5 else []
             caps = stock_market_caps(stocks) if stocks else {}
             save_market_stats(supabase, [{"kind": "Crypto", "asset_id": c, "cap": s.get("cap"), "rank": s.get("rank")}
                                          for c, s in stats.items()]
