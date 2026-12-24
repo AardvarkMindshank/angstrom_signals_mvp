@@ -70,7 +70,7 @@ const LINK_DAYS = { swing: 3, long: 14 };              // a saved plan expires (
 // then George deciding inside your limits. Bareboat and Flotilla are open; the choice is saved per member.
 const MODES = () => [
   ["bareboat", T("Bareboat"), "sailboat", null, T("On your own: you type every number. Nothing is suggested. Every trade goes in your Journal.")],
-  ["flotilla", T("Flotilla"), "ship", null, T("The ticket is filled in from tested set-ups; you change any number and place it.")],
+  ["flotilla", T("Flotilla"), "ship", null, T("The ticket is filled in from MarketNavi's standard set-ups; you change any number and place it.")],
   ["autopilot", T("Autopilot"), "bot", T("Comes with George: he proposes each trade and each change; you accept or reject every one."), null],
   ["ffs", T("Fully Fledged Skipper (FFS)"), "ship-wheel", T("Comes last: George trades inside your limits and tells you after each order."), null],
 ];
@@ -243,7 +243,7 @@ export default function Trade() {
       <OpenBoth />
       <Plans list={list} logos={logos} />
       {mode !== "bareboat" && <GeorgeWatch />}
-      {mode !== "bareboat" && <p className="inp m">{T("George describes which assets fit tested rules and where conditions change. It is not financial advice. Orders are only sent from the trade ticket, after you confirm them.")}</p>}
+      {mode !== "bareboat" && <p className="inp m">{T("George describes which assets fit the funnels' rules and where conditions change. It is not financial advice. New trades are only sent from the trade ticket, after you confirm them. On the eToro demo, MarketNavi can move safety exits and close positions for you (Settings › Trading).")}</p>}
     </div></div>
   );
 }
@@ -307,7 +307,7 @@ export function George() {
           {sel && <Detail o={sel} />}
         </div>
       )}
-      <p className="inp m">{T("George describes which assets fit tested rules and where conditions change. It is not financial advice, and nothing here places an order.")}</p>
+      <p className="inp m">{T("George describes which assets fit the funnels' rules and where conditions change. It is not financial advice, and nothing here places an order.")}</p>
     </div>
   );
 }

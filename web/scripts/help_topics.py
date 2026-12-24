@@ -285,6 +285,28 @@ TOPICS = {
             ], mark("Carry a point from a review into today's course with one tap."), ("journal", None), None),
         ],
     },
+    # ⛵ Trade (24 Dec 2026): being tested, admins only for now
+    "trade": {
+        "lead": mark("Trade plans a trade on an asset, sends it to eToro and looks after it. It is being tested: admins only, on the eToro demo."),
+        "open": "trade", "video": None,
+        "tabs": [
+            ("ticket", mark("The ticket"), [
+                mark("Pick Swing or Long-term, long or short, and up to 5 entry orders; drag any level on the chart."),
+                mark("Every order is sent with a safety exit (eToro's Stop Loss). Take profit 1 is twice the risk away for swing trades; long-term trades only trail."),
+                mark("Size comes from the risk you choose on the ticket (about 0.5%, 1% or 2% of your account), within your total risk limits."),
+            ], mark("A safety exit isn't guaranteed: prices can jump past it."), ("trade", None), None),
+            ("manage", mark("Orders and positions"), [
+                mark("Orders waiting to fill show as steps: cancel one step, or all of them after a confirm."),
+                mark("Your positions, newest first: move the safety exit closer, set a take profit, or close all or part."),
+                mark("A change shows at once while eToro applies it, and goes back with a note if eToro doesn't."),
+            ], mark("You get a note when waiting orders look stale: after 5 days (5 trading days for shares, 4 weeks long-term), or a close one daily range past the first order."), ("trade", None), None),
+            ("settings", mark("Settings › Trading"), [
+                mark("Move my safety exit automatically (Flotilla plans, eToro demo): after each close, closer behind the best close, never further away; for swing trades, from take profit 1."),
+                mark("If a close is already past it, the position is closed, only if eToro's price agrees: crypto at once, shares at the next open."),
+                mark("At take profit 1 (swing trades): take a third, take it all, or take none and trail it all."),
+            ], mark("This follows standard risk practice: it limits what a trade can cost you; it doesn't make trades win. Not advice."), ("settings/trading", None), None),
+        ],
+    },
     "alerts": {
         "lead": mark("Alerts tell you when something you care about changes: a reading, a scan, a funnel or the news."),
         "open": "alerts", "video": "g4-search-alerts-help",
@@ -336,7 +358,7 @@ TOPICS["navigator"] = {
     ],
 }
 ORDER = ["start", "snapshot", "signals", "asset", "chart", "sentiment", "tides", "ripples", "lattice",
-         "journal", "alerts", "social", "navigator"]
+         "journal", "trade", "alerts", "social", "navigator"]
 TITLES = {"navigator": (mark("✨ AI Navigator"), "sparkles"), "snapshot": (mark("📷 Snapshot"), "camera"), "asset": (mark("🔎 An asset's page"), "search")}
 NO_FULL_GUIDE = {"start"}
 # Funnels live on the Canvas page, so their Help is the Canvas topic's Funnels tab; the old Funnels guide joins Canvas's full guide.

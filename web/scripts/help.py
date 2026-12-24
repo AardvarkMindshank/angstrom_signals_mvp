@@ -72,6 +72,16 @@ EXTRA = {
     "social": [mark("**Your social score** grows by 10 points for every thumbs up someone else gives your comments, replies and posts (your own don't count). Taking a thumbs up back takes the 10 points away again.")],
 }
 
+TRADE = [  # ⛵ written for the new app (24 Dec 2026; trader review): the Trade topic. Being tested, admins only for now
+    mark("**Trade plans a trade on an asset, sends it, and looks after it.** It is being tested and is open to admins only for now; orders go to the eToro demo. Pick how you sail at the top: **Bareboat**, where you type every number and nothing is suggested, or **Flotilla**, where the ticket is filled in from MarketNavi's standard set-ups and you change any number. **Autopilot** and **Fully Fledged Skipper** come with George later."),
+    mark("**The ticket**\n- **Style**: Swing (days to weeks) or Long-term (weeks to months). Long or short.\n- **Entry**: 1 order at one price, or a ladder of 2 to 5, placed by the daily move or by Fibonacci levels. Drag any level on the chart.\n- **Safety exit** (eToro's Stop Loss): just past the deepest order, or past the last swing (swing trades); 3 weekly ranges from your average entry (long-term). On eToro, crypto safety exits sit at least 10% from each order's price. Every order is sent with a safety exit. A safety exit isn't guaranteed: prices can jump past it.\n- **Take profit 1**: twice the risk away for swing trades. Long-term trades have no take profit 1; they only trail.\n- **Size**: Cautious 0.5%, Balanced 1% or Adventurous 2%: about what you lose if every order fills and the safety exits fill at their price, costs included. It is less if the 20% cap or a big event cuts the size. Limits: at most 5% of the account at risk across open trades and waiting orders, 3% across crypto, and 20% of the account in any one position."),
+    mark("**Review and send.** The review shows each order, the total, the loss if the safety exits fill, and costs. If you already have orders waiting on the asset, a line says they stay as they are; the new plan is sent on its own. When you take a third at take profit 1, each order goes to eToro as two parts: one closes by itself there, the other stays open and trails (an order under $30 goes whole, without take profit 1)."),
+    mark("**Orders waiting to fill** shows each step with its parts. **Cancel step** cancels both parts; **Cancel all** (with a confirm) cancels every waiting order on the asset. You get a note suggesting you cancel waiting orders when they look stale (after 5 days for crypto or 5 trading days for shares, 4 weeks for long-term trades, or after a close more than one daily range past the first order, a weekly range for long-term), and when a part closes at its safety exit or take profit 1 while orders still wait."),
+    mark("**Your positions** lists what you hold, newest first, with the day each opened. Move the safety exit closer (🛡), set or change the take profit (🎯), or close all or part (✕); on the chart, drag a position's level. A change shows at once with a small grey spinner while eToro applies it. If eToro hasn't applied it after 40 seconds, the row goes back to what eToro has and a note says what didn't happen. While a row is waiting, its buttons are greyed."),
+    mark("**Settings › Trading**\n- **Move my safety exit automatically** (eToro demo, on unless you switch it off). Swing trades: from take profit 1, once no orders are still waiting, after each daily close, to 2.5 daily ranges behind the best close so far, never behind your average entry plus costs. Long-term trades: after each weekly close, to 3 weekly ranges behind; your first safety exit stays until the trail passes your entry. Only ever closer, never further away. If a close is already past where it should be, the position is closed, only if eToro's own price agrees: crypto straight away, shares at the next open, at whatever price they open at. Long-term trades are also closed when a weekly close crosses the 10-month average. You get a note each time. If you widen or remove a safety exit yourself, it stops moving it, and stops closing the position for you, on that plan. It covers Flotilla plans sent from 23 Dec 2026 on, never Bareboat ones; switching it off stops it on every plan at once.\n- **At take profit 1** (swing trades): take a third (the default), take it all, or take none and trail it all. The three pictures show each."),
+    mark("**What it is and isn't.** The ticket follows standard trading practice: size by risk, every order sent with a safety exit, a cap on total risk, some profit taken, the rest trailed. That limits what one trade, or a run of losers, can cost you; it doesn't make a trade win. None of MarketNavi's Sets showed an edge on returns when tested (24 Dec 2026); that isn't proof they have none. Nothing here is advice."),
+]
+
 RIPPLES = [  # 🌊 written for the new app (4 Dec 2026): the Ripples topic
     mark("**Ripples shows the market news as it lands**, as a live pond: every story we read in the last hours, flowing from now on the right to earlier on the left. It is in the top menu, between Tides and Canvas. Stories come from the outlets' own feeds and from Google News every 10 minutes, and one story is one event, however many outlets carry it."),
     mark("**Reading the pond**\n- Each **bubble** is a story, on its rail: Crypto, Stocks, or Markets & policy. The **bigger and brighter** it is, the more outlets carry it.\n- **Colour** is the story's tone: green upbeat, red downbeat, grey mixed. AI reads every story two or more outlets carry (it also names the assets and topics, and writes a short summary when three or more carry it). Until then a story takes a rough tone from its headline's words, shown with a **dashed** edge.\n- **Heat** is the glow under busy stories; the Heat button turns it on and off.\n- The rows at the bottom are the **assets and topics** in the news, each at the middle of its stories in time. Faint lines tie each one to its stories, and **dashed arcs** join stories about the same event.\n- On the left: **your positions and watchlist**, with how many stories name each in the time on screen."),
@@ -89,6 +99,7 @@ TABS = [  # (key, the classic tab's variable, title, icon)
     ("tides", "tab_tides", "🌊 Tides", "waves-horizontal"),
     ("ripples", None, mark("📡 Ripples"), "radio"),
     ("journal", None, mark("📓 Journal"), "book-open"),
+    ("trade", None, mark("⛵ Trade"), "ship"),
     ("lattice", "tab_lattice", mark("⛵ Canvas & Radar"), "sailboat"),
     ("funnels", "tab_funnels", mark("🔻 Funnels"), "funnel"),
     ("alerts", "tab_alerts", mark("🔔 Alerts"), "bell"),
@@ -195,6 +206,8 @@ def topics(code: str, blocks: dict) -> list:
                 texts = [t(x) for x in JOURNAL]
             elif key == "ripples":
                 texts = [t(x) for x in RIPPLES]
+            elif key == "trade":
+                texts = [t(x) for x in TRADE]
             else:
                 texts = []
                 for text, kw in blocks.get(var, []):
@@ -246,7 +259,7 @@ def shots() -> dict:
     import help_topics as ht
 
     return {f"{key}_{tab[0]}": {"page": tab[4][0], "sel": tab[4][1], "click": list(tab[4][2:])}
-            for key in ht.ORDER for tab in ht.TOPICS[key]["tabs"]}
+            for key in ht.ORDER if key != "trade" for tab in ht.TOPICS[key]["tabs"]}  # Trade: admins only until it opens
 
 
 def topics_v2(code: str, old: list) -> list:

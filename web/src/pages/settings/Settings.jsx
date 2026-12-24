@@ -484,8 +484,8 @@ function Trading({ s, set }) {
   const split = s.tp1_split === "all" || s.tp1_split === "none" ? s.tp1_split : "third";
   return (
     <Section title={<><Icon n="ticket" /> {T("Trade ticket")}</>}>
-      <Row title={<Tap tip={T("eToro demo: after each daily close (weekly for long-term plans), MarketNavi moves the safety exit closer behind the best close so far, never further away, and closes the position if a close is already past it. You get a note each time. A safety exit isn't guaranteed: prices can jump past it. With real money you move it yourself for now.")}><Icon n="shield" size={16} /> {T("Move my safety exit automatically")}</Tap>}
-        help={T("eToro demo: MarketNavi moves it up after each close, never down, and closes the position if a close is past it. Tap the title for more.")}>
+      <Row title={<Tap tip={T("Flotilla plans on the eToro demo, never Bareboat: after each daily close (weekly for long-term plans), MarketNavi moves the safety exit closer behind the best close so far, never further away (swing trades from take profit 1), and closes the position if a close is already past it and eToro's own price agrees. You get a note each time. A safety exit isn't guaranteed: prices can jump past it. With real money you move it yourself for now.")}><Icon n="shield" size={16} /> {T("Move my safety exit automatically")}</Tap>}
+        help={T("eToro demo: MarketNavi moves it closer after each close, never further away, and closes the position if a close is past it. Tap the title for more.")}>
         <Switch label={T("Move my safety exit automatically")} on={s.auto_trail !== false} onChange={(v) => set({ auto_trail: v })} />
       </Row>
       <Row wide title={<><Icon n="target" size={16} /> {T("At take profit 1")}</>}

@@ -12,7 +12,7 @@ import { SUPABASE_URL } from "../../lib/supabase.js";
 // 📖 Help and guides: the topics down the left (as Settings), each the same explanation the classic app gives, in
 // the member's language (web/scripts/help.py writes them at build time), and the training videos.
 // The topics' icons (named in web/scripts/help.py), listed so web/scripts/icons.py copies them.
-export const HELP_ICONS = ["mail", "life-buoy", "info", "file-text", "lock", "triangle-exclamation-point", "receipt", "external-link", "message-square-text", "lightbulb", "image", "rocket", "trending-up", "chart-column", "newspaper", "waves-horizontal", "puzzle", "funnel", "bell", "message-circle", "clapperboard", "radio", "camera", "search", "play", "sparkles"];
+export const HELP_ICONS = ["ship", "mail", "life-buoy", "info", "file-text", "lock", "triangle-exclamation-point", "receipt", "external-link", "message-square-text", "lightbulb", "image", "rocket", "trending-up", "chart-column", "newspaper", "waves-horizontal", "puzzle", "funnel", "bell", "message-circle", "clapperboard", "radio", "camera", "search", "play", "sparkles"];
 const load = helpData;
 
 export default function Help({ topic, tab, account }) {
@@ -23,7 +23,7 @@ export default function Help({ topic, tab, account }) {
   // About moved to Settings › About & release notes (10 Dec 2026); old #help/about links go there
   useEffect(() => { if (topic === "about") window.location.replace("#settings/about"); }, [topic]);
   if (!d) return <div className="page"><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>;
-  const all = [...d.topics, { key: "videos", title: T("Training videos"), icon: "clapperboard" }, { key: "feedback", title: T("Feedback"), icon: "message-square-text" }];
+  const all = [...d.topics.filter((x) => x.key !== "trade" || (account && account.admin)), { key: "videos", title: T("Training videos"), icon: "clapperboard" }, { key: "feedback", title: T("Feedback"), icon: "message-square-text" }];
   const on = all.some((x) => x.key === topic) ? topic : "start";
   const cur = all.find((x) => x.key === on);
   return (

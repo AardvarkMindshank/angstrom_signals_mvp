@@ -56,7 +56,7 @@ function helpFor(route) {
   if (p === "journal") return `help/journal/${a === "day" ? "day" : a === "trades" ? "trades" : "review"}`;
   if (p === "settings") return a === "alerts" ? "help/alerts/settings" : a === "about" ? "help/start" : "help/start/settings";
   return { snapshot: "help/snapshot", signals: "help/signals", mood: "help/sentiment", tides: "help/tides", ripples: "help/ripples",
-    alerts: "help/alerts", trade: "help/start" }[p] || "help/start";
+    alerts: "help/alerts", trade: "help/trade" }[p] || "help/start";
 }
 const Asset = lazy(LOAD.Asset = () => import("./pages/asset/Asset.jsx"));
 const FeedbackTab = lazy(() => import("./components/FeedbackTab.jsx"));
