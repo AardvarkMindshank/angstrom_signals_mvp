@@ -435,6 +435,24 @@
    "readers": "Trade log, Trade page",
    "check": "The page shows the last sync",
    "planned": ""
+  },
+  {
+   "id": "research-price-files",
+   "what": "Old raw price files for research and certification (Yahoo, Binance), up to Oct 2026",
+   "hosts": [],
+   "files": [
+    "private_files.py",
+    "service/research_files.py"
+   ],
+   "order": "No download: a frozen copy. Each file is checked against its id",
+   "store": "Private storage: bucket research",
+   "refresh": "Never (frozen)",
+   "why": "Studies must be repeatable on the same prices",
+   "readers": "set-studies, soundings, set tests, calibration, insiders study, certification",
+   "check": "private-files.yml (check) reads every folder; each job fails if a file differs",
+   "yahoo": false,
+   "planned": "",
+   "strays": {}
   }
  ],
  "not_data": {
@@ -465,7 +483,8 @@
    "app.marketnavi.ai",
    "marketnavi.ai",
    "marketnavi-data.onrender.com",
-   "angstromsignals.com"
+   "angstromsignals.com",
+   "token.actions.githubusercontent.com"
   ],
   "Code and tools": [
    "github.com",

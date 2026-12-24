@@ -249,6 +249,18 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Checked by | The page shows the last sync |
 | Code | tradelog.py, tradelog_sync.py, tradelog_spot.py, service/etoro_demo.py, service/app.py |
 
+### Old raw price files for research and certification (Yahoo, Binance), up to Oct 2026
+
+| | |
+|---|---|
+| How often | Never (frozen) |
+| Why that often | Studies must be repeatable on the same prices |
+| From, in order | No download: a frozen copy. Each file is checked against its id |
+| Kept in | Private storage: bucket research |
+| Read by | set-studies, soundings, set tests, calibration, insiders study, certification |
+| Checked by | private-files.yml (check) reads every folder; each job fails if a file differs |
+| Code | private_files.py, service/research_files.py |
+
 ## The timed jobs
 
 | Job | When | Makes | Late after |
@@ -276,7 +288,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 
 - **AI services (paid):** api.anthropic.com, console.anthropic.com, api.openai.com, platform.openai.com, generativelanguage.googleapis.com, aistudio.google.com, api.x.ai, console.x.ai, queue.fal.run, api.fal.ai, api.wavespeed.ai
 - **Posting and email:** api.resend.com, api.telegram.org, api.x.com, open.tiktokapis.com, www.tiktok.com, www.googleapis.com, oauth2.googleapis.com, youtu.be
-- **Our own addresses:** app.marketnavi.ai, marketnavi.ai, marketnavi-data.onrender.com, angstromsignals.com
+- **Our own addresses:** app.marketnavi.ai, marketnavi.ai, marketnavi-data.onrender.com, angstromsignals.com, token.actions.githubusercontent.com
 - **Code and tools:** github.com, api.github.com, api.ipify.org, ipinfo.io, claude.ai, example.invalid, www.w3.org, www.apache.org, www.itunes.com, www.tradingview.com
 - **Links and price lists shown or read by hand:** www.etoro.com, www.coinglass.com, help.coinbase.com, www.kraken.com, www.binance.com
 - **Research, by hand only:** data.binance.vision, s3.amazonaws.com, s3-ap-northeast-1.amazonaws.com, mba.tuck.dartmouth.edu, docs.ellipsis.finance, docs.threshold.network, firo.org, kucoin.com, www.kucoin.com, www.mexc.com, medium.com, ooki.gitbook.io, tokeninsight.com, webdev.bittorrent.com
