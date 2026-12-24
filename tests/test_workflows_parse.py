@@ -22,4 +22,7 @@ def test_matrix_jobs_leave_machines_for_the_app():
         for name, job in doc["jobs"].items():
             strategy = job.get("strategy") or {}
             if "matrix" in strategy:
-                assert 0 < int(strategy.get("max-parallel", 0)) <= 8, f"{f.name}: {name}"
+                cap = str(strategy.get("max-parallel", 0))
+                if cap.startswith("${{") and "inputs." in cap:  # set by a run input: its default must keep the cap
+                    cap = str(doc[True]["workflow_dispatch"]["inputs"][cap.split("inputs.")[1].split(")")[0].split("}")[0].strip()]["default"])
+                assert 0 < int(cap) <= 8, f"{f.name}: {name}"

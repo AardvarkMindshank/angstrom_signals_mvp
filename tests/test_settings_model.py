@@ -411,7 +411,8 @@ def test_a_funnel_shows_its_weakest_stage_status():
     assert pv.status_of("pv:B1", "1D", "short", "forex") == "Not enough data"
     assert pv.status_of("pv:C4", "1D", "short", "crypto") == "Untested"
     f = fe.template("crypto", "long", "crypto-day")
-    assert "Forward only" in fe.status_words(f) and "3" in fe.status_words(f)
+    # since the 24 Dec 2026 tests, "Tested, no edge found" ranks weakest: stage 1 (Trend up, 1D) carries it
+    assert "Tested, no edge found" in fe.status_words(f) and "1:" in fe.status_words(f)
     f["stages"][0]["set_body"] = {**f["stages"][0]["set_body"], "name": "Mine"}
     assert "your own Set" in fe.status_words(f)
 
