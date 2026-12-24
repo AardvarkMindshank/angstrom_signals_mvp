@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -q pandas numpy requests yfinance
-      - name: Snapshot, and both FRED routes side by side (names, days and counts only: a public log)
+      - name: Snapshot, and both FRED routes side by side (names, days and counts only, as the log is public)
         env: { FRED_API_KEY: "${{ secrets.FRED_API_KEY }}" }
         shell: bash
         run: |
