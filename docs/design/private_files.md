@@ -29,3 +29,7 @@ job holds the key; it installs nothing.
 
 **Hold-out:** files are copied as bytes. Nothing opens them, so the rows after 29 Oct 2024 are never read.
 **Pull requests:** from a fork they have no keys, so the price-based checks can't run there; they run by hand on main.
+
+**Known limits.** A new Soundings run or a new set-tests "hashes" run does not keep its price file: saving to the store is
+done only by the copy job, so either would need a small save step first. Neither is planned (both are finished work).
+`main`'s own history still holds the two Soundings grids; the design cleans `reports` only (Angus to decide).

@@ -1,0 +1,113 @@
+# Replay certification and the price overlap checks (moved out of checks.yml on 25 Dec 2026, when the price files became
+# private). By hand, on main or on the branch work/certify. "write" makes a new certification record: download it from the
+# run (artifact "replay") and commit it.
+name: certify
+on:
+  workflow_dispatch:
+    inputs:
+      write: { description: "Make a new record instead of checking the committed one", type: boolean, default: false }
+permissions: { contents: read, id-token: write }
+concurrency: { group: "certify-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  replay:
+    # Point-in-time replay certification (docs/design/point_in_time.md): synthetic data plus frozen development
+    # data (rows from 2024-10-30 on are removed as each file is read). Required: the committed record
+    # signal_library/certification.json must match this run.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/private-files        # before anything is installed
+        with: { into: store, paths: "data/prices data/prices_1h" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12.15"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+          mkdir -p out
+      - name: Frozen development prices
+        run: |
+          mv store/data/prices prices
+          mv store/data/prices_1h prices_1h     # real crypto 1h/4h, next to prices (replay_certify.datasets; cut on read)
+      - name: Certification suite (required)
+        run: |
+          set +e
+          python replay_certify.py --prices prices --out out ${{ inputs.write && '--write' || '--check' }} > out/certification.log 2>&1
+          code=$?
+          set -e
+          tail -5 out/certification.log
+          cat out/certification.md >> "$GITHUB_STEP_SUMMARY" || true
+          exit $code
+      - name: Replay benchmark
+        if: always()
+        run: |
+          python replay_certify.py --prices prices --out out --benchmark || echo "benchmark failed" >> out/optional_failures.txt
+          cat out/replay_benchmark.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Trend/Stretch/Flow Groups equal signals_v2 on identical inputs (required)
+        if: always()
+        run: |
+          python replay_certify.py --prices prices --out out --parity || echo "Trend/Stretch/Flow parity" >> out/required_failures.txt
+          cat out/parity.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Replay shortcuts compared with the exact path (required)
+        if: always()
+        run: |
+          python replay_certify.py --prices prices --out out --optimise --steps 60 || echo "replay shortcuts differ from the exact path" >> out/required_failures.txt
+          cat out/replay_optimise.md >> "$GITHUB_STEP_SUMMARY" || true
+          if [ -f out/required_failures.txt ]; then cat out/required_failures.txt; exit 1; fi
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
+        with:
+          name: replay
+          path: |
+            out/
+            signal_library/certification.json
+          if-no-files-found: ignore
+
+  overlap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/private-files        # before anything is installed
+        with: { into: store, paths: "data/prices data/prices_1h" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12.15"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+          mkdir -p out
+      - name: Frozen prices (development rows are cut when read)
+        run: |
+          mv store/data/prices prices
+          mv store/data/prices_1h prices_1h     # real crypto 1h/4h, next to prices (replay_certify.datasets; cut on read)
+      - name: Overlap check (required)
+        run: python v2_overlap.py --prices prices --out out
+      - name: End-to-end smoke check (required)
+        if: always()
+        run: |
+          python v2_smoke.py --prices prices --out out
+          cat out/smoke.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Technical coverage overlap check (required, development data only)
+        if: always()
+        run: python ta_coverage_check.py --prices prices --out out
+      - name: Signal Library descriptive check (required, development data only)
+        if: always()
+        run: python signal_library_check.py --prices prices --out out
+      - name: Capital flows dry run (optional, live feeds, nothing stored)
+        if: always()
+        run: python capital_flows_check.py --out out || echo "capital flows dry run" >> out/optional_failures.txt
+      - name: Headline filter dry run (optional, live Google News, no model calls)
+        if: always()
+        run: python sentiment_filter_check.py --out out || echo "headline filter dry run" >> out/optional_failures.txt
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
+        with:
+          name: overlap
+          path: out/
+          if-no-files-found: ignore

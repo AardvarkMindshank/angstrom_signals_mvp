@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Copy files into a folder on the "reports" branch and push it.
 # Usage: save_to_reports.sh <folder on the branch> <file or folder>...
-# The reports branch only holds results and saved price data, never app code. It can run several times in one job.
+# The reports branch is public. It only holds results, never app code, and since 25 Dec 2026 never raw prices: those go
+# to the private store (docs/design/private_files.md), and this refuses them. It can run several times in one job.
 # 24 Dec 2026 (data review, step 2): the branch holds about 10 GB, mostly videos, and saving one small file used to
 # download and unpack all of it. Now only its list of files is read (--filter=blob:none); the new files are added to
 # that list and pushed. Nothing already on the branch is downloaded, changed or removed.
@@ -27,6 +28,10 @@ for item in "$@"; do
   fi
 done
 if [ ! -s "$tmp/add" ]; then echo "Nothing new to save."; exit 0; fi
+cut -f2 "$tmp/add" > "$tmp/names"      # a file, not a pipe: with pipefail a long list once slipped through
+if grep -m3 -E '^(data/(prices|markets|cycle_finder|crash_playbook)|research_prices/.*/1[dh]/|(equity|crypto)-universe/)|(^|/)(\^?IRX\.csv|soundings_(equity_)?grid\.json)' "$tmp/names" >&2; then
+  echo "Refused: raw prices must not be published (docs/design/private_files.md)" >&2; exit 4
+fi
 
 export GIT_INDEX_FILE="$tmp/index"
 for attempt in 1 2 3 4 5 6 7 8; do

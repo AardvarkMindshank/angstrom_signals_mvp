@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  id-token: write          # the private price files (.github/actions/private-files)
 concurrency:
   group: set-studies
   cancel-in-progress: false
@@ -50,6 +51,8 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/private-files        # before anything is installed
+        with: { into: prices, paths: "data/prices" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
@@ -59,7 +62,7 @@ jobs:
           pip install --no-deps -r requirements-research.lock
       - name: Saved prices
         run: |
-          bash .github/scripts/read_reports.sh prices data/prices data/derivatives
+          bash .github/scripts/read_reports.sh prices data/derivatives
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0  # v5
         with:
           name: queue
@@ -77,6 +80,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/private-files        # before anything is installed
+        with: { into: prices, paths: "data/prices" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
@@ -86,7 +91,7 @@ jobs:
           pip install --no-deps -r requirements-research.lock
       - name: Saved prices
         run: |
-          bash .github/scripts/read_reports.sh prices data/prices data/derivatives
+          bash .github/scripts/read_reports.sh prices data/derivatives
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0  # v5
         with:
           name: queue

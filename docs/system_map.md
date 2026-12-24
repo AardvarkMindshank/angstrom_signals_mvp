@@ -257,9 +257,9 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Why that often | Studies must be repeatable on the same prices |
 | From, in order | No download: a frozen copy. Each file is checked against its id |
 | Kept in | Private storage: bucket research |
-| Read by | set-studies, soundings, set tests, calibration, insiders study, certification |
-| Checked by | private-files.yml (check) reads every folder; each job fails if a file differs |
-| Code | private_files.py, service/research_files.py |
+| Read by | Soundings page (its chart), set-studies, soundings, set tests, calibration, insiders study, certification |
+| Checked by | admin_watch.py RESEARCH PRICE FILES (daily); each job fails if a file differs from its id |
+| Code | private_files.py, service/research_files.py, soundings_view.py |
 
 ## The timed jobs
 

@@ -1,5 +1,5 @@
-# crash_playbook.py study: downloads daily prices from Yahoo, writes the report. Prices go to reports/data/crash_playbook/,
-# the report to reports/research/crash_playbook/<time>/.
+# crash_playbook.py study: downloads daily prices from Yahoo, writes the report. The prices are not kept
+# (never publish them); the report goes to reports/research/crash_playbook/<time>/.
 name: crash-playbook
 on:
   workflow_dispatch:
@@ -24,5 +24,4 @@ jobs:
         run: python crash_playbook.py study out/prices out/study | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save
         run: |
-          bash .github/scripts/save_to_reports.sh data/crash_playbook out/prices/.
           bash .github/scripts/save_to_reports.sh "research/crash_playbook/$(date -u +%Y-%m-%d_%H%M)" out/study/.

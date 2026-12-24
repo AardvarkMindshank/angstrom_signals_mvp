@@ -18,6 +18,7 @@ store = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(store)
 pf = store.pf
 REPORTS = "refs/remotes/origin/reports"
+GRIDS = "a651e8149a9ec4f76fc71ed9eddc25e46080eaa4"          # main as it last held the app's two Soundings grids
 SAME_PLACE = ["data/prices", "data/prices_1h", "data/prices_equity", "data/prices_wide", "data/cycle_finder",
               "data/crash_playbook", "data/markets", "research_prices/2026-12-21_1618/1d"]
 ARTIFACT = (17456975622, "1h/", "research_prices/2026-12-21_1618/1h")
@@ -52,12 +53,13 @@ def save(files, folder, version=""):
 
 
 def wanted():
+    git("fetch", "-q", "--depth=1", "--filter=blob:none", "origin", GRIDS)
     """{folder: {path in the store: blob id}} as git holds them now, all but the hourly download."""
     out = {folder: tree(REPORTS, folder) for folder in SAME_PLACE}
     out["set_tests/tbill"] = {f"set_tests/tbill/{p.split('/')[2]}/IRX.csv.gz": b for p, b in tree(REPORTS, "set_tests/results").items() if p.endswith("/IRX.csv.gz")}
     out["universe"] = {f"universe/{p}": b for d in ("equity-universe", "crypto-universe") for p, b in tree(REPORTS, d).items()}
     out["soundings_grids"] = ({f"soundings_grids/runs/{p.split('/', 1)[1]}": b for p, b in tree(REPORTS, "soundings").items() if p.endswith("_grid.json.gz")}
-                              | {f"soundings_grids/{p.rsplit('/', 1)[1]}": b for p, b in tree("HEAD", "data").items() if p.endswith("_grid.json.gz")})
+                              | {f"soundings_grids/{p.rsplit('/', 1)[1]}": b for p, b in tree(GRIDS, "data").items() if p.endswith("_grid.json.gz")})
     if not all(out.values()):
         raise RuntimeError("missing on the branch: " + ", ".join(f for f, v in out.items() if not v))
     return out

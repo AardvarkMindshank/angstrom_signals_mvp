@@ -151,6 +151,18 @@ def report(db, now: datetime | None = None) -> list[str]:
                    f"{have} of {len(info['newest'])} up to {day}")
     except Exception as exc:
         out.append(f"SAVED SHARE PRICES: not read ({type(exc).__name__})")
+    # the frozen research prices (private_files.py): all there, and the lists unchanged since the copy
+    try:
+        import json
+
+        import private_files as pf
+
+        store = db.storage.from_(pf.BUCKET)
+        done = json.loads(store.download(pf.COMPLETE))["folders"]
+        off = [f for f in pf.FOLDERS if pf.list_id(json.loads(store.download(pf.list_path(f)))) != (done.get(f) or {}).get("list")]
+        out.append(f"RESEARCH PRICE FILES: {'ok' if not off else 'CHANGED ' + ', '.join(off)}, {sum(d['count'] for d in done.values())} files in {len(done)} folders")
+    except Exception as exc:
+        out.append(f"RESEARCH PRICE FILES: not read ({type(exc).__name__})")
     # funnel stages in the last day: how many answers were Unknown, and how many weren't evaluated (candles not loaded)
     try:
         since = (now - timedelta(days=1)).isoformat()

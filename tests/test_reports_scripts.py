@@ -117,3 +117,47 @@ def test_save_with_an_accented_name(job):
     server, work = job
     (work / "Café.txt").write_text("x")
     assert run(work, "save_to_reports.sh", "d", "Café.txt").returncode == 0
+
+
+def test_raw_prices_are_never_published(job):
+    server, work = job
+    (work / "IRX.csv.gz").write_text("x"); (work / "soundings_grid.json.gz").write_text("x"); (work / "1d").mkdir(); (work / "1d" / "BTC.csv.gz").write_text("x")
+    before = git(server, "rev-parse", "reports")
+    for dest, item in (("data/prices_equity", "IRX.csv.gz"), ("set_tests/results/x_hashes", "IRX.csv.gz"), ("soundings/abc", "soundings_grid.json.gz"),
+                       ("research_prices/now", "1d"), ("equity-universe/latest", "job.json"), ("data/markets", "IRX.csv.gz")):
+        (work / "job.json").write_text("{}")
+        r = run(work, "save_to_reports.sh", dest, item)
+        assert r.returncode == 4 and "must not be published" in r.stderr, (dest, r.stderr)
+    many = work / "store" / "1d"
+    many.mkdir(parents=True)
+    for n in range(2000):
+        (many / f"COIN{n}.csv.gz").write_text("x")
+    assert run(work, "save_to_reports.sh", "research_prices/big", "store/1d").returncode == 4
+    assert git(server, "rev-parse", "reports") == before
+
+
+def test_no_job_reads_or_uploads_raw_prices_in_the_open():
+    """They live in the private store (docs/design/private_files.md): no read from the public branch, no upload of the
+    folders they are copied to, no shared cache of them, and no job for pull requests may ask for an identity."""
+    import re
+
+    import yaml
+
+    private = r"data/(prices|markets|cycle_finder|crash_playbook)|research_prices/|research-prices-1h"
+    for f in sorted((SCRIPTS.parent / "workflows").glob("*.yml")):
+        text, doc = f.read_text(), yaml.safe_load(f.read_text())
+        if "pull_request" in text:
+            assert "id-token" not in text, f.name
+        for name, body in doc["jobs"].items():
+            steps = body.get("steps") or []
+            uses = [str(s.get("uses") or "") for s in steps]
+            ours = [i for i, u in enumerate(uses) if u.endswith("actions/private-files")]
+            for i, s in enumerate(steps):
+                run_ = str(s.get("run") or "")
+                assert not re.search(r"(git (archive|show|checkout)|read_reports|save_to_reports)[^\n]*(" + private + ")", run_), (f.name, name)
+                if ours and i < ours[0]:
+                    assert not re.search(r"pip |npm |apt", run_), f"{f.name}: get the private files before installing anything"
+                if ours and re.search(r"actions/(upload-artifact|cache)", uses[i]):
+                    into = steps[ours[0]]["with"]["into"]
+                    paths = str((s.get("with") or {}).get("path") or "").split()
+                    assert not any(p.strip("./") in ("", into) or p.startswith(into) for p in paths), (f.name, name)

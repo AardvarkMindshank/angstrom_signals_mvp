@@ -9,6 +9,7 @@ saw. Faded ones are shown too: knowing what looked good and then failed is half 
 from __future__ import annotations
 
 import json
+import threading
 from pathlib import Path
 
 from i18n import mark, t
@@ -44,16 +45,46 @@ FILES = {"crypto": (DATA, GRID),
          "equity": (DATA.with_name("soundings_equity.json"), GRID.with_name("soundings_equity_grid.json.gz"))}
 
 
-def load_grid(path: Path = GRID) -> dict | None:
-    if str(path) not in _GRID:
-        try:
-            import gzip
+_GRID_LOCKS: dict[str, threading.Lock] = {}
+_GRID_TRIED: dict[str, float] = {}
 
-            with gzip.open(path, "rt") as fh:
-                _GRID[str(path)] = json.load(fh)
-        except Exception:
-            _GRID[str(path)] = None
-    return _GRID[str(path)]
+
+def load_grid(path: Path = GRID) -> dict | None:
+    """The chart's data. It holds every closing price, so since 25 Dec 2026 it is read from the private store
+    (docs/design/private_files.md), not from the public repo. One caller reads it; the others don't wait (the page then
+    says the data isn't available yet), so a slow store never holds the app's threads. After a failure, a minute's rest."""
+    import gzip
+    import time
+
+    key = str(path)
+    if key in _GRID:
+        return _GRID[key]
+    lock = _GRID_LOCKS.setdefault(key, threading.Lock())
+    if time.monotonic() - _GRID_TRIED.get(key, -99.0) < 60 or not lock.acquire(blocking=False):
+        return None
+    try:
+        _GRID[key] = json.loads(gzip.decompress(Path(path).read_bytes() if Path(path).exists() else _private(Path(path).name)))
+    except Exception as exc:
+        _GRID_TRIED[key] = time.monotonic()
+        print(f"Soundings chart data not read: {type(exc).__name__}", flush=True)
+    finally:
+        lock.release()
+    return _GRID.get(key)
+
+
+def _private(name: str) -> bytes:
+    import os
+
+    import private_files as pf
+    from supabase import create_client
+
+    store = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"]).storage.from_(pf.BUCKET)
+    path = f"soundings_grids/{name}"
+    blob = json.loads(store.download(pf.list_path("soundings_grids")))[path]["blob"]
+    data = store.download(pf.object_path(path, blob))
+    if pf.blob_id(data) != blob:
+        raise RuntimeError("the saved file is damaged")
+    return data
 
 
 def _pct(x) -> str:

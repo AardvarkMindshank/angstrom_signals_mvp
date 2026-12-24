@@ -1,5 +1,5 @@
-# cycle_finder.py study: downloads daily prices from Yahoo, writes the report. Prices go to reports/data/cycle_finder/,
-# the report to reports/research/cycle_finder/<time>/.
+# cycle_finder.py study: downloads daily prices from Yahoo, writes the report. The prices are not kept
+# (never publish them); the report goes to reports/research/cycle_finder/<time>/.
 name: cycle-finder
 on:
   workflow_dispatch:
@@ -24,5 +24,4 @@ jobs:
         run: python cycle_finder.py study out/prices out/study | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save
         run: |
-          bash .github/scripts/save_to_reports.sh data/cycle_finder out/prices/.
           bash .github/scripts/save_to_reports.sh "research/cycle_finder/$(date -u +%Y-%m-%d_%H%M)" out/study/.
