@@ -988,7 +988,11 @@ def soundings_report(market: str = Query("crypto", max_length=10), lang: str = Q
     from service import soundings_page as sp
 
     hit = _soundings_cache.get(("r", market, lang))
-    return hit if hit is not None else _soundings_cache.put(("r", market, lang), sp.report(market, lang))
+    if hit is not None:
+        return hit
+    got = sp.report(market, lang)
+    # the chart's data comes from the private store: a page made while it couldn't be read is not kept
+    return _soundings_cache.put(("r", market, lang), got) if got.get("coins") else got
 
 
 @app.get("/soundings/chart")
@@ -999,7 +1003,10 @@ def soundings_chart(market: str = Query("crypto", max_length=10), coin: str = Qu
 
     key = ("c", market, coin, period, target, faded, dark, lang)
     hit = _soundings_cache.get(key)
-    return hit if hit is not None else _soundings_cache.put(key, sp.chart(market, coin, period, target, faded, dark, lang))
+    if hit is not None:
+        return hit
+    got = sp.chart(market, coin, period, target, faded, dark, lang)
+    return _soundings_cache.put(key, got) if got.get("ready") else got
 
 
 class SoundingSetAsk(BaseModel):

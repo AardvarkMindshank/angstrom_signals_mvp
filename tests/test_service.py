@@ -408,7 +408,12 @@ def test_funnel_editor_steps():
     assert c.post("/funnels/other", json={"funnel": f}).status_code == 404
 
 
-def test_soundings_report_chart_and_open_as_set():
+def test_soundings_report_chart_and_open_as_set(monkeypatch):
+    import soundings_view
+    from tests.test_soundings import made_grid                   # the real grid holds closing prices: private (25 Dec 2026)
+
+    grids = {str(f[1]): made_grid(m) for m, f in soundings_view.FILES.items()}
+    monkeypatch.setattr(soundings_view, "load_grid", lambda path=soundings_view.GRID: grids[str(path)])
     c, _ = _lat_client()
     rep = c.get("/soundings/report?market=crypto").json()
     if not rep["ready"]:
