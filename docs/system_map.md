@@ -1,0 +1,287 @@
+# Data map
+
+Made from ops/data_map.json by `python data_map.py`. Don't edit this page: edit that file.
+
+Every outside source the app uses: what for, how often, where it is kept, who reads it and what checks it. tests/test_data_map.py fails when the code uses an address, a loader or a timed job that isn't here; docs/system_map.md is made from this file (python data_map.py).
+
+## The rules
+
+1. One loader and one saved copy per kind of data. Backup providers are listed in order inside that loader.
+2. Refresh no faster than the data changes or its reader needs.
+3. A job never downloads history it already has.
+4. Every failure is counted and reported, never turned quietly into 'undecided' or 'skipped'.
+5. A new source, loader or timed job goes on this map, with its check, before it ships.
+
+## The data
+
+### Daily prices of assets on a watchlist, with a price alert, or in a saved funnel; plus index funds and Bitcoin
+
+| | |
+|---|---|
+| How often | Every 5 minutes |
+| Why that often | They change all day and drive alerts |
+| From, in order | Coins: Binance, Yahoo (same-coin check), CoinGecko. Everything else: Yahoo |
+| Kept in | Database: asset_market (last 500 days) |
+| Read by | Signals, tables, alerts, trade ticket, Groups and Sets |
+| Checked by | price_health.py twice a day; Admin freshness watch every 15 minutes |
+| Still to change | Step 5: download only the last 10 days (price_join.py, being compared with the current way until 27 Dec 2026) |
+| Code | data_fetchers.py, binance_data.py, shared_refresh.py |
+| Also read by | price_join.py: step 5's comparison, until 27 Dec 2026 |
+| Also read by | price_health.py: the probe that shows what Yahoo returns beside what is stored |
+
+### Daily prices of all 704 assets the funnels cover
+
+| | |
+|---|---|
+| How often | Nightly |
+| Why that often | A finished day never changes, except for splits, dividends and corrections |
+| From, in order | As above, in one loader |
+| Kept in | Not built: a private file per market |
+| Read by | Funnels, scans, charts, Tides, evidence, George |
+| Checked by | Newest day and share of assets current, per market |
+| Still to change | Step 6 (shares), step 7 (the rest), step 8 (charts and scans) |
+
+### Candles for charts, funnels and scans, 15 minutes to 1 week
+
+| | |
+|---|---|
+| How often | When someone looks; funnels when they run |
+| Why that often | Intraday prices are not worth keeping |
+| From, in order | Coins: Binance, then Yahoo. Everything else: Yahoo. Bitcoin's hourly move for news: Coinbase |
+| Kept in | Memory only, 1 to 5 minutes |
+| Read by | Charts, Snapshot, funnels, scans, briefings |
+| Checked by | Funnel stages: undecided and not evaluated (admin_watch.py) |
+| Still to change | Steps 6 to 8: daily and weekly candles come from the saved prices |
+| Code | chart_data.py, chart_candles.py, binance_data.py, breaking_news.py, special_video.py, market_overview.py, web/src/lib/assets.js |
+| Also read by | tradelog_spot.py: Binance prices to value members' spot trades |
+
+### Which S&P 500 shares the funnels use, and next report dates
+
+| | |
+|---|---|
+| How often | Weekday nights after New York closes (22:41 UTC) |
+| Why that often | Membership and report dates change rarely |
+| From, in order | List: Wikipedia, then a GitHub copy. Quality and dates: Yahoo |
+| Kept in | Database: equity_universe, earnings_dates_seen |
+| Read by | Funnels, earnings |
+| Checked by | The job fails if the save fails |
+| Still to change | Step 6: keeps the 5 years of prices it downloads |
+| Code | equity_universe.py |
+
+### Which of the top 500 coins the funnels use, and each one's checked price source
+
+| | |
+|---|---|
+| How often | Daily at 01:15 UTC |
+| Why that often | Rankings and listings move slowly |
+| From, in order | Ranking: CoinGecko. Prices: Binance, then Yahoo |
+| Kept in | Database: crypto_universe |
+| Read by | Funnels, price loaders, derivatives |
+| Checked by | Job failure |
+| Code | crypto_universe.py, binance_data.py |
+
+### Indices, funds and fear gauges on the market strip
+
+| | |
+|---|---|
+| How often | About every 15 minutes |
+| Why that often | A glance at the market now |
+| From, in order | Each gauge has its own list in market_gauges.py |
+| Kept in | Database: app_settings (market_overview) |
+| Read by | Market strip, briefings, video |
+| Checked by | admin_watch.py MARKET OVERVIEW |
+| Still to change | Step 7: only what the saved prices lack; one Fear & Greed loader |
+| Code | market_overview.py, market_gauges.py, credit_levels.py |
+| Also read by | tradelog_sync.py: its own Fear & Greed read for the trade log; to merge in step 7 |
+| Also read by | special_video.py: the S&P 500's move for the breaking-news video; to merge in step 7 |
+
+### The macro readings behind the Tides
+
+| | |
+|---|---|
+| How often | Every 6 hours; one daily record |
+| Why that often | Macro series update once a day at most |
+| From, in order | Yahoo and FRED |
+| Kept in | Database: tides_snapshots, tides_daily |
+| Read by | Tides page, signals, briefings |
+| Checked by | Admin freshness watch |
+| Still to change | Step 7: prices from the saved history |
+| Code | tides.py, tides_history.py, credit_levels.py |
+| Also read by | sentiment.py: a link to FRED on the market mood, no data read |
+
+### Interest rates, speculator positions, oil and gas stocks
+
+| | |
+|---|---|
+| How often | Daily at 23:17 UTC |
+| Why that often | Published daily, weekly or monthly |
+| From, in order | Rates: FRED, a list per currency. Positions: CFTC. Stocks: EIA service, then its files |
+| Kept in | Storage: briefings/drivers (newest and history, with first-seen times) |
+| Read by | Forex and commodity signals and pages |
+| Checked by | admin_watch.py DRIVERS: age and every missing part |
+| Code | cf_drivers.py |
+
+### Each commodity's contracts: closes and open interest
+
+| | |
+|---|---|
+| How often | Weekday evenings (23:41 UTC) |
+| Why that often | Yahoo deletes expired contracts, so each day must be recorded |
+| From, in order | Yahoo |
+| Kept in | Database: futures_contracts, futures_open_interest (kept for good) |
+| Read by | None yet: recorded for roll smoothing |
+| Checked by | admin_watch.py RECORDERS |
+| Still to change | Roll smoothing |
+| Code | futures_recorder.py |
+
+### Open interest, funding, long/short and liquidations for the top 100 coins
+
+| | |
+|---|---|
+| How often | Hourly |
+| Why that often | Each hour's first-seen time is needed for honest replays |
+| From, in order | Coinalyze |
+| Kept in | Database: liquidation levels; daily files on the reports branch |
+| Read by | Liquidation and crowding signals, asset page |
+| Checked by | Job failure |
+| Still to change | Step 8: wait at the rate limit instead of giving up; stop writing liquidation_history |
+| Code | liquidation_levels.py, derivatives_job.py |
+
+### Bitcoin and Ether futures order book, and crowding
+
+| | |
+|---|---|
+| How often | A live stream; saved every 10 minutes |
+| Why that often | The page shows one picture per 10 minutes |
+| From, in order | Binance futures |
+| Kept in | Database: orderbook_heat (24 hours) |
+| Read by | Asset page |
+| Checked by | The page shows the stream's state |
+| Code | service/orderbook.py, service/crowding.py, funding.py |
+| Also read by | service/app.py: one Binance futures reading for the asset page |
+
+### Option chains and max pain
+
+| | |
+|---|---|
+| How often | Shares once a day after 14:30 UTC; coins every few hours; pages when opened |
+| Why that often | Open interest updates once a day |
+| From, in order | Shares: Yahoo. Bitcoin and Ether: Deribit |
+| Kept in | Database: options_pain |
+| Read by | Max pain signal, options pages |
+| Checked by | Job log |
+| Still to change | Step 7: one chain loader |
+| Code | options_snapshots.py, options_levels.py, max_pain.py, asset_insights.py, credit_levels.py, funding.py, service/app.py |
+
+### Analysts, directors' dealings, splits, earnings reactions, logos, coin facts
+
+| | |
+|---|---|
+| How often | Once a day per share; share market values hourly while New York trades; coins twice an hour |
+| Why that often | Slow-moving facts. Shares only: futures and currencies have none |
+| From, in order | Yahoo; report dates: Finnhub as backup; coins: CoinGecko |
+| Kept in | Database: asset_insights, insight_readings, asset_market |
+| Read by | Asset page, insight signals |
+| Checked by | admin_watch.py EARNINGS DATES |
+| Still to change | Step 7: price history from the saved prices |
+| Code | asset_insights.py, market_extras.py, data_fetchers.py, service/insight_coins.py, evidence.py |
+| Also read by | watchlist_names.py: CoinGecko names for coins added by hand, hourly |
+
+### Company results filings and directors' purchases
+
+| | |
+|---|---|
+| How often | 10:27 and 16:01 New York on weekdays; purchases monthly |
+| Why that often | Companies report before the open or after the close |
+| From, in order | SEC |
+| Kept in | Database: sec_earnings_filings, sec_reads; purchases on the reports branch |
+| Read by | Earnings signal, insider study |
+| Checked by | admin_watch.py SEC FILINGS |
+| Code | sec_filings_read.py, earnings_8k_history.py, insider_history.py |
+
+### Stablecoin and ETF flows
+
+| | |
+|---|---|
+| How often | Every 6 hours |
+| Why that often | Published daily |
+| From, in order | DefiLlama, TFTC |
+| Kept in | Database: capital_flow_observations |
+| Read by | Flow signals, briefings |
+| Checked by | None yet |
+| Still to change | Daily check |
+| Code | capital_flows.py |
+
+### Market headlines, grouped into stories
+
+| | |
+|---|---|
+| How often | Every 10 minutes; an asset's own headlines every 12 hours, or 3 hours after an empty search |
+| Why that often | News is only news when it is new |
+| From, in order | Eleven feeds and Google News searches, all used |
+| Kept in | Database: news_stories (30 days) |
+| Read by | Ripples, alerts, breaking news, sentiment, news signal |
+| Checked by | Admin freshness watch |
+| Still to change | Report a feed that keeps refusing (CoinDesk does) |
+| Code | news_wire.py, sentiment.py |
+
+### Rate decisions, inflation and jobs days, market holidays
+
+| | |
+|---|---|
+| How often | Checked weekly, Mondays |
+| Why that often | Dates are set months ahead |
+| From, in order | Dates kept in the repository; the banks' own pages check them |
+| Kept in | Files in data/ |
+| Read by | Event signals, briefings, funnels |
+| Checked by | cb-calendar-check fails on a difference |
+| Code | macro_calendar.py, check_cb_calendars.py |
+
+### Members' trades and positions
+
+| | |
+|---|---|
+| How often | Daily and when asked |
+| Why that often | Member data, never shared or logged |
+| From, in order | Each member's own platform |
+| Kept in | Database: trade tables |
+| Read by | Trade log, Trade page |
+| Checked by | The page shows the last sync |
+| Code | tradelog.py, tradelog_sync.py, tradelog_spot.py, service/etoro_demo.py, service/app.py |
+
+## The timed jobs
+
+| Job | When | Makes | Late after |
+|---|---|---|---|
+| alerts.yml | Every 5 minutes (Supabase's clock) | Watched prices, alerts, news, market strip, and starts the jobs below | 0.5 h |
+| briefing.yml | Every 15 minutes, when due | Morning Outlook and Passage Plans | 2 h |
+| derivatives.yml | Hourly | Derivatives and liquidation levels | 3 h |
+| funnel.yml | Every 15 minutes | Saved funnels' due stages | 2 h |
+| set-studies.yml | Every 30 minutes | Queued Set studies | 3 h |
+| crypto-universe.yml | 01:15 UTC daily | Coin list | 30 h |
+| price-health.yml | 02:20 and 06:20 UTC daily | Checks and mends watched prices | 30 h |
+| equity-universe.yml | 22:41 UTC weekdays | Share list and report dates | 80 h |
+| cf-drivers.yml | 23:17 UTC daily | Rates, positions, oil and gas stocks | 30 h |
+| futures-recorder.yml | 23:41 UTC weekdays | Futures contracts | 80 h |
+| sec-filings.yml | 10:27 and 16:01 New York, weekdays | SEC results filings | 80 h |
+| cb-calendar-check.yml | Mondays 05:23 UTC | Central-bank dates | 200 h |
+| insiders.yml | 18th of the month | Directors' purchases | 800 h |
+| daily-video.yml | Daily after the Asia edition | Daily video | 30 h |
+| special-video.yml | When there is breaking news | Breaking-news video | - |
+| social-post.yml | Daily 08:00 Bangkok | Posts the video | 30 h |
+| training-post.yml | Tuesdays and Fridays | Posts a training video | 130 h |
+| spread-sampler.yml | Every 3 hours until 29 Dec 2026 | Spread samples for research | - |
+
+## Addresses that aren't data
+
+- **AI services (paid):** api.anthropic.com, console.anthropic.com, api.openai.com, platform.openai.com, generativelanguage.googleapis.com, aistudio.google.com, api.x.ai, console.x.ai, queue.fal.run, api.fal.ai, api.wavespeed.ai
+- **Posting and email:** api.resend.com, api.telegram.org, api.x.com, open.tiktokapis.com, www.tiktok.com, www.googleapis.com, oauth2.googleapis.com, youtu.be
+- **Our own addresses:** app.marketnavi.ai, marketnavi.ai, marketnavi-data.onrender.com, angstromsignals.com
+- **Code and tools:** github.com, api.github.com, api.ipify.org, ipinfo.io, claude.ai, example.invalid, www.w3.org, www.apache.org, www.itunes.com, www.tradingview.com
+- **Links and price lists shown or read by hand:** www.etoro.com, www.coinglass.com, help.coinbase.com, www.kraken.com, www.binance.com
+- **Research, by hand only:** data.binance.vision, s3.amazonaws.com, s3-ap-northeast-1.amazonaws.com, mba.tuck.dartmouth.edu, docs.ellipsis.finance, docs.threshold.network, firo.org, kucoin.com, www.kucoin.com, www.mexc.com, medium.com, ooki.gitbook.io, tokeninsight.com, webdev.bittorrent.com
+- **Reachability probes, by hand only:** api.binance.us, api.bybit.com, www.okx.com
+
+## Research and checks run by hand
+
+.github/scripts/cf_probe.py, .github/scripts/etoro_probe.py, .github/scripts/insights_probe.py, .github/workflows/data-probe.yml, .github/workflows/group-calibration.yml, .github/workflows/set-tests-answers.yml, .github/workflows/set-tests.yml, backtest.py, binance_compare.py, breaking_study.py, business_cycle.py, crash_playbook.py, crash_study.py, cycle_finder.py, recorder_probe.py, research_binance.py, research_coin_list.py, soundings_equity_prices.py, spread_sampler.py, trailing_stop.py, video/avatar_lab.py, video/fresh_check.js

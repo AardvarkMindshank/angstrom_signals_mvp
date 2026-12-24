@@ -131,7 +131,9 @@ def check_pass(held: dict, fetched: dict, short=None, log=print) -> dict:
             keep[key] = whole
             continue
         joined += 1
-        diff = differences(got, whole)
+        # its real short download was made moments after the full one, so today's bar may have moved in between
+        settled = -1 if real is not None else None
+        diff = differences(got.iloc[:settled], whole.iloc[:settled])
         if diff:
             wrong += 1
             log(f"Price join DIFFERS: {key}: {len(diff)} days, e.g. {'; '.join(diff[-3:])}")
