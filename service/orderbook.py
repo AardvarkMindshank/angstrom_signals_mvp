@@ -163,11 +163,11 @@ def _load_saved() -> None:
     for s in SYMBOLS:
         try:
             rows = (db.table("orderbook_heat").select("at, mid, step, bids, asks").eq("symbol", s).gte("at", since)
-                    .order("at").limit(KEEP_HOURS * 60 + 5).execute().data or [])
+                    .order("at", desc=True).limit(1000).execute().data or [])     # newest first: 1,000 rows at most come back
         except Exception as exc:
             print(f"orderbook: saved minutes not read ({type(exc).__name__})", flush=True)
             return
-        for r in rows:
+        for r in reversed(rows):
             _minutes[s].append(r)
         print(f"orderbook: {len(rows)} saved minutes for one symbol", flush=True)
 
@@ -181,6 +181,19 @@ def start() -> None:
     threading.Thread(target=_load_saved, daemon=True).start()
     threading.Thread(target=lambda: asyncio.run(_stream()), daemon=True).start()
     threading.Thread(target=_minutely, daemon=True).start()
+
+
+def unbroken_minutes(times: list) -> int:
+    """How long the recording has run without a break of more than 30 minutes (after a restart only every tenth minute
+    is there, so counting pictures would say too little)."""
+    if not times:
+        return 0
+    first = times[-1]
+    for at in reversed(times):
+        if first - at > 1800:
+            break
+        first = at
+    return int((times[-1] - first) // 60) + 1
 
 
 SHOW_RANGE = 0.08            # the page shows bands within 8% of the price
@@ -209,7 +222,7 @@ def heat(asset_key: str, hours: int = 24, every: int = 10) -> dict:
                     bands.append([round((price - mid) / step), round(v / 1000)])
         return [int(m["at"]), mid, step, bands]
     out = {"available": True, "symbol": symbol, "status": _status.get("stream"),
-           "minutes": int((pics[-1]["at"] - pics[0]["at"]) // 60) + 1 if pics else 0,      # how long a stretch it covers
+           "minutes": unbroken_minutes([m["at"] for m in pics]),
            "pictures": [packed(m) for m in shown], "walls": None}
     if pics:
         last = pics[-1]
