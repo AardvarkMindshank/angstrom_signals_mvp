@@ -8,8 +8,9 @@ Non-negotiables: research designs are reviewed by quant-reviewer and trader-revi
 changes are checked by qa-tester (and ui-reviewer for anything visible) before Angus is told they are done.
 
 Architecture: architecture-reviewer reviews any new job, data source or data path before it is built, against
-docs/system_map.md (one source, one store, one loader per kind of data; nothing fails silently), and the whole system
-monthly.
+docs/system_map.md (one store and one loader per kind of data; nothing fails silently), and the whole system
+monthly. The map is ops/data_map.json (python data_map.py makes the page): any change to a source, a loader, a refresh rate
+or a timed job changes the map in the same commit; tests/test_data_map.py fails otherwise.
 
 Security: security-reviewer audits any change touching login, keys, orders, payments or member data. Business,
 regulation, data licences and pricing: compliance-advisor and commercial-analyst (docs/workstreams/business.md).

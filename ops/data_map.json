@@ -1,0 +1,641 @@
+{
+ "about": "Every outside source the app uses: what for, how often, where it is kept, who reads it and what checks it. tests/test_data_map.py fails when the code uses an address, a loader or a timed job that isn't here; docs/system_map.md is made from this file (python data_map.py).",
+ "rules": [
+  "One loader and one saved copy per kind of data. Backup providers are listed in order inside that loader.",
+  "Refresh no faster than the data changes or its reader needs.",
+  "A job never downloads history it already has.",
+  "Every failure is counted and reported, never turned quietly into 'undecided' or 'skipped'.",
+  "A new source, loader or timed job goes on this map, with its check, before it ships."
+ ],
+ "feeds": [
+  {
+   "id": "prices-watched",
+   "what": "Daily prices of assets on a watchlist, with a price alert, or in a saved funnel; plus index funds and Bitcoin",
+   "hosts": [
+    "data-api.binance.vision",
+    "api.coingecko.com"
+   ],
+   "yahoo": true,
+   "files": [
+    "data_fetchers.py",
+    "binance_data.py",
+    "shared_refresh.py"
+   ],
+   "order": "Coins: Binance, Yahoo (same-coin check), CoinGecko. Everything else: Yahoo",
+   "store": "Database: asset_market (last 500 days)",
+   "refresh": "Every 5 minutes",
+   "why": "They change all day and drive alerts",
+   "readers": "Signals, tables, alerts, trade ticket, Groups and Sets",
+   "check": "price_health.py twice a day; Admin freshness watch every 15 minutes",
+   "planned": "Step 5: download only the last 10 days (price_join.py, being compared with the current way until 27 Dec 2026)",
+   "strays": {
+    "price_join.py": "step 5's comparison, until 27 Dec 2026",
+    "price_health.py": "the probe that shows what Yahoo returns beside what is stored"
+   }
+  },
+  {
+   "id": "prices-all",
+   "what": "Daily prices of all 704 assets the funnels cover",
+   "hosts": [],
+   "yahoo": false,
+   "files": [],
+   "order": "As above, in one loader",
+   "store": "Not built: a private file per market",
+   "refresh": "Nightly",
+   "why": "A finished day never changes, except for splits, dividends and corrections",
+   "readers": "Funnels, scans, charts, Tides, evidence, George",
+   "check": "Newest day and share of assets current, per market",
+   "planned": "Step 6 (shares), step 7 (the rest), step 8 (charts and scans)"
+  },
+  {
+   "id": "prices-live",
+   "what": "Candles for charts, funnels and scans, 15 minutes to 1 week",
+   "hosts": [
+    "data-api.binance.vision",
+    "api.exchange.coinbase.com"
+   ],
+   "yahoo": true,
+   "files": [
+    "chart_data.py",
+    "chart_candles.py",
+    "binance_data.py",
+    "breaking_news.py",
+    "special_video.py",
+    "market_overview.py",
+    "web/src/lib/assets.js"
+   ],
+   "order": "Coins: Binance, then Yahoo. Everything else: Yahoo. Bitcoin's hourly move for news: Coinbase",
+   "store": "Memory only, 1 to 5 minutes",
+   "refresh": "When someone looks; funnels when they run",
+   "why": "Intraday prices are not worth keeping",
+   "readers": "Charts, Snapshot, funnels, scans, briefings",
+   "check": "Funnel stages: undecided and not evaluated (admin_watch.py)",
+   "planned": "Steps 6 to 8: daily and weekly candles come from the saved prices",
+   "strays": {
+    "tradelog_spot.py": "Binance prices to value members' spot trades"
+   }
+  },
+  {
+   "id": "share-list",
+   "what": "Which S&P 500 shares the funnels use, and next report dates",
+   "hosts": [
+    "en.wikipedia.org",
+    "raw.githubusercontent.com"
+   ],
+   "yahoo": true,
+   "files": [
+    "equity_universe.py"
+   ],
+   "order": "List: Wikipedia, then a GitHub copy. Quality and dates: Yahoo",
+   "store": "Database: equity_universe, earnings_dates_seen",
+   "refresh": "Weekday nights after New York closes (22:41 UTC)",
+   "why": "Membership and report dates change rarely",
+   "readers": "Funnels, earnings",
+   "check": "The job fails if the save fails",
+   "planned": "Step 6: keeps the 5 years of prices it downloads"
+  },
+  {
+   "id": "coin-list",
+   "what": "Which of the top 500 coins the funnels use, and each one's checked price source",
+   "hosts": [
+    "api.coingecko.com",
+    "data-api.binance.vision"
+   ],
+   "yahoo": true,
+   "files": [
+    "crypto_universe.py",
+    "binance_data.py"
+   ],
+   "order": "Ranking: CoinGecko. Prices: Binance, then Yahoo",
+   "store": "Database: crypto_universe",
+   "refresh": "Daily at 01:15 UTC",
+   "why": "Rankings and listings move slowly",
+   "readers": "Funnels, price loaders, derivatives",
+   "check": "Job failure",
+   "planned": ""
+  },
+  {
+   "id": "market-strip",
+   "what": "Indices, funds and fear gauges on the market strip",
+   "hosts": [
+    "api.alternative.me",
+    "alternative.me",
+    "production.dataviz.cnn.io",
+    "edition.cnn.com",
+    "www.alphavantage.co",
+    "api.polygon.io",
+    "massive.com",
+    "api.coingecko.com",
+    "www.coingecko.com",
+    "query1.finance.yahoo.com",
+    "finance.yahoo.com",
+    "api.stlouisfed.org",
+    "fred.stlouisfed.org",
+    "coinalyze.net",
+    "defillama.com",
+    "www.tftc.io"
+   ],
+   "yahoo": true,
+   "files": [
+    "market_overview.py",
+    "market_gauges.py",
+    "credit_levels.py"
+   ],
+   "order": "Each gauge has its own list in market_gauges.py",
+   "store": "Database: app_settings (market_overview)",
+   "refresh": "About every 15 minutes",
+   "why": "A glance at the market now",
+   "readers": "Market strip, briefings, video",
+   "check": "admin_watch.py MARKET OVERVIEW",
+   "planned": "Step 7: only what the saved prices lack; one Fear & Greed loader",
+   "strays": {
+    "tradelog_sync.py": "its own Fear & Greed read for the trade log; to merge in step 7",
+    "special_video.py": "the S&P 500's move for the breaking-news video; to merge in step 7"
+   }
+  },
+  {
+   "id": "tides",
+   "what": "The macro readings behind the Tides",
+   "hosts": [
+    "api.stlouisfed.org",
+    "fred.stlouisfed.org"
+   ],
+   "yahoo": true,
+   "files": [
+    "tides.py",
+    "tides_history.py",
+    "credit_levels.py"
+   ],
+   "order": "Yahoo and FRED",
+   "store": "Database: tides_snapshots, tides_daily",
+   "refresh": "Every 6 hours; one daily record",
+   "why": "Macro series update once a day at most",
+   "readers": "Tides page, signals, briefings",
+   "check": "Admin freshness watch",
+   "planned": "Step 7: prices from the saved history",
+   "strays": {
+    "sentiment.py": "a link to FRED on the market mood, no data read"
+   }
+  },
+  {
+   "id": "macro-drivers",
+   "what": "Interest rates, speculator positions, oil and gas stocks",
+   "hosts": [
+    "api.stlouisfed.org",
+    "publicreporting.cftc.gov",
+    "api.eia.gov",
+    "www.eia.gov"
+   ],
+   "yahoo": false,
+   "files": [
+    "cf_drivers.py"
+   ],
+   "order": "Rates: FRED, a list per currency. Positions: CFTC. Stocks: EIA service, then its files",
+   "store": "Storage: briefings/drivers (newest and history, with first-seen times)",
+   "refresh": "Daily at 23:17 UTC",
+   "why": "Published daily, weekly or monthly",
+   "readers": "Forex and commodity signals and pages",
+   "check": "admin_watch.py DRIVERS: age and every missing part",
+   "planned": ""
+  },
+  {
+   "id": "futures-contracts",
+   "what": "Each commodity's contracts: closes and open interest",
+   "hosts": [],
+   "yahoo": true,
+   "files": [
+    "futures_recorder.py"
+   ],
+   "order": "Yahoo",
+   "store": "Database: futures_contracts, futures_open_interest (kept for good)",
+   "refresh": "Weekday evenings (23:41 UTC)",
+   "why": "Yahoo deletes expired contracts, so each day must be recorded",
+   "readers": "None yet: recorded for roll smoothing",
+   "check": "admin_watch.py RECORDERS",
+   "planned": "Roll smoothing"
+  },
+  {
+   "id": "derivatives",
+   "what": "Open interest, funding, long/short and liquidations for the top 100 coins",
+   "hosts": [
+    "api.coinalyze.net"
+   ],
+   "yahoo": false,
+   "files": [
+    "liquidation_levels.py",
+    "derivatives_job.py"
+   ],
+   "order": "Coinalyze",
+   "store": "Database: liquidation levels; daily files on the reports branch",
+   "refresh": "Hourly",
+   "why": "Each hour's first-seen time is needed for honest replays",
+   "readers": "Liquidation and crowding signals, asset page",
+   "check": "Job failure",
+   "planned": "Step 8: wait at the rate limit instead of giving up; stop writing liquidation_history"
+  },
+  {
+   "id": "order-book",
+   "what": "Bitcoin and Ether futures order book, and crowding",
+   "hosts": [
+    "fstream.binance.com",
+    "fapi.binance.com"
+   ],
+   "yahoo": false,
+   "files": [
+    "service/orderbook.py",
+    "service/crowding.py",
+    "funding.py"
+   ],
+   "order": "Binance futures",
+   "store": "Database: orderbook_heat (24 hours)",
+   "refresh": "A live stream; saved every 10 minutes",
+   "why": "The page shows one picture per 10 minutes",
+   "readers": "Asset page",
+   "check": "The page shows the stream's state",
+   "planned": "",
+   "strays": {
+    "service/app.py": "one Binance futures reading for the asset page"
+   }
+  },
+  {
+   "id": "options",
+   "what": "Option chains and max pain",
+   "hosts": [
+    "www.deribit.com"
+   ],
+   "yahoo": true,
+   "files": [
+    "options_snapshots.py",
+    "options_levels.py",
+    "max_pain.py",
+    "asset_insights.py",
+    "credit_levels.py",
+    "funding.py",
+    "service/app.py"
+   ],
+   "order": "Shares: Yahoo. Bitcoin and Ether: Deribit",
+   "store": "Database: options_pain",
+   "refresh": "Shares once a day after 14:30 UTC; coins every few hours; pages when opened",
+   "why": "Open interest updates once a day",
+   "readers": "Max pain signal, options pages",
+   "check": "Job log",
+   "planned": "Step 7: one chain loader"
+  },
+  {
+   "id": "insights",
+   "what": "Analysts, directors' dealings, splits, earnings reactions, logos, coin facts",
+   "hosts": [
+    "api.coingecko.com",
+    "finnhub.io",
+    "assets.parqet.com",
+    "query2.finance.yahoo.com",
+    "raw.githubusercontent.com",
+    "www.sec.gov",
+    "x.com",
+    "api.exchange.coinbase.com"
+   ],
+   "yahoo": true,
+   "files": [
+    "asset_insights.py",
+    "market_extras.py",
+    "data_fetchers.py",
+    "service/insight_coins.py",
+    "evidence.py"
+   ],
+   "order": "Yahoo; report dates: Finnhub as backup; coins: CoinGecko",
+   "store": "Database: asset_insights, insight_readings, asset_market",
+   "refresh": "Once a day per share; share market values hourly while New York trades; coins twice an hour",
+   "why": "Slow-moving facts. Shares only: futures and currencies have none",
+   "readers": "Asset page, insight signals",
+   "check": "admin_watch.py EARNINGS DATES",
+   "planned": "Step 7: price history from the saved prices",
+   "strays": {
+    "watchlist_names.py": "CoinGecko names for coins added by hand, hourly"
+   }
+  },
+  {
+   "id": "filings",
+   "what": "Company results filings and directors' purchases",
+   "hosts": [
+    "data.sec.gov",
+    "www.sec.gov"
+   ],
+   "yahoo": false,
+   "files": [
+    "sec_filings_read.py",
+    "earnings_8k_history.py",
+    "insider_history.py"
+   ],
+   "order": "SEC",
+   "store": "Database: sec_earnings_filings, sec_reads; purchases on the reports branch",
+   "refresh": "10:27 and 16:01 New York on weekdays; purchases monthly",
+   "why": "Companies report before the open or after the close",
+   "readers": "Earnings signal, insider study",
+   "check": "admin_watch.py SEC FILINGS",
+   "planned": ""
+  },
+  {
+   "id": "flows",
+   "what": "Stablecoin and ETF flows",
+   "hosts": [
+    "stablecoins.llama.fi",
+    "community-api.coinmetrics.io",
+    "docs.coinmetrics.io",
+    "farside.co.uk",
+    "www.tftc.io",
+    "apis.io"
+   ],
+   "yahoo": false,
+   "files": [
+    "capital_flows.py"
+   ],
+   "order": "DefiLlama, TFTC",
+   "store": "Database: capital_flow_observations",
+   "refresh": "Every 6 hours",
+   "why": "Published daily",
+   "readers": "Flow signals, briefings",
+   "check": "None yet",
+   "planned": "Daily check"
+  },
+  {
+   "id": "news",
+   "what": "Market headlines, grouped into stories",
+   "hosts": [
+    "news.google.com",
+    "bitcoinmagazine.com",
+    "cointelegraph.com",
+    "decrypt.co",
+    "feeds.bloomberg.com",
+    "feeds.content.dowjones.io",
+    "feeds.finance.yahoo.com",
+    "www.cnbc.com",
+    "www.coindesk.com",
+    "www.theblock.co"
+   ],
+   "yahoo": false,
+   "files": [
+    "news_wire.py",
+    "sentiment.py"
+   ],
+   "order": "Eleven feeds and Google News searches, all used",
+   "store": "Database: news_stories (30 days)",
+   "refresh": "Every 10 minutes; an asset's own headlines every 12 hours, or 3 hours after an empty search",
+   "why": "News is only news when it is new",
+   "readers": "Ripples, alerts, breaking news, sentiment, news signal",
+   "check": "Admin freshness watch",
+   "planned": "Report a feed that keeps refusing (CoinDesk does)"
+  },
+  {
+   "id": "calendar",
+   "what": "Rate decisions, inflation and jobs days, market holidays",
+   "hosts": [
+    "www.bls.gov",
+    "www.federalreserve.gov",
+    "www.nasdaq.com",
+    "www.nyse.com",
+    "www.snb.ch"
+   ],
+   "yahoo": false,
+   "files": [
+    "macro_calendar.py",
+    "check_cb_calendars.py"
+   ],
+   "order": "Dates kept in the repository; the banks' own pages check them",
+   "store": "Files in data/",
+   "refresh": "Checked weekly, Mondays",
+   "why": "Dates are set months ahead",
+   "readers": "Event signals, briefings, funnels",
+   "check": "cb-calendar-check fails on a difference",
+   "planned": ""
+  },
+  {
+   "id": "broker",
+   "what": "Members' trades and positions",
+   "hosts": [
+    "public-api.etoro.com",
+    "api.kraken.com",
+    "api.binance.com"
+   ],
+   "yahoo": false,
+   "files": [
+    "tradelog.py",
+    "tradelog_sync.py",
+    "tradelog_spot.py",
+    "service/etoro_demo.py",
+    "service/app.py"
+   ],
+   "order": "Each member's own platform",
+   "store": "Database: trade tables",
+   "refresh": "Daily and when asked",
+   "why": "Member data, never shared or logged",
+   "readers": "Trade log, Trade page",
+   "check": "The page shows the last sync",
+   "planned": ""
+  }
+ ],
+ "not_data": {
+  "AI services (paid)": [
+   "api.anthropic.com",
+   "console.anthropic.com",
+   "api.openai.com",
+   "platform.openai.com",
+   "generativelanguage.googleapis.com",
+   "aistudio.google.com",
+   "api.x.ai",
+   "console.x.ai",
+   "queue.fal.run",
+   "api.fal.ai",
+   "api.wavespeed.ai"
+  ],
+  "Posting and email": [
+   "api.resend.com",
+   "api.telegram.org",
+   "api.x.com",
+   "open.tiktokapis.com",
+   "www.tiktok.com",
+   "www.googleapis.com",
+   "oauth2.googleapis.com",
+   "youtu.be"
+  ],
+  "Our own addresses": [
+   "app.marketnavi.ai",
+   "marketnavi.ai",
+   "marketnavi-data.onrender.com",
+   "angstromsignals.com"
+  ],
+  "Code and tools": [
+   "github.com",
+   "api.github.com",
+   "api.ipify.org",
+   "ipinfo.io",
+   "claude.ai",
+   "example.invalid",
+   "www.w3.org",
+   "www.apache.org",
+   "www.itunes.com",
+   "www.tradingview.com"
+  ],
+  "Links and price lists shown or read by hand": [
+   "www.etoro.com",
+   "www.coinglass.com",
+   "help.coinbase.com",
+   "www.kraken.com",
+   "www.binance.com"
+  ],
+  "Research, by hand only": [
+   "data.binance.vision",
+   "s3.amazonaws.com",
+   "s3-ap-northeast-1.amazonaws.com",
+   "mba.tuck.dartmouth.edu",
+   "docs.ellipsis.finance",
+   "docs.threshold.network",
+   "firo.org",
+   "kucoin.com",
+   "www.kucoin.com",
+   "www.mexc.com",
+   "medium.com",
+   "ooki.gitbook.io",
+   "tokeninsight.com",
+   "webdev.bittorrent.com"
+  ],
+  "Reachability probes, by hand only": [
+   "api.binance.us",
+   "api.bybit.com",
+   "www.okx.com"
+  ]
+ },
+ "by_hand_files": [
+  ".github/scripts/cf_probe.py",
+  ".github/scripts/etoro_probe.py",
+  ".github/scripts/insights_probe.py",
+  ".github/workflows/data-probe.yml",
+  ".github/workflows/group-calibration.yml",
+  ".github/workflows/set-tests-answers.yml",
+  ".github/workflows/set-tests.yml",
+  "backtest.py",
+  "binance_compare.py",
+  "breaking_study.py",
+  "business_cycle.py",
+  "crash_playbook.py",
+  "crash_study.py",
+  "cycle_finder.py",
+  "recorder_probe.py",
+  "research_binance.py",
+  "research_coin_list.py",
+  "soundings_equity_prices.py",
+  "spread_sampler.py",
+  "trailing_stop.py",
+  "video/avatar_lab.py",
+  "video/fresh_check.js"
+ ],
+ "jobs": [
+  {
+   "file": "alerts.yml",
+   "when": "Every 5 minutes (Supabase's clock)",
+   "makes": "Watched prices, alerts, news, market strip, and starts the jobs below",
+   "late_after_hours": 0.5
+  },
+  {
+   "file": "briefing.yml",
+   "when": "Every 15 minutes, when due",
+   "makes": "Morning Outlook and Passage Plans",
+   "late_after_hours": 2
+  },
+  {
+   "file": "derivatives.yml",
+   "when": "Hourly",
+   "makes": "Derivatives and liquidation levels",
+   "late_after_hours": 3
+  },
+  {
+   "file": "funnel.yml",
+   "when": "Every 15 minutes",
+   "makes": "Saved funnels' due stages",
+   "late_after_hours": 2
+  },
+  {
+   "file": "set-studies.yml",
+   "when": "Every 30 minutes",
+   "makes": "Queued Set studies",
+   "late_after_hours": 3
+  },
+  {
+   "file": "crypto-universe.yml",
+   "when": "01:15 UTC daily",
+   "makes": "Coin list",
+   "late_after_hours": 30
+  },
+  {
+   "file": "price-health.yml",
+   "when": "02:20 and 06:20 UTC daily",
+   "makes": "Checks and mends watched prices",
+   "late_after_hours": 30
+  },
+  {
+   "file": "equity-universe.yml",
+   "when": "22:41 UTC weekdays",
+   "makes": "Share list and report dates",
+   "late_after_hours": 80
+  },
+  {
+   "file": "cf-drivers.yml",
+   "when": "23:17 UTC daily",
+   "makes": "Rates, positions, oil and gas stocks",
+   "late_after_hours": 30
+  },
+  {
+   "file": "futures-recorder.yml",
+   "when": "23:41 UTC weekdays",
+   "makes": "Futures contracts",
+   "late_after_hours": 80
+  },
+  {
+   "file": "sec-filings.yml",
+   "when": "10:27 and 16:01 New York, weekdays",
+   "makes": "SEC results filings",
+   "late_after_hours": 80
+  },
+  {
+   "file": "cb-calendar-check.yml",
+   "when": "Mondays 05:23 UTC",
+   "makes": "Central-bank dates",
+   "late_after_hours": 200
+  },
+  {
+   "file": "insiders.yml",
+   "when": "18th of the month",
+   "makes": "Directors' purchases",
+   "late_after_hours": 800
+  },
+  {
+   "file": "daily-video.yml",
+   "when": "Daily after the Asia edition",
+   "makes": "Daily video",
+   "late_after_hours": 30
+  },
+  {
+   "file": "special-video.yml",
+   "when": "When there is breaking news",
+   "makes": "Breaking-news video",
+   "late_after_hours": null
+  },
+  {
+   "file": "social-post.yml",
+   "when": "Daily 08:00 Bangkok",
+   "makes": "Posts the video",
+   "late_after_hours": 30
+  },
+  {
+   "file": "training-post.yml",
+   "when": "Tuesdays and Fridays",
+   "makes": "Posts a training video",
+   "late_after_hours": 130
+  },
+  {
+   "file": "spread-sampler.yml",
+   "when": "Every 3 hours until 29 Dec 2026",
+   "makes": "Spread samples for research",
+   "late_after_hours": null
+  }
+ ]
+}
