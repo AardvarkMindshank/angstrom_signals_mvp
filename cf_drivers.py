@@ -47,15 +47,21 @@ COT = {
 }
 # currency -> FRED rate series (percent): the Fed's target top and the ECB's deposit rate daily, the others the OECD's
 # monthly 3-month interbank rate. A series older than RATES_STALE_DAYS is left out rather than shown as current.
-RATES = {"USD": "DFEDTARU", "EUR": "ECBDFR", "JPY": "IR3TIB01JPM156N", "GBP": "IR3TIB01GBM156N",
-         "AUD": "IR3TIB01AUM156N", "CAD": "IR3TIB01CAM156N", "CHF": "IR3TIB01CHM156N", "NZD": "IR3TIB01NZM156N",
-         "MXN": "IR3TIB01MXM156N", "INR": "IR3TIB01INM156N", "CNY": "IR3TIB01CNM156N"}
+# 24 Dec 2026 (fixes register R3): each currency lists its series in order of preference; the first one that answers
+# with a current value is used, and which one it was is recorded. The OECD stopped the UK 3-month rate in Jan 2026
+# and India's failed to load, so both now try the central bank's policy rate first.
+RATES = {"USD": ["DFEDTARU"], "EUR": ["ECBDFR"], "JPY": ["IR3TIB01JPM156N"],
+         "GBP": ["BOERUKM", "IRSTCB01GBM156N", "IR3TIB01GBM156N"],
+         "AUD": ["IR3TIB01AUM156N"], "CAD": ["IR3TIB01CAM156N"], "CHF": ["IR3TIB01CHM156N"], "NZD": ["IR3TIB01NZM156N"],
+         "MXN": ["IR3TIB01MXM156N"], "INR": ["IRSTCB01INM156N", "INTDSRINM193N", "IR3TIB01INM156N"],
+         "CNY": ["IR3TIB01CNM156N"]}
 PAIRS = {"EURUSD=X": ("EUR", "USD"), "USDJPY=X": ("USD", "JPY"), "GBPUSD=X": ("GBP", "USD"), "AUDUSD=X": ("AUD", "USD"),
          "USDCHF=X": ("USD", "CHF"), "USDCAD=X": ("USD", "CAD"), "NZDUSD=X": ("NZD", "USD"), "EURGBP=X": ("EUR", "GBP"),
          "EURJPY=X": ("EUR", "JPY"), "GBPJPY=X": ("GBP", "JPY"), "AUDJPY=X": ("AUD", "JPY"), "USDCNY=X": ("USD", "CNY"),
          "USDMXN=X": ("USD", "MXN"), "USDINR=X": ("USD", "INR")}
 # ticker -> the EIA's weekly stocks series and what it is: crude (excluding the strategic reserve) and gasoline in
-# thousand barrels, natural gas in working storage in billion cubic feet. Read from the EIA's public history files.
+# thousand barrels, natural gas in working storage in billion cubic feet. Read through FRED's copy of the EIA series
+# first (24 Dec 2026: eia.gov refuses our downloads with 403), then the EIA's own history files.
 STOCKS = {"CL=F": ("WCESTUS1", "crude"), "BZ=F": ("WCESTUS1", "crude"), "RB=F": ("WGTSTUS1", "gasoline"),
           "NG=F": ("NW2_EPG0_SWO_R48_BCF", "gas")}
 EIA_XLS = {"WCESTUS1": "https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls",
@@ -200,7 +206,8 @@ def build(key: str, today: date | None = None, log=print) -> dict:
         log(f"Positioning: {len(cot)} of {len(set(c for c, _ in COT.values()))} contracts")
     except Exception as exc:
         cot = {}
-        log(f"Positioning skipped: {type(exc).__name__}")
+        out.setdefault("problems", []).append(f"Positioning: CFTC could not be loaded ({type(exc).__name__})")
+        log(out["problems"][-1])
     for ticker, (code, sign) in COT.items():
         p = positioning(cot.get(code) or [], sign)
         if p:
@@ -208,20 +215,28 @@ def build(key: str, today: date | None = None, log=print) -> dict:
         else:
             log(f"Positioning: none for {ticker} ({code})")
     rates = {}
-    for cur, sid in RATES.items():
-        try:
-            obs = fetch_fred(sid, key, (today - timedelta(days=4 * 365)).isoformat())
-        except Exception as exc:
-            log(f"Rates: {cur} skipped ({type(exc).__name__})")
-            continue
-        monthly = {}
-        for d, v in obs:                                   # one value a month (a daily series' last), dated the 1st
-            monthly[d[:7] + "-01"] = v
-        obs = sorted(monthly.items())
-        if obs and (today - date.fromisoformat(obs[-1][0])).days > RATES_STALE_DAYS:
-            log(f"Rates: {cur} left out, last value {obs[-1][0]}")
-            continue
-        rates[cur] = obs
+    problems: list[str] = out.setdefault("problems", [])     # read by the daily check (admin_watch): never just a log line
+    used: dict = out.setdefault("sources", {})
+    for cur, sids in RATES.items():
+        tried = []
+        for sid in sids:
+            try:
+                obs = fetch_fred(sid, key, (today - timedelta(days=4 * 365)).isoformat())
+            except Exception as exc:
+                tried.append(f"{sid} {type(exc).__name__}")
+                continue
+            monthly = {}
+            for d, v in obs:                               # one value a month (a daily series' last), dated the 1st
+                monthly[d[:7] + "-01"] = v
+            obs = sorted(monthly.items())
+            if not obs or (today - date.fromisoformat(obs[-1][0])).days > RATES_STALE_DAYS:
+                tried.append(f"{sid} last {obs[-1][0] if obs else 'none'}")
+                continue
+            rates[cur], used[f"rates:{cur}"] = obs, sid
+            break
+        if cur not in rates:
+            problems.append(f"Rates: no current series for {cur} ({'; '.join(tried)})")
+            log(problems[-1])
     log(f"Rates: {sum(1 for v in rates.values() if v)} of {len(RATES)} currencies, latest "
         f"{max((v[-1][0] for v in rates.values() if v), default='-')}")
     for ticker, (b, q) in PAIRS.items():
@@ -230,10 +245,24 @@ def build(key: str, today: date | None = None, log=print) -> dict:
             out["assets"].setdefault(ticker, {})["rates"] = {"base": b, "quote": q, **g}
     series = {}
     for ticker, (sid, kind) in STOCKS.items():
-        try:
-            series[sid] = series.get(sid) or fetch_eia(sid, (today - timedelta(days=7 * 365)).isoformat())
-        except Exception as exc:
-            log(f"Stocks: {sid} skipped ({type(exc).__name__}: {str(exc)[:80]})")
+        if sid not in series:
+            start = (today - timedelta(days=7 * 365)).isoformat()
+            errors = []
+            for name, get in (("FRED", lambda: fetch_fred(sid, key, start)), ("EIA", lambda: fetch_eia(sid, start))):
+                try:
+                    got = get()
+                except Exception as exc:
+                    errors.append(f"{name} {type(exc).__name__}")
+                    continue
+                if got:
+                    series[sid], used[f"stocks:{sid}"] = got, name
+                    break
+                errors.append(f"{name} empty")
+            if sid not in series:
+                series[sid] = None
+                problems.append(f"Stocks: {sid} could not be loaded ({'; '.join(errors)})")
+                log(problems[-1])
+        if not series[sid]:
             continue
         s = stocks_vs_normal(series[sid], kind)
         if s:
@@ -282,6 +311,8 @@ def main() -> int:
     key = os.environ.get("FRED_API_KEY", "")
     data = build(key)
     if "--probe" in sys.argv:
+        print("Sources used: " + json.dumps(data.get("sources", {})))
+        print("Problems: " + json.dumps(data.get("problems", [])))
         for t, a in sorted(data["assets"].items()):
             p = a.get("positioning") or {}
             print(f"{t}: " + ", ".join(f"{k} {v.get('as_of')}" for k, v in a.items())

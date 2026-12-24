@@ -50,3 +50,26 @@ def test_failed_candle_load_is_not_evaluated_and_not_stored():
     fr.shared_evaluate(st, ev, {"name": "t", "groups": [], "decision": {"version": 1, "rule": {}}},
                        [("equity", "AAA", "A"), ("equity", "BBB", "B")], pd.Timestamp("2026-12-23", tz="UTC"))
     assert [k["asset_key"] for k in st.saved] == ["equity:BBB"]
+
+
+def test_rates_fall_back_and_problems_are_recorded(monkeypatch):
+    """Fixes register R3: a stale or failing rate series falls back to the next; none left is a recorded problem."""
+    import cf_drivers as cd
+    from datetime import date
+
+    def fred(sid, key, start, get=None):
+        if sid == "BOERUKM":
+            raise RuntimeError("HTTPError")
+        if sid == "IRSTCB01GBM156N":
+            return [("2026-11-01", 4.0), ("2026-12-01", 3.75)]
+        if sid.startswith("IR3TIB01GB"):
+            return [("2026-01-01", 4.5)]
+        if sid in ("WCESTUS1", "WGTSTUS1", "NW2_EPG0_SWO_R48_BCF"):
+            return []
+        return [("2026-12-01", 4.0)]
+    monkeypatch.setattr(cd, "fetch_fred", fred)
+    monkeypatch.setattr(cd, "fetch_eia", lambda sid, start: (_ for _ in ()).throw(RuntimeError("403")))
+    monkeypatch.setattr(cd, "fetch_cot", lambda codes, since: {})
+    out = cd.build("k", today=date(2026, 12, 24), log=lambda *_: None)
+    assert out["sources"]["rates:GBP"] == "IRSTCB01GBM156N"
+    assert any(p.startswith("Stocks: WCESTUS1") for p in out["problems"])
