@@ -135,74 +135,11 @@ def _fred_api_key() -> str:
 
 
 def _fred_tail(series_id: str):
-    key = _fred_api_key()
-    if key:
-        fetched = _fred_api_tail(series_id, key)
-        if fetched:
-            return fetched
-    return _fred_csv_tail(series_id)
+    """(newest, the one before): the last two published values, as (day, value)."""
+    import fred
 
-
-def _fred_api_tail(series_id: str, key: str):
-    """The last two published observations. The key stays out of any error text."""
-    response = _session().get(
-        "https://api.stlouisfed.org/fred/series/observations",
-        params={
-            "series_id": series_id,
-            "api_key": key,
-            "file_type": "json",
-            "sort_order": "desc",
-            "limit": 8,
-        },
-        timeout=15,
-    )
-    if response.status_code != 200:
-        return None
-    try:
-        observations = response.json().get("observations") or []
-    except ValueError:
-        return None
-    rows = []
-    for item in observations:
-        if not isinstance(item, dict):
-            continue
-        date = str(item.get("date") or "").strip()
-        raw = str(item.get("value") or "").strip()
-        if not date or raw in {"", "."}:
-            continue
-        try:
-            rows.append((date, float(raw)))
-        except ValueError:
-            continue
-        if len(rows) >= 2:
-            break
-    if not rows:
-        return None
-    previous = rows[1] if len(rows) > 1 else None
-    return rows[0], previous
-
-
-def _fred_csv_tail(series_id: str):
-    response = _session().get(
-        "https://fred.stlouisfed.org/graph/fredgraph.csv",
-        params={"id": series_id},
-        timeout=15,
-    )
-    response.raise_for_status()
-    rows = []
-    for line in response.text.splitlines()[1:]:
-        date, _, raw = line.partition(",")
-        raw = raw.strip()
-        if not date or raw in {"", "."}:
-            continue
-        try:
-            rows.append((date.strip(), float(raw)))
-        except ValueError:
-            continue
-    if not rows:
-        return None
-    previous = rows[-2] if len(rows) > 1 else None
-    return rows[-1], previous
+    rows = fred.series(series_id, newest=2, key=_fred_api_key(), get=_session().get, timeout=15)
+    return rows[-1], (rows[-2] if len(rows) > 1 else None)
 
 
 def _yahoo_last(symbol: str):
@@ -254,12 +191,9 @@ def _close_before(result: dict, date: str):
 
 
 def _fear_greed():
-    response = _session().get("https://api.alternative.me/fng/", params={"limit": 2}, timeout=15)
-    response.raise_for_status()
-    rows = (response.json().get("data") or [])[:2]
-    if not rows:
-        return None
-    return rows
+    import fear_greed
+
+    return fear_greed.read(2, get=_session().get)
 
 
 GLOBAL_TTL, GLOBAL_BACKOFF = 120, 600                 # seconds: one /global fetch serves both callers; wait after a 429
@@ -784,7 +718,7 @@ def _fear_item(rows):
         value = float(latest.get("value"))
     except (TypeError, ValueError):
         return None
-    label = str(latest.get("value_classification") or "").strip()
+    label = str(latest.get("label") or "").strip()
     previous = None
     if len(rows) > 1:
         try:
@@ -792,11 +726,7 @@ def _fear_item(rows):
         except (TypeError, ValueError):
             previous = None
     detail = _move_phrase(value, previous, "day", "points")
-    iso = ""
-    try:
-        iso = datetime.fromtimestamp(int(latest.get("timestamp")), timezone.utc).strftime("%Y-%m-%d")
-    except (TypeError, ValueError, OSError):
-        iso = ""
+    iso = str(latest.get("day") or "")
     stamp = _stamp(iso) if iso else ""
     if stamp:
         detail = f"{detail} · {stamp}" if detail else stamp

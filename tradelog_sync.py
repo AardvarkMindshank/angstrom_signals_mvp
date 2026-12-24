@@ -22,7 +22,6 @@ DAILY = timedelta(hours=24)
 CONN_COLUMNS = ("id,user_id,platform,label,status,last_sync_at,refresh_requested_at,last_error,history_from,created_at,"
                 "cash_usd,open_pnl_usd,portfolio_at,insights_at")
 PASS_BUDGET_SECONDS = 90
-FEAR_GREED_URL = "https://api.alternative.me/fng/?limit=0&format=json"
 
 
 def _now() -> datetime:
@@ -97,25 +96,30 @@ class Inputs:
         return self._sentiment[subject_key]
 
     def fear_greed(self):
+        """[(day, value)], or None when it could not be read: the trade then waits for the next pass (a snapshot is
+        made once, so one without its reading would stay that way)."""
         if self._fear_greed is None:
+            import fear_greed
+
             try:
-                data = self.session.get(FEAR_GREED_URL, timeout=20).json().get("data") or []
-                self._fear_greed = [(datetime.fromtimestamp(int(d["timestamp"]), timezone.utc).date().isoformat(),
-                                     float(d["value"])) for d in data]
-            except Exception:
-                self._fear_greed = []
-        return self._fear_greed
+                self._fear_greed = [(d["day"], d["value"]) for d in fear_greed.read(0, get=self.session.get, timeout=20)]
+            except Exception as exc:
+                print(f"Trade snapshots: Fear & Greed not read ({type(exc).__name__}); crypto trades wait", flush=True)
+                self._fear_greed = False                    # not asked again this pass
+        return self._fear_greed or None
 
     def vix(self):
+        """As fear_greed: None when it could not be read. An empty list: there is no Tides record yet."""
         if self._vix is None:
             try:
                 rows = (self.supabase.table("tides_snapshots").select("body").order("computed_at", desc=True)
                         .limit(1).execute().data or [])
                 wave = (((rows[0] or {}).get("body") or {}).get("currents") or {}).get("fear", {}).get("wave") if rows else None
                 self._vix = [(d, v) for d, v in (wave or [])]
-            except Exception:
-                self._vix = []
-        return self._vix
+            except Exception as exc:
+                print(f"Trade snapshots: VIX not read ({type(exc).__name__}); other trades wait", flush=True)
+                self._vix = False
+        return None if self._vix is False else self._vix
 
 
 def asset_keys_for(supabase, instruments: dict, types: dict) -> dict:
@@ -498,12 +502,15 @@ def fill_snapshots(supabase, conn: dict, inputs: Inputs, deadline: float) -> int
                 return made
             key = trip.get("asset_key")
             crypto = trip.get("asset_class") == "crypto"
+            fear = inputs.fear_greed() if crypto else inputs.vix()
+            if fear is None:
+                continue
             snap = tradelog_snapshots.snapshot(
                 trip, moment, bars=inputs.bars(key) if key else None, kind="Crypto" if crypto else "Stock",
                 record=inputs.record(key) if key else {},
                 asset_sentiment=inputs.sentiment(key, since) if key else None,
                 market_sentiment=inputs.sentiment("crypto" if crypto else "stock", since),
-                fear_greed=inputs.fear_greed() if crypto else None, vix=None if crypto else inputs.vix())
+                fear_greed=fear if crypto else None, vix=None if crypto else fear)
             supabase.table("trade_snapshots").upsert({
                 "round_trip_id": trip["id"], "moment": moment, "user_id": conn["user_id"], **snap,
             }, on_conflict="round_trip_id,moment").execute()

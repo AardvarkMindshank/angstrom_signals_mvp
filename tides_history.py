@@ -78,10 +78,11 @@ def fetch_first_releases(series_id: str, key: str) -> pd.DataFrame:
     """ALFRED: each observation's first-released value and the date it was released (output_type 4)."""
     import requests
 
-    r = requests.get("https://api.stlouisfed.org/fred/series/observations", timeout=60, params={
+    import fred
+
+    r = fred.request(requests.get, fred.SERVICE, series_id, 60, {
         "series_id": series_id, "api_key": key, "file_type": "json", "output_type": 4,
         "realtime_start": "1990-01-01", "realtime_end": "9999-12-31", "observation_start": "2000-01-01"})
-    r.raise_for_status()
     rows = [(o["date"], o["realtime_start"], o["value"]) for o in r.json()["observations"]]
     frame = pd.DataFrame(rows, columns=["month", "released", "value"])
     frame["month"] = pd.to_datetime(frame["month"])
@@ -278,6 +279,10 @@ def refresh_daily(supabase, log=print, now=None) -> int:
     raw = {sym: fetch_yahoo(sym, LIVE_START, (now + pd.Timedelta(days=1)).strftime("%Y-%m-%d")) for sym in sorted(yahoo)}
     for sid in sorted(fred - {"CPIAUCSL"}):
         raw[f"fred:{sid}"] = td.fetch_fred(sid)
+    empty = sorted(k for k, v in raw.items() if v.empty)
+    if empty and now.tz_convert("UTC").tz_localize(None) < due + FINAL_AFTER + pd.Timedelta(hours=3):
+        log(f"Tides daily: {', '.join(empty)} came back empty; tried again later (a saved day never changes)")
+        return 0
     key = os.environ.get("FRED_API_KEY", "")
     if not key:
         log("Tides daily skipped: FRED_API_KEY is not set (needed for inflation's release dates)")

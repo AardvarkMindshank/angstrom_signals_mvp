@@ -142,20 +142,11 @@ def fetch_yahoo(symbol: str, years: int = YEARS + 1) -> pd.Series:
     return s[~s.index.duplicated(keep="last")].astype(float)
 
 
-def fetch_fred(series_id: str, session=None) -> pd.Series:
-    """FRED's public CSV download (no key). Missing values are '.'."""
-    import io
+def fetch_fred(series_id: str) -> pd.Series:
+    import fred
 
-    import requests
-
-    get = (session or requests).get
-    r = get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": series_id}, timeout=20)
-    r.raise_for_status()
-    frame = pd.read_csv(io.StringIO(r.text))
-    frame.columns = ["date", "value"]
-    frame["value"] = pd.to_numeric(frame["value"], errors="coerce")
-    s = frame.dropna().set_index(pd.to_datetime(frame.dropna()["date"]))["value"]
-    return s.astype(float)
+    rows = fred.series(series_id)
+    return pd.Series([v for _, v in rows], index=pd.to_datetime([d for d, _ in rows]), dtype=float)
 
 
 def fetch_all(log=print) -> dict[str, pd.Series]:
@@ -164,6 +155,8 @@ def fetch_all(log=print) -> dict[str, pd.Series]:
     for sym in sorted(yahoo):
         try:
             out[sym] = fetch_yahoo(sym)
+            if out[sym].empty:
+                log(f"Tides: {sym} came back empty")
         except Exception as exc:
             log(f"Tides: {sym} not read ({str(exc)[:80]})")
     for sid in sorted(fred):
@@ -172,6 +165,13 @@ def fetch_all(log=print) -> dict[str, pd.Series]:
         except Exception as exc:
             log(f"Tides: FRED {sid} not read ({str(exc)[:80]})")
     return out
+
+
+def missing_inputs(raw: dict[str, pd.Series]) -> list[str]:
+    """What was asked for and not received: kept with the snapshot, so the daily check sees it and not only a log."""
+    yahoo, fred = symbols_needed()
+    want = [*sorted(yahoo), *(f"fred:{s}" for s in sorted(fred))]
+    return [k for k in want if raw.get(k) is None or raw[k].empty]
 
 
 def series_for(key: str, raw: dict[str, pd.Series]) -> pd.Series:
@@ -197,7 +197,10 @@ def series_for(key: str, raw: dict[str, pd.Series]) -> pd.Series:
     if s.empty:
         return pd.Series(dtype=float)
     days = pd.bdate_range(s.index.min(), today)
-    return s.reindex(s.index.union(days)).ffill(limit=40 if src[0] == "fred_yoy" else 5).reindex(days).dropna()
+    real = s.index.max()              # the day of the newest real value, not the day it is carried forward to
+    out = s.reindex(s.index.union(days)).ffill(limit=40 if src[0] == "fred_yoy" else 5).reindex(days).dropna()
+    out.attrs["real_day"] = real.date().isoformat()
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ maths
@@ -238,9 +241,17 @@ def direction(m: float | None) -> str:
     return "rising" if m > FLAT else "falling" if m < -FLAT else "flat"
 
 
+def too_old(key: str, s: pd.Series) -> bool:
+    """A source that stopped: its last value must not go on counting as today's (UK rates stopped in January 2026 and
+    nothing said so until December). Inflation is monthly, and a release can be missed."""
+    real = s.attrs.get("real_day")
+    limit = 75 if SPEC[key]["source"][0] == "fred_yoy" else 10
+    return bool(real) and (pd.Timestamp.now().normalize() - pd.Timestamp(real)).days > limit
+
+
 def read_current(key: str, s: pd.Series) -> dict:
     spec = SPEC[key]
-    if s.empty or len(s) < 300:
+    if s.empty or len(s) < 300 or too_old(key, s):
         return {"key": key, "status": "missing", "name": spec["name"]}
     mom = momentum_series(s, spec["unit"])
     m = mom.iloc[-1]
@@ -249,7 +260,7 @@ def read_current(key: str, s: pd.Series) -> dict:
     contrib = (mom.apply(math.tanh) * spec["sign"]).dropna()
     return {
         "key": key, "status": "ok", "name": spec["name"], "family": spec["family"], "icon": spec["icon"],
-        "value": float(s.iloc[-1]), "as_of": s.index[-1].date().isoformat(),
+        "value": float(s.iloc[-1]), "as_of": s.attrs.get("real_day") or s.index[-1].date().isoformat(),
         "change_7": change(s, 5, spec["unit"]), "change_30": change(s, 21, spec["unit"]), "unit": spec["unit"],
         "score": None if score is None else round(score, 1), "band": band(score),
         "momentum": None if m is None else round(m, 3), "direction": direction(m),
@@ -386,6 +397,7 @@ def snapshot(raw: dict[str, pd.Series], btc_dominance: float | None = None, fear
     t = tide(readings)
     out = {"computed_at": (now or datetime.now(timezone.utc)).isoformat(), "version": VERSION, "tide": t,
            "sea": sea_state(raw), "winds": winds(readings), "extras": extras(raw),
+           "missing": missing_inputs(raw),
            "btc_dominance": btc_dominance, "fear_greed": fear_greed, "currents": {}}
     for k, r in readings.items():
         hist = r.pop("history", None)

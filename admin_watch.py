@@ -163,6 +163,7 @@ def report(db, now: datetime | None = None) -> list[str]:
         out.append(f"RESEARCH PRICE FILES: {'ok' if not off else 'CHANGED ' + ', '.join(off)}, {sum(d['count'] for d in done.values())} files in {len(done)} folders")
     except Exception as exc:
         out.append(f"RESEARCH PRICE FILES: not read ({type(exc).__name__})")
+    out += feed_lines(db, now)
     # funnel stages in the last day: how many answers were Unknown, and how many weren't evaluated (candles not loaded)
     try:
         since = (now - timedelta(days=1)).isoformat()
@@ -181,6 +182,36 @@ def report(db, now: datetime | None = None) -> list[str]:
     # queues waiting for an admin (counts only)
     out.append(f"WAITING IN ADMIN: reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
                f"beta requests {_count(db, 'beta_requests', 'status', ['pending'])}")
+    return out
+
+
+def feed_lines(db, now: datetime) -> list[str]:
+    """25 Dec 2026 (data review step 7): what the newest Tides record lacks, and how old the newest options, capital
+    flow and derivatives rows are. Limits allow for a long weekend where a feed has one."""
+    out = []
+    try:
+        rows = (db.table("tides_snapshots").select("computed_at, missing:body->missing, currents:body->currents")
+                .order("computed_at", desc=True).limit(1).execute().data or [])
+        body = rows[0] if rows else {}
+        lost = list(body.get("missing") or [])
+        lost += [f"{k} (no current reading)" for k, c in (body.get("currents") or {}).items() if (c or {}).get("status") != "ok"]
+        out.append(f"TIDES {str(body.get('computed_at'))[:16]} UTC: "
+                   + (f"PROBLEM, without {', '.join(lost)}" if lost else "ok, every input in" if rows else "PROBLEM, no record"))
+    except Exception as exc:
+        out.append(f"TIDES: not read ({type(exc).__name__})")
+    for name, table, column, hours in (("OPTIONS", "options_pain", "recorded_at", 108),
+                                       ("CAPITAL FLOWS", "capital_flow_observations", "fetched_at", 108),
+                                       ("DERIVATIVES", "asset_market", "liq_updated_at", 4)):
+        try:
+            rows = (db.table(table).select(column).not_.is_(column, "null").order(column, desc=True).limit(1)
+                    .execute().data or [])
+            if not rows:
+                out.append(f"{name}: PROBLEM, nothing stored")
+                continue
+            age = (now - datetime.fromisoformat(str(rows[0][column]).replace("Z", "+00:00"))).total_seconds() / 3600
+            out.append(f"{name}: {'ok' if age <= hours else 'STALE'}, newest {age:.1f} hours old")
+        except Exception as exc:
+            out.append(f"{name}: not read ({type(exc).__name__})")
     return out
 
 

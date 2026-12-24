@@ -1,43 +1,27 @@
-# Data review step 7: futures and currencies in the saved prices, and one loader each for FRED and Fear & Greed
+# Data review step 7: one loader each for FRED and Fear & Greed, and the missing daily checks
 
-25 Dec 2026. Status: for the architecture reviewer; nothing built. Coins are left out (Angus, 25 Dec: they work as they are).
+25 Dec 2026. The first plan also moved futures, currencies, Tides, evidence, insights and the strip to the saved prices. The
+architecture reviewer cut it: together those save about 650 of 47,000 Yahoo requests a day, and moving Tides would have
+brought back the 25 Nov fault (the 21:30 UTC Outlook runs hours before the night's file exists).
 
-## What is saved
-`prices/daily/cf-<id>.csv.gz` + `cf.json`, by `price_store.save(db, "cf", ...)`: the 32 commodities and currencies in
-cf_assets.json, DX-Y.NYB, and the daily Yahoo symbols Tides asks for (`tides.symbols_needed()`). 5 years (Tides needs its own
-YEARS + 1: check). Unadjusted, raw front-contract rolls; smoothing is a later, separate file.
+## Built
+- `fred.py`: the service with our key, then the public CSV. Errors never carry the address (it holds the key). Read by
+  tides, tides_history, cf_drivers and market_gauges. First-release (ALFRED) reads stay in tides_history.
+- `fear_greed.py`: read by the gauges, the strip and the trade log. A trade's snapshot is made once, so when Fear & Greed or the
+  VIX can't be read the trade waits for the next pass; it used to be saved without its reading for good.
+- Tides: the snapshot lists what was missing; each reading carries the day of its last real value, not today's; a source
+  silent for over 10 days (inflation: 75) stops counting. The permanent daily record waits 3 hours before accepting an
+  input that came back empty.
+- admin_watch: TIDES, OPTIONS, CAPITAL FLOWS, DERIVATIVES.
 
-## When a day is finished (the part most likely to be wrong)
-- Futures: the bar dated D is final at 17:00 New York on D, plus Yahoo's delay (up to 30 minutes seen).
-- Currencies: Yahoo's bar dated D runs midnight to midnight London, so it is not final at 23:41 UTC in winter.
-- CME holidays are not New York share holidays: some days have a short session, some none.
-- So `finished(kind)` is per group (share, futures, currency). `current()` compares each asset with its own group's last day;
-  an asset with no bar on a weekday holiday counts as current when most of its group has none either.
-- The bar still trading is never saved.
+## Left for step 8, with the charts and funnels that would read it: futures and currencies in `price_store`
+- A bar is final for futures and the dollar index after midnight New York (the market reopens at 18:00 on the same date, and
+  yfinance may then keep the evening row), and for currencies after midnight London. Set per asset. One step in
+  equity-universe.yml on its existing retries, with its own "already done" check; never inside futures_recorder.
+- A bar is required on every weekday but New York holidays (`price_health.trading_day`). Never "most of the group has none": a
+  Yahoo failure would read as a holiday.
+- 98% of 32 assets is all 32: name each missing asset instead. `merged()` refuses a history under 80% as long as the saved one, so
+  cocoa (Yahoo gives 1 row, rebuilt to 601) would stop updating: append new days when the overlap agrees.
 
-## Who writes it
-Not a new job: a step in futures-recorder (23:41 UTC weekdays) for futures, and the same step on the 00:30 UTC pass that already
-retries the share list, for currencies. Question: is one step at 00:30 to 04:30 UTC, tried again until complete, simpler?
-
-## Who reads it, one at a time, each compared with today's result before it switches
-1. `tides.fetch_yahoo` (one read a day)
-2. `evidence.fetch_long_history` for futures, currencies and shares (one read a day)
-3. `asset_insights` 3-year daily history
-4. `market_overview`: the 6 of 14 that are stored need TODAY's moving price too, so the store gives the history and the
-   5-minute worker's row (asset_market) gives today. The 8 indices stay on Yahoo.
-5. Funnels' daily commodity and currency stages, through `price_store.Reader`, as shares do
-
-Not copied: Tides and evidence get missing symbols by one live download, counted, as funnels do.
-
-## One FRED client, one Fear & Greed loader
-- `fred.py`: `series(id, start)`: the official service with the key, then the public CSV. Used by cf_drivers, tides,
-  tides_history, market_gauges, credit_levels. Research jobs (business_cycle) keep their frozen files.
-- `fear_greed.py`: one alternative.me read, kept an hour. Used by market_overview, market_gauges, tradelog_sync.
-
-## One health record
-Table `data_health` (kind, asked, answered, newest, provider, at): one upsert per kind per run, from the server key only. admin_watch
-prints every kind under 98% or past its age limit from ops/data_map.json. Needs one SQL file (applied by the sql job).
-
-## Proof before the switch
-Each reader: old and new side by side on the real data for three days, counts of differences in the log, no prices printed.
-Not certified code, so no certification run.
+## Not doing: a data_health table (admin_watch reads what each feed already saves). Later: one option-chain loader; the Coinbase copies
+and special_video.py, with the candle loader in step 8.

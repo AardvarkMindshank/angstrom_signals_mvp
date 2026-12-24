@@ -15,23 +15,25 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -q pandas numpy requests yfinance
-      - name: Snapshot
+      - name: Snapshot, and both FRED routes side by side (names, days and counts only: a public log)
+        env: { FRED_API_KEY: "${{ secrets.FRED_API_KEY }}" }
+        shell: bash
         run: |
           python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
-          import json, tides as td, macro_calendar as mc
+          import os, fred, fear_greed, tides as td, cf_drivers as cd
           raw = td.fetch_all()
-          print("series:", {k: len(v) for k, v in raw.items()})
-          snap = td.snapshot(raw, btc_dominance=None, fear_greed=None)
+          snap = td.snapshot(raw)
           for k, c in snap["currents"].items():
-              print(k, c["status"], c.get("value"), c.get("as_of"), c.get("band"), c.get("direction"), c.get("contribution"))
-          print("tide", {k: v for k, v in snap["tide"].items() if k not in ("history", "labels")})
-          print("sea", snap["sea"])
-          print("winds", snap["winds"])
-          print("extras", snap["extras"])
-          print("\n".join(td.summary(snap, mc.upcoming())))
-          json.dump(snap, open("tides_snapshot.json", "w"))
+              print(k, c["status"], c.get("as_of"))
+          print("missing", snap["missing"], "routes", fred.ROUTES, "tide", snap["tide"].get("status"), snap["tide"].get("label"))
+          ids = sorted(td.symbols_needed()[1] | {s for v in cd.RATES.values() for s in v} | {"M2SL", "WALCL", "DFF", "DGS10", "T10YIE", "UMCSENT", "MICH"})
+          for sid in ids:
+              try:
+                  a = dict(fred.series(sid)); route = fred.ROUTES[sid]
+                  b = dict(fred.series(sid, key=""))
+                  both = set(a) & set(b)
+                  print(sid, route, len(a), len(b), "differ", sum(a[d] != b[d] for d in both), "only one", len(set(a) ^ set(b)))
+              except Exception as exc:
+                  print(sid, "FAILED", exc)
+          print("fear and greed", len(fear_greed.read(0)), fear_greed.read(2)[0]["day"])
           PY
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
-        with:
-          name: tides-snapshot
-          path: tides_snapshot.json
