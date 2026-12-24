@@ -1,5 +1,5 @@
 # The funnel's crypto universe (crypto_universe.py): CoinGecko's top coins that trade on Binance spot, with the
-# quality gate. Daily, and by hand. Results go to the reports branch (crypto-universe/latest/) and the job summary.
+# quality gate. Daily, and by hand. Saved to the database, never published.
 name: crypto-universe
 on:
   push:
@@ -12,7 +12,7 @@ on:
         description: "How many of CoinGecko's top coins to check"
         default: "500"
 permissions:
-  contents: write
+  contents: read
 concurrency: { group: crypto-universe, cancel-in-progress: false }
 jobs:
   build:
@@ -31,7 +31,6 @@ jobs:
           TOP: ${{ github.event.inputs.top || '500' }}
         run: |
           pip install -q pandas requests supabase yfinance
-          python crypto_universe.py out --top "$TOP" --save | tee out_summary.txt
+          python crypto_universe.py out --top "$TOP" --save | tee out_summary.txt || failed=1
           { echo '### Crypto universe'; echo '```'; cat out_summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Save
-        run: bash .github/scripts/save_to_reports.sh crypto-universe/latest out/crypto_universe.json
+          exit ${failed:-0}

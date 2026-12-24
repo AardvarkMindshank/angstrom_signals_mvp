@@ -91,12 +91,13 @@ def test_a_save_that_stops_half_way_leaves_the_night_before_and_the_next_one_wor
     assert len([p for p in store.storage.files if p.endswith(".gz")]) == 2                 # tonight's and the one before
 
 
-def test_a_damaged_file_is_refused_and_the_next_save_repairs_it():
+def test_a_damaged_file_is_refused_and_the_next_save_repairs_it(monkeypatch):
     store = db()
     info = ps.save(store, "equity", {"SPY": ps.bars_of(yahoo(), LAST)}, ["SPY"])
     store.storage.files[f"daily/equity-{info['file']}.csv.gz"] = b"junk"
     with pytest.raises(RuntimeError):
-        ps.load(store, "equity")
+        ps.load(store, "equity", pause=0)
+    monkeypatch.setattr("time.sleep", lambda _s: None)
     ps.save(store, "equity", {"SPY": ps.bars_of(yahoo(seed=2), LAST)}, ["SPY"])
     assert ps.load(store, "equity")[0]["SPY"].shape[0] == 600
 
@@ -179,3 +180,31 @@ def test_a_daily_share_stage_waits_for_the_night_and_only_reads_the_list(monkeyp
     ps.save(store, "equity", {t: ps.bars_of(yahoo(), LAST) for t in ("AAPL", "SPY")}, ["AAPL"])
     monkeypatch.setattr(fr, "SAVED", ps.Reader(store))
     assert not fr.waits_for_prices(daily, close)
+
+
+def test_prices_that_cannot_be_read_fail_the_stage_so_it_is_tried_again(monkeypatch):
+    import funnel_runner as fr
+    store = db()
+    info = ps.save(store, "equity", {t: ps.bars_of(yahoo(), LAST) for t in ("AAPL", "SPY")}, ["AAPL"])
+    del store.storage.files[f"daily/equity-{info['file']}.csv.gz"]
+    monkeypatch.setattr("time.sleep", lambda _s: None)
+    monkeypatch.setattr(fr, "SAVED", ps.Reader(store))
+    daily, close = {"standalone": [{"ref": {"timeframe": "1D"}}]}, pd.Timestamp("2026-12-23 16:00", tz="America/New_York")
+    assert not fr.waits_for_prices(daily, close)
+    with pytest.raises(RuntimeError, match="could not be read"):
+        fr.prices_ready(daily, close)
+    fr.prices_ready({"standalone": [{"ref": {"timeframe": "1h"}}]}, close)                  # needs no daily prices
+
+
+def test_a_run_that_passes_the_close_keeps_the_session_it_began_with(monkeypatch):
+    store = db()
+    ps.save(store, "equity", {t: ps.bars_of(yahoo(), LAST) for t in ("AAPL", "SPY")}, ["AAPL"])
+    r = ps.Reader(store, live=lambda *a: 1 / 0)
+    monkeypatch.setattr(ps, "finished", lambda *a, **k: date(2026, 12, 24))
+    r.need = LAST
+    assert len(r.fetch("AAPL", "1d", None, "5y")[0]) == 600
+
+
+def test_a_week_closes_on_its_last_trading_day():
+    assert ps.week_close(date(2026, 12, 21)) == pd.Timestamp("2026-12-24 13:00", tz="America/New_York")
+    assert ps.week_close(date(2026, 12, 14)) == pd.Timestamp("2026-12-18 16:00", tz="America/New_York")

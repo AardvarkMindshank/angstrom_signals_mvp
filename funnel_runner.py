@@ -188,6 +188,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     first_pass = not any(r.get("stages_version") == version for r in saved.values())
     summary = {"stages_run": 0, "failed": 0, "alerted": 0}
     keep = lambda: {c: st for c, st in states.items() if st.to_dict() != fn.CoinState.new(n).to_dict() or c in saved}
+    held = None                                   # the close a stage is waiting for prices at
     for k, stage in enumerate(f["stages"]):
         if out_of_time():
             log(f"Funnel {f['name']}: out of time; stages from {k + 1} wait for the next pass.")
@@ -198,7 +199,10 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         coins = [c for c, st in states.items() if fn.reachable(st, k)]
         if not coins:                             # nothing reaches this stage yet: leave the close unclaimed, so
             continue                              # coins promoted later (at this close) are still checked
-        if market == "equity" and getattr(evaluate, "waits", lambda *_: False)(stage_doc(f, stage), cutoff):
+        # A later stage at the same close waits too: run now, it would use the earlier stage's old answers, and a share
+        # that passes when the prices arrive would find that close already checked (review of 25 Dec 2026).
+        if market == "equity" and (cutoff == held or _waits(evaluate, f, stage, cutoff)):
+            held = cutoff
             log(f"Funnel {f['name']} · stage {k + 1}: waits for the night's saved prices of this session.")
             summary["for_prices"] = summary.get("for_prices", 0) + 1
             continue                              # unclaimed: the next pass tries again
@@ -209,6 +213,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         before = {c: fn.CoinState.from_dict(states[c].to_dict(), n) for c in coins}   # put back if the stage fails
         try:
             plain_doc = stage_doc(f, stage)      # settled for this stage's chart and the funnel's direction
+            if market == "equity" and hasattr(evaluate, "ready"):
+                evaluate.ready(plain_doc, cutoff)            # prices that can't be read fail the stage: it is tried again
             tally = {"yes": 0, "no": 0, "unknown": 0}
             stale = 0
             not_eval = 0                         # candles could not be loaded (counted, reported, not stored)
@@ -280,6 +286,13 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             log(f"Funnel {f['name']}: sentiment for new Candidates failed: {str(exc)[:160]}")
     store.save_coins(f["id"], version, keep())                      # the alert latches
     return summary
+
+
+def _waits(evaluate, f: dict, stage: dict, cutoff) -> bool:
+    try:
+        return getattr(evaluate, "waits", lambda *_: False)(stage_doc(f, stage), cutoff)
+    except Exception:
+        return False                              # a Set that can't be settled fails its own stage, below, and is recorded
 
 
 def _code_id() -> str:
@@ -654,6 +667,7 @@ def default_evaluate(supabase):
         return not_evaluated(rows, failed, evaluate)
     evaluate.newest = newest_close
     evaluate.waits = waits_for_prices
+    evaluate.ready = prices_ready
     evaluate.failed_loads = 0
     return evaluate
 
@@ -715,21 +729,41 @@ def waits_for_prices(doc: dict, cutoff: pd.Timestamp) -> bool:
     return not price_store.current(SAVED.newest(), price_store.session_at(cutoff))
 
 
+def prices_ready(doc: dict, cutoff: pd.Timestamp) -> None:
+    """Read the saved prices for a stage just claimed. Raises when they can't be read, so the stage is marked failed and
+    tried again, instead of 470 shares counting as "Not evaluated" for that session."""
+    if SAVED is None or "1D" not in timeframes_of(doc):
+        return
+    import price_store
+
+    SAVED.need = price_store.session_at(cutoff)
+    if not SAVED.open():
+        raise RuntimeError(f"the saved share prices could not be read ({SAVED.problem})")
+
+
 def short_candles(kind: str, asset_id: str, timeframe: str):
     from signal_library.replay_display import live_candles
 
-    if SAVED is not None and kind == "equity" and timeframe == "1D" and cf_markets.market_of(asset_id) == "equity":
-        return early_closes(live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe), fetch=SAVED.fetch))
-    return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
+    if kind != "equity" or timeframe not in ("1D", "1W") or cf_markets.market_of(asset_id) != "equity":
+        return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
+    saved = {"fetch": SAVED.fetch} if SAVED is not None and timeframe == "1D" else {}
+    return early_closes(live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe), **saved))
 
 
 def early_closes(history):
-    """A daily candle ends at its own day's close. Every one was taken to end at 16:00, so on an early day (13:00 on 24
-    Dec 2026) that day's candle seemed to close after the check, which then read the day before's."""
+    """A daily candle ends at its own day's close, a weekly one at the close of its last trading day. Every one was taken
+    to end at 16:00 (on the Friday), so on an early day (13:00 on 24 Dec 2026) and in a week with a holiday on Friday the
+    newest candle seemed to close after the check, which then read the one before."""
     if getattr(history, "ends", None) is None:
         return history
     import price_store
 
+    if history.timeframe == "1W":
+        for i, start in enumerate(history.raw.index):            # stamped midnight UTC on the Monday
+            close = price_store.week_close(start.date())
+            if close is not None:
+                history.ends[i] = close.value
+        return history
     days = history.raw.index.strftime("%Y-%m-%d")               # a daily candle is stamped midnight UTC on its own day
     for i, day in enumerate(days):
         if day in US_EARLY_CLOSE:

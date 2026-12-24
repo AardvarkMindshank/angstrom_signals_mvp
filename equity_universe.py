@@ -237,7 +237,8 @@ def already_done() -> bool:
         day = price_store.finished()
         if not price_store.current(price_store.manifest(db, "equity"), day):
             return False
-        built = db.table("equity_universe").select("built_at").order("built_at", desc=True).limit(1).execute().data or [{}]
+        # the oldest row: a list saved only in part still holds last night's
+        built = db.table("equity_universe").select("built_at").order("built_at").limit(1).execute().data or [{}]
         seen = (db.table("earnings_dates_seen").select("ticker").eq("source", "yahoo")
                 .gte("seen_on", day.isoformat()).limit(1000).execute().data or [])
         return pd.Timestamp(built[0].get("built_at") or "2000-01-01T00:00:00Z") >= price_store.close_of(day) and len(seen) >= 480

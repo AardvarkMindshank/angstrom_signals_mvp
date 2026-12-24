@@ -58,8 +58,8 @@ jobs:
           if [ "$h" -eq 2 ] && [ "$m" -ge 20 ]; then start_if_quiet price-health.yml 600; fi
           if [ "$h" -eq 6 ] && [ "$m" -ge 20 ]; then start_if_quiet price-health.yml 180; fi   # second check: late sessions
           if [ "$d" -le 5 ] && [ "$h" -eq 22 ] && [ "$m" -ge 40 ]; then start_if_quiet equity-universe.yml 600; fi
-          # Tried again every two hours in case Yahoo was late or refused; it stops at once when the night is complete
-          if [ "$d" -ge 2 ] && [ "$d" -le 6 ] && { [ "$h" -eq 0 ] || [ "$h" -eq 2 ] || [ "$h" -eq 4 ]; } && [ "$m" -ge 30 ]; then start_if_quiet equity-universe.yml 80; fi
+          # Tried again through the night and morning (Saturday too) in case Yahoo was late or refused; it stops at once when the night is complete
+          if [ "$d" -ge 2 ] && [ "$d" -le 6 ] && { [ "$h" -eq 0 ] || [ "$h" -eq 2 ] || [ "$h" -eq 4 ] || [ "$h" -eq 8 ] || [ "$h" -eq 12 ]; } && [ "$m" -ge 30 ]; then start_if_quiet equity-universe.yml 80; fi
           # 14 Dec 2026 (Angus): the jobs that had only GitHub's own timer, which skips many runs. Their timers stay as
           # a backup; each job is safe to run twice. The short waits let a test run by hand earlier not block the real one.
           if [ "$d" -le 5 ] && [ "$h" -eq 23 ] && [ "$m" -ge 41 ]; then start_if_quiet futures-recorder.yml 30; fi

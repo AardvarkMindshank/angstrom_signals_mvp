@@ -162,8 +162,23 @@ def manifest(db, market: str) -> dict:
         raise
 
 
-def load(db, market: str) -> tuple[dict[str, pd.DataFrame], dict]:
-    """(every asset's history, the list). Raises when the file and its list don't belong together."""
+def load(db, market: str, tries: int = 3, pause: float = 5) -> tuple[dict[str, pd.DataFrame], dict]:
+    """(every asset's history, the list), asked again after a moment's failure. Raises when it can't be read."""
+    import time
+
+    for left in range(tries - 1, -1, -1):
+        try:
+            return _load(db, market)
+        except FileNotFoundError:
+            raise
+        except Exception:
+            if not left:
+                raise
+            time.sleep(pause)
+    raise AssertionError
+
+
+def _load(db, market: str) -> tuple[dict[str, pd.DataFrame], dict]:
     info = manifest(db, market)
     data = db.storage.from_(BUCKET).download(_file(market, info["file"]))
     if _digest(data) != info["file"]:
@@ -189,6 +204,7 @@ class Reader:
         self.info: dict = {}
         self.live_used = 0
         self.problem = ""
+        self.need: date | None = None          # the session a check needs; None: the newest finished one
         self._lock = threading.RLock()         # candles are loaded by several threads at once
 
     def newest(self) -> dict:
@@ -219,7 +235,7 @@ class Reader:
         return f is not None and len(f) > 0 and f.index[-1] >= pd.Timestamp(day)
 
     def fetch(self, symbol: str, yahoo_interval: str, start: str | None, period: str | None):
-        if yahoo_interval == "1d" and self.has(symbol, finished()):
+        if yahoo_interval == "1d" and self.has(symbol, self.need or finished()):
             f = self._frames[symbol]
             f = f[f.index >= pd.Timestamp(start)] if start else f
             bars = f[[*PRICES, "volume"]].copy()
@@ -256,3 +272,11 @@ def session_at(cutoff: pd.Timestamp) -> date:
     while not trading_day(day) or close_of(day) > at:
         day -= timedelta(days=1)
     return day
+
+
+def week_close(monday: date) -> pd.Timestamp | None:
+    """The close of that week's last trading day."""
+    from price_health import trading_day
+
+    days = [d for d in (monday + timedelta(days=n) for n in range(5)) if trading_day(d)]
+    return close_of(days[-1]) if days else None
