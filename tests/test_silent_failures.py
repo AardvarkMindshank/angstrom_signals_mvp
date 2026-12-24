@@ -58,9 +58,7 @@ def test_rates_fall_back_and_problems_are_recorded(monkeypatch):
     from datetime import date
 
     def fred(sid, key, start, get=None):
-        if sid == "BOERUKM":
-            raise RuntimeError("HTTPError")
-        if sid == "IRSTCB01GBM156N":
+        if sid == "IRSTCI01GBM156N":
             return [("2026-11-01", 4.0), ("2026-12-01", 3.75)]
         if sid.startswith("IR3TIB01GB"):
             return [("2026-01-01", 4.5)]
@@ -71,5 +69,5 @@ def test_rates_fall_back_and_problems_are_recorded(monkeypatch):
     monkeypatch.setattr(cd, "fetch_eia", lambda sid, start: (_ for _ in ()).throw(RuntimeError("403")))
     monkeypatch.setattr(cd, "fetch_cot", lambda codes, since: {})
     out = cd.build("k", today=date(2026, 12, 24), log=lambda *_: None)
-    assert out["sources"]["rates:GBP"] == "IRSTCB01GBM156N"
+    assert out["sources"]["rates:GBP"] == "IRSTCI01GBM156N"
     assert any(p.startswith("Stocks: WCESTUS1") for p in out["problems"])

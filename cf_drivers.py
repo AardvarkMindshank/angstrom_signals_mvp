@@ -49,11 +49,11 @@ COT = {
 # monthly 3-month interbank rate. A series older than RATES_STALE_DAYS is left out rather than shown as current.
 # 24 Dec 2026 (fixes register R3): each currency lists its series in order of preference; the first one that answers
 # with a current value is used, and which one it was is recorded. The OECD stopped the UK 3-month rate in Jan 2026
-# and India's failed to load, so both now try the central bank's policy rate first.
+# and India's failed to load: the UK uses the OECD overnight interbank rate, India the OECD 3-month series' new name.
 RATES = {"USD": ["DFEDTARU"], "EUR": ["ECBDFR"], "JPY": ["IR3TIB01JPM156N"],
-         "GBP": ["BOERUKM", "IRSTCB01GBM156N", "IR3TIB01GBM156N"],
+         "GBP": ["IRSTCI01GBM156N", "IR3TIB01GBM156N"],   # UK: overnight interbank (OECD, current); 3-month ended Jan 2026
          "AUD": ["IR3TIB01AUM156N"], "CAD": ["IR3TIB01CAM156N"], "CHF": ["IR3TIB01CHM156N"], "NZD": ["IR3TIB01NZM156N"],
-         "MXN": ["IR3TIB01MXM156N"], "INR": ["IRSTCB01INM156N", "INTDSRINM193N", "IR3TIB01INM156N"],
+         "MXN": ["IR3TIB01MXM156N"], "INR": ["INDIR3TIB01STM", "IRSTCI01INM156N", "IR3TIB01INM156N"],
          "CNY": ["IR3TIB01CNM156N"]}
 PAIRS = {"EURUSD=X": ("EUR", "USD"), "USDJPY=X": ("USD", "JPY"), "GBPUSD=X": ("GBP", "USD"), "AUDUSD=X": ("AUD", "USD"),
          "USDCHF=X": ("USD", "CHF"), "USDCAD=X": ("USD", "CAD"), "NZDUSD=X": ("NZD", "USD"), "EURGBP=X": ("EUR", "GBP"),
