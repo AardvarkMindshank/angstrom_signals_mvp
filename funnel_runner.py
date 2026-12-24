@@ -213,8 +213,6 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         before = {c: fn.CoinState.from_dict(states[c].to_dict(), n) for c in coins}   # put back if the stage fails
         try:
             plain_doc = stage_doc(f, stage)      # settled for this stage's chart and the funnel's direction
-            if market == "equity" and hasattr(evaluate, "ready"):
-                evaluate.ready(plain_doc, cutoff)            # prices that can't be read fail the stage: it is tried again
             tally = {"yes": 0, "no": 0, "unknown": 0}
             stale = 0
             not_eval = 0                         # candles could not be loaded (counted, reported, not stored)
@@ -661,13 +659,14 @@ def default_evaluate(supabase):
     SAVED = price_store.Reader(supabase, "equity") if supabase is not None else None
 
     def evaluate(doc, assets, cutoff):
+        if assets and cf_markets.market_of(assets[0][1]) == "equity" and assets[0][0] == "equity":
+            prices_ready(doc, cutoff)
         failed = prefetch(doc, assets)
         run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True, candles=short_candles)
         rows = prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))
         return not_evaluated(rows, failed, evaluate)
     evaluate.newest = newest_close
     evaluate.waits = waits_for_prices
-    evaluate.ready = prices_ready
     evaluate.failed_loads = 0
     return evaluate
 
@@ -727,6 +726,20 @@ def waits_for_prices(doc: dict, cutoff: pd.Timestamp) -> bool:
     import price_store
 
     return not price_store.current(SAVED.newest(), price_store.session_at(cutoff))
+
+
+def close_to_check(evaluate, doc: dict, timeframe: str, now: pd.Timestamp, market: str) -> pd.Timestamp:
+    """The close to check for a job that can't wait (George's daily build, the audit): the newest one, or, for shares
+    whose prices of that session aren't saved yet, the newest one of the last session that is."""
+    cutoff = latest_close(timeframe, now, market)
+    if market != "equity" or not getattr(evaluate, "waits", lambda *_: False)(doc, cutoff):
+        return cutoff
+    import price_store
+
+    last = (SAVED.newest() or {}).get("last") if SAVED is not None else None
+    if not last:
+        return cutoff
+    return latest_close(timeframe, price_store.close_of(pd.Timestamp(last).date()).tz_convert("UTC") + SETTLE, market)
 
 
 def prices_ready(doc: dict, cutoff: pd.Timestamp) -> None:

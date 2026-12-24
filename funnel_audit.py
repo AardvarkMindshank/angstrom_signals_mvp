@@ -113,7 +113,7 @@ def market_part(db, market: str) -> dict:
             began = time.monotonic()
             rows = []
             for k, stage in enumerate(f["stages"]):
-                cutoff = fr.latest_close(stage["timeframe"], now, market)
+                cutoff = fr.close_to_check(evaluate, fr.stage_doc(f, stage), stage["timeframe"], now, market)
                 tally = collections.Counter()
                 why = collections.Counter()
                 passed = []
@@ -170,7 +170,7 @@ def sets_part(db, market: str) -> dict:
                 if key in seen:
                     continue
                 seen.add(key)
-                cutoff = fr.latest_close(stage["timeframe"], now, market)
+                cutoff = fr.close_to_check(evaluate, doc, stage["timeframe"], now, market)
                 tally, why = collections.Counter(), collections.Counter()
                 ids = list(members)
                 for i in range(0, len(ids), fr.CHUNK):

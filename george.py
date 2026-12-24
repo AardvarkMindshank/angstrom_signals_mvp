@@ -64,7 +64,7 @@ def assets_of(market: str, members: dict[str, dict], ids) -> list[tuple]:
 def breadth(store, evaluate, market: str, members: dict[str, dict], now) -> dict:
     """{share_up, up, down, checked}: the share of answers that are Yes for the daily EMA uptrend Set."""
     doc = ft.trend_set("1D", "long")
-    cutoff = fr.latest_close("1D", now, market)
+    cutoff = fr.close_to_check(evaluate, doc, "1D", now, market)
     rows = []
     ids = list(members)
     for i in range(0, len(ids), fr.CHUNK):
@@ -83,7 +83,7 @@ def run_through(store, evaluate, funnel: dict, members: dict[str, dict], now, lo
     for k, stage in enumerate(funnel["stages"]):
         if not alive:
             break
-        cutoff = fr.latest_close(stage["timeframe"], now, market)
+        cutoff = fr.close_to_check(evaluate, stage["set_body"], stage["timeframe"], now, market)
         ids = list(alive)
         passed = {}
         for i in range(0, len(ids), fr.CHUNK):

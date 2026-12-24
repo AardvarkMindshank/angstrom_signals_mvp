@@ -208,3 +208,16 @@ def test_a_run_that_passes_the_close_keeps_the_session_it_began_with(monkeypatch
 def test_a_week_closes_on_its_last_trading_day():
     assert ps.week_close(date(2026, 12, 21)) == pd.Timestamp("2026-12-24 13:00", tz="America/New_York")
     assert ps.week_close(date(2026, 12, 14)) == pd.Timestamp("2026-12-18 16:00", tz="America/New_York")
+
+
+def test_a_job_that_cannot_wait_checks_the_last_saved_session(monkeypatch):
+    """George's build and the audit: never tonight's close with last night's prices."""
+    import funnel_runner as fr
+    store = db()
+    ps.save(store, "equity", {t: ps.bars_of(yahoo(end=date(2026, 12, 22)), date(2026, 12, 22)) for t in ("AAPL", "SPY")}, ["AAPL"])
+    ev = fr.default_evaluate(None)
+    monkeypatch.setattr(fr, "SAVED", ps.Reader(store))
+    daily, hourly = {"standalone": [{"ref": {"timeframe": "1D"}}]}, {"standalone": [{"ref": {"timeframe": "1h"}}]}
+    now = pd.Timestamp("2026-12-23 21:30", tz="UTC")
+    assert fr.close_to_check(ev, daily, "1D", now, "equity") == pd.Timestamp("2026-12-22 21:00", tz="UTC")
+    assert fr.close_to_check(ev, hourly, "1h", now, "equity") == pd.Timestamp("2026-12-23 21:00", tz="UTC")

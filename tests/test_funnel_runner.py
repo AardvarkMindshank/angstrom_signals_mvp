@@ -337,8 +337,7 @@ def test_a_stage_waiting_for_prices_does_not_hold_the_next_session(monkeypatch):
 
 def test_prices_that_cannot_be_read_and_a_bad_set_fail_only_their_stage(monkeypatch):
     store, ev, _checked = _shares(monkeypatch)
-    ev.ready = lambda doc, cutoff: 1 / 0
-    out = fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
+    out = fr.run_funnel(store, SHARES, store.universe("equity"), lambda *_: 1 / 0, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
     assert out["failed"] == 1 and [r["status"] for r in store.runs.values()] == ["failed"]
     store, ev, _checked = _shares(monkeypatch)
     ev.waits = lambda doc, cutoff: False
