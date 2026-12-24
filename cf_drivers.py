@@ -60,8 +60,9 @@ PAIRS = {"EURUSD=X": ("EUR", "USD"), "USDJPY=X": ("USD", "JPY"), "GBPUSD=X": ("G
          "EURJPY=X": ("EUR", "JPY"), "GBPJPY=X": ("GBP", "JPY"), "AUDJPY=X": ("AUD", "JPY"), "USDCNY=X": ("USD", "CNY"),
          "USDMXN=X": ("USD", "MXN"), "USDINR=X": ("USD", "INR")}
 # ticker -> the EIA's weekly stocks series and what it is: crude (excluding the strategic reserve) and gasoline in
-# thousand barrels, natural gas in working storage in billion cubic feet. Read through FRED's copy of the EIA series
-# first (24 Dec 2026: eia.gov refuses our downloads with 403), then the EIA's own history files.
+# thousand barrels, natural gas in working storage in billion cubic feet. Read from the EIA's public history files
+# (since about 10 Dec 2026 eia.gov refuses these downloads with 403: fixes register R3; the EIA's own API needs a free
+# key). A refusal is recorded in the file's problems list, which the daily check reports.
 STOCKS = {"CL=F": ("WCESTUS1", "crude"), "BZ=F": ("WCESTUS1", "crude"), "RB=F": ("WGTSTUS1", "gasoline"),
           "NG=F": ("NW2_EPG0_SWO_R48_BCF", "gas")}
 EIA_XLS = {"WCESTUS1": "https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls",
@@ -248,7 +249,7 @@ def build(key: str, today: date | None = None, log=print) -> dict:
         if sid not in series:
             start = (today - timedelta(days=7 * 365)).isoformat()
             errors = []
-            for name, get in (("FRED", lambda: fetch_fred(sid, key, start)), ("EIA", lambda: fetch_eia(sid, start))):
+            for name, get in (("EIA", lambda: fetch_eia(sid, start)),):   # FRED doesn't carry these (checked 24 Dec)
                 try:
                     got = get()
                 except Exception as exc:
