@@ -1,11 +1,12 @@
 # The private research store (docs/design/private_files.md). By hand, on main only.
 #   copy: the raw price files from the public reports branch into the store, each read back and compared
-#   check: reads every folder the way the jobs do (no key) and compares each file with its id
+#   check: reads every folder the way the jobs do (no key) and compares them with the public branch (until it is cleaned)
+#   locked: tries to read both price stores as a visitor and as an ordinary member; passes only when every try fails
 name: private-files
 on:
   workflow_dispatch:
     inputs:
-      mode: { description: "copy or check", type: choice, options: [check, copy], default: check }
+      mode: { description: "copy, check or locked", type: choice, options: [check, copy, locked], default: check }
 permissions: { contents: read }
 concurrency: { group: private-files, cancel-in-progress: false }
 jobs:
@@ -23,6 +24,24 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 -I .github/scripts/copy_private.py
+  locked:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'locked'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Put a test file in the store (no price in it)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 -I .github/scripts/stores_locked.py prepare
+      - name: Try to read it as a visitor and as a member
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: python3 -I .github/scripts/stores_locked.py try
   check:
     if: github.ref == 'refs/heads/main' && inputs.mode == 'check'
     runs-on: ubuntu-24.04
@@ -34,5 +53,6 @@ jobs:
         with:
           into: got
           paths: data/prices data/prices_1h data/prices_equity data/prices_wide data/cycle_finder data/crash_playbook data/markets research_prices/2026-12-21_1618/1d research_prices/2026-12-21_1618/1h set_tests/tbill universe soundings_grids
-      - name: Counts only
-        run: cd got && for d in data/* research_prices/*/* set_tests/tbill universe soundings_grids; do echo "$d $(find "$d" -type f | wc -l) files"; done
+      - run: git fetch -q --filter=blob:none origin reports:refs/remotes/origin/reports
+      - name: The same files as on the public branch?
+        run: python3 -I .github/scripts/copy_private.py check got

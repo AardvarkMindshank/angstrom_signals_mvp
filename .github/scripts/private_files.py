@@ -2,8 +2,7 @@
 
   python3 -I .github/scripts/private_files.py get <folder here> <path>...     in any of our jobs: no key, needs
                                                                               "permissions: id-token: write"
-  python3 -I .github/scripts/private_files.py put <folder of files> <store folder>   only private-files.yml, which holds
-                                                                              the key and installs nothing
+put() is used by copy_private.py only, in private-files.yml, which holds the key and installs nothing.
 Same promise as read_reports.sh: each file keeps its full path; a path that isn't there is an error (exit 3); every file
 is checked against its git id. The logs are public: counts and folder names only, never a link, a token or a price.
 """
@@ -36,8 +35,12 @@ def ask(url, data=None, headers=None, method=None, tries=4, timeout=60):
                 return r.read()
         except urllib.error.HTTPError as exc:
             code = exc.code
-            if code == 404 and left != tries - 1:
-                raise Missing("not found") from None
+            if code == 400:                     # the storage service says 400 for a file it hasn't got; the body says which
+                try:
+                    said = json.loads(exc.read(2000))
+                    code = 404 if str(said.get("statusCode")) == "404" or said.get("error") in ("not_found", "Not found", "Bucket not found") else 400
+                except Exception:
+                    pass
             if code in (400, 401, 403, 404, 409, 422) or not left:
                 raise (Missing("not found") if code == 404 else RuntimeError(f"refused: HTTP {code}")) from None
         except Exception as exc:
@@ -92,7 +95,7 @@ def quoted(name):
 def private_bucket():
     try:
         got = json.loads(storage(f"bucket/{pf.BUCKET}"))
-    except (Missing, RuntimeError):
+    except Missing:
         storage("bucket", json.dumps({"id": pf.BUCKET, "name": pf.BUCKET, "public": False}).encode(), "POST", "application/json")
         got = json.loads(storage(f"bucket/{pf.BUCKET}"))
     if got.get("public") is not False:
@@ -100,38 +103,37 @@ def private_bucket():
 
 
 def listed(name):
+    """A list from the store; {} only when the store says it isn't there."""
     try:
         return json.loads(storage(quoted(name)))
-    except (Missing, RuntimeError) as exc:
-        if isinstance(exc, Missing) or "400" in str(exc):        # the storage service answers 400 for a file it hasn't got
-            return {}
-        raise
+    except Missing:
+        return {}
 
 
-def put(files, folder):
-    """Make the folder hold exactly these files {path in the store: bytes}. What they replace stays in the store, named in
-    lists/<folder>.older.json. Every file is read back and compared, and the list is written last."""
+def put(files, folder, version=""):
+    """Save these files {path in the store: bytes} as the folder's set, or, with version, as an earlier set that no job
+    reads. Every file is read back and compared; the list is written last. Returns {"count", "list"}."""
     if folder not in pf.FOLDERS or not files or any(pf.folder_of(p) != folder for p in files):
         raise RuntimeError(f"{folder} is not a folder of the research store, or there is nothing to save")
     private_bucket()
-    old = listed(pf.list_path(folder))
     new = {p: {"blob": pf.blob_id(d), "size": len(d)} for p, d in files.items()}
+    one_each = {pf.object_path(p, v["blob"]): files[p] for p, v in new.items()}
 
-    def one(p):
-        name = pf.object_path(p, new[p]["blob"])
-        if old.get(p) != new[p]:
-            storage(quoted(name), files[p], "POST", upsert=True, timeout=180)
-        if pf.blob_id(storage(quoted(name), timeout=180)) != new[p]["blob"]:
-            raise RuntimeError(f"{p} came back different")
+    def one(name):
+        try:
+            same = pf.blob_id(storage(quoted(name), timeout=180)) == name.rsplit("/", 1)[1]
+        except Missing:
+            same = False
+        if not same:
+            storage(quoted(name), one_each[name], "POST", upsert=True, timeout=180)
+            if pf.blob_id(storage(quoted(name), timeout=180)) != name.rsplit("/", 1)[1]:
+                raise RuntimeError("a file came back different")
     with ThreadPoolExecutor(8) as pool:
-        list(pool.map(one, new))
-    gone = {f"{p}@{v['blob']}": v for p, v in old.items() if new.get(p) != v}
-    older = pf.list_path(folder).replace(".json", ".older.json")
-    if gone:
-        keep_list(older, {**listed(older), **gone})
-    keep_list(pf.list_path(folder), new)
-    print(f"{folder}: {len(new)} files saved and read back the same, {sum(v['size'] for v in new.values()) / 1e6:.1f} MB"
-          + (f"; {len(gone)} older ones kept" if gone else ""))
+        list(pool.map(one, one_each))
+    keep_list(pf.list_path(folder).replace(".json", f"/{version}.json") if version else pf.list_path(folder), new)
+    print(f"{folder}{' as it was at ' + version[:8] if version else ''}: {len(new)} files saved and read back the same, "
+          f"{sum(v['size'] for v in new.values()) / 1e6:.1f} MB")
+    return {"count": len(new), "list": pf.list_id(new)}
 
 
 def keep_list(name, entries):
@@ -147,9 +149,6 @@ def main(argv):
         except Missing:
             print("Not in the research store: " + ", ".join(argv[2:]), file=sys.stderr)
             return 3
-    elif len(argv) == 3 and argv[0] == "put":
-        here = Path(argv[1])
-        put({f"{argv[2]}/{f.relative_to(here).as_posix()}": f.read_bytes() for f in sorted(here.rglob("*")) if f.is_file()}, argv[2])
     else:
         print(__doc__, file=sys.stderr)
         return 2
