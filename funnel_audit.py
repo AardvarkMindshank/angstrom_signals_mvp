@@ -199,6 +199,15 @@ def main() -> int:
 
     tides_store.configure(db)              # the Tides signals read the daily record too (12 Dec 2026)
     part = (os.environ.get("AUDIT_PART") or "db").strip()
+    if part == "probe":       # 24 Dec 2026: can this machine load share, forex and index candles right now?
+        import chart_data
+        chart_data.RETRY_WAITS = (0,)
+        for kind, sym in (("equity", "^GSPC"), ("equity", "AAPL"), ("equity", "MSFT"), ("equity", "EURUSD=X"), ("crypto", "bitcoin")):
+            for tf in ("1D", "1h"):
+                got = chart_data.load_candles(kind, sym, tf, "1Y" if tf == "1D" else "1M")
+                print(json.dumps({"asset": sym, "tf": tf, "candles": len(got["candles"]), "source": got.get("source"),
+                                  "error": (got.get("error") or "")[:300]}), flush=True)
+        return 0
     out = (db_part(db) if part == "db" else configs_part(db) if part == "configs" else sets_part(db, part.split(":", 1)[1]) if part.startswith("sets:")
            else uses_part(db, part.split(":", 1)[1]) if part.startswith("uses:") else market_part(db, part))
     os.makedirs("audit", exist_ok=True)
