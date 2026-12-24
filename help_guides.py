@@ -525,8 +525,9 @@ S&P 500), checks every asset against a first Set on a long timeframe, then check
 next Set on a shorter timeframe, and so on down to the hour. What's left at the bottom are the **Candidates**.
 It runs every hour and keeps the list current; you don't press anything.
 
-A Candidate means an asset matches your selected conditions. It is not a recommendation to trade, and nobody has
-tested what usually followed these answers.
+A Candidate means an asset matches your selected conditions. It is not a recommendation to trade. Each provided
+Set was tested once (24 Dec 2026, on 2021 to 29 Oct 2024) and none showed an edge on its own, so a funnel is a screen:
+it selects what fits each step, and promises nothing about what follows. Each Set's card says what its test showed.
 
 **Words you'll see**
 - **Stage**: one step of the funnel, a Set checked at each close of its timeframe (for example *every 4 hours*).
