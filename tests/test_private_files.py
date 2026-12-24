@@ -5,14 +5,16 @@ import subprocess
 import time
 from pathlib import Path
 
-import jwt
 import pytest
-from cryptography.hazmat.primitives.asymmetric import rsa
-from fastapi.testclient import TestClient
 
-import private_files as pf
-import service.app as svc
-from service import research_files as rf
+pytest.importorskip("fastapi")
+jwt = pytest.importorskip("jwt")
+from cryptography.hazmat.primitives.asymmetric import rsa  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+import private_files as pf  # noqa: E402
+import service.app as svc  # noqa: E402
+from service import research_files as rf  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
