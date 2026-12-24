@@ -227,14 +227,20 @@ def save(supabase, u: dict) -> int:
 
 
 def already_done() -> bool:
-    """Has tonight's run saved everything? The timer's own start is only a backup for the worker's."""
+    """Has tonight's run saved everything: the prices, the list and the report dates? Later starts are tries again."""
     try:
         from supabase import create_client
 
         import price_store
 
         db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
-        return price_store.current(price_store.manifest(db, "equity"), price_store.finished())
+        day = price_store.finished()
+        if not price_store.current(price_store.manifest(db, "equity"), day):
+            return False
+        built = db.table("equity_universe").select("built_at").order("built_at", desc=True).limit(1).execute().data or [{}]
+        seen = (db.table("earnings_dates_seen").select("ticker").eq("source", "yahoo")
+                .gte("seen_on", day.isoformat()).limit(1000).execute().data or [])
+        return pd.Timestamp(built[0].get("built_at") or "2000-01-01T00:00:00Z") >= price_store.close_of(day) and len(seen) >= 480
     except Exception as exc:
         print(f"Tonight's saved prices not checked ({type(exc).__name__}): running")
         return False
@@ -242,7 +248,7 @@ def already_done() -> bool:
 
 def main(argv: list[str]) -> int:
     out = Path(argv[0]) if argv else Path("out")
-    if "--save" in argv and os.environ.get("GITHUB_EVENT_NAME") == "schedule" and already_done():
+    if "--save" in argv and os.environ.get("GITHUB_EVENT_NAME") and "--again" not in argv and already_done():
         print("Nothing to do: the night's list and prices are already saved.")
         return 0
     prices: dict = {}
@@ -266,7 +272,10 @@ def main(argv: list[str]) -> int:
             import price_store
 
             for extra in price_store.BENCHMARKS["equity"]:
-                quality(extra, pd.Timestamp.now(tz="UTC"), prices)
+                try:
+                    quality(extra, pd.Timestamp.now(tz="UTC"), prices)
+                except Exception as exc:          # its earlier days stand; never a reason to lose the shares
+                    print(f"{extra} not read tonight: {type(exc).__name__}")
             db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
             info = price_store.save(db, "equity", prices, [s["ticker"] for s in [*u["included"], *u["excluded"]]])
             have = sum(d >= price_store.finished().isoformat() for d in info["newest"].values())

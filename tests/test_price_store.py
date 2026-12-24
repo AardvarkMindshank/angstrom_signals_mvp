@@ -1,5 +1,5 @@
 """Data review step 6: saved daily prices (price_store.py)."""
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import numpy as np
@@ -20,6 +20,9 @@ class Storage:
     def create_bucket(self, name, options): self.made = options
     def from_(self, name): return self
     def upload(self, path, data, opts): self.files[path] = data
+    def list(self, folder): return [{"name": p.split("/")[1]} for p in self.files]
+    def remove(self, paths):
+        for p in paths: del self.files[p]
     def download(self, path):
         if path not in self.files: raise RuntimeError("Object not found")
         return self.files[path]
@@ -69,12 +72,33 @@ def test_a_failed_asset_keeps_its_days_and_a_bad_night_keeps_the_file():
     assert store.storage.files == before
 
 
-def test_a_file_that_does_not_match_its_list_is_refused():
+def test_a_save_that_stops_half_way_leaves_the_night_before_and_the_next_one_works():
     store = db()
-    ps.save(store, "equity", {"SPY": ps.bars_of(yahoo(), LAST)}, ["SPY"])
-    store.storage.files["daily/equity.csv.gz"] = ps.pack({"SPY": ps.bars_of(yahoo(seed=9), LAST)})
+    one = {"SPY": ps.bars_of(yahoo(), LAST)}
+    ps.save(store, "equity", one, ["SPY"])
+    upload = store.storage.upload
+
+    def broken(path, data, opts):
+        if path.endswith(".json"): raise RuntimeError("lost connection")
+        upload(path, data, opts)
+    store.storage.upload = broken
+    with pytest.raises(RuntimeError):
+        ps.save(store, "equity", {"SPY": ps.bars_of(yahoo(seed=9), LAST)}, ["SPY"])
+    assert np.allclose(ps.load(store, "equity")[0]["SPY"].values, one["SPY"].values, rtol=1e-6)
+    store.storage.upload = upload
+    for seed in (9, 10, 11):
+        ps.save(store, "equity", {"SPY": ps.bars_of(yahoo(seed=seed), LAST)}, ["SPY"])
+    assert len([p for p in store.storage.files if p.endswith(".gz")]) == 2                 # tonight's and the one before
+
+
+def test_a_damaged_file_is_refused_and_the_next_save_repairs_it():
+    store = db()
+    info = ps.save(store, "equity", {"SPY": ps.bars_of(yahoo(), LAST)}, ["SPY"])
+    store.storage.files[f"daily/equity-{info['file']}.csv.gz"] = b"junk"
     with pytest.raises(RuntimeError):
         ps.load(store, "equity")
+    ps.save(store, "equity", {"SPY": ps.bars_of(yahoo(seed=2), LAST)}, ["SPY"])
+    assert ps.load(store, "equity")[0]["SPY"].shape[0] == 600
 
 
 def test_a_public_bucket_is_refused():
@@ -114,9 +138,44 @@ def test_missing_assets_are_downloaded_but_only_a_few(monkeypatch):
     assert len(asked) == ps.Reader.LIVE_AT_MOST + 1
 
 
-def test_a_check_waits_for_the_night_but_not_for_ever():
-    info = {"newest": {"A": "2026-12-22"}}
-    close = datetime(2026, 12, 23, 21, 0, tzinfo=timezone.utc)
-    assert ps.waiting(info, LAST, close + timedelta(minutes=10)) and ps.waiting(None, LAST, close)
-    assert not ps.waiting(info, LAST, close + timedelta(hours=10))
-    assert not ps.waiting({"newest": {"A": "2026-12-23"}}, LAST, close + timedelta(minutes=10))
+def test_the_session_a_check_needs():
+    at = lambda t: pd.Timestamp(t, tz="America/New_York")                                   # noqa: E731
+    assert ps.session_at(at("2026-12-23 16:00")) == date(2026, 12, 23)
+    assert ps.session_at(at("2026-12-23 15:45")) == date(2026, 12, 22)
+    assert ps.session_at(at("2026-12-24 13:00")) == date(2026, 12, 24)                      # an early day
+    assert ps.session_at(at("2026-12-26 12:00")) == date(2026, 12, 24)                      # Christmas, then a Saturday
+
+
+def test_an_early_days_candle_closes_at_one(monkeypatch):
+    """24 Dec 2026: the day's candle seemed to close at 16:00, so a check at 13:00 read the day before's."""
+    import funnel_runner as fr
+    from signal_library.replay import window_positions
+    store, day = db(), date(2026, 12, 24)
+    raw = yahoo(end=day)
+    ps.save(store, "equity", {t: ps.bars_of(raw, day) for t in ("AAPL", "SPY")}, ["AAPL"])
+    monkeypatch.setattr(ps, "finished", lambda *a, **k: day)
+    monkeypatch.setattr(chart_data, "CACHE", chart_data._Cache())
+    monkeypatch.setattr(fr, "SAVED", ps.Reader(store, live=lambda *a: 1 / 0))
+    real = chart_data.load_candles
+    monkeypatch.setattr(chart_data, "load_candles", lambda *a, **k: real(*a, **{**k, "now": pd.Timestamp("2026-12-25 03:00", tz="UTC")}))
+    h = fr.short_candles("equity", "AAPL", "1D")
+    cutoff = pd.Timestamp("2026-12-24 13:00", tz="America/New_York")
+    _first, stop = window_positions(h, cutoff)
+    assert h.raw.index[stop - 1].date() == day
+
+
+def test_a_daily_share_stage_waits_for_the_night_and_only_reads_the_list(monkeypatch):
+    import funnel_runner as fr
+    store = db()
+    ps.save(store, "equity", {t: ps.bars_of(yahoo(end=date(2026, 12, 22)), date(2026, 12, 22)) for t in ("AAPL", "SPY")}, ["AAPL"])
+    daily = {"standalone": [{"ref": {"timeframe": "1D"}}]}
+    mixed = {"groups": [{"snapshot": {"members": [{"ref": {"timeframe": "4h"}}, {"ref": {"timeframe": "1D"}}]}}]}
+    hourly = {"standalone": [{"ref": {"timeframe": "1h"}}]}
+    close = pd.Timestamp("2026-12-23 16:00", tz="America/New_York")
+    monkeypatch.setattr(fr, "SAVED", ps.Reader(store))
+    assert fr.waits_for_prices(daily, close) and fr.waits_for_prices(mixed, close) and not fr.waits_for_prices(hourly, close)
+    assert not fr.waits_for_prices(mixed, close - pd.Timedelta(hours=1))                    # in the session: the day before is in
+    assert fr.SAVED._frames is None
+    ps.save(store, "equity", {t: ps.bars_of(yahoo(), LAST) for t in ("AAPL", "SPY")}, ["AAPL"])
+    monkeypatch.setattr(fr, "SAVED", ps.Reader(store))
+    assert not fr.waits_for_prices(daily, close)

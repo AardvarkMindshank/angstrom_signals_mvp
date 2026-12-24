@@ -24,6 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build
+        shell: bash          # with pipefail: "| tee" must not hide a failure
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

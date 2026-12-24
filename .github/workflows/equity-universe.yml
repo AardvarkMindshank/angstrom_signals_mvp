@@ -7,6 +7,10 @@ on:
   push:
     branches: [equity-universe]
   workflow_dispatch:
+    inputs:
+      again:
+        description: "Run even if tonight is already complete: yes"
+        default: ""
 permissions:
   contents: write
 concurrency: { group: equity-universe, cancel-in-progress: false }
@@ -20,12 +24,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build
+        shell: bash          # with pipefail: a plain "run" hides a failure behind "| tee" (24 Dec 2026)
         env:
+          AGAIN: ${{ inputs.again }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           pip install -q pandas requests supabase yfinance lxml exchange_calendars==4.13.4
-          python equity_universe.py out --save | tee out_summary.txt
+          python equity_universe.py out --save ${AGAIN:+--again} | tee out_summary.txt
           { echo '### Equity universe'; echo '```'; cat out_summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Save
         run: bash .github/scripts/save_to_reports.sh equity-universe/latest out/equity_universe.json

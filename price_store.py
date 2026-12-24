@@ -4,11 +4,12 @@ One private file per market in Supabase storage, written once a night, so a funn
 Yahoo for about 500 histories. Shares first (25 Dec 2026): equity_universe.py already downloaded 5 years of every S&P 500
 share each weekday night and threw them away; now they are kept.
 
-  prices/daily/equity.csv.gz    asset, day, open, high, low, close as traded (splits applied, dividends not), adj_close,
+  prices/daily/equity-<id>.csv.gz   asset, day, open, high, low, close as traded (splits applied, dividends not), adj_close,
                                 volume; finished sessions only
-  prices/daily/equity.json      made_at, last (the newest finished session), and per asset its newest day and how many
+  prices/daily/equity.json          which file, made_at, last (the newest finished session), and per asset its newest day and how many
 
-The list is written after the file and names it, so a reader never pairs a new list with an old file. The bucket is
+Each night is a new file, and the list, written last, says which one to read: a save that stops half way leaves the
+earlier night in place, and the next one simply works. The bucket is
 private: Yahoo's prices are not ours to publish. A night that fails keeps the file it had, and an asset that fails keeps
 its own earlier days; both show as older days in the list, which readers and the daily check look at.
 """
@@ -17,6 +18,7 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import threading
 from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
@@ -29,8 +31,12 @@ ENOUGH = 0.98             # share of a market's assets that must hold a session 
 BENCHMARKS = {"equity": ("SPY",)}
 
 
-def _paths(market: str) -> tuple[str, str]:
-    return f"daily/{market}.csv.gz", f"daily/{market}.json"
+def _file(market: str, digest: str) -> str:
+    return f"daily/{market}-{digest}.csv.gz"
+
+
+def _list(market: str) -> str:
+    return f"daily/{market}.json"
 
 
 def finished(kind: str = "Stock", now: datetime | None = None) -> date:
@@ -116,26 +122,40 @@ def save(db, market: str, new: dict[str, pd.DataFrame], keep) -> dict:
     _bucket(db)
     keep = list(dict.fromkeys([*keep, *BENCHMARKS.get(market, ())]))
     try:
-        old = load(db, market)[0]
+        old, before = load(db, market)
     except FileNotFoundError:
-        old = {}
+        old, before = {}, {}
+    except Exception as exc:                              # a damaged file must never stop the next good one
+        print(f"The earlier {market} prices were not readable ({type(exc).__name__}): saving without them")
+        old, before = {}, {}
     frames = merged(old, new, keep)
     if len(frames) < ENOUGH * len(keep):
         raise RuntimeError(f"only {len(frames)} of {len(keep)} assets have prices: the earlier file is kept")
     data = pack(frames)
     info = listing(frames, _digest(data))
-    path, names = _paths(market)
     opts = {"upsert": "true", "cache-control": "0"}
-    db.storage.from_(BUCKET).upload(path, data, {**opts, "content-type": "application/gzip"})
-    db.storage.from_(BUCKET).upload(names, json.dumps(info).encode(), {**opts, "content-type": "application/json"})
+    db.storage.from_(BUCKET).upload(_file(market, info["file"]), data, {**opts, "content-type": "application/gzip"})
+    db.storage.from_(BUCKET).upload(_list(market), json.dumps(info).encode(), {**opts, "content-type": "application/json"})
+    _tidy(db, market, {info["file"], before.get("file")})
     return info
+
+
+def _tidy(db, market: str, keep: set) -> None:
+    """Only tonight's file and the one before stay (a check may still be reading that one)."""
+    try:
+        names = [f["name"] for f in db.storage.from_(BUCKET).list("daily") if str(f.get("name", "")).startswith(f"{market}-")]
+        old = [f"daily/{n}" for n in names if n not in {f"{market}-{d}.csv.gz" for d in keep}]
+        if old:
+            db.storage.from_(BUCKET).remove(old)
+    except Exception as exc:
+        print(f"Older {market} price files not cleared ({type(exc).__name__})")
 
 
 # ---- reading
 
 def manifest(db, market: str) -> dict:
     try:
-        return json.loads(db.storage.from_(BUCKET).download(_paths(market)[1]))
+        return json.loads(db.storage.from_(BUCKET).download(_list(market)))
     except Exception as exc:
         if "not found" in str(exc).lower() or "404" in str(exc):
             raise FileNotFoundError(market) from None
@@ -145,12 +165,10 @@ def manifest(db, market: str) -> dict:
 def load(db, market: str) -> tuple[dict[str, pd.DataFrame], dict]:
     """(every asset's history, the list). Raises when the file and its list don't belong together."""
     info = manifest(db, market)
-    for _ in range(3):
-        data = db.storage.from_(BUCKET).download(_paths(market)[0])
-        if _digest(data) == info.get("file"):
-            return unpack(data), info
-        info = manifest(db, market)                       # written while we were reading
-    raise RuntimeError(f"the saved {market} prices and their list don't match")
+    data = db.storage.from_(BUCKET).download(_file(market, info["file"]))
+    if _digest(data) != info["file"]:
+        raise RuntimeError(f"the saved {market} prices are damaged")
+    return unpack(data), info
 
 
 def current(info: dict | None, day: date) -> bool:
@@ -171,8 +189,23 @@ class Reader:
         self.info: dict = {}
         self.live_used = 0
         self.problem = ""
+        self._lock = threading.RLock()         # candles are loaded by several threads at once
+
+    def newest(self) -> dict:
+        """The list alone (small): enough to know whether a session is in, without the prices."""
+        with self._lock:
+            if not self.info:
+                try:
+                    self.info = manifest(self.db, self.market)
+                except Exception as exc:
+                    self.problem = f"{type(exc).__name__}: {str(exc)[:120]}"
+            return self.info
 
     def open(self) -> bool:
+        with self._lock:
+            return self._open()
+
+    def _open(self) -> bool:
         if self._frames is None:
             try:
                 self._frames, self.info = load(self.db, self.market)
@@ -195,9 +228,10 @@ class Reader:
 
             return adjust_share_changes(symbol, bars), {"exchangeTimezoneName": "America/New_York"}
         if yahoo_interval == "1d":
-            if self.live_used >= self.LIVE_AT_MOST:
-                raise RuntimeError("not in the saved prices, and this job's live downloads are used up")
-            self.live_used += 1
+            with self._lock:
+                if self.live_used >= self.LIVE_AT_MOST:
+                    raise RuntimeError("not in the saved prices, and this job's live downloads are used up")
+                self.live_used += 1
         if self._live is None:
             import chart_data
 
@@ -205,12 +239,20 @@ class Reader:
         return self._live(symbol, yahoo_interval, start, period)
 
 
-def waiting(info: dict | None, day: date, now: datetime | None = None, hours: float = 9.0) -> bool:
-    """Should a check of this session wait for tonight's file? Until `hours` after the close it is still to come; after
-    that it is late, and the check goes on with what there is (counted, and reported by the daily check)."""
-    if current(info, day):
-        return False
-    from zoneinfo import ZoneInfo
+def close_of(day: date) -> pd.Timestamp:
+    """When New York closed that day: 16:00, or 13:00 on its early days (24 Dec 2026)."""
+    from signal_library.market_hours import NEW_YORK, US_EARLY_CLOSE
 
-    close = datetime(day.year, day.month, day.day, 16, 0, tzinfo=ZoneInfo("America/New_York"))
-    return (now or datetime.now(timezone.utc)) < close + timedelta(hours=hours)
+    hour = 13 if day.isoformat() in US_EARLY_CLOSE else 16
+    return pd.Timestamp(datetime(day.year, day.month, day.day, hour), tz=NEW_YORK)
+
+
+def session_at(cutoff: pd.Timestamp) -> date:
+    """The newest New York session that had closed by then."""
+    from price_health import trading_day
+
+    at = pd.Timestamp(cutoff).tz_convert("America/New_York")
+    day = at.date()
+    while not trading_day(day) or close_of(day) > at:
+        day -= timedelta(days=1)
+    return day

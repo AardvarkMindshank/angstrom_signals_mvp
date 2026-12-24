@@ -45,10 +45,10 @@
    ],
    "order": "Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most",
    "store": "Private storage bucket: prices/daily (5 years, one file per market, and a list of each asset's newest day)",
-   "refresh": "Weekday nights after New York closes, with the share list",
+   "refresh": "Weekday nights after New York closes, with the share list; tried again every two hours until complete",
    "why": "A finished day never changes, except for splits, dividends and corrections",
    "readers": "Funnels' daily share stages, which wait for the night's file",
-   "check": "The nightly job fails when under 98% of shares are current",
+   "check": "admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current",
    "planned": "Step 7: coins, futures and currencies. Step 8: charts and scans. A paid source before members are charged"
   },
   {

@@ -25,6 +25,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Sample
+        shell: bash          # with pipefail: "| tee" must not hide a failure
         if: steps.due.outputs.run == 'yes'
         run: |
           pip install -q requests

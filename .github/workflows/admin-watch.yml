@@ -19,4 +19,5 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash          # with pipefail: "| tee" must not hide a failure
         run: python admin_watch.py | tee out.txt; { echo '### Admin flags'; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

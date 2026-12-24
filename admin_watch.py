@@ -139,6 +139,18 @@ def report(db, now: datetime | None = None) -> list[str]:
         out += [f"  {p}" for p in probs[:12]]
     except Exception as exc:
         out.append(f"DRIVERS: not read ({type(exc).__name__})")
+    # shares' saved daily prices (price_store.py): the funnels' daily share stages wait until these are in
+    try:
+        import price_store
+
+        info, day = price_store.manifest(db, "equity"), price_store.finished(now=now)
+        have = sum(d >= day.isoformat() for d in info["newest"].values())
+        ok = price_store.current(info, day)
+        due = (now - price_store.close_of(day)).total_seconds() > 5 * 3600
+        out.append(f"SAVED SHARE PRICES {info['made_at'][:16]} UTC: {'ok' if ok else 'LATE' if due else 'tonight still to come'}, "
+                   f"{have} of {len(info['newest'])} up to {day}")
+    except Exception as exc:
+        out.append(f"SAVED SHARE PRICES: not read ({type(exc).__name__})")
     # funnel stages in the last day: how many answers were Unknown, and how many weren't evaluated (candles not loaded)
     try:
         since = (now - timedelta(days=1)).isoformat()

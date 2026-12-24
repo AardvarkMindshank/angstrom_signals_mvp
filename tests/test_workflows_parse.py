@@ -1,5 +1,6 @@
 """Every GitHub workflow file must be valid YAML (20 Dec 2026: Apply SQL's first run failed before starting, because
 `--only-binary=:all:` in a plain line read as a YAML key)."""
+import re
 from pathlib import Path
 
 import yaml
@@ -26,3 +27,17 @@ def test_matrix_jobs_leave_machines_for_the_app():
                 if cap.startswith("${{") and "inputs." in cap:  # set by a run input: its default must keep the cap
                     cap = str(doc[True]["workflow_dispatch"]["inputs"][cap.split("inputs.")[1].split(")")[0].split("}")[0].strip()]["default"])
                 assert 0 < int(cap) <= 8, f"{f.name}: {name}"
+
+
+def test_a_timed_job_never_hides_a_failure_behind_tee():
+    """24 Dec 2026: "python job.py | tee out.txt" passes when job.py fails, unless the shell has pipefail. The share
+    list failed to save on four nights and every run was green."""
+    import data_map
+
+    for job in data_map.load()["jobs"]:
+        doc = yaml.safe_load((Path(".github/workflows") / job["file"]).read_text())
+        for name, body in doc["jobs"].items():
+            for step in body.get("steps") or []:
+                run = str(step.get("run") or "")
+                if re.search(r"python[^|]*\|\s*tee", run):
+                    assert step.get("shell") == "bash" or "pipefail" in run or "PIPESTATUS" in run, f"{job['file']}: {step.get('name')}"
