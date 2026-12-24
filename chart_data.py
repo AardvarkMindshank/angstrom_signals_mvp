@@ -246,27 +246,37 @@ def group_weekly(daily: pd.DataFrame) -> pd.DataFrame:
 # The candle that is still forming
 # --------------------------------------------------------------------------
 
+def _session_close(day, session, weekly: bool = False) -> pd.Timestamp:
+    """The close of that session. New York shares close at 13:00 on their early days, and a week closes with its last
+    trading day (24 Dec 2026: the Friday was a holiday). Other markets and futures: the usual hour, on the Friday."""
+    zone, _open, close_minute = session
+    if str(zone) in ("America/New_York", "US/Eastern") and close_minute == _minutes(_US_CLOSE):
+        from signal_library.market_hours import US_EARLY_CLOSE, US_HOLIDAYS
+
+        for _ in range(4 if weekly else 0):
+            if day.isoformat() not in US_HOLIDAYS:
+                break
+            day -= timedelta(days=1)
+        if day.isoformat() in US_EARLY_CLOSE:
+            close_minute = 13 * 60
+    return pd.Timestamp(day, tz=zone) + pd.Timedelta(minutes=close_minute)
+
+
 def candle_end(start: pd.Timestamp, interval: str, kind: str, session=None) -> pd.Timestamp:
     """When a candle that started at `start` is complete."""
     step = _SOURCE[interval][2]
     if interval == "1D":
         if kind == "crypto" or not session:
             return start + pd.Timedelta(days=1)
-        zone, _open, close_minute = session
-        day = pd.Timestamp(start.date(), tz=zone)
-        return (day + pd.Timedelta(minutes=close_minute)).tz_convert("UTC")
+        return _session_close(start.date(), session).tz_convert("UTC")
     if interval == "1W":
         if kind == "crypto" or not session:
             return start + pd.Timedelta(days=7)
-        zone, _open, close_minute = session
-        friday = pd.Timestamp((start + pd.Timedelta(days=4)).date(), tz=zone)
-        return (friday + pd.Timedelta(minutes=close_minute)).tz_convert("UTC")
+        return _session_close((start + pd.Timedelta(days=4)).date(), session, weekly=True).tz_convert("UTC")
     end = start + pd.Timedelta(minutes=step)
     if kind != "crypto" and session:
-        zone, _open, close_minute = session
-        local = start.tz_convert(zone)
-        close = local.normalize() + pd.Timedelta(minutes=close_minute)
-        end = min(end.tz_convert(zone), close)
+        zone = session[0]
+        end = min(end.tz_convert(zone), _session_close(start.tz_convert(zone).date(), session))
     return end.tz_convert("UTC") if end.tzinfo is not None else end.tz_localize("UTC")
 
 
