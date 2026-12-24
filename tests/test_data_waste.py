@@ -116,3 +116,23 @@ def test_news_matching_without_the_outlet_lists_gives_the_same_result(monkeypatc
     assert len(old[1]) > 20 and new[0] == old[0]
     assert {i: (s["outlets"], s["sources"]) for i, s in new[1].items()} == {i: (s["outlets"], s["sources"]) for i, s in old[1].items()}
     assert len(set(read)) < len(stored)
+
+
+def test_the_other_seasons_sec_run_stops():
+    import sec_filings_read as sec
+
+    def db(n):
+        q = SimpleNamespace(execute=lambda: SimpleNamespace(data=[{"ticker": str(i)} for i in range(n)]))
+        q.select = q.gte = q.limit = lambda *a: q
+        return SimpleNamespace(table=lambda name: q)
+    at = lambda m, d, h, mi: datetime(2026, m, d, h, mi, tzinfo=timezone.utc)      # noqa: E731
+    assert sec.slot_taken(db(0), at(12, 23, 14, 27)) and sec.slot_taken(db(0), at(12, 23, 20, 17))       # winter: too early
+    assert not sec.slot_taken(db(0), at(12, 23, 15, 27)) and not sec.slot_taken(db(0), at(12, 23, 21, 17))
+    assert not sec.slot_taken(db(0), at(7, 23, 14, 27)) and not sec.slot_taken(db(0), at(7, 23, 20, 17))  # summer
+    assert sec.slot_taken(db(500), at(7, 23, 15, 27)) and sec.slot_taken(db(500), at(7, 23, 21, 17))
+    assert not sec.slot_taken(db(200), at(7, 23, 15, 27))                          # an incomplete read is tried again
+
+
+def test_the_order_book_saves_the_pictures_the_page_shows():
+    from service import orderbook as ob
+    assert [m for m in range(60) if ob.saved_minute(1_800_000_000 // 3600 * 3600 + m * 60)] == [0, 10, 20, 30, 40, 50]

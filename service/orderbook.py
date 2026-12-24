@@ -127,6 +127,10 @@ async def _stream() -> None:
             await asyncio.sleep(20)
 
 
+def saved_minute(at: int) -> bool:
+    return (int(at) // 60) % 10 == 0
+
+
 def _minutely() -> None:
     db = _db()
     last_prune = 0.0
@@ -139,7 +143,9 @@ def _minutely() -> None:
                 _minutes[s].append(pic)
                 rows.append({"symbol": s, "at": pic["at"], "mid": pic["mid"], "step": pic["step"],
                              "bids": pic["bids"], "asks": pic["asks"]})
-        if db and rows:
+        # saved every 10 minutes, the pictures the page's heatmap shows (heat, every=10); the minutes between are kept in
+        # memory only (24 Dec 2026, data review step 4: every minute was saved, 2,880 writes a day, to show 288)
+        if db and rows and saved_minute(rows[0]["at"]):
             try:
                 db.table("orderbook_heat").upsert(rows, on_conflict="symbol,at").execute()
                 if time.time() - last_prune > 3600:
@@ -202,7 +208,8 @@ def heat(asset_key: str, hours: int = 24, every: int = 10) -> dict:
                 if abs(price / mid - 1) <= SHOW_RANGE:
                     bands.append([round((price - mid) / step), round(v / 1000)])
         return [int(m["at"]), mid, step, bands]
-    out = {"available": True, "symbol": symbol, "status": _status.get("stream"), "minutes": len(pics),
+    out = {"available": True, "symbol": symbol, "status": _status.get("stream"),
+           "minutes": int((pics[-1]["at"] - pics[0]["at"]) // 60) + 1 if pics else 0,      # how long a stretch it covers
            "pictures": [packed(m) for m in shown], "walls": None}
     if pics:
         last = pics[-1]
