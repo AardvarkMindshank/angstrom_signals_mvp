@@ -24,9 +24,9 @@ from .replay import (
 MAX_DISPLAY_STEPS = 90
 
 
-def live_candles(kind: str, asset_id: str, timeframe: str, range_key: str | None = None):
+def live_candles(kind: str, asset_id: str, timeframe: str, range_key: str | None = None, fetch=None):
     """The longest candle history the chart can load for this timeframe (or the range asked for), without the forming
-    candle."""
+    candle. fetch: saved daily prices instead of a download (price_store.Reader.fetch)."""
     import chart_data
 
     ranges = [r for r in reversed(chart_data.RANGES) if chart_data.availability(timeframe, r)[0]]
@@ -34,7 +34,8 @@ def live_candles(kind: str, asset_id: str, timeframe: str, range_key: str | None
         ranges = [range_key]
     if not ranges:
         return {"error": f"No {timeframe} candles available."}
-    loaded = chart_data.load_candles(kind, asset_id, timeframe, ranges[0])
+    loaded = (chart_data.load_candles(kind, asset_id, timeframe, ranges[0], fetch=fetch) if fetch
+              else chart_data.load_candles(kind, asset_id, timeframe, ranges[0]))
     if loaded.get("error"):
         return {"error": loaded["error"]}
     candles = loaded["candles"]

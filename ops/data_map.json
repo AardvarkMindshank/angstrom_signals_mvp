@@ -35,17 +35,21 @@
   },
   {
    "id": "prices-all",
-   "what": "Daily prices of all 704 assets the funnels cover",
+   "what": "Daily prices of every asset the funnels cover (shares first)",
    "hosts": [],
    "yahoo": false,
-   "files": [],
-   "order": "As above, in one loader",
-   "store": "Not built: a private file per market",
-   "refresh": "Nightly",
+   "files": [
+    "price_store.py",
+    "equity_universe.py",
+    "funnel_runner.py"
+   ],
+   "order": "Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most",
+   "store": "Private storage bucket: prices/daily (5 years, one file per market, and a list of each asset's newest day)",
+   "refresh": "Weekday nights after New York closes, with the share list",
    "why": "A finished day never changes, except for splits, dividends and corrections",
-   "readers": "Funnels, scans, charts, Tides, evidence, George",
-   "check": "Newest day and share of assets current, per market",
-   "planned": "Step 6 (shares), step 7 (the rest), step 8 (charts and scans)"
+   "readers": "Funnels' daily share stages, which wait for the night's file",
+   "check": "The nightly job fails when under 98% of shares are current",
+   "planned": "Step 7: coins, futures and currencies. Step 8: charts and scans. A paid source before members are charged"
   },
   {
    "id": "prices-live",
@@ -92,7 +96,7 @@
    "why": "Membership and report dates change rarely",
    "readers": "Funnels, earnings",
    "check": "The job fails if the save fails",
-   "planned": "Step 6: keeps the 5 years of prices it downloads"
+   "planned": ""
   },
   {
    "id": "coin-list",

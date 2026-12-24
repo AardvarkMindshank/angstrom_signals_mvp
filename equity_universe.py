@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -51,13 +52,24 @@ def constituents() -> list[dict]:
             for _, r in table.iterrows()]
 
 
-def quality(ticker: str, now: pd.Timestamp) -> dict | None:
-    """Price, median dollar volume (30 sessions), days of history, market cap and next earnings, from Yahoo."""
+def quality(ticker: str, now: pd.Timestamp, keep: dict | None = None) -> dict | None:
+    """Price, median dollar volume (30 sessions), days of history, market cap and next earnings, from Yahoo. keep: gets
+    the ticker's 5 years of daily prices, for the saved prices (price_store.py)."""
     import yfinance as yf
 
     t = yf.Ticker(ticker)
     daily = t.history(period="5y", interval="1d", auto_adjust=False)
     if daily is None or daily.empty:
+        return None
+    from data_fetchers import fill_late_session
+
+    daily = fill_late_session(ticker, daily, getattr(t, "history_metadata", None))
+    if keep is not None:
+        import price_store
+
+        keep[ticker] = price_store.bars_of(daily, price_store.finished(now=now.to_pydatetime()))
+    daily = daily.dropna(subset=["Close"])          # a session Yahoo hasn't priced yet: a blank price passed every check
+    if daily.empty:
         return None
     recent = daily.tail(30)
     first = pd.Timestamp(daily.index[0])
@@ -145,10 +157,10 @@ def record_reports(supabase, u: dict, day: str) -> int:
     return len(rows)
 
 
-def build(shares=None, quality_of=None, now=None, pause: float = 0.0) -> dict:
+def build(shares=None, quality_of=None, now=None, pause: float = 0.0, keep: dict | None = None) -> dict:
     now = pd.Timestamp.now(tz="UTC") if now is None else now
     shares = constituents() if shares is None else shares
-    quality_of = (lambda t: quality(t, now)) if quality_of is None else quality_of
+    quality_of = (lambda t: quality(t, now, keep)) if quality_of is None else quality_of
     included, excluded, reports = [], [], []
     for s in shares:
         base = {"ticker": s["ticker"], "name": s.get("name") or s["ticker"], "sector": s.get("sector")}
@@ -214,15 +226,33 @@ def save(supabase, u: dict) -> int:
     return len(rows)
 
 
+def already_done() -> bool:
+    """Has tonight's run saved everything? The timer's own start is only a backup for the worker's."""
+    try:
+        from supabase import create_client
+
+        import price_store
+
+        db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+        return price_store.current(price_store.manifest(db, "equity"), price_store.finished())
+    except Exception as exc:
+        print(f"Tonight's saved prices not checked ({type(exc).__name__}): running")
+        return False
+
+
 def main(argv: list[str]) -> int:
     out = Path(argv[0]) if argv else Path("out")
-    u = build(pause=0.05)
+    if "--save" in argv and os.environ.get("GITHUB_EVENT_NAME") == "schedule" and already_done():
+        print("Nothing to do: the night's list and prices are already saved.")
+        return 0
+    prices: dict = {}
+    u = build(pause=0.05, keep=prices)
     out.mkdir(parents=True, exist_ok=True)
     (out / "equity_universe.json").write_text(json.dumps(u, indent=1))
     print(summary(u))
     failed = False
     if "--save" in argv and u["included"]:
-        import os
+
 
         from supabase import create_client
 
@@ -231,6 +261,19 @@ def main(argv: list[str]) -> int:
             print(f"Saved {n} rows to equity_universe.")
         except Exception as exc:          # a failed save fails the job (24 Dec 2026: it used to pass silently)
             print(f"Not saved to the database: {str(exc)[:200]}")
+            failed = True
+        try:                              # the 5 years of daily prices just read, for the funnels (price_store.py)
+            import price_store
+
+            for extra in price_store.BENCHMARKS["equity"]:
+                quality(extra, pd.Timestamp.now(tz="UTC"), prices)
+            db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+            info = price_store.save(db, "equity", prices, [s["ticker"] for s in [*u["included"], *u["excluded"]]])
+            have = sum(d >= price_store.finished().isoformat() for d in info["newest"].values())
+            print(f"Saved daily prices: {len(info['newest'])} shares, {have} up to {info['last']}.")
+            failed = failed or not price_store.current(info, price_store.finished())
+        except Exception as exc:
+            print(f"Daily prices not saved: {type(exc).__name__}: {str(exc)[:200]}")
             failed = True
         try:                              # on its own: a day of report dates can't be fetched again later
             r = record_reports(create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"]), u,
