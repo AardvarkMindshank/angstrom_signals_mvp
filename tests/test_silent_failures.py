@@ -86,3 +86,40 @@ def test_eia_api_reads_weekly_values():
     out = cd.fetch_eia_api("WCESTUS1", "2020-01-01", key="k", get=get)
     assert out == [("2026-12-05", 420500.0), ("2026-12-12", 421000.0)]
     assert seen["url"].endswith("/PET.WCESTUS1.W") and seen["params"]["api_key"] == "k"
+
+
+def test_replay_drivers_count_only_values_first_seen_by_then():
+    """Fixes register R11: in a funnel replay the driver signals read the drivers history cut at the replay's time."""
+    import pandas as pd
+    from signal_library.replay import cut_driver_history
+
+    h = {"assets": {"X": {"newest": 1}}, "history": {"assets": {"EURUSD=X": {"rates": [
+        {"as_of": "2026-11-01", "reading": 10, "first_seen_at": "2026-11-05T00:00:00+00:00"},
+        {"as_of": "2026-12-01", "reading": 20, "first_seen_at": "2026-12-05T00:00:00+00:00"}]}}}}
+    got = cut_driver_history(h, pd.Timestamp("2026-12-01", tz="UTC"))
+    assert got["assets"] == {}
+    assert [e["reading"] for e in got["history"]["assets"]["EURUSD=X"]["rates"]] == [10]
+
+
+def test_replay_driver_signal_reads_value_known_then_and_says_when_history_missing():
+    """End to end (fixes register R11): a display replay at T gives the value first seen by T, not the newer one;
+    a failed history download is an explicit error, not 'no reading'."""
+    import pandas as pd
+    from signal_library import engine, signals_drivers  # noqa: F401
+    from signal_library.core import REGISTRY, SignalRef
+    from signal_library.replay import DISPLAY, ReplayRun
+
+    hist = {"assets": {"EURUSD=X": {"rates": [
+        {"as_of": "2026-11-01", "reading": 10, "gap": 1.2, "change_3m": 0.1, "first_seen_at": "2026-11-05T00:00:00Z"},
+        {"as_of": "2026-12-01", "reading": 20, "gap": 1.5, "change_3m": 0.3, "first_seen_at": "2026-12-05T00:00:00Z"}]}}}
+    newest = {"EURUSD=X": {"rates": {"as_of": "2026-12-01", "reading": 20, "gap": 1.5}}}
+    ref = SignalRef.make(REGISTRY.get("drivers.rate_gap", 1), "1D")
+    t = pd.Timestamp("2026-12-02", tz="UTC")
+    run = ReplayRun(DISPLAY, lambda *a: {"error": "none"}, drivers=lambda: {"assets": newest, "history": hist},
+                    check_certification=False)
+    got = engine.evaluate([ref], run.context("equity", "EURUSD=X", t))[ref.instance_key]
+    assert got.value["gap"] == 1.2
+    bad = ReplayRun(DISPLAY, lambda *a: {"error": "none"}, check_certification=False,
+                    drivers=lambda: {"assets": newest, "history": {}, "history_error": "The drivers history could not be loaded (HTTP 500)."})
+    got = engine.evaluate([ref], bad.context("equity", "EURUSD=X", t))[ref.instance_key]
+    assert any("history could not be loaded" in n for n in got.notes)

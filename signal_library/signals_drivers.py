@@ -48,8 +48,11 @@ def default_loader() -> dict:
     try:
         h = requests.get(f"{url}/{HISTORY}", timeout=30)
         data["history"] = json.loads(h.text) if h.ok else {}
-    except Exception:
+        if not h.ok:
+            data["history_error"] = f"The drivers history could not be loaded (HTTP {h.status_code})."
+    except Exception as exc:
         data["history"] = {}
+        data["history_error"] = f"The drivers history could not be loaded ({type(exc).__name__})."
     _CACHE.update(at=time.time(), data=data)
     return _CACHE["data"]
 
@@ -80,13 +83,13 @@ def _from_file(ctx, part: str, stale_days: int, extra) -> SignalResult:
     t = _ticker(ctx)
     if not t:
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=["For commodities and currencies only."])
-    memo = getattr(ctx, "_memo", None)
-    try:
-        data = memo["drivers"] if memo is not None and "drivers" in memo else LOADER()
-    except Exception as exc:
-        data = {"error": f"Could not load the drivers ({exc})"}
-    if memo is not None:
-        memo["drivers"] = data
+    if hasattr(ctx, "drivers"):
+        data = ctx.drivers()
+    else:                                         # a bare test context
+        try:
+            data = LOADER()
+        except Exception as exc:
+            data = {"error": f"Could not load the drivers ({exc})"}
     if data.get("error"):
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[data["error"]])
     newest = ((data.get("assets") or {}).get(t) or {}).get(part) or {}

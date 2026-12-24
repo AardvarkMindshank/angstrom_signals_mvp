@@ -51,7 +51,8 @@ class DataContext:
     def __init__(self, kind: str, asset_id: str, *, candle_loader: Callable | None = None,
                  derivatives_loader: Callable | None = None, flows_loader: Callable | None = None, now=None,
                  sentiment_loader: Callable | None = None, options_loader: Callable | None = None,
-                 tides_loader: Callable | None = None, news_loader: Callable | None = None):
+                 tides_loader: Callable | None = None, news_loader: Callable | None = None,
+                 drivers_loader: Callable | None = None):
         self.kind = kind
         self.asset_id = asset_id
         self.now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC")
@@ -64,6 +65,7 @@ class DataContext:
         self._options_loader = options_loader
         self._tides_loader = tides_loader
         self._news_loader = news_loader
+        self._drivers_loader = drivers_loader      # None: the live drivers file (signals_drivers.LOADER)
         self._memo: dict = {}
 
     @property
@@ -150,6 +152,22 @@ class DataContext:
             except Exception as exc:
                 self._memo["tides"] = {"error": f"Could not load Tides readings ({exc})"}
         return self._memo["tides"]
+
+    def drivers(self) -> dict:
+        """The commodity and forex drivers: the newest file and its history, each value with when it was first seen
+        (cf_drivers.py). The signals count a value only from that time (24 Dec 2026: one way in for every context,
+        so a funnel replay reads the same data the live page does, cut at its time)."""
+        if "drivers" not in self._memo:
+            try:
+                if self._drivers_loader is None:
+                    from signal_library import signals_drivers
+
+                    self._memo["drivers"] = signals_drivers.LOADER()
+                else:
+                    self._memo["drivers"] = self._drivers_loader()
+            except Exception as exc:
+                self._memo["drivers"] = {"error": f"Could not load the drivers ({exc})"}
+        return self._memo["drivers"]
 
     def news(self) -> dict:
         """The asset's stories from Ripples' news wire, and the widely carried market stories (signals_news.py)."""
