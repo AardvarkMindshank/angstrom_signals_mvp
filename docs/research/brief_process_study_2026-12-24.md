@@ -1,5 +1,7 @@
 # Whole-process study: design brief (v2, after quant and trader reviews)
 
+**Status: stopped 24 Dec 2026 (Angus).** Short windows cannot confirm the modest edges the public evidence describes, so this study will not be built or run. The app rests its process on the published trend-following and risk-management evidence; cost checks are done as plain arithmetic; forward evidence comes from George's scorecard and members' journals.
+
 24 Dec 2026 · MarketNavi · nothing has run yet
 
 ## Angus's words (24 Dec 2026)
