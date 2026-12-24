@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+import time
 
 import private_files as pf
 
@@ -21,10 +22,13 @@ REFS = ("refs/heads/main", "refs/heads/work/certify")
 WORKFLOWS = ("set-studies", "certify", "soundings", "set-tests", "set-tests-answers", "group-calibration",
              "research-earnings-fetch", "insiders", "private-files")
 EVENTS = ("workflow_dispatch", "schedule", "push")
+OURS = "AardvarkMindshank/angstrom_signals_mvp/.github/workflows/"
 LINK_SECONDS = 600
+REST = 30               # after GitHub's key address fails, seconds before it is asked again
 MOST_FILES = 1500
 
 _keys = None
+_failed_at = -1e9
 _lock = threading.Lock()
 
 
@@ -33,13 +37,22 @@ class Refused(Exception):
 
 
 def _signing_key(token: str):
-    global _keys
+    """Anyone can send a made-up token, so a failing key address must never tie up the threads the app shares: one caller
+    asks at a time, for 3 seconds at most, and after a failure nobody asks for half a minute."""
+    global _keys, _failed_at
     import jwt
 
-    with _lock:
+    if time.monotonic() - _failed_at < REST or not _lock.acquire(timeout=4):
+        raise Refused("keys not available")
+    try:
         if _keys is None:
-            _keys = jwt.PyJWKClient(KEYS, cache_keys=True, lifespan=3600, timeout=10)
-    return _keys.get_signing_key_from_jwt(token).key
+            _keys = jwt.PyJWKClient(KEYS, cache_keys=True, lifespan=3600, timeout=3)
+        return _keys.get_signing_key_from_jwt(token).key
+    except jwt.PyJWKClientConnectionError:
+        _failed_at = time.monotonic()
+        raise
+    finally:
+        _lock.release()
 
 
 def job(token: str, key=None) -> str:
@@ -49,10 +62,10 @@ def job(token: str, key=None) -> str:
     if not token or len(token) > 8000:
         raise Refused("no token")
     try:
-        # cheap look first, so a made-up token never makes us fetch GitHub's keys
+        # a cheap look first
         if jwt.decode(token, options={"verify_signature": False}).get("iss") != ISSUER:
             raise Refused("issuer")
-        c = jwt.decode(token, key or _signing_key(token), algorithms=["RS256"], audience=AUDIENCE, issuer=ISSUER,
+        c = jwt.decode(token, key or _signing_key(token), algorithms=["RS256"], audience=AUDIENCE, issuer=ISSUER, leeway=30,
                        options={"require": ["exp", "iat", "aud", "iss"]})
     except Refused:
         raise
@@ -64,8 +77,8 @@ def job(token: str, key=None) -> str:
         raise Refused("branch or event")
     # owner/repo/.github/workflows/<name>.yml@<ref>, from the same branch as the run
     path, _, ref = str(c.get("job_workflow_ref") or "").partition("@")
-    name = path.rsplit("/.github/workflows/", 1)[-1].removesuffix(".yml")
-    if ref != c.get("ref") or name not in WORKFLOWS:
+    name = path.removeprefix(OURS).removesuffix(".yml")
+    if not path.startswith(OURS) or ref != c.get("ref") or name not in WORKFLOWS:
         raise Refused("workflow")
     return name
 

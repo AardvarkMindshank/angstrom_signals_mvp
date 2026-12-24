@@ -33,10 +33,12 @@ def test_only_our_own_jobs_are_let_in():
     bad = [dict(repository_id="1"), dict(aud="sts.amazonaws.com"), dict(iss="https://evil.example"), dict(exp=1),
            dict(ref="refs/heads/feature"), dict(ref="refs/pull/3/merge"), dict(event_name="pull_request"),
            dict(event_name="pull_request_target"), dict(job_workflow_ref=other.format("app-shots.yml", "refs/heads/main")),
-           dict(job_workflow_ref=other.format("set-studies.yml", "refs/heads/feature")), dict(job_workflow_ref=None)]
+           dict(job_workflow_ref=other.format("set-studies.yml", "refs/heads/feature")), dict(job_workflow_ref=None),
+           dict(job_workflow_ref="evil/repo/.github/workflows/set-studies.yml@refs/heads/main")]
     for change in bad:
         with pytest.raises(rf.Refused):
             rf.job(token(**change), pub)
+    assert rf.job(token(iat=int(time.time()) + 5), pub) == "set-studies"                     # clocks a little apart
     stranger = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     for t in ("", "x", "a.b.c", token(stranger), token("a-shared-secret-that-is-long-enough", "HS256"), "x" * 9000):
         with pytest.raises(rf.Refused):
@@ -130,3 +132,18 @@ def test_the_address(monkeypatch, script):
     assert got.status_code == 200 and got.json()["files"][0]["size"] == 1
     assert c.post("/jobs/research-files", json={"paths": ["data/none"]}, headers=h).status_code == 404
     assert c.post("/jobs/research-files", json={"paths": []}, headers=h).status_code == 422
+
+
+def test_made_up_tokens_cannot_tie_up_the_service(monkeypatch):
+    asked = []
+
+    class Down:
+        def get_signing_key_from_jwt(self, _t):
+            asked.append(1)
+            raise jwt.PyJWKClientConnectionError("down")
+    monkeypatch.setattr(rf, "_keys", Down())
+    monkeypatch.setattr(rf, "_failed_at", -1e9)
+    c = TestClient(svc.app)
+    codes = {c.post("/jobs/research-files", json={"paths": ["data/prices"]}, headers={"Authorization": f"Bearer {token()}"}).status_code
+             for _ in range(20)}
+    assert len(asked) == 1 and codes <= {403, 503}

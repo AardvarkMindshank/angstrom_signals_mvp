@@ -8,14 +8,16 @@ there, then delete the public copies and their history. compliance-advisor's rea
 `equity-universe`, `crypto-universe`, and the `research-prices-1h` workflow download (203 MB, moved to `research_prices/2026-12-21_1618/1h`).
 **Stays (not in the approval):** `data/derivatives` (Coinalyze), calculated results, videos.
 
-**Store.** Private Supabase bucket `research`, each file under the same path as on the branch, plus `index.json`:
-path, git blob id, size. The blob id proves a copy is byte for byte the file that was public, and ties old results
-(which name a reports commit) to it.
+**Store.** Private Supabase bucket `research` (private_files.py). Each file is kept as `<folder>/<git blob id>/<name>`,
+with one list per folder, `lists/<folder>.json` (path, id, size), written last. The id proves a copy is byte for byte the
+file that was public. A changed file never overwrites the earlier one (`lists/<folder>.older.json`), and the versions the
+branch held before are copied too. sql/2027-02-14_price_stores_private.sql bars members and visitors from both price
+buckets, whatever other storage rules exist.
 
-**One way in:** `.github/scripts/private_files.py` (standard library only)
-- `get <folder here> <path>...`: same behaviour as read_reports.sh; a missing path is an error, and every file is checked
-  against its blob id. Never prints contents.
-- `put <folder> <file>...`: refuses a public bucket.
+**Jobs hold no key.** GitHub signs an identity token for each run; the data service checks it (service/research_files.py)
+and hands back ten-minute links for the asked folders only. `.github/actions/private-files` is the one way in; it runs
+before anything is installed, needs `id-token: write`, and checks every file against its id. Only private-files.yml's copy
+job holds the key; it installs nothing.
 
 **Order**
 1. `private-files.yml` (by hand) copies from the branch and the workflow download, then reads all back and compares.

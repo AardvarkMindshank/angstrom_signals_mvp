@@ -9,6 +9,6 @@ tzdata
 pypdf
 reportlab
 pywebpush
-PyJWT>=2.8                # Trade Log: Coinbase's signed requests
+PyJWT>=2.15.1                # Trade Log: Coinbase's signed requests
 cryptography>=42
 exchange_calendars==4.13.4

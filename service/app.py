@@ -358,7 +358,9 @@ def research_files_links(ask: ResearchFilesAsk, authorization: str = Header(""))
 
     try:
         name = rf.job(authorization.removeprefix("Bearer ").strip())
-    except rf.Refused:
+    except rf.Refused as exc:
+        if "keys" in str(exc):
+            raise HTTPException(503, "Try again shortly.")
         raise HTTPException(403, "Not one of our jobs.")
     db = rf.database()
     if db is None:
