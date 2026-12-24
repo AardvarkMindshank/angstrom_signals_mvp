@@ -1,0 +1,20 @@
+{
+ "cards": "761a0cf2085cd61983af1dda3174438654f192ba9a8e0347d677c5575c7ddb3f",
+ "code": "12bd35b3fae3d745666042c916461c20fd873fd32ffe49ca03fad305b8927084",
+ "kappa": "7b64aee6edc18e76a9910a37d72e1b8188f9e95df328e8ce030a3aea07096024",
+ "answers": "cc5dd7fe7557e3d035a38e10937e906d03875e35f9443cd94b2e47c4df661920",
+ "prices": "739854a64a4367c8cd7b675eabc22e58b3d27884827754f00212568eb59784a6",
+ "folders": {
+  "kappa": "set_tests/results/2026-12-23_0713_controls",
+  "hashes": "set_tests/results/2026-12-24_0007_hashes",
+  "shortable": "crypto_shortable/2026-12-22_0947"
+ },
+ "answers_folders": [
+  "set_tests/answers/2026-12-22_1943",
+  "set_tests/answers/2026-12-23_1334",
+  "set_tests/answers/2026-12-23_1818",
+  "set_tests/answers/2026-12-23_2051",
+  "set_tests/answers/2026-12-23_2311"
+ ],
+ "about": "The freeze for the single confirmation run (2021-01-01 to 2024-10-29): hashes from the hashes run 2026-12-24_0007 (after B5 daily was exempted from threshold shifts) (problems: none). Shift answers came in pieces because some shards timed out: crypto 0,1,3,6-9 of 10 (_1818) + crypto 2,4,5 as 2,12,22,4,14,24,5,15,25 of 30 (_1334); shares 0-6 of 10 (_1818) + shares 7,8,9 as 7,17,27,8,18,28,9,19 of 30 (_2051) and 29 of 30 (_2311). Base answers _1943."
+}
