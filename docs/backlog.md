@@ -554,7 +554,7 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Three styles plus cash: Day (hours, closed by night), Swing (days to weeks), Long-term (months). No scalping.
 - Presets Patient / Balanced / Active; "Adjust" sets each share and a band George may move it within.
 - Tides moves the mix within the bands, at most 5% a week, for new ideas only (nothing is sold to rebalance); every change is stated in George's read.
-- One workflow, not swim lanes: each idea and position carries a style colour band and chip (Day violet, Swing blue, Long-term teal), risk shown as a 3-square meter; filter chips All / Day / Swing / Long-term; portfolio bar split by style against this week's targets.
+- (Superseded 16 Dec and 24 Dec 2026, Angus: George has TWO swim lanes on the Trade page, new ideas from the funnels on top, ideas for managing existing positions below, with the Sankey tying them together; across every connected platform. The style chips below still apply inside each lane.) Was: one workflow, not swim lanes: each idea and position carries a style colour band and chip (Day violet, Swing blue, Long-term teal), risk shown as a 3-square meter; filter chips All / Day / Swing / Long-term; portfolio bar split by style against this week's targets.
 - Server cost: Day ideas come from one shared hourly scan per market (JSON output in storage), not per-member runs; members' views are a cheap filter of that list. Swing and Long-term stay on the daily run.
 
 ## Cycle sounding (PARKED 12 Dec 2026 until there is a tested way to find cyclicals)
