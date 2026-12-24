@@ -129,13 +129,13 @@ def market_part(db, market: str) -> dict:
                         except Exception as exc:                       # the whole chunk failed
                             got = [{"id": a[1], "answer": "unknown", "reason": f"error: {str(exc)[:120]}"} for a in part]
                         for r in got:
-                            cache[(key, r["id"])] = (r.get("answer"), (r.get("reason") or "")[:120])
+                            cache[(key, r["id"])] = (r.get("answer"), (r.get("reason") or "")[:300])
                     for a in alive:
                         ans, reason = cache.get((key, a), ("unknown", "no answer returned"))
                         ans = ans if ans in ("yes", "no") else "unknown"
                         tally[ans] += 1
                         if ans == "unknown":
-                            why[reason[:90]] += 1
+                            why[reason[:300]] += 1
                         if ans == "yes":
                             passed.append(a)
                 rows.append({"stage": k + 1, "label": stage["label"], "timeframe": stage["timeframe"],
