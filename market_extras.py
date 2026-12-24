@@ -98,6 +98,7 @@ def keep_known(found: dict, rows: dict, today: str) -> dict:
 
 
 def refresh_due(supabase, catalog: dict) -> None:
+    import cf_markets
     from data_fetchers import crypto_logo_urls, crypto_market_stats, stock_logo_url, stock_market_caps, stock_next_earnings
     from market_store import asset_market_key, save_earnings, save_logos, save_market_stats
 
@@ -146,11 +147,14 @@ def refresh_due(supabase, catalog: dict) -> None:
             print(f"Dividends: {len(found)} of {len(due)} stocks answered")
     except Exception as exc:
         print(f"Dividends skipped: {str(exc)[:160]}")
-    if minute % 30 < 5:                # market cap and rank, twice an hour (the classic app kept them 30 minutes)
+    now = datetime.now(timezone.utc)
+    shares = [str(a).upper() for k, a in catalog if k == "Stock" and cf_markets.market_of(a) == "equity"]
+    if minute % 30 < 5:                # coins' market cap and rank, twice an hour (the classic app kept them 30 minutes)
         try:
             coins = [a for k, a in catalog if k == "Crypto"]
             stats = crypto_market_stats(coins) if coins else {}
-            stocks = [str(a).upper() for k, a in catalog if k == "Stock"][:STOCK_CAPS_PER_RUN]
+            # shares: hourly while New York trades (futures and currencies have no market cap; 24 Dec 2026)
+            stocks = shares[:STOCK_CAPS_PER_RUN] if minute < 5 and now.weekday() < 5 and 14 <= now.hour <= 22 else []
             caps = stock_market_caps(stocks) if stocks else {}
             save_market_stats(supabase, [{"kind": "Crypto", "asset_id": c, "cap": s.get("cap"), "rank": s.get("rank")}
                                          for c, s in stats.items()]
@@ -163,7 +167,7 @@ def refresh_due(supabase, catalog: dict) -> None:
             lacking = [(k, a) for k, a in catalog
                        if not str((rows.get(asset_market_key(k, a)) or {}).get("logo_url") or "").startswith("https://")]
             coins = [a for k, a in lacking if k == "Crypto"][:LOGOS_PER_RUN]
-            stocks = [str(a).upper() for k, a in lacking if k == "Stock"][:LOGOS_PER_RUN]
+            stocks = [str(a).upper() for k, a in lacking if k == "Stock" and str(a).upper() in set(shares)][:LOGOS_PER_RUN]
             fresh = [{"kind": "Crypto", "asset_id": c, "logo_url": u} for c, u in (crypto_logo_urls(coins) if coins else {}).items()]
             for t in stocks:
                 url = stock_logo_url(t)

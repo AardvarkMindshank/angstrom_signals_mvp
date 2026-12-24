@@ -157,7 +157,10 @@ def refresh_due(supabase, catalog, now: datetime | None = None, chain=None, cryp
             failed.append(f"{symbol}: {error}")
             continue
         saved += save(supabase, snapshot_rows(key, stamp, book, "deribit"))
-    tickers = sorted({str(i).upper() for k, i in catalog if k == "Stock"})
+    import cf_markets
+
+    # Futures and currencies have no Yahoo option chain: asked every pass after 14:30 UTC until 24 Dec 2026
+    tickers = sorted({str(i).upper() for k, i in catalog if k == "Stock" and cf_markets.market_of(i) == "equity"})
     due = [t for t in tickers if equity_due(last.get(f"Stock|{t}"), now)]
     due.sort(key=lambda t: (last.get(f"Stock|{t}") is not None, last.get(f"Stock|{t}") or now, t))
     done = 0

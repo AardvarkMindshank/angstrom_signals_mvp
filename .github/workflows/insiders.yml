@@ -71,8 +71,7 @@ jobs:
           path: in
       - name: Saved prices
         run: |
-          git fetch -q --depth=1 origin reports
-          mkdir -p prices && git archive FETCH_HEAD data/prices_equity | tar -x -C prices
+          bash .github/scripts/read_reports.sh prices data/prices_equity
       - name: Study
         run: |
           set -o pipefail

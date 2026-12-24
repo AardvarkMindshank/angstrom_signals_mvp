@@ -59,30 +59,59 @@ def _get(path: str, params: dict | None = None, timeout: float = 15):
 # the app and the videos must agree, and a day that resets at midnight UTC, 07:00 Bangkok, is no day for a market that
 # never closes). One request gives every pair's figures; they are kept a minute.
 
-_DAY = _Timed(60)
+_DAY: dict = {"at": 0.0, "asked": set(), "rows": {}}      # kept a minute
+_DAY_LOCK = threading.Lock()
 
 
-def day_tickers(get=_get) -> dict[str, dict]:
-    """{pair: {"last": price now, "open": price 24 hours earlier, "at": when "last" was (UTC)}} for every pair."""
-    def make():
-        try:
-            rows = get("/api/v3/ticker/24hr", {"type": "MINI"}, timeout=20)
-        except Exception:
-            return None
-        out = {}
-        for r in rows if isinstance(rows, list) else []:
+def day_tickers(pairs, get=_get) -> dict[str, dict]:
+    """{pair: {"last": price now, "open": price 24 hours earlier, "at": when "last" was (UTC)}} for these pairs only
+    (24 Dec 2026, data review step 1: it used to ask for every pair on Binance, about 0.8 MB, to use about 16). One pair
+    Binance doesn't know refuses the whole request, so then each is asked on its own."""
+    import json
+
+    def read(names) -> list:
+        got = get("/api/v3/ticker/24hr", {"type": "MINI", "symbols": json.dumps(sorted(names), separators=(",", ":"))},
+                  timeout=20)
+        return got if isinstance(got, list) else []
+
+    names = {str(p) for p in pairs if p}
+    if not names:
+        return {}
+    try:
+        rows = read(names)
+    except Exception as exc:
+        code = getattr(getattr(exc, "response", None), "status_code", None)
+        if code != 400 or len(names) == 1:              # busy or down: no change shown, and asked again in a minute
+            return {}
+        rows = []
+        for name in sorted(names):
             try:
-                last, opn = float(r["lastPrice"]), float(r["openPrice"])
-            except (KeyError, TypeError, ValueError):
+                rows += read({name})
+            except Exception:
                 continue
-            if last > 0 and opn > 0:
-                out[r.get("symbol")] = {"last": last, "open": opn, "at": pd.Timestamp(int(r.get("closeTime") or 0), unit="ms", tz="UTC")}
-        return out or None
-    return _DAY.get(make) or {}
+    out = {}
+    for r in rows:
+        try:
+            last, opn = float(r["lastPrice"]), float(r["openPrice"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if last > 0 and opn > 0:
+            out[r.get("symbol")] = {"last": last, "open": opn, "at": pd.Timestamp(int(r.get("closeTime") or 0), unit="ms", tz="UTC")}
+    return out
 
 
 def day_ticker(pair: str | None, get=_get) -> dict | None:
-    return day_tickers(get).get(pair) if pair else None
+    """One pair's last 24 hours. The first look in a minute asks for every pair this process uses, in one request."""
+    if not pair:
+        return None
+    with _DAY_LOCK:
+        if time.time() - _DAY["at"] > 60:
+            _DAY.update(at=time.time(), asked=set(), rows={})
+        if pair not in _DAY["asked"]:
+            want = ({p for p in KNOWN_PAIRS.values() if p} | {pair}) - _DAY["asked"]
+            _DAY["rows"].update(day_tickers(want, get))
+            _DAY["asked"] |= want
+        return _DAY["rows"].get(pair)
 
 
 # ----------------------------------------------------------------------------------------------- pairs

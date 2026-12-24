@@ -651,7 +651,7 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
         # Its answer used to replace the symbol we were given, so a refusal left no symbol at all, no Binance pair was
         # tried, and Stacks and Midnight went unpriced on every pass. A refusal now keeps the symbol we already had.
         try:
-            symbol = _coingecko_symbol(coin_id) or symbol
+            symbol = symbol or _coingecko_symbol(coin_id)      # 24 Dec 2026: asked only when we have none
         except Exception as exc:
             yahoo_error = str(exc)
         if symbol:

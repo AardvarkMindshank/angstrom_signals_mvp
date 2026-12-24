@@ -557,7 +557,10 @@ def refresh_due(supabase, catalog) -> str:
 
     from market_store import asset_market_key
 
-    stocks = sorted({str(a).upper() for k, a in catalog if k == "Stock"})
+    import cf_markets
+
+    # analysts, directors and earnings are for shares: futures and currencies have none (24 Dec 2026)
+    stocks = sorted({str(a).upper() for k, a in catalog if k == "Stock" and cf_markets.market_of(a) == "equity"})
     coins = sorted({str(a).lower() for k, a in catalog if k == "Crypto"})
     keys = [asset_market_key("Stock", s) for s in stocks] + [asset_market_key("Crypto", c) for c in coins] + ["market:crypto"]
     seen, stale = _checked(supabase, keys)
