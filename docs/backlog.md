@@ -566,6 +566,7 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - See the reply of 11 Dec for method and guards (needs at least 3 full cycles, sector-cycle based, weekly data, computed once a week).
 
 ## George: "How the money moves" (Sankey), 11 Dec 2026
+- Positions lane (Angus, 24 Dec 2026): one collapsible thread per connected platform (eToro real, eToro demo, Binance, Coinbase…). Collapsed: platform, what it can do (orders / read-only), positions, value, open P/L, risk used, and how many actions are proposed, with a one-line summary. Open: every position with its proposed actions. To agree in a mock-up before building.
 - Replaces the "money can flow up" arrow between New ideas and Your positions. Three columns: what George would sell plus cash → the platform it sits on (eToro, Binance) → the ideas chosen, plus "Stays as cash". Band width = amount, colour = trading style.
 - Include chips per idea: unticking sends that money back to cash, with smooth transitions; a warning when the choice is over the risk limit. Hover or tap a band for the plain-words line.
 - Moving dots along each band (like Ripples), off for reduced motion. Across on desktop and iPad, top to bottom on phones.
