@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "สร้างค่าอ่านและการตรวจสอบของคุณเอง แล้วทดสอบดู",
   "Combine signals into one score.": "รวมสัญญาณหลายตัวให้เป็นคะแนนเดียว",
   "Narrow a market down in stages, by itself.": "ค่อย ๆ คัดตลาดให้แคบลงทีละขั้น โดยอัตโนมัติ",
-  "Which conditions held up on history.": "เงื่อนไขไหนที่ยังใช้ได้ดีเมื่อดูจากข้อมูลย้อนหลัง",
   "Comments, the chat and the crew.": "คอมเมนต์ แชต และทีมงาน",
   "Ask about any reading, page or idea.": "ถามได้ทุกเรื่อง ทั้งค่าอ่าน หน้าต่าง ๆ หรือไอเดีย",
   "Language, day or night, alerts and emails.": "ภาษา โหมดกลางวันหรือกลางคืน การแจ้งเตือน และอีเมล",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "ใช่ ยกเลิก {n}",
   "take profit 1": "จุดทำกำไร 1",
   "safety exit": "จุดออกปลอดภัย",
-  "share banked": "ส่วนที่เก็บกำไร"
+  "share banked": "ส่วนที่เก็บกำไร",
+  "What came before past rises and falls.": "สิ่งที่เกิดขึ้นก่อนขาขึ้นและขาลงในอดีต",
+  "What the test showed": "ผลการทดสอบแสดงอะไร",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "สิ่งที่แสดง: ค่าที่อ่านได้ซึ่งเกิดก่อนขาขึ้นหรือขาลงบ่อยกว่าปกติ ทั้งในปีที่ค้นหาและอีกครั้งในปีหลังๆ (2023 ถึง 29 ต.ค. 2024) สิ่งที่ไม่ได้แสดง: ว่าค่าที่อ่านได้นั้นทำนายการเคลื่อนไหวครั้งถัดไป ชนะการเปรียบเทียบที่เป็นธรรม หรือทำเงินได้หลังหักต้นทุน “ยังคงอยู่” หมายถึงค่านั้นโดดเด่นอีกครั้งในปีหลังๆ เท่านั้น ไม่มีความหมายมากกว่านั้น เมื่อ MarketNavi ทดสอบ Sets ของตนเทียบกับการเปรียบเทียบที่เป็นธรรม (1 ม.ค. 2021 ถึง 29 ต.ค. 2024) ไม่มีตัวใดที่ทดสอบแล้วแสดงความได้เปรียบ บางตัวตัดสินไม่ได้ด้วยข้อมูลสี่ปี"
 }

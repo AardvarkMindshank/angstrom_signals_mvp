@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "Erstelle deine eigenen Messwerte und Prüfungen und teste sie.",
   "Combine signals into one score.": "Kombiniere Signale zu einem einzigen Score.",
   "Narrow a market down in stages, by itself.": "Grenze einen Markt in Schritten ein, ganz von allein.",
-  "Which conditions held up on history.": "Welche Bedingungen sich in der Vergangenheit bewährt haben.",
   "Comments, the chat and the crew.": "Kommentare, der Chat und die Crew.",
   "Ask about any reading, page or idea.": "Frag nach jedem Messwert, jeder Seite oder jeder Idee.",
   "Language, day or night, alerts and emails.": "Sprache, Tag- oder Nachtmodus, Alarme und E-Mails.",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "Ja, {n} stornieren",
   "take profit 1": "Take-Profit 1",
   "safety exit": "Sicherheitsausstieg",
-  "share banked": "gesicherter Anteil"
+  "share banked": "gesicherter Anteil",
+  "What came before past rises and falls.": "Was vergangenen Anstiegen und Rückgängen vorausging.",
+  "What the test showed": "Was der Test gezeigt hat",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "Was dies zeigt: Messwerte, die häufiger als üblich vor Anstiegen oder Rückgängen auftraten, in den Suchjahren und erneut in späteren Jahren (2023 bis 29. Okt. 2024). Was es nicht zeigt: dass ein Messwert die nächste Bewegung vorhersagt, einen fairen Vergleich schlägt oder nach Kosten Geld verdient. “Gehalten” heißt nur, dass er in den späteren Jahren erneut herausstach, mehr nicht. Als MarketNavi seine Sets gegen faire Vergleiche testete (1. Jan. 2021 bis 29. Okt. 2024), zeigte keines der getesteten einen Vorteil; manche ließen sich mit vier Jahren nicht beurteilen."
 }

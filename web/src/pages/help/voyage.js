@@ -50,7 +50,7 @@ export const ROUTE = () => [
     { kind: "video", id: "v3-sets", icon: "square-check", blurb: T("A Yes/No check: the lines that must all hold.") },
     { kind: "video", id: "v4-radar", icon: "scan-search", blurb: T("Run a Set over your watchlist, now or on a schedule.") },
     { kind: "video", id: "v5-funnels", icon: "funnel", blurb: T("Narrow a market down in stages, by itself.") },
-    { kind: "video", id: "v6-soundings", icon: "audio-waveform", blurb: T("Which conditions held up on history.") },
+    { kind: "video", id: "v6-soundings", icon: "audio-waveform", blurb: T("What came before past rises and falls.") },
   ] },
   { leg: "around", stops: [
     { kind: "video", id: "u1-social", icon: "message-circle", blurb: T("Comments, the chat and the crew.") },

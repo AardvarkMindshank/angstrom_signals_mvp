@@ -4170,3 +4170,6 @@ button.tk-wait::before { content: ""; position: absolute; inset: -11px -8px; }  
 .splitsk .sk-bank { fill: var(--tp); }
 .splitsk .sk-ring { fill: var(--ang-surface); stroke: var(--tp); stroke-width: 2; } .splitcard.on .splitsk .sk-ring { fill: var(--acc); }
 .splitkey .k-tp { border-color: var(--good); } .splitkey .k-sl { border-color: var(--bad); } .splitkey .k-coin { background: var(--good); }
+/* each combination: the status on its own line, its reason under it in normal weight, so the list lines up (QA) */
+.latcombos li > b { margin-left: auto; text-align: right; }
+.latcombos li > small { flex-basis: 100%; text-align: right; font-weight: 400; }

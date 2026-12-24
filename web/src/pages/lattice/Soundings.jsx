@@ -28,6 +28,8 @@ export default function Soundings() {
   return (
     <div className="sndp">
       <p className="sub">{T("Start from past rises and falls, and look back at what came before them.")} {T("Readings at the close before each move, compared with the same coin's usual chance of a move that year. Anything found in the search years must also hold on later years the search never saw. This describes the past: it is not a forecast or advice.")}</p>
+      {/* what Soundings shows and doesn't (Angus, 24 Dec 2026): after the Set tests found no Set with an edge */}
+      <p className="note">{T("What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.")}</p>
       <div className="funrow">
         <div className="seg" role="radiogroup" aria-label={T("Market")}>
           {[["crypto", "coins", T("Crypto")], ["equity", "landmark", T("Equities")]].map(([k, ic, l]) => <button key={k} type="button" role="radio" aria-checked={market === k} className={market === k ? "on" : ""} onClick={() => setMarket(k)}><Icon n={ic} size={15} /> {l}</button>)}

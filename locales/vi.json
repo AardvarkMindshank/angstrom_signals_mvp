@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "Tự tạo các chỉ số và phép kiểm tra của riêng bạn, rồi thử nghiệm chúng.",
   "Combine signals into one score.": "Gộp nhiều tín hiệu thành một điểm số.",
   "Narrow a market down in stages, by itself.": "Tự động thu hẹp một thị trường theo từng bước.",
-  "Which conditions held up on history.": "Những điều kiện nào đã đứng vững trong lịch sử.",
   "Comments, the chat and the crew.": "Bình luận, trò chuyện và cả nhóm.",
   "Ask about any reading, page or idea.": "Hỏi về bất kỳ chỉ số, trang hay ý tưởng nào.",
   "Language, day or night, alerts and emails.": "Ngôn ngữ, chế độ sáng hoặc tối, cảnh báo và email.",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "Có, hủy {n}",
   "take profit 1": "chốt lời 1",
   "safety exit": "điểm thoát an toàn",
-  "share banked": "phần chốt được"
+  "share banked": "phần chốt được",
+  "What came before past rises and falls.": "Điều gì đến trước các lần tăng và giảm trong quá khứ.",
+  "What the test showed": "Bài kiểm tra cho thấy gì",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "Điều này cho thấy: các chỉ số xuất hiện trước các lần tăng hoặc giảm nhiều hơn bình thường, trong những năm tìm kiếm và một lần nữa trong những năm sau (2023 đến 29/10/2024). Điều này không cho thấy: một chỉ số dự đoán được biến động tiếp theo, vượt qua một phép so sánh công bằng, hay kiếm được tiền sau chi phí. “Đứng vững” chỉ có nghĩa là chỉ số đó lại nổi bật trong những năm sau, không hơn. Khi MarketNavi kiểm tra các Sets của mình so với các phép so sánh công bằng (1/1/2021 đến 29/10/2024), không cái nào trong số được kiểm tra cho thấy lợi thế; một số không thể đánh giá được với bốn năm."
 }

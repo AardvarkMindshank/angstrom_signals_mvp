@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "나만의 지표와 점검 항목을 만들고 테스트해 보세요.",
   "Combine signals into one score.": "여러 신호를 합쳐 하나의 점수로 만들어요.",
   "Narrow a market down in stages, by itself.": "시장을 단계별로 알아서 좁혀 줘요.",
-  "Which conditions held up on history.": "과거 기록에서 어떤 조건이 잘 맞았는지 보여 드려요.",
   "Comments, the chat and the crew.": "댓글, 채팅, 그리고 크루를 만나 보세요.",
   "Ask about any reading, page or idea.": "어떤 지표, 페이지, 아이디어든 물어보세요.",
   "Language, day or night, alerts and emails.": "언어, 주간·야간 모드, 알림과 이메일을 설정해요.",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "네, {n}건 취소",
   "take profit 1": "익절 1",
   "safety exit": "안전 청산선",
-  "share banked": "확정되는 몫"
+  "share banked": "확정되는 몫",
+  "What came before past rises and falls.": "과거의 상승과 하락 전에 무엇이 있었는지.",
+  "What the test showed": "테스트 결과",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "보여 주는 것: 탐색 기간과 이후 기간(2023년~2024년 10월 29일) 모두에서 평소보다 자주 상승이나 하락에 앞선 판독. 보여 주지 않는 것: 그 판독이 다음 움직임을 예측한다거나, 공정한 비교보다 낫다거나, 비용 차감 후 수익을 낸다는 것. “유지됨”은 이후 기간에도 다시 두드러졌다는 뜻일 뿐, 그 이상은 아닙니다. MarketNavi가 자사의 Sets를 공정한 비교와 대조해 검증했을 때(2021년 1월 1일~2024년 10월 29일), 검증한 것 중 우위를 보인 것은 없었으며, 일부는 4년으로는 판단할 수 없었습니다."
 }

@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "自分だけの指標やチェックを作って、テストできます。",
   "Combine signals into one score.": "複数のシグナルを1つのスコアにまとめます。",
   "Narrow a market down in stages, by itself.": "市場を段階的に自動で絞り込みます。",
-  "Which conditions held up on history.": "過去のデータで、どの条件が有効だったかを確認できます。",
   "Comments, the chat and the crew.": "コメント、チャット、仲間たちが集まる場所です。",
   "Ask about any reading, page or idea.": "指標、ページ、アイデアなど、何でも質問できます。",
   "Language, day or night, alerts and emails.": "言語、昼夜の表示、アラート、メールを設定できます。",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "はい、{n}件取り消す",
   "take profit 1": "利確1",
   "safety exit": "セーフティエグジット",
-  "share banked": "確定する割合"
+  "share banked": "確定する割合",
+  "What came before past rises and falls.": "過去の上昇と下落の前に何があったか。",
+  "What the test showed": "検証で分かったこと",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "ここで分かること：探索期間と、その後の期間（2023年〜2024年10月29日）の両方で、通常より多く上昇や下落に先行した読み取り。分からないこと：その読み取りが次の動きを予測すること、公正な比較を上回ること、コスト控除後に利益を生むこと。“持ちこたえた”は、後の期間でも再び目立ったという意味で、それ以上ではありません。MarketNaviが自社のSetsを公正な比較に対して検証したところ（2021年1月1日〜2024年10月29日）、検証したものはどれも優位性を示しませんでした。4年間では判断できないものもありました。"
 }

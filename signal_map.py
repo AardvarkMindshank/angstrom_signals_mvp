@@ -41,8 +41,9 @@ def data() -> dict:
         for i in doc.get("standalone") or []:
             sig.setdefault(i["ref"]["id"], {"id": i["ref"]["id"], "name": i["ref"]["id"], "cat": "Other"})
             edges.append(["s:" + i["ref"]["id"], sid])
-        status = ("Held back" if key in pv.HELD_BACK_SETS else "Forward only" if key in pv.FORWARD_ONLY_SETS
-                  else "Untested")
+        tested = [b.split(" · ")[0] for _a, b in pv.CARDS.get(key, {}).get("combos", [])]
+        status = ("Tested, no edge found" if "Tested, no edge found" in tested else "Held back" if key in pv.HELD_BACK_SETS
+                  else "Forward only" if key in pv.FORWARD_ONLY_SETS else "Untested")
         sets.append({"id": sid, "key": key.split(":")[1], "name": doc["name"], "short": doc.get("short_name"),
                      "job": pv.JOBS.get(doc.get("job")), "charts": st.charts_of(doc)[1], "mode": st.direction_mode(doc),
                      "status": status, "question": doc.get("question"), "claim": pv.CARDS.get(key, {}).get("claim", ""),

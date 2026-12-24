@@ -292,6 +292,8 @@ def set_about(key: str) -> dict:
                          + [[i18n.t(i.get("label") or i["ref"]["id"]), None] for i in doc.get("standalone") or []], "long": words(long_rule), "short": short,
             "short_name": doc.get("short_name"), "filter": mode == "none", "charts": charts,
             "claim": i18n.t(card.get("claim", "")),
+            # what the single confirmation run showed, and what it doesn't show (24 Dec 2026)
+            "result": i18n.t(card.get("result", "")),
             "rule": i18n.t(provided.CARD_RULE) if card else "",
             "combos": [[i18n.t(a), i18n.t(b), _status_class(b)] for a, b in card.get("combos", [])]}
 

@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "Buat bacaan dan pengecekan Anda sendiri, lalu ujilah.",
   "Combine signals into one score.": "Gabungkan sinyal menjadi satu skor.",
   "Narrow a market down in stages, by itself.": "Persempit pasar secara bertahap, otomatis.",
-  "Which conditions held up on history.": "Kondisi mana yang terbukti bertahan di data historis.",
   "Comments, the chat and the crew.": "Komentar, obrolan, dan kru.",
   "Ask about any reading, page or idea.": "Tanyakan tentang bacaan, halaman, atau ide apa pun.",
   "Language, day or night, alerts and emails.": "Bahasa, mode siang atau malam, peringatan, dan email.",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "Ya, batalkan {n}",
   "take profit 1": "take profit 1",
   "safety exit": "exit pengaman",
-  "share banked": "bagian diamankan"
+  "share banked": "bagian diamankan",
+  "What came before past rises and falls.": "Apa yang terjadi sebelum kenaikan dan penurunan masa lalu.",
+  "What the test showed": "Yang ditunjukkan oleh uji",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "Yang ditunjukkan: pembacaan yang lebih sering dari biasanya mendahului kenaikan atau penurunan, pada tahun pencarian dan lagi pada tahun berikutnya (2023 hingga 29 Okt 2024). Yang tidak ditunjukkan: bahwa suatu pembacaan memprediksi pergerakan berikutnya, mengalahkan perbandingan yang adil, atau menghasilkan uang setelah biaya. “Bertahan” berarti pembacaan itu menonjol lagi pada tahun berikutnya, tidak lebih. Saat MarketNavi menguji Sets-nya terhadap perbandingan yang adil (1 Jan 2021 hingga 29 Okt 2024), tidak satu pun yang diuji menunjukkan keunggulan; sebagian tidak bisa dinilai dengan empat tahun data."
 }

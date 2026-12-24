@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "Créez vos propres lectures et vérifications, puis testez-les.",
   "Combine signals into one score.": "Combinez des signaux en un seul score.",
   "Narrow a market down in stages, by itself.": "Réduisez un marché par étapes, tout seul.",
-  "Which conditions held up on history.": "Quelles conditions ont tenu sur l'historique.",
   "Comments, the chat and the crew.": "Commentaires, chat et équipage.",
   "Ask about any reading, page or idea.": "Posez une question sur une lecture, une page ou une idée.",
   "Language, day or night, alerts and emails.": "Langue, jour ou nuit, alertes et e-mails.",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "Oui, annuler {n}",
   "take profit 1": "take profit 1",
   "safety exit": "sortie de sécurité",
-  "share banked": "part encaissée"
+  "share banked": "part encaissée",
+  "What came before past rises and falls.": "Ce qui a précédé les hausses et baisses passées.",
+  "What the test showed": "Ce que le test a montré",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "Ce que cela montre : des lectures qui ont précédé plus de hausses ou de baisses que d'habitude, pendant les années de recherche et de nouveau les années suivantes (2023 au 29 oct. 2024). Ce que cela ne montre pas : qu'une lecture prédit le prochain mouvement, bat une comparaison équitable ou rapporte de l'argent après frais. “A tenu” signifie seulement qu'elle s'est de nouveau démarquée les années suivantes, rien de plus. Quand MarketNavi a testé ses Sets face à des comparaisons équitables (1er janv. 2021 au 29 oct. 2024), aucun de ceux testés n'a montré d'avantage ; certains n'ont pas pu être jugés sur quatre ans."
 }

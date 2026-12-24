@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "Crea tus propias lecturas y comprobaciones, y pruébalas.",
   "Combine signals into one score.": "Combina señales en una sola puntuación.",
   "Narrow a market down in stages, by itself.": "Reduce un mercado por etapas, por sí solo.",
-  "Which conditions held up on history.": "Qué condiciones resistieron en el historial.",
   "Comments, the chat and the crew.": "Comentarios, el chat y el equipo.",
   "Ask about any reading, page or idea.": "Pregunta sobre cualquier lectura, página o idea.",
   "Language, day or night, alerts and emails.": "Idioma, día o noche, alertas y correos.",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "Sí, cancelar {n}",
   "take profit 1": "take profit 1",
   "safety exit": "salida de seguridad",
-  "share banked": "parte asegurada"
+  "share banked": "parte asegurada",
+  "What came before past rises and falls.": "Qué vino antes de las subidas y bajadas pasadas.",
+  "What the test showed": "Lo que mostró la prueba",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "Qué muestra esto: lecturas que precedieron a más subidas o bajadas de lo habitual, en los años de búsqueda y de nuevo en años posteriores (2023 al 29 oct 2024). Qué no muestra: que una lectura prediga el siguiente movimiento, supere una comparación justa o gane dinero tras costes. “Se mantuvo” significa que volvió a destacar en los años posteriores, nada más. Cuando MarketNavi probó sus Sets frente a comparaciones justas (1 ene 2021 al 29 oct 2024), ninguno de los probados mostró ventaja; algunos no pudieron juzgarse con cuatro años."
 }

@@ -4375,7 +4375,6 @@
   "Build your own readings and checks, and test them.": "Crie suas próprias leituras e verificações e teste-as.",
   "Combine signals into one score.": "Combine sinais em uma única pontuação.",
   "Narrow a market down in stages, by itself.": "Reduza um mercado por etapas, de forma automática.",
-  "Which conditions held up on history.": "Quais condições se confirmaram no histórico.",
   "Comments, the chat and the crew.": "Comentários, o chat e a equipe.",
   "Ask about any reading, page or idea.": "Pergunte sobre qualquer leitura, página ou ideia.",
   "Language, day or night, alerts and emails.": "Idioma, modo claro ou escuro, alertas e e-mails.",
@@ -6071,5 +6070,8 @@
   "Yes, cancel {n}": "Sim, cancelar {n}",
   "take profit 1": "take profit 1",
   "safety exit": "saída de segurança",
-  "share banked": "parte garantida"
+  "share banked": "parte garantida",
+  "What came before past rises and falls.": "O que veio antes das altas e quedas passadas.",
+  "What the test showed": "O que o teste mostrou",
+  "What this shows: readings that came before more rises or falls than usual, on the search years and again on later years (2023 to 29 Oct 2024). What it doesn't show: that a reading predicts the next move, beats a fair comparison, or makes money after costs. “Held up” means it stood out again on the later years, nothing more. When MarketNavi tested its Sets against fair comparisons (1 Jan 2021 to 29 Oct 2024), none of those tested showed an edge; some couldn't be judged on four years.": "O que isto mostra: leituras que antecederam mais altas ou quedas do que o normal, nos anos de busca e de novo nos anos seguintes (2023 a 29 out 2024). O que não mostra: que uma leitura prevê o próximo movimento, supera uma comparação justa ou dá dinheiro após custos. “Se manteve” significa que ela voltou a se destacar nos anos seguintes, nada mais. Quando a MarketNavi testou seus Sets contra comparações justas (1 jan 2021 a 29 out 2024), nenhum dos testados mostrou vantagem; alguns não puderam ser avaliados com quatro anos."
 }

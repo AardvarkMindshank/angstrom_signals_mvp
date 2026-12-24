@@ -89,6 +89,9 @@ Build after the settings-model release to main. Mock-up first, from the real Can
 ## Engine rebuild: signal fix groups (Angus, 13 Dec 2026)
 Order: signals → Groups → Sets → test every Set for what it predicts → funnels → Soundings. Each group is written up
 and approved by Angus before anything is changed.
+- **Done 24 Dec 2026:** every Set tested once on 2021 to 29 Oct 2024: no edge found (docs/research/set_tests_outcome_2026-12-24.md).
+  Each Set's card and Soundings now say what the tests show and don't show. Funnels are screens. No further studies whose
+  outcome is known or that a few years can't settle (Angus, 24 Dec 2026).
 - Group 3 (names and wording): `regime.state` is named **Regime (ADX)** (Angus, 13 Dec).
 - Group 4 (duplicates and dead entries) also: Candle pressure's answers `in / out` become `up / down`, and any saved
   Set or Group using them is updated (Angus: "Yes, fix any affected sets"). And one name for the market-state idea
