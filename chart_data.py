@@ -426,11 +426,6 @@ def build_candles(raw: pd.DataFrame, interval: str, kind: str, meta: dict | None
     return group_session(raw, step, session), session
 
 
-# Waits (seconds) before each try of a Yahoo load. One try for the app's pages (a chart shouldn't hang); the batch
-# jobs (funnel checks, audits) set (0, 2, 6, 15) so a throttled burst is retried (24 Dec 2026).
-RETRY_WAITS: tuple = (0,)
-
-
 def load_candles(kind: str, asset_id: str, interval: str, range_key: str, now=None, fetch=None) -> dict:
     """Everything the chart needs about the candles.
 
@@ -459,22 +454,10 @@ def load_candles(kind: str, asset_id: str, interval: str, range_key: str, now=No
     key = (symbol, yahoo_interval, start, period)
     cached = CACHE.get(key, _TTL.get(yahoo_interval, 120))
     if cached is None:
-        raw, meta, failed = None, {}, None
-        # 24 Dec 2026: Yahoo throttles bursts (a funnel check loads ~500 shares) and then answers with nothing or an
-        # error; that read as "undecided" for most shares. A miss is tried again after a short wait, up to 3 times.
-        for wait in RETRY_WAITS if fetch is None else (0,):
-            if wait:
-                import time as _t
-                _t.sleep(wait)
-            try:
-                raw, meta = (fetch or _yahoo_fetch)(symbol, yahoo_interval, start, period)
-                failed = None
-            except Exception as exc:
-                raw, failed = None, exc
-            if raw is not None and not raw.empty:
-                break
-        if failed is not None:
-            out["error"] = f"Could not load {INTERVAL_LABELS[interval]} candles for {symbol} ({failed})."
+        try:
+            raw, meta = (fetch or _yahoo_fetch)(symbol, yahoo_interval, start, period)
+        except Exception as exc:
+            out["error"] = f"Could not load {INTERVAL_LABELS[interval]} candles for {symbol} ({exc})."
             return out
         cached = (raw, meta)
         if raw is not None and not raw.empty:

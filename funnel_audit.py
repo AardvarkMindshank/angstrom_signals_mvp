@@ -201,7 +201,6 @@ def main() -> int:
     part = (os.environ.get("AUDIT_PART") or "db").strip()
     if part == "probe":       # 24 Dec 2026: can this machine load share, forex and index candles right now?
         import chart_data
-        chart_data.RETRY_WAITS = (0,)
         for kind, sym in (("equity", "^GSPC"), ("equity", "AAPL"), ("equity", "MSFT"), ("equity", "EURUSD=X"), ("crypto", "bitcoin")):
             for tf in ("1D", "1h"):
                 got = chart_data.load_candles(kind, sym, tf, "1Y" if tf == "1D" else "1M")

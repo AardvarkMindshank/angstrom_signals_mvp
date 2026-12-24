@@ -675,10 +675,7 @@ def _newest_close(kind: str, asset_id: str, timeframe: str, cutoff: pd.Timestamp
 
 
 def short_candles(kind: str, asset_id: str, timeframe: str):
-    import chart_data
     from signal_library.replay_display import live_candles
-
-    chart_data.RETRY_WAITS = (0, 2, 6, 15)     # a batch check: retry a throttled Yahoo load (24 Dec 2026)
 
     return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
 
