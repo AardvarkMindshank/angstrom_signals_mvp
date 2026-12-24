@@ -1,0 +1,38 @@
+# The private research store (docs/design/private_files.md). By hand, on main only.
+#   copy: the raw price files from the public reports branch into the store, each read back and compared
+#   check: reads every folder the way the jobs do (no key) and compares each file with its id
+name: private-files
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "copy or check", type: choice, options: [check, copy], default: check }
+permissions: { contents: read }
+concurrency: { group: private-files, cancel-in-progress: false }
+jobs:
+  copy:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'copy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: { contents: read, actions: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - run: git fetch -q --filter=blob:none origin reports:refs/remotes/origin/reports
+      - name: Copy and compare (installs nothing)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I .github/scripts/copy_private.py
+  check:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'check'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/private-files
+        with:
+          into: got
+          paths: data/prices data/prices_1h data/prices_equity data/prices_wide data/cycle_finder data/crash_playbook data/markets research_prices/2026-12-21_1618/1d research_prices/2026-12-21_1618/1h set_tests/tbill universe soundings_grids
+      - name: Counts only
+        run: cd got && for d in data/* research_prices/*/* set_tests/tbill universe soundings_grids; do echo "$d $(find "$d" -type f | wc -l) files"; done

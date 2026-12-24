@@ -249,6 +249,18 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Checked by | The page shows the last sync |
 | Code | tradelog.py, tradelog_sync.py, tradelog_spot.py, service/etoro_demo.py, service/app.py |
 
+### Old raw price files for research and certification (Yahoo, Binance), up to Oct 2026
+
+| | |
+|---|---|
+| How often | Never (frozen) |
+| Why that often | Studies must be repeatable on the same prices |
+| From, in order | No download: a frozen copy. Each file is checked against its id |
+| Kept in | Private storage: bucket research |
+| Read by | set-studies, soundings, set tests, calibration, insiders study, certification |
+| Checked by | private-files.yml (check) reads every folder; each job fails if a file differs |
+| Code | private_files.py, service/research_files.py |
+
 ## The timed jobs
 
 | Job | When | Makes | Late after |

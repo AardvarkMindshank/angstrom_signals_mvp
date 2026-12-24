@@ -346,6 +346,34 @@ def health():
     return {"ok": True, "at": datetime.now(timezone.utc).isoformat(), "commit": os.environ.get("RENDER_GIT_COMMIT", "")[:7]}
 
 
+# ---- 🔐 research price files for our own GitHub jobs (25 Dec 2026, service/research_files.py) ------------------------
+
+class ResearchFilesAsk(BaseModel):
+    paths: list[str] = Field(min_length=1, max_length=12)
+
+
+@app.post("/jobs/research-files")
+def research_files_links(ask: ResearchFilesAsk, authorization: str = Header("")):
+    from service import research_files as rf
+
+    try:
+        name = rf.job(authorization.removeprefix("Bearer ").strip())
+    except rf.Refused:
+        raise HTTPException(403, "Not one of our jobs.")
+    db = rf.database()
+    if db is None:
+        raise HTTPException(503, "The research store isn't set up here.")
+    try:
+        files = rf.links(db, ask.paths)
+    except LookupError:
+        raise HTTPException(404, "No such files.")
+    except Exception as exc:
+        print(f"research files: {type(exc).__name__}", flush=True)
+        raise HTTPException(502, "The research store isn't answering.")
+    print(f"research files: {len(files)} links for {name}", flush=True)
+    return {"files": files}
+
+
 # ---- 🔁 Binance relay (28 Nov 2026) --------------------------------------------------------------------------------
 # Binance turns away servers in the US, where the background worker runs; this service is in Singapore. The worker
 # signs each read-only request with the member's key and sends it here; this passes it to Binance as it is and hands

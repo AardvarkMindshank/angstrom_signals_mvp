@@ -1,0 +1,15 @@
+name: Private price files
+description: Copies raw price files from the private research store into a folder here. Run it before installing anything. The job needs "permissions - id-token write"; it holds no key.
+inputs:
+  into: { description: "Folder here", required: true }
+  paths: { description: "Folders or files of the store, separated by spaces", required: true }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        INTO: ${{ inputs.into }}
+        PATHS: ${{ inputs.paths }}
+      run: |
+        read -r -a wanted <<< "$PATHS"
+        python3 -I "$GITHUB_WORKSPACE/.github/scripts/private_files.py" get "$INTO" "${wanted[@]}"
