@@ -65,3 +65,16 @@ def test_the_watch_reports_a_difference_and_keeps_the_full_download():
     keep = pj.check_pass({"Stock|X": held, "Stock|Y": full}, {"Stock|X": full, "Stock|Y": full, "Stock|Z": full}, log=said.append)
     assert "DIFFERS: Stock|X" in said[0] and "2 joined, 1 would be downloaded in full" in said[-1] and "1 differ" in said[-1]
     assert pj.differences(keep["Stock|X"], full) == []
+
+
+def test_the_watch_keeps_history_between_passes_and_never_raises(tmp_path, monkeypatch):
+    full, said = bars(), []
+    monkeypatch.setattr(pj, "recent_from_provider", lambda key: full.iloc[-7:])
+    path = tmp_path / "h.json"
+    for _ in range(2):
+        pj.watch({("Stock", "AAPL"): full, ("Crypto", "bitcoin"): full}, path, said.append)
+    assert "0 joined, 2 would be" in said[0] and "2 joined, 0 would be" in said[1] and "0 differ" in said[1]
+    monkeypatch.setattr(pj, "recent_from_provider", lambda key: 1 / 0)
+    pj.watch({("Stock", "AAPL"): full}, path, said.append)
+    pj.watch({("Stock", "AAPL"): "nonsense" * 5}, path, said.append)
+    assert "skipped" in said[-1]

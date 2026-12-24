@@ -139,3 +139,46 @@ def check_pass(held: dict, fetched: dict, short=None, log=print) -> dict:
     log(f"Price join check: {joined} joined, {again} would be downloaded in full"
         + (f" ({', '.join(f'{n} {w}' for w, n in sorted(why.items()))})" if why else "") + f", {wrong} differ")
     return keep
+
+
+def recent_from_provider(key: tuple) -> pd.DataFrame | None:
+    """The new way's own download for one share, fund or currency: the last RECENT_DAYS days, treated exactly as the full
+    one is (data_fetchers._history_from_yahoo). None for coins and futures, not tried here yet, or when it fails."""
+    import data_fetchers as df
+
+    kind, ticker = key
+    if kind != "Stock" or str(ticker).endswith("=F"):
+        return None
+    source = df._yahoo().Ticker(ticker)
+    raw = source.history(start=(pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=RECENT_DAYS)).strftime("%Y-%m-%d"))
+    if raw is None or raw.empty:
+        return None
+    raw = df.fill_late_session(ticker, raw, getattr(source, "history_metadata", None))
+    return df.adjust_share_changes(ticker, df._ohlcv(raw))
+
+
+HISTORY_FILE = "price_cache/history.json"
+REAL_TRIES = 4            # short downloads really made each pass, in turn, while watching
+
+
+def watch(frames: dict, path=HISTORY_FILE, log=print) -> None:
+    """After the 5-minute job has priced everything the old way. frames: {(kind, id): its full download}. Changes
+    nothing the app shows; a fault here never reaches the pass."""
+    try:
+        fetched = {k: f for k, f in dict(frames).items() if f is not None and len(f) >= 15}
+        names = {f"{k}|{a}": (k, a) for k, a in fetched}
+        turn = sorted(n for n, key in names.items() if key[0] == "Stock" and not str(key[1]).endswith("=F"))
+        start = int(pd.Timestamp.now(tz="UTC").timestamp() // 300) * REAL_TRIES
+        real = {turn[(start + i) % len(turn)] for i in range(REAL_TRIES)} if turn else set()
+
+        def short(name):
+            if name not in real:
+                return None
+            try:
+                return recent_from_provider(names[name])
+            except Exception as exc:
+                log(f"Price join: the short download of {name} failed ({type(exc).__name__})")
+                return None
+        save(path, check_pass(load(path), {n: fetched[key] for n, key in names.items()}, short, log))
+    except Exception as exc:
+        log(f"Price join check skipped: {type(exc).__name__}: {str(exc)[:160]}")

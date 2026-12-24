@@ -487,6 +487,9 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Commodities and Forex skipped for prices: {str(exc)[:160]}")
     frames = refresh_price_catalog(supabase, price_catalog, max_days)
+    import price_join          # data review step 5 (24 Dec 2026): watches only, comparing the new way with this one
+
+    price_join.watch(frames)
     try:
         price_alerts.run(supabase, active_price_alerts, frames)
     except Exception as exc:  # noqa: BLE001  (the worker's other jobs never wait on price alerts)
