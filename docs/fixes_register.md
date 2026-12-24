@@ -27,6 +27,23 @@ Status: open · in progress (who) · done · recurred · expected (by design, wi
 
 | R12 | cf_drivers history matches on (date, reading), so a value that changes A to B and back to A on the same date never records the return to A (code review, 24 Dec) | open | cf_drivers.merge_history | — | — |
 
+## From the full data review, 24 Dec 2026 (every source, its use and its waste)
+
+Angus approved all eight steps and the daily check on every feed; Yahoo share prices kept privately during the free
+beta, a paid source before charging. Tests: tests/test_data_waste.py, tests/test_reports_scripts.py.
+
+| # | Waste or fault | Status |
+|---|---|---|
+| W1 | Futures and currencies asked for options, analysts, logos and market caps; every Binance pair asked to use about 16; empty news searches repeated every pass; CoinGecko asked for symbols already known | done 24 Dec |
+| W2 | Timed jobs downloaded the whole reports branch (about 10 GB) for a few small files; now .github/scripts/read_reports.sh and save_to_reports.sh. daily-video.yml, checks.yml and the by-hand jobs still fetch it whole | partly done 24 Dec |
+| W3 | Outlet lists of all recent stories read four times every 10 minutes; Ripples re-read 6 hours of stories every minute | done 24 Dec |
+| W4 | Order book saved every minute to show one in ten; SEC reads run at the other season's hour. liquidation_history (nobody reads it) waits for step 8 (certified file) | mostly done 24 Dec |
+| W5 | The 5-minute job downloads about 2 years per asset (R7) | in progress (development session): price_join.py, watched for three days first |
+| W6-W8 | One saved daily price history and one loader for all 704 assets (R2, R5, R6, R8, R10) | in progress (development session) |
+| W9 | A coin not on the coin list takes its symbol from the watchlist label when CoinGecko refuses, with no price check | open: with R6, step 8 |
+| W10 | save_to_reports.sh is in the Set tests' frozen code hash (set_tests.py), so re-running their gate will refuse; the confirm run is done | expected |
+| W11 | Ripples, older faults found by the tester: turning a phone sets off false ripples; dragging back after hours open shows an empty stretch | open |
+
 ## Earlier fixes to re-check
 
 Every fault reported as fixed since Nov 2026 is being re-checked against the three conditions above (development

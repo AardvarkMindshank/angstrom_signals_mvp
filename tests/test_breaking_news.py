@@ -36,6 +36,14 @@ class _Q:
         self.f.append(lambda r: r.get(col) in vals)
         return self
 
+    @property
+    def not_(self):
+        return self
+
+    def is_(self, col, _null):                  # only ever used after not_
+        self.f.append(lambda r: r.get(col) is not None)
+        return self
+
     def order(self, *_a, **_k):
         return self
 

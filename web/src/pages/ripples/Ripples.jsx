@@ -64,13 +64,15 @@ function spotter(list, mine) {
 
 // every story in the window, a page at a time: the database returns at most 1,000 rows a request, so a busy window
 // (about 300 stories an hour since 4 Dec 2026) lost its newest stories, the ones that matter most
-async function loadStories(from, to) {
+async function loadStories(from, to, since) {
   const rows = [];
   for (let page = 0; page < 12; page++) {
-    const { data, error } = await supabase.from("news_stories")
-      .select("id,title,link,source,published_at,first_seen,rail,outlets,sources,assets,topics,sentiment,thread,summary,tagged_at")
-      .gte("published_at", iso(from)).lt("published_at", iso(to)).order("published_at").order("id")
-      .range(page * 1000, page * 1000 + 999);
+    let q = supabase.from("news_stories")
+      .select("id,title,link,source,published_at,first_seen,last_seen,rail,outlets,sources,assets,topics,sentiment,thread,summary,tagged_at")
+      .gte("published_at", iso(from)).lt("published_at", iso(to));
+    // since: only what changed after it (a new story, another outlet, or its tags)
+    if (since) q = q.or(`last_seen.gte."${iso(since)}",tagged_at.gte."${iso(since)}"`);
+    const { data, error } = await q.order("published_at").order("id").range(page * 1000, page * 1000 + 999);
     if (error) throw error;
     rows.push(...(data || []));
     if (!data || data.length < 1000) break;
@@ -206,11 +208,24 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   }, []);
   useEffect(() => { universe().then(setAssets).catch(() => setAssets([])); loadMine().then(setMine).catch(() => {}); }, []);
 
-  // Live: the last hours, fetched again every minute; a story not seen before lands with a ripple.
+  // Live: the last hours, then every minute only what changed (24 Dec 2026: every open screen read all of it again each
+  // minute, about 100 MB an hour). A story not seen before lands with a ripple.
   useEffect(() => {
     if (mode !== "live") return undefined;
-    let live = true;
-    const get = () => loadStories(Date.now() - SPAN - HOUR, Date.now() + 10 * MIN).then((rows) => {
+    let live = true, held = new Map(), mark = 0, full = 0;
+    const load = async () => {
+      const from = Date.now() - SPAN - HOUR, to = Date.now() + 70 * MIN;     // the wire takes a headline dated up to an hour ahead
+      const whole = !mark || Date.now() - full > 30 * MIN;      // everything again every half hour, in case one was missed
+      const got = await loadStories(from, to, whole ? 0 : mark - 15 * MIN);    // the wire stamps a round when it starts and saves it minutes later
+      if (whole) { held = new Map(); full = Date.now(); }
+      got.forEach((r) => {
+        held.set(r.id, r);
+        mark = Math.max(mark, Date.parse(r.last_seen) || 0, Date.parse(r.tagged_at) || 0);
+      });
+      held.forEach((r, id) => { if (Date.parse(r.published_at) < from) held.delete(id); });
+      return [...held.values()].filter((r) => Date.parse(r.published_at) < Date.now() + 10 * MIN).sort((a, b) => Date.parse(a.published_at) - Date.parse(b.published_at) || a.id - b.id);
+    };
+    const get = () => load().then((rows) => {
       if (!live) return;
       // 🌊 a story of substance (two or more outlets) that wasn't one a minute ago, new or just picked up by a second
       // outlet, ripples once it is on screen (see the effect below)

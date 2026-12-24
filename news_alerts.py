@@ -287,12 +287,14 @@ def run(db, minute: int | None = None, now: datetime | None = None) -> str:
     now_dt = now or datetime.now(timezone.utc)
     now_ts = now_dt.timestamp()
     since = (now_dt - timedelta(hours=72)).isoformat()
-    stories = _pages(lambda: db.table("news_stories").select("id,title,source,sources,first_seen,outlets,assets,topics,sentiment")
+    # no outlet lists for the 72 hours (24 Dec 2026, data review step 3): only their names were used, to tell a saved
+    # search for an outlet from one for a word, and an outlet can only match the last SEARCH_HOURS, read in full below
+    stories = _pages(lambda: db.table("news_stories").select("id,title,source,first_seen,outlets,assets,topics,sentiment")
                      .gte("first_seen", since).not_.is_("tagged_at", "null").order("first_seen", desc=True))
     recent = _pages(lambda: db.table("news_stories").select("id,title,source,sources,first_seen,outlets,assets,topics")
                     .gte("first_seen", (now_dt - timedelta(hours=SEARCH_HOURS)).isoformat()), most=3)
     facts = news_facts(stories, now_ts)
-    outlets = {str(o.get("source")) for s in stories + recent for o in (s.get("sources") or []) if isinstance(o, dict) and o.get("source")}
+    outlets = {str(o.get("source")) for s in stories + recent for o in [s, *(s.get("sources") or [])] if isinstance(o, dict) and o.get("source")}
     # members: settings and watchlists, open positions, coin ids → symbols
     users = _pages(lambda: db.table("user_preferences").select("user_id,settings,crypto_watchlist,stock_watchlist"))
     coin_rows = _pages(lambda: db.table("crypto_universe").select("coin_id,symbol,name"), most=3)

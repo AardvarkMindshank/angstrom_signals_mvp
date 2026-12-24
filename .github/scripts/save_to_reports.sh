@@ -1,44 +1,61 @@
 #!/usr/bin/env bash
 # Copy files into a folder on the "reports" branch and push it.
 # Usage: save_to_reports.sh <folder on the branch> <file or folder>...
-# The reports branch only holds results and saved price data, never app code.
-# Works on a detached copy and pushes HEAD:reports, so it can run several times in one job.
+# The reports branch only holds results and saved price data, never app code. It can run several times in one job.
+# 24 Dec 2026 (data review, step 2): the branch holds about 10 GB, mostly videos, and saving one small file used to
+# download and unpack all of it. Now only its list of files is read (--filter=blob:none); the new files are added to
+# that list and pushed. Nothing already on the branch is downloaded, changed or removed.
 set -euo pipefail
-dest="$1"; shift
-git config user.name "github-actions[bot]"
-git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-work="$(mktemp -d)"
-cleanup() { git worktree remove --force "$work" >/dev/null 2>&1 || true; }
-trap cleanup EXIT
-if git fetch --depth=1 origin reports 2>/dev/null; then
-  git worktree add --detach "$work" FETCH_HEAD
-else
-  git worktree add --detach "$work"
-  (cd "$work" && git checkout -q --orphan "reports-new-$$" && git rm -rfq . && find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + \
-     && echo "Backtest and research results. App code lives on main." > README.md)
-fi
-mkdir -p "$work/$dest"
+dest="${1%/}"; shift
+export GIT_AUTHOR_NAME="github-actions[bot]" GIT_COMMITTER_NAME="github-actions[bot]"
+export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+# The files to add, as "mode id 0<TAB>path on the branch". Laid out as cp -r would: a folder keeps its name, "folder/." doesn't.
+: > "$tmp/add"
 for item in "$@"; do
-  if [ -e "$item" ]; then cp -r "$item" "$work/$dest/"; fi
+  [ -e "$item" ] || continue
+  case "$item" in */.) root="${item%/.}"; under="$dest" ;; *) root="${item%/}"; under="$dest/$(basename "$item")" ;; esac
+  if [ -f "$root" ]; then
+    printf '100644 %s 0\t%s\n' "$(git hash-object -w --no-filters "$root")" "$under" >> "$tmp/add"
+  else
+    (cd "$root" && find . -type f -not -path './.git/*' | sed 's#^\./##' | sort) | while IFS= read -r f; do
+      printf '100644 %s 0\t%s\n' "$(git hash-object -w --no-filters "$root/$f")" "$under/$f"
+    done >> "$tmp/add"
+  fi
 done
-cd "$work"
-git add -A
-if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
-git commit -qm "Results: $dest"
-for attempt in 1 2 3; do
-  if git push -q origin HEAD:reports; then echo "Saved to reports/$dest"; exit 0; fi
-  # Start again on top of the newest reports branch (a failed rebase must never leave a half-done copy that
-  # "pushes" nothing and still reports success).
-  git rebase --abort >/dev/null 2>&1 || true
-  git fetch -q origin reports
-  git reset -q --hard FETCH_HEAD
-  mkdir -p "$dest"
-  for item in "$@"; do
-    if [ -e "$OLDPWD/$item" ]; then cp -r "$OLDPWD/$item" "$dest/"; elif [ -e "$item" ]; then cp -r "$item" "$dest/"; fi
-  done
-  git add -A
-  git diff --cached --quiet && { echo "Nothing new to save."; exit 0; }
-  git commit -qm "Results: $dest"
+if [ ! -s "$tmp/add" ]; then echo "Nothing new to save."; exit 0; fi
+
+export GIT_INDEX_FILE="$tmp/index"
+for attempt in 1 2 3 4 5 6 7 8; do
+  rm -f "$GIT_INDEX_FILE"
+  parent=()
+  # ls-remote's answer 2 means the branch isn't there yet; anything else that fails must stop, never start a new branch
+  code=0; git ls-remote --exit-code --heads origin reports > /dev/null || code=$?
+  if [ "$code" = 0 ]; then
+    git fetch -q --depth=1 --filter=blob:none origin reports
+    base="$(git rev-parse FETCH_HEAD)"
+    git read-tree "$base"
+    parent=(-p "$base")
+  elif [ "$code" != 2 ]; then
+    echo "The reports branch could not be read." >&2; exit 1
+  fi
+  git update-index --index-info < "$tmp/add"
+  tree="$(git write-tree --missing-ok)"
+  # Nothing on the branch may be lost (a file saved where a folder is would remove the folder), and every file must be in
+  # (git skips a path it doesn't like without failing).
+  if [ "$code" = 0 ] && [ -n "$(git diff-tree -r --name-only --diff-filter=D "$base" "$tree")" ]; then
+    echo "Not saved: this would remove files already on the reports branch." >&2; exit 1
+  fi
+  cut -f2- "$tmp/add" | sort -u > "$tmp/want"
+  git -c core.quotePath=off ls-files | sort -u > "$tmp/have"
+  if [ -n "$(comm -23 "$tmp/want" "$tmp/have")" ]; then echo "Not saved: some files have names git refuses." >&2; exit 1; fi
+  if [ "$code" = 0 ] && [ "$tree" = "$(git rev-parse "$base^{tree}")" ]; then echo "Nothing new to save."; exit 0; fi
+  commit="$(git commit-tree "$tree" "${parent[@]}" -m "Results: $dest")"
+  if git push -q origin "$commit:refs/heads/reports"; then echo "Saved to reports/$dest"; exit 0; fi
+  sleep $((attempt * 2 + RANDOM % 5))                 # another job saved in between: start again on top of it
 done
 echo "Could not push the results." >&2
 exit 1

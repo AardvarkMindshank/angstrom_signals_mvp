@@ -167,7 +167,8 @@ def thread_candidates(db, now: datetime, hours: float = FRESH_HOURS) -> list[dic
     they reach THREAD_OUTLETS different outlets and THREAD_STORIES stories. Shaped like candidates(), plus "thread"
     and "stories"; the widest story gives the title, the next ones go in "also"."""
     rows = _rows(db.table("news_stories").select("id,title,link,source,first_seen,outlets,sources,thread")
-                 .gte("first_seen", (now - timedelta(hours=hours)).isoformat()).order("first_seen", desc=True).limit(2000))
+                 .gte("first_seen", (now - timedelta(hours=hours)).isoformat()).not_.is_("thread", "null")
+                 .order("first_seen", desc=True).limit(2000))
     groups: dict[str, list[dict]] = {}
     for r in rows:
         if r.get("thread") and r.get("title"):

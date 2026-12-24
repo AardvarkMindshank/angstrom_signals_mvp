@@ -59,8 +59,7 @@ jobs:
           pip install --no-deps -r requirements-research.lock
       - name: Saved prices
         run: |
-          git fetch -q --depth=1 origin reports
-          mkdir -p prices && git archive FETCH_HEAD data/prices data/derivatives | tar -x -C prices
+          bash .github/scripts/read_reports.sh prices data/prices data/derivatives
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0  # v5
         with:
           name: queue
@@ -87,8 +86,7 @@ jobs:
           pip install --no-deps -r requirements-research.lock
       - name: Saved prices
         run: |
-          git fetch -q --depth=1 origin reports
-          mkdir -p prices && git archive FETCH_HEAD data/prices data/derivatives | tar -x -C prices
+          bash .github/scripts/read_reports.sh prices data/prices data/derivatives
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0  # v5
         with:
           name: queue

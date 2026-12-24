@@ -28,8 +28,8 @@ jobs:
         if: steps.due.outputs.run == 'yes'
         run: |
           pip install -q requests
-          git fetch -q origin reports
-          git show origin/reports:coin_list/2026-12-19_0521/coin_list/coin_list.json > coin_list.json
+          bash .github/scripts/read_reports.sh from_reports coin_list/2026-12-19_0521/coin_list/coin_list.json
+          cp from_reports/coin_list/2026-12-19_0521/coin_list/coin_list.json coin_list.json
           mkdir -p out
           stamp="$(date -u +%Y-%m-%d_%H%M)"
           python spread_sampler.py coin_list.json "out/$stamp.json" | tee -a "$GITHUB_STEP_SUMMARY"

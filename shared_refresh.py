@@ -95,6 +95,9 @@ def with_crypto_sources(supabase, catalog: dict) -> dict:
 
         crypto_universe.register([r for r in rows if r.get("included") and r.get("pair")])
         symbols = {r["coin_id"]: str(r.get("symbol") or "").upper() for r in rows}
+        import data_fetchers
+
+        data_fetchers.COIN_LIST_SYMBOLS.update({c: s for c, s in symbols.items() if s.isalnum() and len(s) <= 12})
         out = dict(catalog)
         for (kind, aid), name in catalog.items():
             sym = symbols.get(str(aid)) if kind == "Crypto" else None
@@ -357,7 +360,47 @@ def _save_asset_sentiment(supabase, kind: str, asset_id: str, label: str, previo
               f"sources ({cover.get('level')}); {how}.")
         return True
     print(f"Sentiment skipped for {label or asset_id}: {report.get('reason') or 'not saved'}")
+    remember_no_news(supabase, asset_market_key(kind, asset_id), report.get("reason"))
     return False
+
+
+NO_NEWS_KEY = "sentiment_no_news"                       # app_settings: {no_news_id(asset key): when to look again (seconds)}
+NO_NEWS_WAIT = {"no_headlines": 3 * 3600, "headlines_error": 1800}
+
+
+def no_news_id(key: str) -> str:
+    """The asset under a scrambled name: anyone can read app_settings, and which assets are watched is nobody's business."""
+    import hashlib
+    import hmac
+    import os
+
+    return hmac.new(os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").encode(), key.encode(), hashlib.sha256).hexdigest()[:20]
+
+
+def no_news_until(supabase) -> dict:
+    """Assets whose last search found nothing (or was refused), and when each may be searched again. 24 Dec 2026: an
+    empty search was never recorded, so the asset stayed due and was searched again on every 5-minute pass, about 950
+    a day, which helps get the news wire's own searches refused."""
+    try:
+        rows = supabase.table("app_settings").select("value").eq("key", NO_NEWS_KEY).limit(1).execute().data or []
+        value = rows[0].get("value") if rows else {}
+        return {k: float(v) for k, v in value.items()} if isinstance(value, dict) else {}
+    except Exception as exc:
+        print(f"Sentiment waits not read: {type(exc).__name__}")
+        return {}
+
+
+def remember_no_news(supabase, key: str, reason) -> None:
+    wait = NO_NEWS_WAIT.get(str(reason or ""))
+    if not wait:
+        return
+    now = time.time()
+    waits = {k: v for k, v in no_news_until(supabase).items() if v > now}
+    waits[no_news_id(key)] = now + wait
+    try:
+        supabase.table("app_settings").upsert({"key": NO_NEWS_KEY, "value": waits}, on_conflict="key").execute()
+    except Exception as exc:
+        print(f"Sentiment wait not saved: {type(exc).__name__}")
 
 
 def refresh_due_sentiment(supabase, catalog: dict) -> None:
@@ -401,8 +444,11 @@ def refresh_due_sentiment(supabase, catalog: dict) -> None:
     keys = [asset_market_key(kind, asset_id) for kind, asset_id in catalog]
     stored = load_market_columns(supabase, keys, "sentiment_updated_at")     # the times only; reports when due
     now = time.time()
+    waits = no_news_until(supabase)
     due = []
     for (kind, asset_id), label in catalog.items():
+        if waits.get(no_news_id(asset_market_key(kind, asset_id)), 0) > now:
+            continue
         row = stored.get(asset_market_key(kind, asset_id))
         stored_at = row_timestamp(row, "sentiment_updated_at")
         if not sentiment_refresh_due(stored_at):
