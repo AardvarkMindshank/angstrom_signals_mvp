@@ -101,7 +101,9 @@ def links(db, paths: list[str]) -> list[dict]:
         wanted |= found
     if len(wanted) > MOST_FILES:
         raise LookupError("too many files asked for at once")
-    names = {pf.object_path(f, v["blob"]): f for f, v in wanted.items()}
+    names: dict[str, list[str]] = {}                       # two files can have the same content
+    for f, v in wanted.items():
+        names.setdefault(pf.object_path(f, v["blob"]), []).append(f)
     out = []
     keys = list(names)
     for i in range(0, len(keys), 200):
@@ -109,8 +111,7 @@ def links(db, paths: list[str]) -> list[dict]:
             url = got.get("signedURL") or got.get("signedUrl")
             if got.get("error") or not url:
                 raise RuntimeError("a listed file is missing from the research store")
-            f = names[got["path"]]
-            out.append({"path": f, "blob": wanted[f]["blob"], "size": wanted[f]["size"], "url": url})
+            out += [{"path": f, "blob": wanted[f]["blob"], "size": wanted[f]["size"], "url": url} for f in names[got["path"]]]
     if len(out) != len(wanted):
         raise RuntimeError("the store answered for fewer files than asked")
     return out

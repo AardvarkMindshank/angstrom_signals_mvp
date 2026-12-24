@@ -1,6 +1,6 @@
 # The private research store (docs/design/private_files.md). By hand, on main only.
 #   copy: the raw price files from the public reports branch into the store, each read back and compared
-#   check: reads every folder the way the jobs do (no key) and compares each file with its id
+#   check: reads every folder the way the jobs do (no key) and compares them with the public branch (until it is cleaned)
 name: private-files
 on:
   workflow_dispatch:
@@ -34,5 +34,6 @@ jobs:
         with:
           into: got
           paths: data/prices data/prices_1h data/prices_equity data/prices_wide data/cycle_finder data/crash_playbook data/markets research_prices/2026-12-21_1618/1d research_prices/2026-12-21_1618/1h set_tests/tbill universe soundings_grids
-      - name: Counts only
-        run: cd got && for d in data/* research_prices/*/* set_tests/tbill universe soundings_grids; do echo "$d $(find "$d" -type f | wc -l) files"; done
+      - run: git fetch -q --filter=blob:none origin reports:refs/remotes/origin/reports
+      - name: The same files as on the public branch?
+        run: python3 -I .github/scripts/copy_private.py check got

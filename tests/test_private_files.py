@@ -82,15 +82,17 @@ def script(monkeypatch):
     return m, store
 
 
-def test_saved_files_come_back_the_same_and_older_ones_stay(script, tmp_path, monkeypatch, capsys):
+def test_saved_files_come_back_the_same_and_an_earlier_set_is_never_served(script, tmp_path, monkeypatch, capsys):
     m, store = script
-    m.put({"data/prices/^IRX.csv.gz": b"one", "data/prices/BTC-USD.csv.gz": b"two"}, "data/prices")
-    m.put({"data/prices/^IRX.csv.gz": b"new", "data/prices/BTC-USD.csv.gz": b"two"}, "data/prices")
-    assert sorted(v for k, v in store.files.items() if not k.startswith("lists/")) == [b"new", b"one", b"two"]
-    assert len(json.loads(store.files["lists/data__prices.older.json"])) == 1
+    m.put({"data/prices/^IRX.csv.gz": b"one", "data/prices/GONE.csv.gz": b"old"}, "data/prices", version="abc")
     db = type("DB", (), {"storage": store})()
+    with pytest.raises(KeyError):                          # a copy that stopped here serves nothing
+        rf.links(db, ["data/prices"])
+    m.put({"data/prices/^IRX.csv.gz": b"new", "data/prices/BTC-USD.csv.gz": b"two", "data/prices/SAME.csv.gz": b"two"}, "data/prices")
+    assert not any("^" in k for k in store.files)          # the storage service refuses ^ in a name
+    assert set(json.loads(store.files["lists/data__prices/abc.json"])) == {"data/prices/^IRX.csv.gz", "data/prices/GONE.csv.gz"}
     files = rf.links(db, ["data/prices"])
-    assert {f["path"] for f in files} == {"data/prices/^IRX.csv.gz", "data/prices/BTC-USD.csv.gz"}
+    assert {f["path"] for f in files} == {"data/prices/^IRX.csv.gz", "data/prices/BTC-USD.csv.gz", "data/prices/SAME.csv.gz"}
     assert [f["path"] for f in rf.links(db, ["data/prices/BTC-USD.csv.gz"])] == ["data/prices/BTC-USD.csv.gz"]
     for bad in ("data/derivatives", "../x", "/etc/passwd", "data/prices/../../x", "data/prices/none.gz", ""):
         with pytest.raises(LookupError):
@@ -101,7 +103,7 @@ def test_saved_files_come_back_the_same_and_older_ones_stay(script, tmp_path, mo
     m.get(tmp_path, ["data/prices"])
     assert (tmp_path / "data/prices/^IRX.csv.gz").read_bytes() == b"new"
     out = capsys.readouterr().out
-    assert "https" not in out and "one" not in out.split("older")[0].split()
+    assert "https" not in out
     store.files[pf.object_path("data/prices/BTC-USD.csv.gz", pf.blob_id(b"two"))] = b"twx"
     with pytest.raises(RuntimeError, match="not the file that was saved"):
         m.get(tmp_path, ["data/prices"])
@@ -147,3 +149,26 @@ def test_made_up_tokens_cannot_tie_up_the_service(monkeypatch):
     codes = {c.post("/jobs/research-files", json={"paths": ["data/prices"]}, headers={"Authorization": f"Bearer {token()}"}).status_code
              for _ in range(20)}
     assert len(asked) == 1 and codes <= {403, 503}
+
+
+def test_only_a_plain_not_found_reads_as_an_empty_list(monkeypatch):
+    """A passing error once read as "no list" would lose the list."""
+    import io
+    import urllib.error
+    spec = importlib.util.spec_from_file_location("job_files_test2", ROOT / ".github/scripts/private_files.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    monkeypatch.setenv("SUPABASE_URL", "https://x"); monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "k")
+    monkeypatch.setattr(m.time, "sleep", lambda _s: None)
+
+    def answer(code, body):
+        def go(*_a, **_k):
+            raise urllib.error.HTTPError("https://secret", code, "x", {}, io.BytesIO(body))
+        monkeypatch.setattr(m.urllib.request, "urlopen", go)
+    answer(400, b'{"statusCode":"404","error":"not_found","message":"Object not found"}')
+    assert m.listed("lists/x.json") == {}
+    for code, body in ((400, b'{"statusCode":"400","error":"InvalidKey"}'), (400, b""), (500, b""), (403, b"")):
+        answer(code, body)
+        with pytest.raises(RuntimeError) as e:
+            m.listed("lists/x.json")
+        assert "secret" not in str(e.value)

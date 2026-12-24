@@ -8,10 +8,11 @@ there, then delete the public copies and their history. compliance-advisor's rea
 `equity-universe`, `crypto-universe`, and the `research-prices-1h` workflow download (203 MB, moved to `research_prices/2026-12-21_1618/1h`).
 **Stays (not in the approval):** `data/derivatives` (Coinalyze), calculated results, videos.
 
-**Store.** Private Supabase bucket `research` (private_files.py). Each file is kept as `<folder>/<git blob id>/<name>`,
-with one list per folder, `lists/<folder>.json` (path, id, size), written last. The id proves a copy is byte for byte the
-file that was public. A changed file never overwrites the earlier one (`lists/<folder>.older.json`), and the versions the
-branch held before are copied too. sql/2027-02-14_price_stores_private.sql bars members and visitors from both price
+**Store.** Private Supabase bucket `research` (private_files.py). Each file is kept as `<folder>/<git blob id>`,
+with one list per folder, `lists/<folder>.json` (path, id, size), written last, and `lists/complete.json` once everything
+is copied. The id proves a copy is byte for byte the
+file that was public. The sets the branch held before are kept whole
+(`lists/<folder>/<reports commit>.json`); no job reads them. sql/2027-02-14_price_stores_private.sql bars members and visitors from both price
 buckets, whatever other storage rules exist.
 
 **Jobs hold no key.** GitHub signs an identity token for each run; the data service checks it (service/research_files.py)
