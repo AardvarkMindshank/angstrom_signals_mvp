@@ -293,6 +293,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 - **Links and price lists shown or read by hand:** www.etoro.com, www.coinglass.com, help.coinbase.com, www.kraken.com, www.binance.com
 - **Research, by hand only:** data.binance.vision, s3.amazonaws.com, s3-ap-northeast-1.amazonaws.com, mba.tuck.dartmouth.edu, docs.ellipsis.finance, docs.threshold.network, firo.org, kucoin.com, www.kucoin.com, www.mexc.com, medium.com, ooki.gitbook.io, tokeninsight.com, webdev.bittorrent.com
 - **Reachability probes, by hand only:** api.binance.us, api.bybit.com, www.okx.com
+- **token.actions.githubusercontent.com:** G, i, t, H, u, b, ', s,  , s, i, g, n, i, n, g,  , k, e, y, s, :,  , p, r, o, v, e, s,  , a,  , r, e, q, u, e, s, t,  , c, o, m, e, s,  , f, r, o, m,  , o, u, r,  , o, w, n,  , j, o, b, s
 
 ## Research and checks run by hand
 

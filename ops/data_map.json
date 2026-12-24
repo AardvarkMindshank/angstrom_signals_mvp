@@ -524,7 +524,8 @@
    "api.binance.us",
    "api.bybit.com",
    "www.okx.com"
-  ]
+  ],
+  "token.actions.githubusercontent.com": "GitHub's signing keys: proves a request comes from our own jobs"
  },
  "by_hand_files": [
   ".github/scripts/cf_probe.py",
