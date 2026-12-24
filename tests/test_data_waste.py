@@ -79,3 +79,40 @@ def test_coingecko_is_not_asked_for_a_symbol_we_have(monkeypatch):
     monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a: (_ for _ in ()).throw(RuntimeError("none")))
     frame, err = df._fetch_crypto("some-new-coin", 200, "SNC")
     assert frame.empty and "asked" not in err
+
+
+def test_news_matching_without_the_outlet_lists_gives_the_same_result(monkeypatch):
+    """Data review step 3: the wire reads the outlet lists only of the stories it widens; same stories, same outlets."""
+    import copy
+    import random
+    from datetime import timedelta
+
+    import news_filter
+    import news_wire as nw
+    now = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)
+    rnd = random.Random(4)
+    nouns = "Bitcoin Nvidia Tesla Fed gold oil Solana Apple Boeing Intel Ripple Coinbase Pfizer Shell Toyota Sony".split()
+    verbs = "surges plunges beats misses halts launches acquires sues warns recalls delays approves".split()
+    things = "earnings exchange factory lawsuit upgrade merger pipeline chip vaccine battery satellite outage".split()
+
+    def line():
+        return f"{rnd.choice(nouns)} {rnd.choice(verbs)} {rnd.choice(things)} after {rnd.choice(nouns)} {rnd.choice(things)} report"
+    stored = []
+    for i in range(300):
+        t = line()
+        stored.append({"id": i, "story_key": f"k{i}", "words": sorted(news_filter.content_words(t)), "outlets": 1 + i % 4,
+                       "sources": [{"source": f"Outlet {j}", "title": t} for j in range(1 + i % 4)]})
+    heads = [{"title": line(), "source": f"Outlet {rnd.randrange(8)}", "link": "https://x.example", "rail": "crypto",
+              "published": now - timedelta(minutes=k)} for k in range(150)]
+    old = nw.merge(copy.deepcopy(stored), heads, now)
+    read = []
+
+    class Q:
+        def select(self, cols): assert cols == "id,sources"; return self
+        def in_(self, col, ids): self.ids = ids; read.extend(ids); return self
+        def execute(self): return SimpleNamespace(data=[{"id": s["id"], "sources": s["sources"]} for s in stored if s["id"] in self.ids])
+    short = [{k: v for k, v in s.items() if k != "sources"} for s in copy.deepcopy(stored)]
+    new = nw.merge(nw.with_sources(SimpleNamespace(table=lambda n: Q()), short, heads, now), heads, now)
+    assert len(old[1]) > 20 and new[0] == old[0]
+    assert {i: (s["outlets"], s["sources"]) for i, s in new[1].items()} == {i: (s["outlets"], s["sources"]) for i, s in old[1].items()}
+    assert len(set(read)) < len(stored)

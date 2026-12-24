@@ -210,6 +210,21 @@ def merge(stories: list[dict], headlines: list[dict], now: datetime) -> tuple[li
     return [clean(s) for s in fresh], {k: clean(v) for k, v in changed.items()}
 
 
+def with_sources(db, stories: list[dict], headlines: list[dict], now: datetime) -> list[dict]:
+    """The stories this round's headlines join, with their outlet lists read (24 Dec 2026, data review step 3: the lists
+    of all 11,000 recent stories were read every 10 minutes, most of the database's reading, to use a few hundred).
+    A headline joins by its words alone, so a trial run without the lists names exactly the stories that need theirs."""
+    _fresh, joined = merge(stories, headlines, now)
+    ids, got = sorted(joined), {}
+    for i in range(0, len(ids), 150):
+        # a read that fails stops the round: widening a story from an empty list would lose its outlets
+        for r in db.table("news_stories").select("id,sources").in_("id", ids[i:i + 150]).execute().data or []:
+            got[r["id"]] = r.get("sources")
+    # a story gone since (its keep date passed) is left out, so its headline starts a new one
+    return [{**s, "sources": got[s["id"]]} if s["id"] in got else s for s in stories
+            if s["id"] in got or s["id"] not in joined]
+
+
 def run(db, minute: int | None = None, now: datetime | None = None, feed=None, search=None) -> str:
     """Every 10 minutes (the 5-minute worker asks every time)."""
     if minute is not None and minute % 10 >= 5:
@@ -222,11 +237,12 @@ def run(db, minute: int | None = None, now: datetime | None = None, feed=None, s
     # (4 Dec 2026, once more feeds brought about 300 stories an hour)
     recent = []
     for page in range(POOL_PAGES):
-        got = (db.table("news_stories").select("id,story_key,words,sources,outlets").gte("first_seen", since)
+        got = (db.table("news_stories").select("id,story_key,words,outlets").gte("first_seen", since)
                .order("first_seen", desc=True).order("id", desc=True).range(page * 1000, page * 1000 + 999).execute().data or [])
         recent += got
         if len(got) < 1000:
             break
+    recent = with_sources(db, recent, headlines, now)
     fresh, changed = merge(recent, headlines, now)
     for i in range(0, len(fresh), 200):
         db.table("news_stories").upsert(fresh[i:i + 200], on_conflict="story_key", ignore_duplicates=True).execute()
