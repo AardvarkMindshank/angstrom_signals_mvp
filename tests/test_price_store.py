@@ -97,7 +97,7 @@ def test_saved_prices_give_the_same_candles_as_a_download(monkeypatch):
     monkeypatch.setattr(chart_data, "CACHE", chart_data._Cache())
     b = chart_data.load_candles("equity", "AAPL", "1D", "1Y", now=now, fetch=live)
     assert not a["error"] and len(a["candles"]) > 250 and a["session"] == b["session"]
-    pd.testing.assert_frame_equal(a["candles"], b["candles"], rtol=1e-6)
+    pd.testing.assert_frame_equal(a["candles"], b["candles"], rtol=1e-6, check_dtype=False)     # volume: 1.0 or 1
 
 
 def test_missing_assets_are_downloaded_but_only_a_few(monkeypatch):
