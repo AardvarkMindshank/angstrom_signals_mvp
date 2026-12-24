@@ -115,6 +115,45 @@ def report(db, now: datetime | None = None) -> list[str]:
         out += [f"  {n} × {k}" for k, n in sorted(kinds.items(), key=lambda x: -x[1])[:12]]
     except Exception as exc:
         out.append(f"RADAR RUNS FAILED: not read ({type(exc).__name__})")
+    # 24 Dec 2026 (fixes register R1-R3): faults that used to pass silently
+    # certification: a changed certified file switches replays off (every scan and funnel answer turns Unknown)
+    try:
+        from signal_library import certification
+
+        out.append("CERTIFICATION: " + ("ok" if certification.current() else
+                                        "BROKEN: a certified file changed; replays are off until it is re-certified"))
+    except Exception as exc:
+        out.append(f"CERTIFICATION: not read ({type(exc).__name__})")
+    # the commodity and forex drivers file: its own problems list and how old it is
+    try:
+        import json
+
+        import cf_drivers
+
+        d = json.loads(db.storage.from_(cf_drivers.BUCKET).download(cf_drivers.PATH))
+        made = datetime.fromisoformat(str(d.get("made_at")).replace("Z", "+00:00"))
+        probs = d.get("problems") or []
+        age = (now - made).total_seconds() / 3600
+        out.append(f"DRIVERS {str(d.get('made_at'))[:16]} UTC: {'STALE' if age > 30 else 'ok'}, "
+                   f"{len(d.get('assets') or {})} assets, {len(probs)} problems")
+        out += [f"  {p}" for p in probs[:12]]
+    except Exception as exc:
+        out.append(f"DRIVERS: not read ({type(exc).__name__})")
+    # funnel stages in the last day: how many answers were Unknown, and how many weren't evaluated (candles not loaded)
+    try:
+        since = (now - timedelta(days=1)).isoformat()
+        runs = (db.table("funnel_runs").select("status, checked, answers").gte("finished_at", since).limit(2000)
+                .execute().data or [])
+        checked = sum(int(r.get("checked") or 0) for r in runs if r.get("status") == "ok")
+        unknown = sum(int((r.get("answers") or {}).get("unknown") or 0) for r in runs if r.get("status") == "ok")
+        noteval = sum(int((r.get("answers") or {}).get("not_evaluated") or 0) for r in runs if r.get("status") == "ok")
+        failed = sum(1 for r in runs if r.get("status") == "failed")
+        share = unknown / checked if checked else 0
+        flag = "PROBLEM" if checked and (share > 0.10 or noteval) or failed else "ok"
+        out.append(f"FUNNEL STAGES (last 24 h): {flag}, {len(runs)} stage runs, {failed} failed, {checked} answers, "
+                   f"{unknown} Unknown ({share:.0%}), {noteval} not evaluated")
+    except Exception as exc:
+        out.append(f"FUNNEL STAGES: not read ({type(exc).__name__})")
     # queues waiting for an admin (counts only)
     out.append(f"WAITING IN ADMIN: reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
                f"beta requests {_count(db, 'beta_requests', 'status', ['pending'])}")

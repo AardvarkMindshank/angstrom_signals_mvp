@@ -229,7 +229,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                               flicker=f.get("flicker", True) and k < n - 1,     # the entry stage: one No ends it
                               holds=(plain_doc.get("holds") or {}).get("closes"))
             store.finish(run_id, {"status": "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
-                                  "checked": len(coins), "answers": {**tally, "version": version}})
+                                  "checked": len(coins), "answers": {**tally, "version": version,
+                                                                     "not_evaluated": not_eval}})
             store.save_coins(f["id"], version, keep())
             log(f"Funnel {f['name']} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
                 + (f", {stale} with no new candle at this close (not counted again)" if stale else "")
