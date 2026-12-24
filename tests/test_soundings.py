@@ -12,6 +12,24 @@ def _frame(closes, spread=1.0):
     return pd.DataFrame({"open": c, "high": c + spread, "low": c - spread, "close": c, "volume": 1.0}, index=idx)
 
 
+def made_grid(market="crypto"):
+    """Made-up prices in the shape soundings_run.grid_step writes (the real grid holds closing prices, so it is private)."""
+    import numpy as np
+    import pandas as pd
+    import soundings_view as v
+
+    days = pd.date_range("2021-08-02", "2024-10-29", freq="D" if market == "crypto" else "B")
+    report = v.load(v.FILES[market][0])
+    names = {n for part in report["targets"].values() for r in part["results"] for n in r["condition"]} | {f"Tide: {x}" for x in so.TIDE_STATES}
+    rng, n = np.random.default_rng(3), len(days)
+    bits = lambda share: "".join("1" if x else "0" for x in rng.random(n) < share)                  # noqa: E731
+    coin = lambda: {"start": f"{days[0]:%Y-%m-%d}", "days": n, "stopped": False,                    # noqa: E731
+                    "offsets": None if market == "crypto" else [int((d - days[0]).days) for d in days],
+                    "close": [float(x) for x in 100 * np.exp(np.cumsum(rng.normal(0, 0.02, n)))],
+                    "rise": bits(0.3), "fall": bits(0.3), "rows": {name: bits(0.3) for name in names}}
+    return {"cut": "2024-10-29", "market": market, "coins": {c: coin() for c in (("BTC-USD", "ETH-USD") if market == "crypto" else ("AAPL", "MSFT"))}}
+
+
 def test_a_rise_needs_two_typical_moves_before_one_down():
     closes = [100.0] * 40 + [100, 101, 103, 106, 110, 112, 112, 112, 112] + [112] * 10
     mv = so.moves(_frame(closes), cut=pd.Timestamp("2030-01-01"))
@@ -68,7 +86,7 @@ def test_chart_builds_from_the_saved_grid():
             class theme:
                 type = "light"
 
-    report, grid = v.load(), v.load_grid()
+    report, grid = v.load(), made_grid()
     coin = grid["coins"]["BTC-USD"]
     for target in ("rise", "fall"):
         rows = v.chart_rows(report, target, True)
@@ -81,7 +99,7 @@ def test_chart_builds_from_the_saved_grid():
 def test_tradingview_payload_lines_up_with_the_days():
     import soundings_view as v
 
-    report, grid = v.load(), v.load_grid()
+    report, grid = v.load(), made_grid()
     coin = grid["coins"]["ETH-USD"]
     rows = v.chart_rows(report, "fall", True)
     payload, summary, base = v.chart_payload(coin, rows, "fall", "2022-01-01", "2022-12-31", False)
@@ -131,8 +149,31 @@ def test_equity_chart_uses_trading_days():
     import pandas as pd
     import soundings_view as v
 
-    g = v.load_grid(v.FILES["equity"][1])
+    g = made_grid("equity")
     coin = g["coins"][sorted(g["coins"])[0]]
     days = v.coin_days(coin)
     assert len(days) == coin["days"] and all(d.weekday() < 5 for d in days)
     assert days[-1] <= pd.Timestamp("2024-10-29")
+
+
+def test_the_chart_data_is_read_from_the_private_store_and_tried_again(monkeypatch, tmp_path):
+    import gzip
+    import json
+
+    import soundings_view as v
+
+    good = gzip.compress(json.dumps(made_grid()).encode())
+    asked = []
+
+    def private(name):
+        asked.append(name)
+        if len(asked) == 1:
+            raise RuntimeError("busy")
+        return good
+    monkeypatch.setattr(v, "_private", private)
+    monkeypatch.setattr(v, "_GRID", {})
+    monkeypatch.setattr(v, "_GRID_TRIED", {})
+    path = tmp_path / "soundings_grid.json.gz"
+    assert v.load_grid(path) is None and v.load_grid(path) is None and len(asked) == 1      # not asked on every view
+    v._GRID_TRIED.clear()
+    assert set(v.load_grid(path)["coins"]) == {"BTC-USD", "ETH-USD"} and v.load_grid(path) and len(asked) == 2
