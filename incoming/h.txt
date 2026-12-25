@@ -1,0 +1,11 @@
+HTTP/2 303 
+content-type: application/binary
+location: https://drive.usercontent.google.com/download?id=1XCjVUO8cFTLBDQeLgyikNqn746x8x_ra&export=download
+content-length: 0
+x-content-type-options: nosniff
+HTTP/2 200 
+content-type: audio/mpeg
+x-content-type-options: nosniff
+content-disposition: attachment; filename="nastelbom-background-music-443623.mp3"
+access-control-allow-headers: Accept, Accept-Language, Authorization, Cache-Control, Content-Disposition, Content-Encoding, Content-Language, Content-Length, Content-MD5, Content-Range, Content-Type, 
+content-length: 4353462
