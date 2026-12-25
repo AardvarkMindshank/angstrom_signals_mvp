@@ -329,3 +329,38 @@ def test_a_missing_share_is_downloaded_once_a_job():
     for _ in range(3):
         r.fetch("AAPL", "1d", None, "max")
     assert len(asked) == 1 and r.live_used == 1
+
+
+def test_a_half_day_abroad_never_cuts_the_days_before_it():
+    """London closes at 12:30 on 24 and 31 December."""
+    days = pd.bdate_range("2026-12-01", "2026-12-23", tz="Europe/London")
+    index = pd.DatetimeIndex([d + pd.Timedelta(hours=h) for d in days for h in range(8, 17)])
+    raw = pd.DataFrame({k: 1.0 for k in ("open", "high", "low", "close", "volume")}, index=index)
+    half = _given("Europe/London", "2026-12-24 08:00", "2026-12-24 12:30")
+    normal = _given("Europe/London", "2026-12-23 08:00", "2026-12-23 16:30")
+    assert len(cd.build_candles(raw, "1h", "equity", half)[0]) == len(raw)
+    candles, session = cd.build_candles(raw, "1h", "equity", normal)
+    assert len(candles) == len(raw) and session == ("Europe/London", 480, 990)
+    assert len(cd.build_candles(raw, "1h", "equity", {})[0]) == len(raw)
+
+
+def test_a_coin_with_a_numbered_yahoo_ticker_keeps_its_binance_pair(coin, monkeypatch):
+    coin["gecko"] = None                                                   # CoinGecko refusing
+    monkeypatch.setattr(bn, "trading_pairs", lambda *a: {"ARB": "ARBUSDT", "JUP": "JUPUSDT", "SUI": "SUIUSDT"})
+    for name, pair in (("arbitrum", "ARBUSDT"), ("jupiter-exchange-solana", "JUPUSDT"), ("sui", "SUIUSDT")):
+        assert bn.checked_pair(name, cd.yahoo_symbol("crypto", name)) == pair
+
+
+def test_bitcoin_failing_in_its_own_batch_is_seen_as_a_lost_benchmark(monkeypatch):
+    import funnel_runner as fr
+    import prism
+    from signal_library import replay_display as rd
+
+    monkeypatch.setattr(fr, "short_candles", lambda k, a, tf: {"error": "429"} if a == "bitcoin" else "bars")
+    monkeypatch.setattr(rd, "display_run", lambda *a, **k: k["candles"])
+    monkeypatch.setattr(prism, "steps_needed", lambda doc: 1)
+    monkeypatch.setattr(prism, "run_now", lambda doc, assets, live_context, replay: [
+        {"id": a[1], "answer": "yes" if replay[0]("crypto", "bitcoin", "1D") == "bars" else "unknown", "reason": ""} for a in assets])
+    rows = fr.default_evaluate(None)({"standalone": [{"ref": {"timeframe": "1D"}}]}, [("crypto", "bitcoin", ""), ("crypto", "ethereum", "")],
+                                     pd.Timestamp("2026-12-23", tz="UTC"))
+    assert all(r["reason"].startswith("Not evaluated") for r in rows)

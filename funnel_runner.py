@@ -677,10 +677,11 @@ def default_evaluate(supabase):
 
         def candles(kind, asset_id, timeframe):
             h = held.get((kind, asset_id, timeframe))
-            if h is None:
+            fresh = h is None
+            if fresh:
                 h = short_candles(kind, asset_id, timeframe)
-                if isinstance(h, dict) and h.get("error"):
-                    lost[asset_id] = f"{asset_id} {timeframe}: {str(h['error'])[:100]}"
+            if isinstance(h, dict) and h.get("error") and (fresh or asset_id in ("SPY", "bitcoin", "BTC-USD")):
+                lost[asset_id] = f"{asset_id} {timeframe}: {str(h['error'])[:100]}"
             return h
         run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True, candles=candles)
         rows = prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))

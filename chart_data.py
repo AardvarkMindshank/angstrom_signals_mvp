@@ -164,6 +164,16 @@ def session_from_bars(df: pd.DataFrame, step: int):
     return (str(local.tz), open_minute, close_minute)
 
 
+def full_session(given, df: pd.DataFrame, step: int):
+    """The session for grouping many days of bars. Yahoo gives today's hours: on a half day (London closes at 12:30 on
+    24 and 31 December) every earlier afternoon would be cut, so when bars usually start after the given close, the usual
+    close from the bars stands."""
+    usual = session_from_bars(df, step)
+    if not given or not usual:
+        return given or usual
+    return (given[0], given[1], usual[2]) if given[2] <= usual[2] - int(step) else given
+
+
 # --------------------------------------------------------------------------
 # Grouping bars into candles
 # --------------------------------------------------------------------------
@@ -485,7 +495,7 @@ def build_candles(raw: pd.DataFrame, interval: str, kind: str, meta: dict | None
     if kind == "crypto":
         return group_utc(raw, step), None
     base_step = 15 if interval in ("15m", "30m") else 60
-    session = session_from_metadata(meta) or session_from_bars(_clean(raw), base_step)
+    session = full_session(session_from_metadata(meta), _clean(raw), base_step)
     return group_session(raw, step, session), session
 
 

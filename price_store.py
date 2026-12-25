@@ -255,7 +255,7 @@ class Reader:
             return self._download(symbol, yahoo_interval, start, period)
         key = (symbol, start, period)
         with self._lock:
-            if key in self._got:                 # a daily and a weekly stage, or two funnels, ask once
+            if key in self._got:                 # two funnels ask once
                 return self._got[key]
             if self.live_used >= self.LIVE_AT_MOST:
                 raise RuntimeError("not in the saved prices, and this job's live downloads are used up")

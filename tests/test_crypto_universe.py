@@ -79,16 +79,16 @@ def test_a_coin_left_off_the_list_keeps_the_source_its_price_matched():
     import crypto_universe as cu
     coin = lambda i, s, p=1.0, **k: {"id": i, "symbol": s, "name": k.get("name", i), "current_price": p, "total_volume": 5e6}   # noqa: E731
     coins = [coin("pax-gold", "paxg"), coin("wrapped-bitcoin", "wbtc", name="Wrapped Bitcoin"), coin("young", "yng"), coin("copy", "cpy", 9.0),
-             coin("only-yahoo", "oyo"), coin("nowhere", "nwh")]
+             coin("only-yahoo", "oyo"), coin("nowhere", "nwh"), coin("okb", "okb")]
     pairs = {s: f"{s}USDT" for s in ("PAXG", "WBTC", "YNG", "CPY")}
     yahoo = lambda c, now: ((None, "not on Binance, and only 90 days on Yahoo (needs 200)", {"ticker": "OYO-USD"})   # noqa: E731
-                            if c["id"] == "only-yahoo" else (None, "not on Binance or Yahoo Finance", None))
+                            if c["id"] == "only-yahoo" else ("OKB-USD", None, {"days": 900}) if c["id"] == "okb" else (None, "not on Binance or Yahoo Finance", None))
     u = cu.build(coins=coins, excluded_ids={"pax-gold": "tracks gold"}, pairs=pairs, price_of=lambda p: 1.0, kinds={}, yahoo=yahoo,
                  quality_of=lambda p: {"days": 20, "volume_usd": 1e9, "gap_days": 0, "listed_since": "2026-12-01"},
                  now=pd.Timestamp("2026-12-25", tz="UTC"))
     got = {c["id"]: c["pair"] for c in u["excluded"]}
     assert not u["included"] and got == {"pax-gold": "PAXGUSDT", "wrapped-bitcoin": "WBTCUSDT", "young": "YNGUSDT", "copy": None,
-                                         "only-yahoo": "yahoo:OYO-USD", "nowhere": None}
+                                         "only-yahoo": "yahoo:OYO-USD", "nowhere": None, "okb": "yahoo:OKB-USD"}
     rows = {c["id"]: c for c in u["excluded"]}
     assert cu.not_on_binance(rows["copy"]) and cu.not_on_binance(rows["nowhere"]) and not cu.not_on_binance(rows["pax-gold"])
     assert not cu.not_on_binance({"pair": None, "reason": "stablecoin (follows a currency)"})      # never looked up: ask

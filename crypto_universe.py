@@ -241,7 +241,9 @@ def build(top: int = TOP, coins=None, excluded_ids=None, pairs=None, price_of=No
             if base["symbol"] in pairs:
                 leave("Binance's coin with this ticker has a different price (another coin)")
             elif what in YAHOO_LEAVE_OUT or yahoo is None:
-                leave(f"not traded on Binance against USDT" + (f" ({what})" if what else ""))
+                q = yahoo(coin, now) if yahoo else (None, None, None)          # never on the funnels' list, but may be watched
+                source = q[0] or (q[2] or {}).get("ticker")
+                leave("not traded on Binance against USDT" + (f" ({what})" if what else ""), f"yahoo:{source}" if source else None)
             else:
                 ticker, why, q = yahoo(coin, now)
                 if ticker is None:

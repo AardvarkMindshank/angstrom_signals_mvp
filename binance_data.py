@@ -265,9 +265,13 @@ def checked_pair(asset_id: str, yahoo_ticker: str | None = None) -> str | None:
     coins can share one. None: not on Binance, or not confirmed."""
     if asset_id in KNOWN_PAIRS:
         return KNOWN_PAIRS[asset_id]
-    pair = pair_for("crypto", asset_id, yahoo_ticker) if yahoo_ticker else None
-    if pair:
-        return pair
+    # our own hand-checked tables: the ticker given, and the coin's plain one (Yahoo's can carry a number: ARB11841-USD)
+    from data_fetchers import YF_BY_COINGECKO_ID
+
+    for ticker in (yahoo_ticker, YF_BY_COINGECKO_ID.get(asset_id)):
+        pair = pair_for("crypto", asset_id, ticker) if ticker else None
+        if pair:
+            return pair
     if asset_id in NOT_ON_BINANCE:
         return None
     hit = _kept("pair", asset_id)
