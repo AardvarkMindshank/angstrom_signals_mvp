@@ -261,3 +261,42 @@ def test_a_visit_isnt_compared_with_one_before_the_switch():
 
     now = sn.what_changed([row], was(group_readings.VERSION), {})
     assert now["moves"] or now["crossings"]
+
+
+def test_a_half_finished_portfolio_redo_is_started_again(monkeypatch):
+    import portfolio_daily as pd_
+
+    table, fail = {}, [2]                       # day -> computed_at; the second save fails once
+
+    class Q:
+        def __init__(self):
+            self.key = None
+
+        def __getattr__(self, name):
+            return lambda *a, **k: self
+
+        def order(self, key, **k):
+            self.key = key
+            return self
+
+        def upsert(self, rows, **k):
+            fail[0] -= 1
+            if fail[0] == 0:
+                raise TimeoutError
+            table.update({r["day"]: r["computed_at"] for r in rows})
+            return self
+
+        def execute(self):
+            rows = [{"day": d, "computed_at": at} for d, at in table.items()]
+            return SimpleNamespace(data=sorted(rows, key=lambda r: r[self.key], reverse=True)[:1] if self.key else [])
+
+    db = SimpleNamespace(table=lambda n: Q())
+    monkeypatch.setattr(pd_, "_positions", lambda *a: [{"asset_key": "Stock|KO", "invested_usd": 1, "opened_at": "2025-01-01T00:00:00Z", "closed_at": None}])
+    monkeypatch.setattr(pd_, "_closes", lambda *a: {})
+    monkeypatch.setattr(pb, "waiting", lambda *a: False)
+    now = pb.SINCE + timedelta(hours=1)
+    table["2026-12-26"] = BEFORE
+    with pytest.raises(TimeoutError):
+        pd_.refresh(db, "u", None, now)
+    assert pd_.refresh(db, "u", None, now) > 700 and len(table) > 700              # all of it again
+    assert pd_.refresh(db, "u", None, now) < 20                                     # and then only the last days
