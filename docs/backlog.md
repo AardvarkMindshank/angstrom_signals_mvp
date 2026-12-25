@@ -2,6 +2,21 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## PROPOSED: how George tries to make money (Angus, 25 Dec 2026: "document some additional extensions to our engine to allow for my ideas")
+Full design, evidence and sources: the Claude Doc "How George tries to make money"
+(https://claude.ai/artifact/B3hYXVwKgyt722MyBUkELc). Trader- and quant-reviewed 25 Dec; both rejected the first draft and their
+corrections are in it. **Not agreed yet, nothing to build:** waiting for Angus on (1) the split and its worst case (about -35% in a
+2008), (2) a named exception to the forward-window rule (research.md): paper pots shown daily, decided on yearly,
+(3) reading his own Journal trades first. After the dividend switch.
+- Core: Hold, Trend, Panic buying (Angus's idea; policy, not provable). Paper: Overreaction (Angus's idea; no-news falls only), coin
+  unlocks (first as a "don't buy" warning). "Your calls": his "obvious rebound" taps, locked in and scored.
+- AI gathers facts, prosecutes ideas, executes and keeps books; it never decides whether a fall is an overreaction
+  (published tests: its verdicts didn't predict rebounds).
+- Promotion: 30 bets and 6 months earns only a small pilot stake; size only at a yearly look, 3 standard errors over a benchmark
+  with the same market exposure.
+- Conflicts with docs/design/trade.md to settle when agreed: the 10% fall that drops FFS to Autopilot applies to the trading
+  money only, never to Hold, Trend or the Panic reserve.
+
 ## Share my trades: to confirm (built 21 Dec 2026, trader and security reviews)
 - On the eToro demo (needs Angus's two-step sign-in), close part of a position and record which piece keeps the id and
   which gets a new one, and whether `openDateTime` (open positions) and `openTimestamp` (history) match to the minute.
