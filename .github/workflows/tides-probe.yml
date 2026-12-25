@@ -14,26 +14,42 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.11"
-      - run: pip install -q pandas numpy requests yfinance
-      - name: Snapshot, and both FRED routes side by side (names, days and counts only, as the log is public)
-        env: { FRED_API_KEY: "${{ secrets.FRED_API_KEY }}" }
+      - run: pip install -q pandas numpy requests yfinance supabase
+      - name: Every coin's source, old rule against new (counts and names only)
         shell: bash
+        env: { SUPABASE_URL: "${{ secrets.SUPABASE_URL }}", SUPABASE_SERVICE_ROLE_KEY: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" }
         run: |
-          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
-          import os, fred, fear_greed, tides as td, cf_drivers as cd
-          raw = td.fetch_all()
-          snap = td.snapshot(raw)
-          for k, c in snap["currents"].items():
-              print(k, c["status"], c.get("as_of"))
-          print("missing", snap["missing"], "routes", fred.ROUTES, "tide", snap["tide"].get("status"), snap["tide"].get("label"))
-          ids = sorted(td.symbols_needed()[1] | {s for v in cd.RATES.values() for s in v} | {"M2SL", "WALCL", "DFF", "DGS10", "T10YIE", "UMCSENT", "MICH"})
-          for sid in ids:
+          python - <<'PY'
+          import os, collections, binance_data as bn, crypto_universe as cu, data_fetchers as df, chart_data as cd
+          from supabase import create_client
+          db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+          rows = db.table("crypto_universe").select("coin_id, symbol, pair, included, reason, rank").order("rank").limit(1000).execute().data
+          print("coins", len(rows), "included", sum(r["included"] for r in rows))
+          prices = {r["coin_id"]: r for r in rows}
+          print("left out but price-checked", sum(bool(not r["included"] and cu.checked_pair_of(r)) for r in rows))
+          print("reasons", collections.Counter(str(r["reason"])[:28] for r in rows if not r["included"]).most_common(14))
+          n = collections.Counter()
+          stat = {**df.YF_BY_COINGECKO_ID, **df.YAHOO_TICKER_BY_ID}                       # our own tables, before the list is registered
+          pairs = bn.trading_pairs()
+          for r in rows:
+              if r["included"] and r["pair"] and not r["pair"].startswith("yahoo:"):
+                  t = stat.get(r["coin_id"])
+                  got = bn.pair_for("crypto", r["coin_id"], t) if t else None
+                  n["table ticker gives the list's pair" if got == r["pair"] else "table ticker differs" if got else "needs the list or a price check"] += 1
+                  if got and got != r["pair"]: print("differs", r["coin_id"], got, r["pair"])
+          print(dict(n))
+          for r in rows:                                   # the Yahoo ticker in our tables: is it this coin?
+              t = stat.get(r["coin_id"])
+              if not t or not r["included"]: continue
+              pair = r["pair"] if not r["pair"].startswith("yahoo:") else None
+              if not pair: continue
+              bn.KNOWN_PAIRS.clear(); bn.KNOWN_PAIRS[r["coin_id"]] = pair
               try:
-                  a = dict(fred.series(sid)); route = fred.ROUTES[sid]
-                  b = dict(fred.series(sid, key=""))
-                  both = set(a) & set(b)
-                  print(sid, route, len(a), len(b), "differ", sum(a[d] != b[d] for d in both), "only one", len(set(a) ^ set(b)))
+                  raw, _m = cd._yahoo_fetch(t, "1d", None, "1mo")
+                  same = bn.same_coin(r["coin_id"], float(raw["close"].dropna().iloc[-1])) if len(raw) else "no bars"
               except Exception as exc:
-                  print(sid, "FAILED", exc)
-          print("fear and greed", len(fear_greed.read(0)), fear_greed.read(2)[0]["day"])
+                  same = type(exc).__name__
+              n[f"yahoo same={same}"] += 1
+              if same is not True: print("yahoo fallback", r["coin_id"], t, same)
+          print(dict(n))
           PY
