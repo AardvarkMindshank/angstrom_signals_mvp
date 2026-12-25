@@ -197,9 +197,13 @@ def series_for(key: str, raw: dict[str, pd.Series]) -> pd.Series:
     if s.empty:
         return pd.Series(dtype=float)
     days = pd.bdate_range(s.index.min(), today)
-    real = s.index.max()              # the day of the newest real value, not the day it is carried forward to
+    if not len(days):
+        return pd.Series(dtype=float)
+    real = s.index[s.index <= days[-1]].max()     # the day of the value shown (coins also trade at weekends)
     out = s.reindex(s.index.union(days)).ffill(limit=40 if src[0] == "fred_yoy" else 5).reindex(days).dropna()
     out.attrs["real_day"] = real.date().isoformat()
+    if src[0] == "fred_yoy":          # shown with the month it covers; its release day above is our estimate
+        out.attrs["shown_day"] = (real - pd.Timedelta(days=12)).date().isoformat()
     return out
 
 
@@ -260,7 +264,7 @@ def read_current(key: str, s: pd.Series) -> dict:
     contrib = (mom.apply(math.tanh) * spec["sign"]).dropna()
     return {
         "key": key, "status": "ok", "name": spec["name"], "family": spec["family"], "icon": spec["icon"],
-        "value": float(s.iloc[-1]), "as_of": s.attrs.get("real_day") or s.index[-1].date().isoformat(),
+        "value": float(s.iloc[-1]), "as_of": s.attrs.get("shown_day") or s.attrs.get("real_day") or s.index[-1].date().isoformat(),
         "change_7": change(s, 5, spec["unit"]), "change_30": change(s, 21, spec["unit"]), "unit": spec["unit"],
         "score": None if score is None else round(score, 1), "band": band(score),
         "momentum": None if m is None else round(m, 3), "direction": direction(m),
@@ -504,7 +508,11 @@ def age_hours(snap: dict | None, now: datetime | None = None) -> float:
 
 def build(supabase=None, log=print) -> dict:
     dom, fng = extra_inputs(supabase) if supabase is not None else (None, None)
-    return snapshot(fetch_all(log), btc_dominance=dom, fear_greed=fng)
+    import fred
+
+    snap = snapshot(fetch_all(log), btc_dominance=dom, fear_greed=fng)
+    snap["fred_backup"] = sorted(k for k in symbols_needed()[1] if fred.ROUTES.get(k) == "csv")    # for the daily check
+    return snap
 
 
 def last_close(now: datetime | None = None) -> datetime:

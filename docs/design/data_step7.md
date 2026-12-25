@@ -6,13 +6,14 @@ brought back the 25 Nov fault (the 21:30 UTC Outlook runs hours before the night
 
 ## Built
 - `fred.py`: the service with our key, then the public CSV. Errors never carry the address (it holds the key). Read by
-  tides, tides_history, cf_drivers and market_gauges. First-release (ALFRED) reads stay in tides_history.
+  tides, tides_history, cf_drivers and market_gauges (by-hand research scripts such as credit_levels.py keep their own). First-release (ALFRED) reads stay in tides_history.
 - `fear_greed.py`: read by the gauges, the strip and the trade log. A trade's snapshot is made once, so when Fear & Greed or the
   VIX can't be read the trade waits for the next pass; it used to be saved without its reading for good.
 - Tides: the snapshot lists what was missing; each reading carries the day of its last real value, not today's; a source
-  silent for over 10 days (inflation: 75) stops counting. The permanent daily record waits 3 hours before accepting an
+  silent for over 10 days (inflation: 75) stops counting. The permanent daily record waits 12 hours before accepting an
   input that came back empty.
-- admin_watch: TIDES, OPTIONS, CAPITAL FLOWS, DERIVATIVES.
+- admin_watch: TIDES (and when FRED's backup answered), TIDES DAILY, OPTIONS (shares, coins), CAPITAL FLOWS (each source), DERIVATIVES,
+  JOURNAL READINGS. A trade waits at most 3 days for its reading.
 
 ## Left for step 8, with the charts and funnels that would read it: futures and currencies in `price_store`
 - A bar is final for futures and the dollar index after midnight New York (the market reopens at 18:00 on the same date, and

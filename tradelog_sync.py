@@ -22,6 +22,7 @@ DAILY = timedelta(hours=24)
 CONN_COLUMNS = ("id,user_id,platform,label,status,last_sync_at,refresh_requested_at,last_error,history_from,created_at,"
                 "cash_usd,open_pnl_usd,portfolio_at,insights_at")
 PASS_BUDGET_SECONDS = 90
+FEAR_WAIT = timedelta(days=3)      # how long a new trade waits for a fear reading that can't be read
 
 
 def _now() -> datetime:
@@ -112,9 +113,11 @@ class Inputs:
         """As fear_greed: None when it could not be read. An empty list: there is no Tides record yet."""
         if self._vix is None:
             try:
-                rows = (self.supabase.table("tides_snapshots").select("body").order("computed_at", desc=True)
-                        .limit(1).execute().data or [])
-                wave = (((rows[0] or {}).get("body") or {}).get("currents") or {}).get("fear", {}).get("wave") if rows else None
+                rows = (self.supabase.table("tides_snapshots").select("wave:body->currents->fear->wave")
+                        .order("computed_at", desc=True).limit(8).execute().data or [])
+                wave = next((r["wave"] for r in rows if (r or {}).get("wave")), None)   # the newest record that has it
+                if rows and not wave:
+                    raise RuntimeError("no recent Tides record holds the VIX")
                 self._vix = [(d, v) for d, v in (wave or [])]
             except Exception as exc:
                 print(f"Trade snapshots: VIX not read ({type(exc).__name__}); other trades wait", flush=True)
@@ -485,7 +488,7 @@ def fill_snapshots(supabase, conn: dict, inputs: Inputs, deadline: float) -> int
             return 0
     except Exception:
         pass
-    trips = _pages(lambda: supabase.table("trade_round_trips").select("id,asset_key,asset_class,opened_at,closed_at")
+    trips = _pages(lambda: supabase.table("trade_round_trips").select("id,asset_key,asset_class,opened_at,closed_at,imported_at")
                    .eq("connection_id", conn["id"]).eq("copied", False).order("closed_at", desc=True))
     if not trips:
         return 0
@@ -503,8 +506,8 @@ def fill_snapshots(supabase, conn: dict, inputs: Inputs, deadline: float) -> int
             key = trip.get("asset_key")
             crypto = trip.get("asset_class") == "crypto"
             fear = inputs.fear_greed() if crypto else inputs.vix()
-            if fear is None:
-                continue
+            if fear is None and _now() - (_when(trip.get("imported_at")) or _now()) < FEAR_WAIT:
+                continue                       # tried again next pass; after that, saved without the reading
             snap = tradelog_snapshots.snapshot(
                 trip, moment, bars=inputs.bars(key) if key else None, kind="Crypto" if crypto else "Stock",
                 record=inputs.record(key) if key else {},
