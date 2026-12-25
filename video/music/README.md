@@ -8,6 +8,7 @@ end), below the voice. Record where it came from and its licence below.
 | theme.mp3 | "Chill Logo Design" by bombinsound, Pixabay (track 499531), chosen by the owner, 6 Nov 2026 | Pixabay Content License: free for commercial use, no attribution required |
 | briefing_bed_sunny.mp3 | "1-Sunshine", Pixabay, chosen and graded 1 (most positive) by the owner, 20 Nov 2026 | Pixabay Content License |
 | briefing_bed_fair.mp3 | "2-Springtime", Pixabay, graded 2 by the owner, 20 Nov 2026. In-app Outlook only: not in videos since 25 Dec 2026, when YouTube blocked a Short for it ("Springtime - RealMusic", claimed by HAAWK) | Pixabay Content License; the author and track number were not recorded |
+| video_tracks/2-Fair.mp3 | "4-Rainy", Pixabay, chosen by the owner 20 Nov 2026 and unused since 2 Dec; a stand-in for fair weather from 25 Dec 2026 until he picks a new track. From 0:20 to 2:10, volume evened out | Pixabay Content License; the author and track number were not recorded |
 | briefing_bed_changeable.mp3 | "3-Cloudy", Pixabay, graded 3 by the owner, 20 Nov 2026 | Pixabay Content License |
 | briefing_bed_rough.mp3, video_tracks/4-Rough.mp3 | "Dark Ambient Cinematic Drone, Investigative Pulse, Minimalist Tension" by ovrsoull, Pixabay (track 454726), chosen by the owner 2 Dec 2026 to replace "4-Rainy" (the calmest of the five, out of step); starts at 0:28 with a 2 s fade-in, levelled with the others | Pixabay Content License |
 | briefing_bed_stormy.mp3 | "5-Stormy", Pixabay, graded 5 (least positive) by the owner, 20 Nov 2026 | Pixabay Content License |

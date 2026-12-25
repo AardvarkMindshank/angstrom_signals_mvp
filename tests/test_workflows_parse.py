@@ -71,3 +71,10 @@ def test_the_yahoo_tool_has_one_version_everywhere():
         for line in path.read_text().splitlines():
             if "pip install" in line and re.search(r"\byfinance\b", line) and "-r requirements.txt" not in line:
                 assert f"yfinance=={pinned[1]}" in line, path.name
+
+
+def test_every_weather_has_its_own_music():
+    """25 Dec 2026: fair weather was given changeable weather's track for an hour."""
+    import daily_video
+
+    assert len(set(daily_video.MUSIC.values())) == 5
