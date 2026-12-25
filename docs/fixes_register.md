@@ -53,6 +53,7 @@ beta, a paid source before charging. Tests: tests/test_data_waste.py, tests/test
 | W18 | Each live chart asked Yahoo twice, and the share prices were downloaded a second time for the funnels | fixed 25 Dec (step 8): the first answer's own details are used, and weekly shares come from the saved 10-year file; tests/test_step8.py |
 | W19 | Half days on markets abroad were read as full days | fixed 25 Dec (step 8): the session comes from the exchange's own record; tests/test_step8.py |
 | W20 | set_history rows for Arbitrum and Jupiter were built with the wrong coins' prices | open: rebuild those rows |
+| W21 | A coin priced from Yahoo showed "Binance yahoo:XMR-USD" on its page, and its hourly chart asked Binance for that code | fixed 25 Dec: web/src/lib/assets.js, tests/test_step8.py |
 | W10 | save_to_reports.sh is in the Set tests' frozen code hash (set_tests.py), so re-running their gate will refuse; the confirm run is done | expected |
 | W11 | Ripples, older faults found by the tester: turning a phone sets off false ripples; dragging back after hours open shows an empty stretch | open |
 

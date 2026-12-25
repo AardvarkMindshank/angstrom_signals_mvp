@@ -21,7 +21,9 @@ export const universe = once(async () => {
     supabase.from("equity_universe").select("ticker,name,sector,rank").eq("included", true).order("rank").limit(1000),
   ]);
   const crypto = (c.data || []).map((r) => ({ key: keyFor("crypto", r.coin_id), kind: "crypto", id: r.coin_id, symbol: r.symbol,
-    name: r.name, rank: r.rank, pair: r.pair }));
+    // Only a real Binance pair: a coin priced from Yahoo is stored as "yahoo:XMR-USD", which was shown on its page as
+    // "Binance yahoo:XMR-USD" and asked of Binance for its hourly candles (25 Dec 2026).
+    name: r.name, rank: r.rank, pair: String(r.pair || "").startsWith("yahoo:") ? null : r.pair }));
   const equity = (e.data || []).map((r) => ({ key: keyFor("equity", r.ticker), kind: "equity", id: r.ticker, symbol: r.ticker,
     name: r.name, rank: r.rank, sector: r.sector }));
   return [...crypto, ...cfSearchList(), ...equity.filter((a) => !cfOf(a.id))];

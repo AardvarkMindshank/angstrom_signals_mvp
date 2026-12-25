@@ -364,3 +364,11 @@ def test_bitcoin_failing_in_its_own_batch_is_seen_as_a_lost_benchmark(monkeypatc
     rows = fr.default_evaluate(None)({"standalone": [{"ref": {"timeframe": "1D"}}]}, [("crypto", "bitcoin", ""), ("crypto", "ethereum", "")],
                                      pd.Timestamp("2026-12-23", tz="UTC"))
     assert all(r["reason"].startswith("Not evaluated") for r in rows)
+
+
+def test_the_app_never_shows_or_asks_binance_for_a_yahoo_code():
+    """Monero's page said "Binance yahoo:XMR-USD" and its hourly chart asked Binance for that (25 Dec 2026)."""
+    import pathlib
+    text = (pathlib.Path(__file__).resolve().parent.parent / "web/src/lib/assets.js").read_text()
+    line = next(x for x in text.splitlines() if "pair: " in x and "r.pair" in x)
+    assert 'startsWith("yahoo:") ? null : r.pair' in line
