@@ -138,8 +138,8 @@ GAP = 0.25                       # seconds between segments
 # long, so every platform's default thumbnail is a picture worth tapping, not the blank blue opening.
 COVER_SECONDS = 1.2
 FPS = 30
-# Fair weather (25 Dec 2026): YouTube blocked a Short for "2-Springtime" (a Content ID claim), so until Angus picks a new
-# track it has his own unused "4-Rainy", calm and in a major key. Each weather has its own music, never another's.
+# Fair weather (25 Dec 2026): YouTube blocked a Short for "2-Springtime" (a Content ID claim), so this one is our own,
+# "Fair Wind" (video/music/compose/fair_wind.py). Each weather has its own music, never another's.
 MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "2-Fair.mp3", "changeable": "3-Cloudy.mp3",
          "rough": "4-Rainy.mp3", "stormy": "5-Stormy.mp3"}
 WEATHER_WORDS = {"sunny": ("☀️", "Fair and sunny"), "fair": ("🌤️", "Fair"), "changeable": ("⛅", "Changeable"),
