@@ -138,7 +138,9 @@ GAP = 0.25                       # seconds between segments
 # long, so every platform's default thumbnail is a picture worth tapping, not the blank blue opening.
 COVER_SECONDS = 1.2
 FPS = 30
-MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "2-Springtime.mp3", "changeable": "3-Cloudy.mp3",
+# Fair weather borrows Cloudy: YouTube blocked the 25 Dec 2026 Short for "2-Springtime" (a Content ID claim by HAAWK), and a
+# Short over a minute with any claim is blocked everywhere. It needs a claim-free track of its own.
+MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "3-Cloudy.mp3", "changeable": "3-Cloudy.mp3",
          "rough": "4-Rainy.mp3", "stormy": "5-Stormy.mp3"}
 WEATHER_WORDS = {"sunny": ("☀️", "Fair and sunny"), "fair": ("🌤️", "Fair"), "changeable": ("⛅", "Changeable"),
                  "rough": ("🌧️", "Rough seas"), "stormy": ("⛈️", "Stormy seas")}
