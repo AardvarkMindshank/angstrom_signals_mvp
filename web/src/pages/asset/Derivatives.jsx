@@ -147,8 +147,8 @@ export function DividendNote({ div, price }) {
   const since = div.last_ex ? -daysTo(div.last_ex) : null;
   const big = last >= 2 && since != null && since >= 0 && since <= 72;
   if (!big && year < 4) return null;
-  return <p className="sub">{big ? T("A dividend of about {p}% of the price came off on {d}. That part of the fall is the payment, not selling.", { p: last.toFixed(1), d: dayMonthYear(div.last_ex) }) + " " : ""}
-    {year >= 4 ? T("Pays about {p}% a year. Each payment lowers the price, so Trend and relative strength look weaker than what holders earned.", { p: year.toFixed(1) }) : ""}</p>;
+  return <p className="sub" style={{ margin: 0 }}>{big ? T("The price dropped by about {p}% on {d} because a dividend was paid out, not because of selling.", { p: last.toFixed(1), d: dayMonthYear(div.last_ex) }) + " " : ""}
+    {year >= 4 ? T("Paid about {p}% in dividends over the last 12 months. Each payment lowers the price, so Trend and relative strength can look weaker than the return holders got.", { p: year.toFixed(1) }) : ""}</p>;
 }
 
 export const daysTo = (d) => (d ? Math.round((new Date(d + "T12:00:00Z") - Date.now()) / 864e5) : null);

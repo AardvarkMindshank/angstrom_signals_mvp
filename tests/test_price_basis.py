@@ -163,24 +163,6 @@ def test_the_switch_sends_no_zone_alerts_even_a_day_later(market, basis, known):
         assert hits == [] and later == [] and first[0]["held"] == -1
 
 
-def test_portfolio_days_are_all_worked_out_again_once(monkeypatch):
-    from datetime import datetime, timezone
-
-    import portfolio_daily as pd_
-
-    asked = {}
-    monkeypatch.setattr(pd_, "_positions", lambda *a: [{"asset_key": "Stock|KO", "opened_at": "2026-10-01T00:00:00Z", "closed_at": None}])
-    monkeypatch.setattr(pd_, "_closes", lambda *a: {})
-    monkeypatch.setattr(pd_, "days_for", lambda pos, closes, first, last: asked.update(first=first) or [])
-    for stamp, first in ((BEFORE, "2026-10-01"), (AFTER, "2026-12-16")):
-        q = SimpleNamespace()
-        for name in ("select", "eq", "order", "limit"):
-            setattr(q, name, lambda *a, **k: q)
-        q.execute = lambda: SimpleNamespace(data=[{"day": "2026-12-26", "computed_at": stamp}])
-        pd_.refresh(SimpleNamespace(table=lambda n: q), "u", None, datetime(2026, 12, 28, tzinfo=timezone.utc))
-        assert asked["first"] == first
-
-
 def test_the_app_servers_memory_never_joins_new_prices_to_old(monkeypatch):
     import market_store as ms
 
@@ -206,3 +188,96 @@ def test_a_big_move_alert_names_the_dividend():
 def test_readings_are_not_compared_across_the_switch():
     assert pb.across("Stock|KO", "2026-12-24") and not pb.across("Stock|KO", "2026-12-28")
     assert not pb.across("Crypto|bitcoin", "2026-12-24") and not pb.across("Stock|GC=F", "2026-12-24")
+
+
+def test_two_shares_closing_at_one_price_keep_their_own_readings():
+    """W22: every asset is scored under one name, and the engine keeps answers for 15 minutes."""
+    import group_readings as gr
+    from scoring import calculate_indicators
+    from signal_library import engine
+
+    n = 400
+    idx = pd.date_range("2023-01-02", periods=n, freq="B")
+    make = lambda c: calculate_indicators(pd.DataFrame({"open": c, "high": c * 1.01, "low": c * .99, "close": c, "volume": 1000.0}, index=idx))
+    wave = np.sin(np.arange(n) / 7)
+    up, down = np.linspace(50, 100, n) + wave, np.linspace(150, 100, n) + wave
+    down[-1] = up[-1]
+    trend = lambda f: gr.score(f, "Stock")["clusters"]["trend"]["percent"]
+    engine.clear_cache()
+    first = trend(make(up))
+    second = trend(make(down))
+    engine.clear_cache()
+    assert second == trend(make(down)) and first > 0 > second
+
+
+def query(answers):
+    """A stand-in table: each execute gives the next answer; every other call is chained."""
+    class Q:
+        not_ = property(lambda self: self)
+
+        def __getattr__(self, name):
+            return lambda *a, **k: self
+
+        def execute(self):
+            return SimpleNamespace(data=answers.pop(0))
+    return SimpleNamespace(table=lambda name: Q())
+
+
+def test_shares_nobody_watches_are_downloaded_once_more_too():
+    rows = [{"asset_key": "Stock|XYZ", "asset_id": "XYZ"}, {"asset_key": "Stock|GC=F", "asset_id": "GC=F"}]
+    assert pb.still_old(query([rows]), pb.SINCE + timedelta(minutes=5)) == {("Stock", "XYZ"): "XYZ"}
+    assert pb.still_old(query([]), pb.SINCE - timedelta(minutes=5)) == {} == pb.still_old(query([]), pb.SINCE + pb.CATCH_UP)
+
+
+def test_a_portfolio_waits_for_its_shares_new_prices(monkeypatch):
+    import portfolio_daily as pd_
+
+    now, wrote = pb.SINCE + timedelta(hours=1), []
+    monkeypatch.setattr(pd_, "_positions", lambda *a: [{"asset_key": "Stock|KO", "opened_at": "2026-10-01T00:00:00Z", "closed_at": None}])
+    monkeypatch.setattr(pd_, "_closes", lambda *a: {})
+    monkeypatch.setattr(pd_, "days_for", lambda pos, closes, first, last: wrote.append(first) or [])
+    newest = [{"day": "2026-12-26", "computed_at": BEFORE}]
+    held = lambda at: [{"asset_key": "Stock|KO", "prices_updated_at": at}]
+    assert pd_.refresh(query([newest, [{"computed_at": BEFORE}], held(BEFORE)]), "u", None, now) == 0 and wrote == []
+    pd_.refresh(query([newest, [{"computed_at": BEFORE}], held(AFTER)]), "u", None, now)
+    assert wrote == ["2026-10-01"]
+    pd_.refresh(query([newest, [{"computed_at": AFTER}]]), "u", None, now)      # an old last day is left, but not redone for ever
+    assert wrote[1:] == ["2026-12-16"]
+
+
+def test_a_coins_set_that_reads_a_share_is_worked_out_again():
+    import set_history as sh
+
+    row = {"def_hash": "h", "asset_key": "crypto:bitcoin", "through": "2026-12-24", "spans": [["a", "b", "yes"]], "computed_at": BEFORE}
+    pinned = {"groups": [{"subject": {"kind": "equity", "id": "SPY"}}]}
+    assert sh.load(query([[row]]), ["h"], ["crypto:bitcoin"], pinned) == {}
+    assert sh.load(query([[row]]), ["h"], ["crypto:bitcoin"], {"groups": [{}]}) != {}
+    assert sh.load(query([[{**row, "computed_at": AFTER}]]), ["h"], ["crypto:bitcoin"], pinned) != {}
+
+
+@pytest.mark.parametrize("held,state", [("close", "ok"), ("adj_close", "PROBLEM")])
+def test_the_daily_check_sees_prices_lowered_for_dividends(held, state):
+    import admin_watch
+
+    idx = pd.date_range("2025-01-01", periods=300, freq="B")
+    c = np.linspace(50, 60, 300)
+    f = pd.DataFrame({"close": c, "adj_close": np.where(np.arange(300) < 200, c * .95, c)}, index=idx)
+    prices = [{"t": str(d)[:10], "c": 2 * v} for d, v in f[held].items()]        # a 1-for-2 change since the nightly file
+    db = query([[{"asset_key": "Stock|KO", "prices_updated_at": AFTER}], [{"asset_key": "Stock|KO", "prices": prices}],
+                [{"asset_key": "Stock|OLD"}], [{"asset_key": "Stock|KO", "basis": None}]])
+    line = admin_watch.share_basis_line(db, {"KO": f})
+    assert f": {state}," in line and "1 shares and 1 evidence" in line
+    assert "PROBLEM" in admin_watch.share_basis_line(query([[], []]), {})            # nothing compared is not "ok"
+
+
+def test_a_visit_isnt_compared_with_one_before_the_switch():
+    from service import snapshot as sn
+
+    row = {"type": "Stock", "key": "KO", "trend": 60.0, "trend_parts": {}, "symbol": "KO", "logo": "", "price": 1, "change_1d": 0,
+           "closes": [], "mood": None, "next_earnings": None}
+    was = lambda version: {"Stock:KO": {"trend": -60.0, "factors": {}, "signals_version": version}}
+    assert sn.what_changed([row], was("groups-1"), {})["moves"] == [] == sn.what_changed([row], was("groups-1"), {})["crossings"]
+    import group_readings
+
+    now = sn.what_changed([row], was(group_readings.VERSION), {})
+    assert now["moves"] or now["crossings"]

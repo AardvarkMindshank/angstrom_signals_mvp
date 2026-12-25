@@ -193,7 +193,7 @@ def asset_key(kind: str, asset_id: str) -> str:
     return f"{'crypto' if kind == 'crypto' else 'equity'}:{asset_id if kind == 'crypto' else str(asset_id).upper()}"
 
 
-def load(supabase, hashes: list[str], keys: list[str]) -> dict:
+def load(supabase, hashes: list[str], keys: list[str], doc: dict | None = None) -> dict:
     """(def hash, asset key) -> {"through", "spans"}; {} when the table is missing or unreadable."""
     if supabase is None or not hashes or not keys:
         return {}
@@ -202,19 +202,21 @@ def load(supabase, hashes: list[str], keys: list[str]) -> dict:
                 .in_("def_hash", hashes).in_("asset_key", keys).execute().data or [])
     except Exception:
         return {}
+    pinned = any(price_basis.is_share(asset_key(k, i)) for k, i in subjects_of(doc or {}))     # a coin's Set can read a share
     return {(r["def_hash"], r["asset_key"]): {"through": str(r["through"]), "spans": r.get("spans") or []}
-            for r in rows if not _out_of_date(r)}
+            for r in rows if not _out_of_date(r, pinned)}
 
 
 # Built with another coin's prices until 25 Dec 2026 (their Yahoo tickers were wrong).
 WRONG_COIN = {"crypto:arbitrum", "crypto:jupiter-exchange-solana", "crypto:ARB-USD", "crypto:JUP-USD"}
 
 
-def _out_of_date(row: dict) -> bool:
+def _out_of_date(row: dict, reads_a_share: bool = False) -> bool:
     """Saved on prices the app no longer uses, so worked out again from the start and saved over: shares from before
     the switch to prices as traded (price_basis.py), and two coins that had another coin's prices."""
     stamp = row.get("computed_at")
-    return price_basis.old(row["asset_key"], stamp) or (row["asset_key"] in WRONG_COIN and price_basis.saved_before(stamp))
+    return price_basis.saved_before(stamp) and (reads_a_share or price_basis.is_share(row["asset_key"])
+                                                or row["asset_key"] in WRONG_COIN)
 
 
 def save(supabase, def_hash: str, key: str, span_list: list) -> bool:
@@ -353,7 +355,7 @@ def history_for(supabase, doc: dict, kind: str, asset_id: str, frames=full_daily
     if frame is None or frame.empty:
         return None
     h, key = def_hash(doc), asset_key(kind, asset_id)
-    stored = load(supabase, [h], [key]).get((h, key))
+    stored = load(supabase, [h], [key], doc).get((h, key))
     subjects = subject_frames(doc, kind, asset_id, frames)
     span_list, changed = bring_up_to_date(doc, frame, kind, asset_id, stored, subjects)
     if changed:
@@ -375,7 +377,7 @@ def recent_spans(supabase, doc: dict, kind: str, asset_id: str, start, frames=fu
         start = start.tz_localize(frame.index.tz)
     subjects = subject_frames(doc, kind, asset_id, frames)
     h, key = def_hash(doc), asset_key(kind, asset_id)
-    stored = load(supabase, [h], [key]).get((h, key))
+    stored = load(supabase, [h], [key], doc).get((h, key))
     if stored:
         span_list, changed = bring_up_to_date(doc, frame, kind, asset_id, stored, subjects)
         if changed:
@@ -463,7 +465,7 @@ def quick_rows(supabase, doc: dict, assets: list[tuple[str, str, str]], progress
     t0 = time.monotonic()
     h = def_hash(doc)
     keys = [asset_key(k, i) for k, i, _ in assets]
-    stored = load(supabase, [h], keys)
+    stored = load(supabase, [h], keys, doc)
     first = assets if budget is None else assets[:FIRST_BATCH]
     prefetch(frames, [(k, i) for k, i, _ in first] + list(subjects_of(doc)))
     rows = []

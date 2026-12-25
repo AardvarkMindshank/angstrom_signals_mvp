@@ -131,6 +131,16 @@ def _closes(inputs, keys) -> dict[str, dict[str, float]]:
     return out
 
 
+def _old_basis(supabase, user_id: str, newest: dict) -> bool:
+    """No day saved since the switch to prices as traded. Asked of the newest save, not the newest day: a member with
+    nothing open any more keeps old last days that are never written again."""
+    if not price_basis.saved_before(newest.get("computed_at")):
+        return False
+    last = (supabase.table("portfolio_daily").select("computed_at").eq("user_id", user_id).order("computed_at", desc=True)
+            .limit(1).execute().data or [])
+    return not last or price_basis.saved_before(last[0].get("computed_at"))
+
+
 def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
     """Work out the member's finished days again (all of them the first time, then the last REDO_DAYS) and save
     them. Returns rows written; 0 until the SQL is run."""
@@ -139,11 +149,14 @@ def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
                .limit(1).execute().data or [])
     except Exception:
         return 0
-    if got and price_basis.saved_before(got[0].get("computed_at")):
-        got = []                       # earlier days were valued on dividend-lowered share prices: every day again, once
     positions = _positions(supabase, user_id)
     if not positions:
         return 0
+    if got and _old_basis(supabase, user_id, got[0]):
+        # Earlier days were valued on dividend-lowered share prices: every day again, once, when all its prices are in.
+        if price_basis.waiting(supabase, {p["asset_key"] for p in positions if p.get("asset_key")}, now):
+            return 0
+        got = []
     yesterday = (now.astimezone(timezone.utc).date() - timedelta(days=1)).isoformat()
     earliest = min(_day(p.get("opened_at")) or yesterday for p in positions)
     earliest = max(earliest, (now.date() - timedelta(days=MAX_DAYS)).isoformat())

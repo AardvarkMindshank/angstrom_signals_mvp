@@ -6100,8 +6100,8 @@
   "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice, and nothing here places an order.": "George는 어떤 자산이 퍼널의 규칙에 맞는지, 조건이 어디서 바뀌는지 설명합니다. 투자 조언이 아니며, 여기서는 주문이 나가지 않습니다.",
   "Saved daily prices (the live candles couldn't load just now)": "저장된 일별 가격(실시간 캔들을 지금 불러올 수 없음)",
   "No candles of this size for this asset. Try the daily chart.": "이 자산에는 이 크기의 캔들이 없습니다. 일봉 차트를 사용해 보세요.",
-  "A dividend of about {p}% of the price came off on {d}. That part of the fall is the payment, not selling.": "{d}에 가격의 약 {p}%에 해당하는 배당락이 있었습니다. 하락 중 그만큼은 배당 지급이며 매도가 아닙니다.",
-  "Pays about {p}% a year. Each payment lowers the price, so Trend and relative strength look weaker than what holders earned.": "연간 약 {p}%를 지급합니다. 지급할 때마다 가격이 내려가므로 Trend와 상대 강도는 보유자가 얻은 수익보다 약해 보입니다.",
-  "Up to 24 Dec 2026 the line used prices adjusted for dividends; from then on, prices as traded.": "2026년 12월 24일까지는 배당 조정 가격을, 그 이후에는 실제 거래 가격을 사용한 선입니다.",
-  "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "지표와 가격 수준은 차트와 같은 실제 거래 가격을 사용합니다. 주식 분할은 조정하고 배당은 조정하지 않습니다. 과거 주가로 한 Set 테스트에는 배당 조정 가격을 사용했습니다."
+  "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "지표와 가격 수준은 차트와 같은 실제 거래 가격을 사용합니다. 주식 분할은 조정하고 배당은 조정하지 않습니다. 과거 주가로 한 Set 테스트에는 배당 조정 가격을 사용했습니다.",
+  "The price dropped by about {p}% on {d} because a dividend was paid out, not because of selling.": "{d}에 가격이 약 {p}% 내린 것은 배당이 지급되었기 때문이며 매도 때문이 아닙니다.",
+  "Paid about {p}% in dividends over the last 12 months. Each payment lowers the price, so Trend and relative strength can look weaker than the return holders got.": "지난 12개월 동안 약 {p}%의 배당을 지급했습니다. 지급할 때마다 가격이 내려가므로 Trend와 상대 강도는 보유자가 얻은 수익보다 약해 보일 수 있습니다.",
+  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "이 선에서 2026년 12월 1일부터 24일까지는 배당 조정 가격을, 다른 날은 실제 거래 가격을 사용합니다."
 }

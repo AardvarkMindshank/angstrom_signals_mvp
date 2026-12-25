@@ -21,12 +21,12 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | How often | Every 5 minutes |
 | Why that often | They change all day and drive alerts |
 | From, in order | Coins: Binance, Yahoo (same-coin check), CoinGecko. Everything else: Yahoo |
-| Kept in | Database: asset_market (last 500 days) |
-| Read by | Signals, tables, alerts, trade ticket, Groups and Sets |
-| Checked by | price_health.py twice a day; Admin freshness watch every 15 minutes |
-| Still to change | Step 5: download only the last 10 days (price_join.py, being compared with the current way until 27 Dec 2026) |
+| Kept in | Database: asset_market (last 500 days). Shares as traded: splits applied, dividends not (price_basis.py) |
+| Read by | Signals, tables, alerts, trade ticket, Groups and Sets; saved answers made from them: readings_daily, portfolio_daily |
+| Checked by | price_health.py twice a day; Admin freshness watch every 15 minutes; admin_watch.py SHARE PRICE BASIS |
+| Still to change | Step 5: download only the last 10 days (price_join.py), after three New York sessions without a difference, from 28 Dec 2026 |
 | Code | data_fetchers.py, binance_data.py, shared_refresh.py |
-| Also read by | price_join.py: step 5's comparison, until 27 Dec 2026 |
+| Also read by | price_join.py: step 5's comparison, until three clean New York sessions from 28 Dec 2026 |
 | Also read by | price_health.py: the probe that shows what Yahoo returns beside what is stored |
 
 ### Daily prices of every asset the funnels cover (shares first)
@@ -34,11 +34,11 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | | |
 |---|---|
 | How often | Weekday nights after New York closes, with the share list; tried again every two hours until complete |
-| Why that often | A finished day never changes, except for splits, dividends and corrections |
+| Why that often | A finished day's prices as traded never change, except for splits and corrections; only the dividend-adjusted close kept beside them does |
 | From, in order | Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most |
 | Kept in | Private storage bucket: prices/daily (10 years, one file per market, and a list of each asset's newest day) |
 | Read by | Funnels' daily and weekly share stages, which wait for the night's file |
-| Checked by | admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current |
+| Checked by | admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current; SHARE PRICE BASIS reads it |
 | Still to change | A paid source before members are charged |
 | Code | price_store.py, equity_universe.py, funnel_runner.py |
 
@@ -175,7 +175,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 |---|---|
 | How often | Once a day per share; share market values hourly while New York trades; coins twice an hour |
 | Why that often | Slow-moving facts. Shares only: futures and currencies have none |
-| From, in order | Yahoo; report dates: Finnhub as backup; coins: CoinGecko |
+| From, in order | Yahoo; report dates: Finnhub as backup; coins: CoinGecko. Prices around earnings reports are as traded; the evidence cards' returns count dividends |
 | Kept in | Database: asset_insights, insight_readings, asset_market |
 | Read by | Asset page, insight signals |
 | Checked by | admin_watch.py EARNINGS DATES |

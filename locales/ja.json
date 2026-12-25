@@ -6100,8 +6100,8 @@
   "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice, and nothing here places an order.": "George は、どの資産がファネルのルールに合い、どこで条件が変わるかを説明します。投資助言ではなく、ここから注文は出されません。",
   "Saved daily prices (the live candles couldn't load just now)": "保存済みの日次価格（ライブのローソク足を現在読み込めません）",
   "No candles of this size for this asset. Try the daily chart.": "この資産にはこの足のローソク足がありません。日足チャートをお試しください。",
-  "A dividend of about {p}% of the price came off on {d}. That part of the fall is the payment, not selling.": "{d}に価格の約{p}%にあたる配当が落ちました。下落のうちその分は配当の支払いで、売りではありません。",
-  "Pays about {p}% a year. Each payment lowers the price, so Trend and relative strength look weaker than what holders earned.": "年間約{p}%を支払います。支払いのたびに価格が下がるため、Trendと相対的な強さは保有者が得た収益より弱く見えます。",
-  "Up to 24 Dec 2026 the line used prices adjusted for dividends; from then on, prices as traded.": "2026年12月24日までの線は配当調整後の価格、それ以降は実際の取引価格を使っています。",
-  "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "指標と水準はチャートと同じ実際の取引価格を使います。株式分割は調整し、配当は調整しません。過去の株価でのSetのテストには配当調整後の価格を使いました。"
+  "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "指標と水準はチャートと同じ実際の取引価格を使います。株式分割は調整し、配当は調整しません。過去の株価でのSetのテストには配当調整後の価格を使いました。",
+  "The price dropped by about {p}% on {d} because a dividend was paid out, not because of selling.": "{d}に価格が約{p}%下がったのは配当の支払いによるもので、売りによるものではありません。",
+  "Paid about {p}% in dividends over the last 12 months. Each payment lowers the price, so Trend and relative strength can look weaker than the return holders got.": "過去12か月に約{p}%の配当を支払いました。支払いのたびに価格が下がるため、Trendと相対的な強さは保有者が得たリターンより弱く見えることがあります。",
+  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "この線の2026年12月1日から24日は配当調整後の価格、それ以外の日は実際の取引価格を使っています。"
 }

@@ -41,8 +41,9 @@ export default function Readings({ f, hist, assetKey, name, paysDividends }) {
   return <ReadingsNow f={f} hist={hist} pick={pick} paysDividends={paysDividends} />;
 }
 
-// The last day whose saved share readings were worked out on dividend-lowered prices (price_basis.py).
-const LAST_OLD_DAY = "2026-12-24";
+// The days whose saved share readings were worked out on dividend-lowered prices: the daily record began on 1 Dec, and
+// earlier days are worked out from today's stored prices (price_basis.py).
+const OLD_DAYS = ["2026-12-01", "2026-12-24"];
 
 function ReadingsNow({ f, hist, pick, paysDividends }) {
   const sig = f.signals || {};
@@ -106,7 +107,7 @@ function ReadingsNow({ f, hist, pick, paysDividends }) {
       <section className="card">
         <h2>{T("Where the readings stand")}</h2>
         <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}
-          {paysDividends && hist.some((h) => h.day <= LAST_OLD_DAY) ? " " + T("Up to 24 Dec 2026 the line used prices adjusted for dividends; from then on, prices as traded.") : ""}</p>
+          {paysDividends && hist.some((h) => h.day >= OLD_DAYS[0] && h.day <= OLD_DAYS[1]) ? " " + T("1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.") : ""}</p>
         {reg && <div className={"rstate " + regTone}><span className="m">{T("Regime")}</span> <b>{regName}</b>{regPlain && <span className="m"> · {regPlain}</span>}</div>}
         <div className="rgrid">
           {rows.map(([k, name]) => {
