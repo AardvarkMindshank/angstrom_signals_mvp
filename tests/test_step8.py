@@ -244,3 +244,8 @@ def test_a_value_revised_and_put_back_is_recorded_again():
         cf_drivers.merge_history(history, {"made_at": at, "assets": {"GC=F": {"positioning": d}}})
     assert [(e["reading"], e["first_seen_at"]) for e in history["assets"]["GC=F"]["positioning"]] == [(1, "t1"), (2, "t2"), (1, "t3")]
     assert d["first_seen_at"] == "t3"
+
+
+def test_arbitrum_and_jupiter_use_their_own_yahoo_tickers():
+    assert cd.yahoo_symbol("crypto", "arbitrum") == "ARB11841-USD" and cd.yahoo_symbol("crypto", "ARB") == "ARB11841-USD"
+    assert cd.yahoo_symbol("crypto", "jupiter-exchange-solana") == "JUP29210-USD"

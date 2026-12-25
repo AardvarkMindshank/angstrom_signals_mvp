@@ -78,6 +78,9 @@ YAHOO_TICKER_BY_ID = {
     "sui": "SUI20947-USD",
     "uniswap": "UNI7083-USD",
     "aptos": "APT21794-USD",
+    # 25 Dec 2026: Yahoo's ARB-USD and JUP-USD are other coins; these match Binance on every shared day (1,373 and 1,059)
+    "arbitrum": "ARB11841-USD",
+    "jupiter-exchange-solana": "JUP29210-USD",
     "pepe": "PEPE24478-USD",
     "matic-network": "POL28321-USD",
     "polygon-ecosystem-token": "POL28321-USD",
