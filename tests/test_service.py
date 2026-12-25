@@ -202,11 +202,12 @@ def _row(kind, key, trend, parts=None, **extra):
 
 def test_snapshot_what_changed_finds_crossings_and_moves():
     from service import snapshot as snap
+    import group_readings
 
     rows = [_row("Crypto", "xrp", -43.0, {"Price vs 50-day average": -20.0}), _row("Stock", "AAPL", 18.0),
             _row("Crypto", "btc", 12.0)]
     base = {"Crypto:xrp": {"trend": -12.0, "factors": {"Price vs 50-day average": -1.8}},
-            "Stock:AAPL": {"trend": 10.0, "factors": {}}, "Crypto:btc": {"trend": 11.0, "factors": {}}}
+            "Stock:AAPL": {"trend": 10.0, "factors": {}, "signals_version": group_readings.VERSION}, "Crypto:btc": {"trend": 11.0, "factors": {}}}
     out = snap.what_changed(rows, base, {})
     assert out["seen"] and [c["pick"] for c in out["crossings"]] == ["Crypto|xrp"]
     assert "moved it most" in out["crossings"][0]["detail"]

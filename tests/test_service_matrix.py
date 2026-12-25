@@ -61,7 +61,7 @@ def test_recent_spans_work_out_only_the_days_asked_when_nothing_is_saved(monkeyp
     idx = pd.date_range("2025-01-01", periods=600, freq="D", tz="UTC")
     frame = pd.DataFrame({"close": 1.0}, index=idx)
     seen = {}
-    monkeypatch.setattr(set_history, "load", lambda db, h, k: {})
+    monkeypatch.setattr(set_history, "load", lambda *a: {})
     monkeypatch.setattr(set_history, "save", lambda *a: seen.setdefault("saved", True))
     def answers(doc, fr, kind, aid, start=None, subjects=None, **kw):
         seen["start"] = start
