@@ -20,6 +20,8 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 
+import price_basis
+
 REDO_DAYS = 10
 MAX_DAYS = 3 * 366                # the price store keeps about three years
 TRIP_COLS = "asset_key,platform,symbol,asset_class,direction,opened_at,closed_at,entry_price,invested_usd,leverage,copied,reward"
@@ -133,10 +135,12 @@ def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
     """Work out the member's finished days again (all of them the first time, then the last REDO_DAYS) and save
     them. Returns rows written; 0 until the SQL is run."""
     try:
-        got = (supabase.table("portfolio_daily").select("day").eq("user_id", user_id).order("day", desc=True)
+        got = (supabase.table("portfolio_daily").select("day,computed_at").eq("user_id", user_id).order("day", desc=True)
                .limit(1).execute().data or [])
     except Exception:
         return 0
+    if got and price_basis.saved_before(got[0].get("computed_at")):
+        got = []                       # earlier days were valued on dividend-lowered share prices: every day again, once
     positions = _positions(supabase, user_id)
     if not positions:
         return 0

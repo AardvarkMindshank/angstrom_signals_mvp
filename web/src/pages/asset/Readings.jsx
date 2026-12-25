@@ -29,7 +29,7 @@ const BEHIND = () => ({
 
 // Trend, Stretch and Flow: where each stands, how it got there over the last months, and what is behind it.
 // Now (where they stand), Last 30 days (the readings day by day beside the price) and Evidence (the long-run test).
-export default function Readings({ f, hist, assetKey, name }) {
+export default function Readings({ f, hist, assetKey, name, paysDividends }) {
   const [view, setView] = useState("now");
   const VIEWS = [["now", T("Now")], ["days", T("Last 30 days")], ["evidence", T("Evidence")]];
   const pick = (
@@ -38,10 +38,13 @@ export default function Readings({ f, hist, assetKey, name }) {
     </div>
   );
   if (view !== "now") return <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>{pick}{view === "days" ? <Matrix assetKey={assetKey} /> : <Evidence assetKey={assetKey} name={name} />}</div>;
-  return <ReadingsNow f={f} hist={hist} pick={pick} />;
+  return <ReadingsNow f={f} hist={hist} pick={pick} paysDividends={paysDividends} />;
 }
 
-function ReadingsNow({ f, hist, pick }) {
+// The last day whose saved share readings were worked out on dividend-lowered prices (price_basis.py).
+const LAST_OLD_DAY = "2026-12-24";
+
+function ReadingsNow({ f, hist, pick, paysDividends }) {
   const sig = f.signals || {};
   const cl = sig.clusters || {};
   const r = sig.readings || {};
@@ -102,7 +105,8 @@ function ReadingsNow({ f, hist, pick }) {
       {pick}
       <section className="card">
         <h2>{T("Where the readings stand")}</h2>
-        <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}</p>
+        <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}
+          {paysDividends && hist.some((h) => h.day <= LAST_OLD_DAY) ? " " + T("Up to 24 Dec 2026 the line used prices adjusted for dividends; from then on, prices as traded.") : ""}</p>
         {reg && <div className={"rstate " + regTone}><span className="m">{T("Regime")}</span> <b>{regName}</b>{regPlain && <span className="m"> · {regPlain}</span>}</div>}
         <div className="rgrid">
           {rows.map(([k, name]) => {

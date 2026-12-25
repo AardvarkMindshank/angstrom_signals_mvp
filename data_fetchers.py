@@ -293,6 +293,7 @@ def adjust_share_changes(ticker: str, df: pd.DataFrame) -> pd.DataFrame:
         for c in ("open", "high", "low", "close"):
             out.loc[mask, c] = out.loc[mask, c] * ratio
         if "volume" in out.columns:
+            out["volume"] = out["volume"].astype(float)      # whole numbers can't hold the divided ones (pandas 3)
             out.loc[mask, "volume"] = out.loc[mask, "volume"] / ratio
     return out
 
@@ -446,13 +447,21 @@ def daily_from_hourly(hourly: pd.DataFrame, tz) -> pd.DataFrame:
     return out
 
 
-def _history_from_yahoo(ticker: str, period: str) -> pd.DataFrame:
+def _history_from_yahoo(ticker: str, period: str, dividends: bool = False) -> pd.DataFrame:
+    """Daily prices as traded: splits applied, dividends not, the same as the chart (price_basis.py). dividends: also
+    adj_close, the close lowered for every later dividend, for working out what an owner earned."""
     source = _yahoo().Ticker(ticker)
-    df = source.history(period=period)
+    df = source.history(period=period, auto_adjust=False)
     if df is None or df.empty:
         return pd.DataFrame()
-    df = fill_late_session(ticker, df, getattr(source, "history_metadata", None))
-    return adjust_share_changes(ticker, _ohlcv(df))
+    filled = fill_late_session(ticker, df, getattr(source, "history_metadata", None))
+    out = adjust_share_changes(ticker, _ohlcv(filled))
+    if dividends and "Adj Close" in df.columns:
+        raw = _flatten_columns(df)
+        part = (raw["Adj Close"] / raw["Close"]).where(raw["Close"] > 0)
+        part = part[~part.index.duplicated(keep="last")].reindex(out.index).ffill().fillna(1.0)     # a late day: none since
+        out["adj_close"] = out["close"] * part
+    return out
 
 
 COIN_LIST_SYMBOLS: dict[str, str] = {}      # coin id -> symbol, from the crypto universe (shared_refresh.with_crypto_sources)
@@ -717,12 +726,12 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
     )
 
 
-def fetch_stock_data(ticker: str, period: str = "1y") -> tuple[pd.DataFrame, str | None]:
+def fetch_stock_data(ticker: str, period: str = "1y", dividends: bool = False) -> tuple[pd.DataFrame, str | None]:
     ticker = (ticker or "").strip().upper()
     if not ticker:
         return pd.DataFrame(), "Missing ticker."
     try:
-        df = _history_from_yahoo(ticker, period)
+        df = _history_from_yahoo(ticker, period, **({"dividends": True} if dividends else {}))
     except Exception as exc:
         return pd.DataFrame(), f"Could not load {ticker}: {exc}"
     if len(df) < 15:

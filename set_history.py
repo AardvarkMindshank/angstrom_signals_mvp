@@ -18,6 +18,7 @@ from i18n import t
 import pandas as pd
 
 import group_readings as gr
+import price_basis
 
 ANSWERS = ("yes", "no", "unknown")
 COLOURS = {"yes": "rgba(34,197,94,0.22)", "unknown": "rgba(245,158,11,0.22)", "no": None}
@@ -197,12 +198,23 @@ def load(supabase, hashes: list[str], keys: list[str]) -> dict:
     if supabase is None or not hashes or not keys:
         return {}
     try:
-        rows = (supabase.table("set_history").select("def_hash, asset_key, through, spans")
+        rows = (supabase.table("set_history").select("def_hash, asset_key, through, spans, computed_at")
                 .in_("def_hash", hashes).in_("asset_key", keys).execute().data or [])
     except Exception:
         return {}
     return {(r["def_hash"], r["asset_key"]): {"through": str(r["through"]), "spans": r.get("spans") or []}
-            for r in rows}
+            for r in rows if not _out_of_date(r)}
+
+
+# Built with another coin's prices until 25 Dec 2026 (their Yahoo tickers were wrong).
+WRONG_COIN = {"crypto:arbitrum", "crypto:jupiter-exchange-solana", "crypto:ARB-USD", "crypto:JUP-USD"}
+
+
+def _out_of_date(row: dict) -> bool:
+    """Saved on prices the app no longer uses, so worked out again from the start and saved over: shares from before
+    the switch to prices as traded (price_basis.py), and two coins that had another coin's prices."""
+    stamp = row.get("computed_at")
+    return price_basis.old(row["asset_key"], stamp) or (row["asset_key"] in WRONG_COIN and price_basis.saved_before(stamp))
 
 
 def save(supabase, def_hash: str, key: str, span_list: list) -> bool:
@@ -212,7 +224,8 @@ def save(supabase, def_hash: str, key: str, span_list: list) -> bool:
         from market_store import MINIMAL
 
         supabase.table("set_history").upsert(
-            {"def_hash": def_hash, "asset_key": key, "through": through(span_list), "spans": span_list},
+            {"def_hash": def_hash, "asset_key": key, "through": through(span_list), "spans": span_list,
+             "computed_at": pd.Timestamp.now(tz="UTC").isoformat()},
             on_conflict="def_hash,asset_key", returning=MINIMAL).execute()
         return True
     except Exception:

@@ -6099,5 +6099,9 @@
   "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice. New trades are only sent from the trade ticket, after you confirm them. On the eToro demo, MarketNavi can move safety exits and close positions for you (Settings › Trading).": "George 描述哪些资产符合漏斗的规则，以及条件在哪里变化。并非财务建议。新交易只会在你确认后从交易单发出。在 eToro 模拟账户上，MarketNavi 可以替你移动安全退出位并平仓（设置 › 交易）。",
   "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice, and nothing here places an order.": "George 描述哪些资产符合漏斗的规则，以及条件在哪里改变。这不是投资建议，这里也不会下单。",
   "Saved daily prices (the live candles couldn't load just now)": "已保存的日线价格（实时K线暂时无法加载）",
-  "No candles of this size for this asset. Try the daily chart.": "此资产没有这种周期的K线。请试试日线图。"
+  "No candles of this size for this asset. Try the daily chart.": "此资产没有这种周期的K线。请试试日线图。",
+  "A dividend of about {p}% of the price came off on {d}. That part of the fall is the payment, not selling.": "{d}除息，股息约为价格的{p}%。这部分下跌是派息，不是抛售。",
+  "Pays about {p}% a year. Each payment lowers the price, so Trend and relative strength look weaker than what holders earned.": "每年派息约{p}%。每次派息都会拉低价格，因此 Trend 和相对强度看起来比持有者的实际收益更弱。",
+  "Up to 24 Dec 2026 the line used prices adjusted for dividends; from then on, prices as traded.": "截至2026年12月24日，该线使用股息调整价格；此后使用实际成交价格。",
+  "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "读数和价位使用与图表相同的实际成交价格：按拆股调整，不按股息调整。Set 在过去股价上的测试使用了股息调整后的价格。"
 }

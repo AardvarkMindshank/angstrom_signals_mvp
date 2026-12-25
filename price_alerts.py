@@ -100,6 +100,24 @@ def evaluate(alert: dict, bar: dict, shares: bool) -> tuple[dict, str | None]:
     return upd, text
 
 
+def dividend_note(div: dict | None, bar: dict) -> str:
+    """Added to a big-move alert on the day a share goes ex-dividend: its price opens lower by about the dividend, and the
+    app's prices are as traded, so part of that move is the payment and not trading (trader review, 25 Dec 2026)."""
+    div = div if isinstance(div, dict) else {}
+    amount, prev = div.get("last_amount"), bar.get("prev_close")
+    if not amount or not prev or bar["day"] not in (div.get("next_ex"), div.get("last_ex")):
+        return ""
+    return f" It went ex-dividend today: about ${float(amount):,.2f} a share, {float(amount) / float(prev) * 100:.1f}% of the price, came off at the open."
+
+
+def _dividend(supabase, asset_key: str) -> dict | None:
+    try:
+        rows = supabase.table("asset_market").select("dividend").eq("asset_key", asset_key).limit(1).execute().data or []
+        return rows[0].get("dividend") if rows else None
+    except Exception:            # noqa: BLE001  (a note only: the alert goes out without it)
+        return None
+
+
 LIMIT = 5000
 
 
@@ -160,6 +178,8 @@ def run(supabase, alerts: list[dict], frames, now: datetime | None = None) -> di
         upd, text = evaluate(a, bar, shares)
         upd["checked_at"] = now.isoformat()
         checked += 1
+        if text and shares and a.get("kind") == "move":
+            text += dividend_note(_dividend(supabase, a["asset_key"]), bar)
         if text:
             upd.update({"fired_count": int(a.get("fired_count") or 0) + 1, "last_fired_at": now.isoformat(),
                         "last_fired_price": bar["close"]})

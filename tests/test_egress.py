@@ -122,6 +122,9 @@ def _stored(last_close, closes_at="2026-12-10T06:12:00+00:00"):
 
 
 def test_unchanged_prices_only_move_the_save_time(monkeypatch):
+    import price_basis
+
+    monkeypatch.setattr(price_basis, "SINCE", price_basis.SINCE.replace(year=2025))      # saved after the switch (R5)
     rows = _refresh(monkeypatch, _stored(150.0), 150.0)
     assert rows and all("prices" not in r and "readings" not in r for r in rows)
     assert rows[0]["prices_updated_at"] == rows[0]["closes_updated_at"]

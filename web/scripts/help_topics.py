@@ -93,6 +93,7 @@ TOPICS = {
                 mark("Trend, Stretch and Flow, each broken into its parts."),
                 mark("Last 30 days: each reading beside the price, and how closely it lined up with what followed."),
                 mark("Evidence: the long-run test of the Trend reading on this asset."),
+                mark("Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones."),
             ], mark("A plain verdict comes first, the figures under it."), ("asset/Crypto%7Cbitcoin/readings", 'section:has-text("Where the readings stand")'), "a2-readings"),
             ("news", mark("News and community"), [
                 mark("The asset's news sentiment, its headlines and how it changed over time."),

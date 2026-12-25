@@ -16,6 +16,8 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
+import price_basis
+
 from score_colours import sentiment_category_score
 from sentiment import SENTIMENT_REFRESH_SECONDS, TECHNICAL_REFRESH_SECONDS
 
@@ -1473,7 +1475,8 @@ def load_shared_market(supabase, keys: list[str]) -> dict[str, dict]:
         # after each price refresh and every half hour, were most of the database's data out). A whole row is
         # read when it is new here, every few hours, or when the newest bars don't join on.
         whole = [k for k in stale if not _ROW_CACHE.get(k) or not isinstance(_ROW_CACHE[k][1].get("prices"), list)
-                 or now - _FULL_AT.get(k, 0.0) > _FULL_EVERY_SECONDS]
+                 or now - _FULL_AT.get(k, 0.0) > _FULL_EVERY_SECONDS
+                 or price_basis.old(k, _ROW_CACHE[k][0][0])]          # never join new share prices to old ones
         light = [k for k in stale if k not in whole]
         prices_for = {k: _ROW_CACHE[k][1].get("prices") for k in light}
         moved = [k for k in light if _ROW_CACHE[k][0][0] != stamps[k][0]]       # its prices were refreshed
