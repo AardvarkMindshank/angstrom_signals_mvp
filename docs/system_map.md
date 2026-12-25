@@ -39,7 +39,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Kept in | Private storage bucket: prices/daily (5 years, one file per market, and a list of each asset's newest day) |
 | Read by | Funnels' daily share stages, which wait for the night's file |
 | Checked by | admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current |
-| Still to change | Step 7: coins, futures and currencies. Step 8: charts and scans. A paid source before members are charged |
+| Still to change | Step 8, with the charts: futures and currencies, then charts and scans. A paid source before members are charged |
 | Code | price_store.py, equity_universe.py, funnel_runner.py |
 
 ### Candles for charts, funnels and scans, 15 minutes to 1 week
@@ -86,14 +86,12 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 |---|---|
 | How often | About every 15 minutes |
 | Why that often | A glance at the market now |
-| From, in order | Each gauge has its own list in market_gauges.py |
+| From, in order | Each gauge has its own list in market_gauges.py. FRED: fred.py (the service, then the public CSV). Fear & Greed: fear_greed.py, also read by the trade log |
 | Kept in | Database: app_settings (market_overview) |
 | Read by | Market strip, briefings, video |
 | Checked by | admin_watch.py MARKET OVERVIEW |
-| Still to change | Step 7: only what the saved prices lack; one Fear & Greed loader |
-| Code | market_overview.py, market_gauges.py, credit_levels.py |
-| Also read by | tradelog_sync.py: its own Fear & Greed read for the trade log; to merge in step 7 |
-| Also read by | special_video.py: the S&P 500's move for the breaking-news video; to merge in step 7 |
+| Code | market_overview.py, market_gauges.py, credit_levels.py, fred.py, fear_greed.py |
+| Also read by | special_video.py: the S&P 500's move for the breaking-news video; to merge with the candle loader (step 8) |
 
 ### The macro readings behind the Tides
 
@@ -101,12 +99,11 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 |---|---|
 | How often | Every 6 hours; one daily record |
 | Why that often | Macro series update once a day at most |
-| From, in order | Yahoo and FRED |
+| From, in order | Yahoo, and FRED through fred.py (the service, then the public CSV) |
 | Kept in | Database: tides_snapshots, tides_daily |
 | Read by | Tides page, signals, briefings |
-| Checked by | Admin freshness watch |
-| Still to change | Step 7: prices from the saved history |
-| Code | tides.py, tides_history.py, credit_levels.py |
+| Checked by | Admin freshness watch; admin_watch.py TIDES: every missing or stopped input |
+| Code | tides.py, tides_history.py, credit_levels.py, fred.py |
 | Also read by | sentiment.py: a link to FRED on the market mood, no data read |
 
 ### Interest rates, speculator positions, oil and gas stocks
@@ -115,11 +112,11 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 |---|---|
 | How often | Daily at 23:17 UTC |
 | Why that often | Published daily, weekly or monthly |
-| From, in order | Rates: FRED, a list per currency. Positions: CFTC. Stocks: EIA service, then its files |
+| From, in order | Rates: FRED through fred.py, a list per currency. Positions: CFTC. Stocks: EIA service, then its files |
 | Kept in | Storage: briefings/drivers (newest and history, with first-seen times) |
 | Read by | Forex and commodity signals and pages |
 | Checked by | admin_watch.py DRIVERS: age and every missing part |
-| Code | cf_drivers.py |
+| Code | cf_drivers.py, fred.py |
 
 ### Each commodity's contracts: closes and open interest
 
@@ -143,7 +140,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | From, in order | Coinalyze |
 | Kept in | Database: liquidation levels; daily files on the reports branch |
 | Read by | Liquidation and crowding signals, asset page |
-| Checked by | Job failure |
+| Checked by | Job failure; admin_watch.py DERIVATIVES: age of the newest row |
 | Still to change | Step 8: wait at the rate limit instead of giving up; stop writing liquidation_history |
 | Code | liquidation_levels.py, derivatives_job.py |
 
@@ -169,8 +166,8 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | From, in order | Shares: Yahoo. Bitcoin and Ether: Deribit |
 | Kept in | Database: options_pain |
 | Read by | Max pain signal, options pages |
-| Checked by | Job log |
-| Still to change | Step 7: one chain loader |
+| Checked by | admin_watch.py OPTIONS: age of the newest row |
+| Still to change | Later, on its own: one option-chain loader (four today) |
 | Code | options_snapshots.py, options_levels.py, max_pain.py, asset_insights.py, credit_levels.py, funding.py, service/app.py |
 
 ### Analysts, directors' dealings, splits, earnings reactions, logos, coin facts
@@ -183,7 +180,6 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Kept in | Database: asset_insights, insight_readings, asset_market |
 | Read by | Asset page, insight signals |
 | Checked by | admin_watch.py EARNINGS DATES |
-| Still to change | Step 7: price history from the saved prices |
 | Code | asset_insights.py, market_extras.py, data_fetchers.py, service/insight_coins.py, evidence.py |
 | Also read by | watchlist_names.py: CoinGecko names for coins added by hand, hourly |
 
@@ -208,8 +204,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | From, in order | DefiLlama, TFTC |
 | Kept in | Database: capital_flow_observations |
 | Read by | Flow signals, briefings |
-| Checked by | None yet |
-| Still to change | Daily check |
+| Checked by | admin_watch.py CAPITAL FLOWS: age of the newest row |
 | Code | capital_flows.py |
 
 ### Market headlines, grouped into stories

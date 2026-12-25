@@ -163,6 +163,7 @@ def report(db, now: datetime | None = None) -> list[str]:
         out.append(f"RESEARCH PRICE FILES: {'ok' if not off else 'CHANGED ' + ', '.join(off)}, {sum(d['count'] for d in done.values())} files in {len(done)} folders")
     except Exception as exc:
         out.append(f"RESEARCH PRICE FILES: not read ({type(exc).__name__})")
+    out += feed_lines(db, now)
     # funnel stages in the last day: how many answers were Unknown, and how many weren't evaluated (candles not loaded)
     try:
         since = (now - timedelta(days=1)).isoformat()
@@ -181,6 +182,71 @@ def report(db, now: datetime | None = None) -> list[str]:
     # queues waiting for an admin (counts only)
     out.append(f"WAITING IN ADMIN: reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
                f"beta requests {_count(db, 'beta_requests', 'status', ['pending'])}")
+    return out
+
+
+def feed_lines(db, now: datetime) -> list[str]:
+    """25 Dec 2026 (data review step 7): what the newest Tides records lack, and how old each feed's newest row is, one
+    line per provider, so a live one can't hide a dead one. Limits allow for a long weekend where a feed has one."""
+    out = []
+    try:
+        rows = (db.table("tides_snapshots").select("computed_at, missing:body->missing, currents:body->currents, "
+                                                   "backup:body->fred_backup")
+                .order("computed_at", desc=True).limit(1).execute().data or [])
+        body = rows[0] if rows else {}
+        lost = list(body.get("missing") or [])
+        lost += [f"{k} (no current reading)" for k, c in (body.get("currents") or {}).items() if (c or {}).get("status") != "ok"]
+        if body.get("backup"):
+            lost.append(f"FRED's service for {', '.join(body['backup'])} (the backup answered: check the key)")
+        out.append(f"TIDES {str(body.get('computed_at'))[:16]} UTC: "
+                   + (f"PROBLEM, without {', '.join(lost)}" if lost else "ok, every input in" if rows else "PROBLEM, no record"))
+    except Exception as exc:
+        out.append(f"TIDES: not read ({type(exc).__name__})")
+    try:                                    # the permanent daily record: its newest day, and fields the days before it had
+        rows = db.table("tides_daily").select("day, body").order("day", desc=True).limit(4).execute().data or []
+        due = (now - timedelta(hours=22 + 14)).date()          # final at 22:00 UTC, up to 12 hours waiting for an input
+        while due.weekday() >= 5:
+            due -= timedelta(days=1)
+        lost = sorted({k for r in rows[1:] for k in (r.get("body") or {})} - set((rows[0].get("body") or {}))) if rows else []
+        newest = str(rows[0]["day"])[:10] if rows else "none"
+        late = not rows or newest < due.isoformat()
+        out.append(f"TIDES DAILY: {'STALE' if late else 'PROBLEM' if lost else 'ok'}, newest day {newest}"
+                   + (f", without {', '.join(lost[:12])}" if lost else ""))
+    except Exception as exc:
+        out.append(f"TIDES DAILY: not read ({type(exc).__name__})")
+    try:
+        import capital_flows
+
+        flows = [(f"CAPITAL FLOWS {s}", "capital_flow_observations", "fetched_at", 108, ("eq", "source", s))
+                 for s in capital_flows.SOURCES if capital_flows.SOURCES[s].get("status") == "active"]
+    except Exception as exc:
+        flows = []
+        out.append(f"CAPITAL FLOWS: not read ({type(exc).__name__})")
+    for name, table, column, hours, (how, field, value) in (
+            ("OPTIONS shares", "options_pain", "recorded_at", 108, ("like", "asset_key", "Stock|%")),
+            ("OPTIONS coins", "options_pain", "recorded_at", 12, ("like", "asset_key", "Crypto|%")), *flows,
+            ("DERIVATIVES", "asset_market", "liq_updated_at", 4, ("like", "asset_key", "Crypto|%"))):
+        try:
+            asked = getattr(db.table(table).select(column), how)(field, value)
+            rows = asked.not_.is_(column, "null").order(column, desc=True).limit(1).execute().data or []
+            if not rows:
+                out.append(f"{name}: PROBLEM, nothing stored")
+                continue
+            age = (now - datetime.fromisoformat(str(rows[0][column]).replace("Z", "+00:00"))).total_seconds() / 3600
+            out.append(f"{name}: {'ok' if age <= hours else 'STALE'}, newest {age:.1f} hours old")
+        except Exception as exc:
+            out.append(f"{name}: not read ({type(exc).__name__})")
+    try:                                    # trades waiting for a reading (tradelog_sync.FEAR_WAIT)
+        since = [(now - timedelta(days=d)).isoformat() for d in (4, 1)]
+        ids = [r["id"] for r in (db.table("trade_round_trips").select("id").eq("copied", False)
+                                 .gte("imported_at", since[0]).lt("imported_at", since[1]).limit(300).execute().data or [])]
+        have = {}
+        for r in (db.table("trade_snapshots").select("round_trip_id").in_("round_trip_id", ids).limit(1000).execute().data or []) if ids else []:
+            have[r["round_trip_id"]] = have.get(r["round_trip_id"], 0) + 1
+        waiting = sum(have.get(i, 0) < 2 for i in ids)
+        out.append(f"JOURNAL READINGS: {'PROBLEM' if waiting else 'ok'}, {waiting} trades waiting over a day")
+    except Exception as exc:
+        out.append(f"JOURNAL READINGS: not read ({type(exc).__name__})")
     return out
 
 

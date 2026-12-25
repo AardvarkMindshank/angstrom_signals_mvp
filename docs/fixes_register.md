@@ -47,6 +47,8 @@ beta, a paid source before charging. Tests: tests/test_data_waste.py, tests/test
 | W9 | A coin not on the coin list takes its symbol from the watchlist label when CoinGecko refuses, with no price check | open: with R6, step 8 |
 | W13 | The certification record of 24 Dec was made without the real hourly coin prices (BTC, ETH, SOL), and nothing said so. No signal's status changed. A run missing data the record used is now refused before it starts, and a failed check says what differs; the record was remade with them, same 258 of 266 certified | fixed 25 Dec: replay_certify.py, tests/test_cert_check.py; daily line CERTIFICATION |
 | W14 | The five-minute worker counted a test run on a work branch as the real one, so the share prices for 24 Dec were not saved at 22:40 UTC (the 00:30 retry would have caught it). It now counts runs on main only, for every job it starts | fixed 25 Dec: alerts.yml, tests/test_workflows_parse.py; daily line SAVED SHARE PRICES |
+| W15 | A Tides source that stopped went on counting as today's, and a failed one was only a log line | fixed 25 Dec: tides.py, tests/test_one_loader.py; daily lines TIDES, TIDES DAILY |
+| W16 | A trade snapshotted while Fear & Greed or the VIX couldn't be read was saved without it for good | fixed 25 Dec: tradelog_sync.py waits up to 3 days, tests/test_one_loader.py; daily line JOURNAL READINGS |
 | W10 | save_to_reports.sh is in the Set tests' frozen code hash (set_tests.py), so re-running their gate will refuse; the confirm run is done | expected |
 | W11 | Ripples, older faults found by the tester: turning a phone sets off false ripples; dragging back after hours open shows an empty stretch | open |
 

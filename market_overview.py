@@ -155,9 +155,10 @@ def _crypto_global() -> dict:
 
 
 def _fear_greed() -> list[float]:
-    rows = _get("https://api.alternative.me/fng/", limit=SPARK_POINTS).get("data") or []
-    values = [_finite(row.get("value")) for row in rows]
-    return [v for v in reversed(values) if v is not None]   # oldest first
+    import fear_greed
+    from market_gauges import _session
+
+    return [r["value"] for r in reversed(fear_greed.read(SPARK_POINTS, get=_session().get))]   # oldest first
 
 
 def fetch_overview() -> dict:
