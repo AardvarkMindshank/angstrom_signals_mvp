@@ -1,39 +1,51 @@
-# Tides against the live sources (Yahoo, FRED, CoinGecko). Run by hand: Actions → tides-probe → Run workflow.
 name: tides-probe
-on:
-  workflow_dispatch:
-permissions:
-  contents: read
-
+on: { workflow_dispatch: }
+permissions: { contents: read }
 jobs:
   probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
-        with:
-          python-version: "3.11"
-      - run: pip install -q pandas numpy requests yfinance
-      - name: Snapshot, and both FRED routes side by side (names, days and counts only, as the log is public)
-        env: { FRED_API_KEY: "${{ secrets.FRED_API_KEY }}" }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: Step 8 against live answers (nothing saved, counts and names only)
         shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          COINALYZE_API_KEY: ${{ secrets.COINALYZE_API_KEY }}
         run: |
-          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
-          import os, fred, fear_greed, tides as td, cf_drivers as cd
-          raw = td.fetch_all()
-          snap = td.snapshot(raw)
-          for k, c in snap["currents"].items():
-              print(k, c["status"], c.get("as_of"))
-          print("missing", snap["missing"], "routes", fred.ROUTES, "tide", snap["tide"].get("status"), snap["tide"].get("label"))
-          ids = sorted(td.symbols_needed()[1] | {s for v in cd.RATES.values() for s in v} | {"M2SL", "WALCL", "DFF", "DGS10", "T10YIE", "UMCSENT", "MICH"})
-          for sid in ids:
-              try:
-                  a = dict(fred.series(sid)); route = fred.ROUTES[sid]
-                  b = dict(fred.series(sid, key=""))
-                  both = set(a) & set(b)
-                  print(sid, route, len(a), len(b), "differ", sum(a[d] != b[d] for d in both), "only one", len(set(a) ^ set(b)))
-              except Exception as exc:
-                  print(sid, "FAILED", exc)
-          print("fear and greed", len(fear_greed.read(0)), fear_greed.read(2)[0]["day"])
+          python - <<'PY'
+          import os, collections, time, pandas as pd, yfinance
+          import binance_data as bn, crypto_universe as cu, data_fetchers as df, chart_data as cd, price_store as ps, liquidation_levels as ll
+          from supabase import create_client
+          print("RESULT yfinance", yfinance.__version__)
+          for t in ("AAPL", "SAP.DE", "BP.L", "7203.T", "0700.HK", "SPY"):
+              raw, meta = cd._yahoo_fetch(t, "1d", None, "3mo")
+              print("RESULT session", t, cd.session_from_metadata(meta), "fields", sorted(meta))
+          c = ll.Coinalyze(os.environ["COINALYZE_API_KEY"].strip()); print("RESULT coinalyze", len(c.get("/exchanges")) > 5)
+          u = cu.build()
+          n = collections.Counter((bool(c["pair"]), cu.not_on_binance(c)) for c in u["excluded"])
+          print("RESULT list", len(u["included"]), "left off", len(u["excluded"]), {f"source={a} not_on_binance={b}": k for (a, b), k in n.items()})
+          db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+          watched = {r["asset_id"] for r in db.table("asset_market").select("asset_id, prices_updated_at").eq("kind", "Crypto").gte("prices_updated_at", (pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=1)).isoformat()).execute().data}
+          src = {c["id"]: c for c in [*u["included"], *u["excluded"]]}
+          print("RESULT watched coins", len(watched), "with a checked source", sum(bool((src.get(w) or {}).get("pair")) for w in watched), "without:", [(w, (src.get(w) or {}).get("reason", "not in the top 500")[:60]) for w in watched if not (src.get(w) or {}).get("pair")])
+          old = {r["asset_id"]: r["closes"][-1] if r.get("closes") else None for r in db.table("asset_market").select("asset_id, closes").eq("kind", "Crypto").in_("asset_id", sorted(watched)).execute().data}
+          cu.register([{"coin_id": c["id"], "pair": c["pair"]} for c in src.values() if c["pair"]])
+          bn.NOT_ON_BINANCE.update(i for i, c in src.items() if cu.not_on_binance(c)); bn.ask_coins(watched)
+          for w in sorted(watched):
+              f, err = df.fetch_crypto_data(w, 500)
+              if err: print("RESULT no prices", w, err[:120])
+          print("RESULT fetched all")
+          for w in sorted(watched):
+              g = cd.load_candles("crypto", w, "1D", "1Y")
+              if g["error"]: print("RESULT no chart", w, g["error"][:120])
+          import yfinance as yf
+          t0 = time.time(); frames = {}
+          for t in ("AAPL", "KO", "XOM", "NVDA", "SPY", "BRK-B", "JPM", "WMT"):
+              frames[t] = ps.bars_of(yf.Ticker(t).history(period="10y", interval="1d", auto_adjust=False), ps.finished())
+          size = len(ps.pack(frames)); print("RESULT ten years", {t: len(f) for t, f in frames.items()}, "file for 504 about MB", round(size / 8 * 504 / 1e6, 1))
           PY
