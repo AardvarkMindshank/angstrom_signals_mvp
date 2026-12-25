@@ -1,0 +1,25 @@
+name: remix
+on: { push: { branches: [work/remix], paths: [".github/workflows/remix.yml", ".github/scripts/remix.py"] } }
+permissions: { contents: write }
+jobs:
+  mix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: { python-version: "3.11" }
+      - shell: bash
+        run: |
+          set -e
+          command -v ffmpeg >/dev/null || (sudo apt-get update -q; sudo apt-get install -y -q ffmpeg)
+          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q demucs soundfile 'numpy<2' faster-whisper
+          mkdir -p o; curl -sSf -o o/port.mp4 "https://gfmyljwchbwbjttwlijy.supabase.co/storage/v1/object/public/briefings/video/2026-12-25_port.mp4"
+          ffprobe -v error -show_entries stream=codec_name,width,height,duration -of csv=p=0 o/port.mp4
+          ffmpeg -v error -y -i o/port.mp4 -ar 44100 -ac 2 o/port.wav
+          python -m demucs --two-stems=vocals -n htdemucs_ft -o o/sep o/port.wav > o/d.txt 2>&1 || (tail -5 o/d.txt; exit 1)
+          python .github/scripts/remix.py | tee o/report.txt
+          mkdir -p remix_out; cp o/new.mp4 remix_out/2026-12-25_port.mp4; cp o/report.txt remix_out/
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -f remix_out; git commit -qm "Remixed"; git push -q
