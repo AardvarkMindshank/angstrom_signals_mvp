@@ -1,7 +1,10 @@
-old tune left (0 none, 1 all): before 0.309 voices 0.049 new 0.051
-words 327 327 same 0.982
-replace ['six'] -> ['6']
-replace ['bitcoin'] -> ['coin']
-replace ['headlines', 'cite'] -> ['headline', 'site']
-replace ['bitcoin'] -> ['coin']
-replace ['seven'] -> ['7']
+speech kept 0.94
+old tune left (0 none, 1 all): before 0.309 voices 0.049 new 0.052
+words 327 327 same 0.985
+replace ['6pm'] -> ['6', 'pm']
+replace ['230pm'] -> ['230', 'pm']
+replace ['the', '25th', 'of'] -> ['25']
+a tune that is not there scores 0.045
+bitcoin heard: before 4 voices 4 new 4
+START Market Navi, AI-Powered Market Navigation Ho, ho, ho, Merry Christmas, everyone. The captain's given me the wheel today, so let's see what the market's left under the tree. Friday, the 25th of December Bitcoin options expiry ways on prices, more on that after a look at the outlook. A fair morning ou
+END nd a very merry Christmas to all. That was your morning outlook for Friday 25 December, brought to you by Market Navi. To listen to or read the full version, and to join the beta, visit marketnavi.ai.
