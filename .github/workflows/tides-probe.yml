@@ -38,18 +38,13 @@ jobs:
                   n["table ticker gives the list's pair" if got == r["pair"] else "table ticker differs" if got else "needs the list or a price check"] += 1
                   if got and got != r["pair"]: print("differs", r["coin_id"], got, r["pair"])
           print(dict(n))
-          for r in rows:                                   # the Yahoo ticker in our tables: is it this coin?
-              t = stat.get(r["coin_id"])
-              if not t or not r["included"]: continue
-              pair = r["pair"] if not r["pair"].startswith("yahoo:") else None
-              if not pair: continue
-              bn.KNOWN_PAIRS.clear(); bn.KNOWN_PAIRS[r["coin_id"]] = pair
-              try:
-                  raw, _m = cd._yahoo_fetch(t, "1d", None, "1mo")
-                  same = bn.same_coin(r["coin_id"], float(raw["close"].dropna().iloc[-1])) if len(raw) else "no bars"
-              except Exception as exc:
-                  same = type(exc).__name__
-              n[f"yahoo same={same}"] += 1
-              if same is not True: print("yahoo fallback", r["coin_id"], t, same)
-          print(dict(n))
+          for coin, t, pair in (("arbitrum", "ARB11841-USD", "ARBUSDT"), ("jupiter-exchange-solana", "JUP29210-USD", "JUPUSDT"), ("arbitrum", "ARB-USD", "ARBUSDT")):
+              bn.KNOWN_PAIRS.clear(); bn._VERDICTS.clear(); bn.KNOWN_PAIRS[coin] = pair
+              raw, _m = cd._yahoo_fetch(t, "1d", None, "max")
+              last = raw["close"].dropna()
+              b = bn.klines(pair, "1D", None)["close"]; b.index = b.index.normalize()
+              y = last.copy(); y.index = (y.index.tz_convert("UTC") if y.index.tz else y.index.tz_localize("UTC")).normalize()
+              both = y.index.intersection(b.index)
+              off = ((y.reindex(both) / b.reindex(both) - 1).abs() > .15).sum()
+              print("yahoo ticker", t, "same", bn.same_coin(coin, float(last.iloc[-1])), "days", len(last), "shared", len(both), "days over 15% apart", int(off))
           PY
