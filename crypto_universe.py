@@ -153,7 +153,7 @@ def yahoo_quality(ticker: str, now: pd.Timestamp) -> dict | None:
 
 def yahoo_fallback(coin: dict, now: pd.Timestamp, check=yahoo_quality):
     """(yahoo ticker, None, quality) when the coin can be read from Yahoo with credible data, else
-    (None, reason, None)."""
+    (None, reason, None, or {"ticker"} when it is this coin but the data is too short or gappy)."""
     import data_fetchers
 
     symbol = str(coin.get("symbol") or "").upper()
@@ -172,10 +172,10 @@ def yahoo_fallback(coin: dict, now: pd.Timestamp, check=yahoo_quality):
     if not price or abs(q["close"] / price - 1) > bn.PRICE_TOLERANCE:
         return None, f"not on Binance, and Yahoo's {ticker} is another coin (different price)", None
     if q["days"] < MIN_DAYS:
-        return None, f"not on Binance, and only {q['days']} days on Yahoo (needs {MIN_DAYS})", None
+        return None, f"not on Binance, and only {q['days']} days on Yahoo (needs {MIN_DAYS})", {"ticker": ticker}
     if q["missing_hours"] > YAHOO_MAX_MISSING_HOURS:
         return None, (f"not on Binance, and Yahoo's hourly candles are gappy ({q['missing_hours'] * 100:.0f}% of the "
-                      "last week missing)"), None
+                      "last week missing)"), {"ticker": ticker}
     return ticker, None, q
 
 
@@ -226,12 +226,14 @@ def build(top: int = TOP, coins=None, excluded_ids=None, pairs=None, price_of=No
         base = {"id": coin["id"], "symbol": str(coin.get("symbol") or "").upper(), "name": coin.get("name"),
                 "rank": coin.get("market_cap_rank") or rank}
 
-        def leave(reason):
-            excluded.append({**base, "reason": reason})
+        def leave(reason, source=None):
+            # source: what the prices do come from, matched by price. A coin left off the funnels' list can still be on a
+            # watchlist, and must not lose its prices whenever CoinGecko refuses to say which coin it is (25 Dec 2026)
+            excluded.append({**base, "reason": reason, "pair": source})
 
         reason = excluded_ids.get(coin["id"]) or _named_copy(coin)
         if reason:
-            leave(reason)
+            leave(reason, bn.pair_for("crypto", coin["id"], None, coin, pairs=pairs, price_of=price_of))
             continue
         pair = bn.pair_for("crypto", coin["id"], None, coin, pairs=pairs, price_of=price_of)
         if pair is None:
@@ -239,11 +241,13 @@ def build(top: int = TOP, coins=None, excluded_ids=None, pairs=None, price_of=No
             if base["symbol"] in pairs:
                 leave("Binance's coin with this ticker has a different price (another coin)")
             elif what in YAHOO_LEAVE_OUT or yahoo is None:
-                leave(f"not traded on Binance against USDT" + (f" ({what})" if what else ""))
+                q = yahoo(coin, now) if yahoo else (None, None, None)          # never on the funnels' list, but may be watched
+                source = q[0] or (q[2] or {}).get("ticker")
+                leave("not traded on Binance against USDT" + (f" ({what})" if what else ""), f"yahoo:{source}" if source else None)
             else:
                 ticker, why, q = yahoo(coin, now)
                 if ticker is None:
-                    leave(why)
+                    leave(why, f"yahoo:{q['ticker']}" if q else None)
                 elif f"yahoo:{ticker}" in used_pairs:
                     leave(f"same Yahoo ticker as a bigger coin ({ticker})")
                 else:
@@ -257,17 +261,17 @@ def build(top: int = TOP, coins=None, excluded_ids=None, pairs=None, price_of=No
         try:
             q = quality_of(pair)
         except Exception as e:                                  # one coin failing never stops the build
-            leave(f"Binance data could not be read ({type(e).__name__})")
+            leave(f"Binance data could not be read ({type(e).__name__})", pair)
             continue
         if q["days"] < MIN_DAYS:
-            leave(f"only {q['days']} days on Binance (needs {MIN_DAYS})")
+            leave(f"only {q['days']} days on Binance (needs {MIN_DAYS})", pair)
         elif q["volume_usd"] < MIN_VOLUME_USD:
             leave(f"thin trading on Binance (about ${q['volume_usd'] / 1e3:,.0f}k a day; needs "
-                  f"${MIN_VOLUME_USD / 1e3:,.0f}k)")
+                  f"${MIN_VOLUME_USD / 1e3:,.0f}k)", pair)
         elif q["gap_days"] > MAX_GAP_DAYS:
-            leave(f"{q['gap_days']} of the last 30 days without trading")
+            leave(f"{q['gap_days']} of the last 30 days without trading", pair)
         elif q.get("quiet_hours", 0) > MAX_QUIET_HOURS:
-            leave(f"gappy hourly candles ({q['quiet_hours'] * 100:.0f}% of the last week's hours without a trade)")
+            leave(f"gappy hourly candles ({q['quiet_hours'] * 100:.0f}% of the last week's hours without a trade)", pair)
         else:
             used_pairs.add(pair)
             included.append({**base, "pair": pair, "volume_usd": round(q["volume_usd"]),
@@ -290,6 +294,14 @@ def summary(u: dict) -> str:
              f"({len(u['included']) - yahoo} on Binance, {yahoo} from Yahoo; {len(u['excluded'])} left out)"]
     lines += [f"  {n:4}  {r}" for r, n in reasons.items()]
     return "\n".join(lines)
+
+
+OTHER_COIN = ("Binance's coin with this ticker has a different price", "same Binance pair", "not traded on Binance", "not on Binance")
+
+
+def not_on_binance(row: dict) -> bool:
+    """A coin the list looked up and found no Binance pair for (not one it left out before looking)."""
+    return not row.get("pair") and str(row.get("reason") or "").startswith(OTHER_COIN)
 
 
 def register(rows) -> None:
@@ -316,7 +328,7 @@ def save(supabase, u: dict) -> int:
              "pair": c["pair"], "reason": None, "volume_usd": c["volume_usd"], "listed_since": c["listed_since"],
              "built_at": u["built_at"]} for c in u["included"]]
     rows += [{"coin_id": c["id"], "symbol": c["symbol"], "name": c["name"] or "", "rank": c["rank"], "included": False,
-              "pair": None, "reason": c["reason"][:300], "volume_usd": None, "listed_since": None,
+              "pair": c.get("pair"), "reason": c["reason"][:300], "volume_usd": None, "listed_since": None,
               "built_at": u["built_at"]} for c in u["excluded"]]
     for i in range(0, len(rows), 200):
         supabase.table("crypto_universe").upsert(rows[i:i + 200]).execute()

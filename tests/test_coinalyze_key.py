@@ -1,7 +1,6 @@
 """W17: the Coinalyze key is never in an address, an error or a stored record."""
 import pytest
 
-import derivatives_job  # noqa: F401  (puts the safe client in place)
 import liquidation_levels as ll
 
 KEY = "sekrit-0123456789"

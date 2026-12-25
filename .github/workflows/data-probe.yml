@@ -35,7 +35,7 @@ jobs:
           python-version: "3.11"
       - name: Binance vs Yahoo daily closes
         run: |
-          pip install -q pandas requests yfinance
+          pip install -q pandas requests yfinance==1.9.0
           python binance_compare.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Coin-list rebuild, step 0 (archive keeps delisted pairs?)
         run: |

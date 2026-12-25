@@ -624,6 +624,9 @@ def run_from_worker(supabase, user_prefs: list[dict], alert_rows: dict, send_ema
             alert_rows[p["user_id"]] = {**(alert_rows.get(p["user_id"]) or {}),
                                         "canvas_alert_channel": st.get("canvas_alert_channel"),
                                         "canvas_first_alerts": bool(st.get("canvas_first_alerts"))}
+    import chart_data
+
+    chart_data.retry((0, 2, 6), 45)      # a refused Yahoo load is asked again; the 5-minute worker has more to do after this
     try:
         return run_due_scans(store, watchlists=watchlists, prefs=alert_rows, evaluate=default_evaluate(supabase),
                              send_email=send_email, email_of=email_of, log=log, languages=languages)
@@ -632,6 +635,8 @@ def run_from_worker(supabase, user_prefs: list[dict], alert_rows: dict, send_ema
         if "prism_scans" in text and ("does not exist" in text or "relation" in text or "PGRST" in text):
             return {"skipped": "Radar tables not installed (sql/2026-11-06_prism_scans.sql)"}
         raise
+    finally:
+        chart_data.retry((0,), 0)
 
 
 def latest_runs(supabase, scan_id) -> list[dict]:

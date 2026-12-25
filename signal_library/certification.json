@@ -1,5 +1,5 @@
 {
- "code_sha256": "c0224146d95a02a524d136f6317ba9fce56d500d74af899dc08c550190536486",
+ "code_sha256": "eba37691850f2fe5edea6154f9568241c21a7123cda7b972f64d69d1e42c7bf8",
  "cutoffs_per_dataset_minimum": 50,
  "datasets": [
   {
@@ -104,9 +104,9 @@
   }
  ],
  "generated_by": {
-  "git_commit": "4eca91219628b17d69e0e3c63859729108345072",
+  "git_commit": "348ba74d9865e971be482d8dff6a399329641cb4",
   "note": "administrative; not compared",
-  "run_id": "51672053739"
+  "run_id": "51702540936"
  },
  "signals": {
   "bollinger.position@1": {

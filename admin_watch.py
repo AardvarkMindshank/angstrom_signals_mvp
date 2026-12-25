@@ -236,6 +236,17 @@ def feed_lines(db, now: datetime) -> list[str]:
             out.append(f"{name}: {'ok' if age <= hours else 'STALE'}, newest {age:.1f} hours old")
         except Exception as exc:
             out.append(f"{name}: not read ({type(exc).__name__})")
+    try:                                    # the top coins one by one: a run that stops half way still has a new newest row
+        ids = [r["coin_id"] for r in (db.table("crypto_universe").select("coin_id").eq("included", True).order("rank")
+                                      .limit(100).execute().data or [])]
+        rows = (db.table("asset_market").select("asset_key, liq_updated_at").in_("asset_key", [f"Crypto|{i}" for i in ids])
+                .execute().data or [])
+        limit = (now - timedelta(hours=3)).isoformat()
+        at = {r["asset_key"]: str(r.get("liq_updated_at") or "") for r in rows}
+        old = sum(at.get(f"Crypto|{i}", "") < limit for i in ids)
+        out.append(f"DERIVATIVES by coin: {'PROBLEM' if old > 5 or not ids else 'ok'}, {old} of {len(ids)} top coins over 3 hours old")
+    except Exception as exc:
+        out.append(f"DERIVATIVES by coin: not read ({type(exc).__name__})")
     try:                                    # trades waiting for a reading (tradelog_sync.FEAR_WAIT)
         since = [(now - timedelta(days=d)).isoformat() for d in (4, 1)]
         ids = [r["id"] for r in (db.table("trade_round_trips").select("id").eq("copied", False)

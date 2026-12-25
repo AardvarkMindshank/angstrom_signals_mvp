@@ -30,7 +30,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          pip install -q pandas requests supabase yfinance lxml exchange_calendars==4.13.4
+          pip install -q pandas requests supabase yfinance==1.9.0 lxml exchange_calendars==4.13.4
           python equity_universe.py out --save ${AGAIN:+--again} | tee out_summary.txt || failed=1
           { echo '### Equity universe'; echo '```'; cat out_summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit ${failed:-0}

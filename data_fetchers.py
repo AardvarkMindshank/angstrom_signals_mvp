@@ -78,6 +78,9 @@ YAHOO_TICKER_BY_ID = {
     "sui": "SUI20947-USD",
     "uniswap": "UNI7083-USD",
     "aptos": "APT21794-USD",
+    # 25 Dec 2026: Yahoo's ARB-USD and JUP-USD are other coins; these match Binance on every shared day (1,373 and 1,059)
+    "arbitrum": "ARB11841-USD",
+    "jupiter-exchange-solana": "JUP29210-USD",
     "pepe": "PEPE24478-USD",
     "matic-network": "POL28321-USD",
     "polygon-ecosystem-token": "POL28321-USD",
@@ -456,22 +459,9 @@ COIN_LIST_SYMBOLS: dict[str, str] = {}      # coin id -> symbol, from the crypto
 
 
 def _coingecko_symbol(coin_id: str) -> str | None:
-    response = requests.get(
-        f"https://api.coingecko.com/api/v3/coins/{coin_id}",
-        params={
-            "localization": "false",
-            "tickers": "false",
-            "market_data": "false",
-            "community_data": "false",
-            "developer_data": "false",
-            "sparkline": "false",
-        },
-        headers=_HEADERS,
-        timeout=15,
-    )
-    if response.status_code != 200:
-        return None
-    symbol = (response.json() or {}).get("symbol")
+    import binance_data as bn
+
+    symbol = (bn.coingecko_coin(coin_id) or {}).get("symbol")         # one answer serves the symbol and the price check
     return str(symbol).upper() if symbol else None
 
 
@@ -503,9 +493,15 @@ def _coingecko_ohlc(coin_id: str, days: int) -> pd.DataFrame:
 SAME_COIN_TOLERANCE = 0.15     # Yahoo's and Binance's closes on the same days may differ this much (median)
 
 
+def _plain(at) -> pd.Timestamp:
+    at = pd.Timestamp(at)
+    return at.tz_convert("UTC").tz_localize(None) if at.tzinfo else at
+
+
 def _same_coin(df: pd.DataFrame, recent: pd.DataFrame | None) -> bool:
     """Whether Yahoo's history is the same coin as Binance's candles: their closes on the last shared days (up to 10)
-    agree within SAME_COIN_TOLERANCE. With no Binance candles, or no shared day, there is nothing to tell them apart."""
+    agree within SAME_COIN_TOLERANCE. With no Binance candles there is nothing to compare; with no shared day it is not
+    confirmed, so no (25 Dec 2026: a dead coin's history that ended before this one was listed was taken for it)."""
     if recent is None or recent.empty or df is None or df.empty:
         return True
     def days(frame):
@@ -519,7 +515,7 @@ def _same_coin(df: pd.DataFrame, recent: pd.DataFrame | None) -> bool:
     shared = shared[:-1] if len(shared) > 1 else shared          # today's bar is still forming on both
     shared = shared[-10:]
     if not len(shared):
-        return True
+        return False
     yv = y[~y.index.duplicated(keep="last")].reindex(shared).astype(float)
     bv = b[~b.index.duplicated(keep="last")].reindex(shared).astype(float)
     ratio = (yv / bv).replace([float("inf"), -float("inf")], float("nan")).dropna()
@@ -647,6 +643,7 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
 
     period = period_for_days(days)
     ticker = YAHOO_TICKER_BY_ID.get(coin_id) or YF_BY_COINGECKO_ID.get(coin_id)
+    guessed = ticker is None             # from here on a symbol alone: never believed without a price check (W9)
     yahoo_error = None
 
     if ticker is None:
@@ -673,9 +670,9 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
 
         # The Binance pair from the coin's plain symbol: Yahoo's own ticker can carry a number (APT21794-USD for Aptos),
         # so the plain one (APT-USD), and the symbol on the watchlist ("Aptos (APT)"), are tried as well.
-        for cand in (ticker, YF_BY_COINGECKO_ID.get(coin_id), f"{symbol}-USD" if symbol else None):
-            if cand and not pair:
-                pair = bn.pair_for("crypto", coin_id, cand, None)
+        # A symbol from the watchlist or CoinGecko counts only when the prices agree (binance_data.checked_pair).
+        for cand in (None,) if guessed else (ticker, YF_BY_COINGECKO_ID.get(coin_id)):
+            pair = pair or bn.checked_pair(coin_id, cand)
         if pair:
             raw = bn.klines(pair, "1D", pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=int(days) + 2))
             if raw is not None and len(raw) >= 16:
@@ -694,6 +691,10 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
                 # EDEN-USD, which is another coin (Eden Network, about $0.001 against OpenEden's $0.10), and its prices
                 # were stored as OpenEden's. Yahoo is used only when it agrees with the coin's own Binance prices.
                 yahoo_error = f"Yahoo's {ticker} is a different coin from Binance's {pair}."
+            elif len(df) >= 15 and recent is None and (pd.Timestamp.now(tz="UTC").tz_localize(None) - _plain(df.index[-1])).days > 10:
+                yahoo_error = f"Yahoo's {ticker} stopped on {df.index[-1]:%d %b %Y}."
+            elif len(df) >= 15 and guessed and recent is None and bn.same_coin(coin_id, float(df["close"].iloc[-1])) is not True:
+                yahoo_error = f"Yahoo's {ticker} could not be confirmed as this coin."
             elif len(df) >= 15:
                 return _fill_recent(df, recent), None
             else:

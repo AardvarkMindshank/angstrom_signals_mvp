@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -q yfinance supabase pandas requests
+      - run: pip install -q yfinance==1.9.0 supabase pandas requests
       - if: ${{ inputs.probe }}
         run: python recorder_probe.py
       - run: python futures_recorder.py ${{ inputs.probe && '--probe' || '' }}

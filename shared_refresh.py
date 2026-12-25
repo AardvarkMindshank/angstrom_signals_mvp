@@ -89,11 +89,13 @@ def with_crypto_sources(supabase, catalog: dict) -> dict:
             return catalog
         rows = []
         for i in range(0, len(ids), 200):
-            rows += (supabase.table("crypto_universe").select("coin_id, symbol, pair, included")
+            rows += (supabase.table("crypto_universe").select("coin_id, symbol, pair, included, reason")
                      .in_("coin_id", ids[i:i + 200]).execute().data or [])
         import crypto_universe
 
-        crypto_universe.register([r for r in rows if r.get("included") and r.get("pair")])
+        crypto_universe.register([r for r in rows if r.get("pair")])           # left off the funnels' list or not
+        bn.NOT_ON_BINANCE.update(r["coin_id"] for r in rows if crypto_universe.not_on_binance(r))
+        bn.ask_coins(ids)                                                     # the rest, in one request
         symbols = {r["coin_id"]: str(r.get("symbol") or "").upper() for r in rows}
         import data_fetchers
 

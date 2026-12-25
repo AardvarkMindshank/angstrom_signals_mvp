@@ -119,6 +119,10 @@ def _minutes(hour_minute) -> int:
     return int(hour_minute[0]) * 60 + int(hour_minute[1])
 
 
+def _new_york_shares(session) -> bool:
+    return str(session[0]) in ("America/New_York", "US/Eastern") and session[1] == _minutes(_US_OPEN)
+
+
 def session_from_metadata(meta: dict | None):
     """(timezone name, open minute, close minute) from Yahoo's history metadata, or None."""
     if not isinstance(meta, dict):
@@ -126,12 +130,15 @@ def session_from_metadata(meta: dict | None):
     tz = meta.get("exchangeTimezoneName")
     regular = ((meta.get("currentTradingPeriod") or {}).get("regular") or {})
     try:
-        start = int(regular["start"])
-        end = int(regular["end"])
-        zone = regular.get("timezone") or tz
-        start_local = pd.Timestamp(start, unit="s", tz="UTC").tz_convert(zone)
-        end_local = pd.Timestamp(end, unit="s", tz="UTC").tz_convert(zone)
-        return (str(zone), start_local.hour * 60 + start_local.minute, end_local.hour * 60 + end_local.minute)
+        # yfinance gives times with their zone, not the numbers Yahoo sends: reading only numbers left every foreign
+        # share on 09:30 to 16:00 (Frankfurt trades to 17:30), so its candle counted as finished early (25 Dec 2026)
+        zone = tz or regular.get("timezone")
+        when = lambda v: (v if isinstance(v, pd.Timestamp) else pd.Timestamp(int(v), unit="s", tz="UTC")).tz_convert(zone)  # noqa: E731
+        start_local, end_local = when(regular["start"]), when(regular["end"])
+        found = (str(zone), start_local.hour * 60 + start_local.minute, end_local.hour * 60 + end_local.minute)
+        # Yahoo gives the current day's hours. New York's usual close is 16:00: read on an early day (13:00), every
+        # earlier day would lose its afternoon. The calendar shortens the early days themselves (_session_close).
+        return (found[0], found[1], _minutes(_US_CLOSE)) if _new_york_shares(found) else found
     except Exception:
         return None
 
@@ -155,6 +162,16 @@ def session_from_bars(df: pd.DataFrame, step: int):
     if str(local.tz) in ("America/New_York", "US/Eastern") and close_minute > _minutes(_US_CLOSE):
         close_minute = _minutes(_US_CLOSE)
     return (str(local.tz), open_minute, close_minute)
+
+
+def full_session(given, df: pd.DataFrame, step: int):
+    """The session for grouping many days of bars. Yahoo gives today's hours: on a half day (London closes at 12:30 on
+    24 and 31 December) every earlier afternoon would be cut, so when bars usually start after the given close, the usual
+    close from the bars stands."""
+    usual = session_from_bars(df, step)
+    if not given or not usual:
+        return given or usual
+    return (given[0], given[1], usual[2]) if given[2] <= usual[2] - int(step) else given
 
 
 # --------------------------------------------------------------------------
@@ -246,27 +263,35 @@ def group_weekly(daily: pd.DataFrame) -> pd.DataFrame:
 # The candle that is still forming
 # --------------------------------------------------------------------------
 
+def _session_close(day, session, weekly: bool = False) -> pd.Timestamp:
+    """The close of that day's session. New York shares follow the calendar (market_hours): 13:00 on early days, and a
+    week closes with its last trading day (24 Dec 2026: the Friday was a holiday). Other markets and futures: the usual
+    hour, on the Friday."""
+    zone, _open, close_minute = session
+    if _new_york_shares(session):
+        from signal_library import market_hours
+
+        real = market_hours.week_close(day - timedelta(days=4)) if weekly else market_hours.close_of(day)
+        if real is not None:
+            return real
+    return pd.Timestamp(day, tz=zone) + pd.Timedelta(minutes=close_minute)
+
+
 def candle_end(start: pd.Timestamp, interval: str, kind: str, session=None) -> pd.Timestamp:
     """When a candle that started at `start` is complete."""
     step = _SOURCE[interval][2]
     if interval == "1D":
         if kind == "crypto" or not session:
             return start + pd.Timedelta(days=1)
-        zone, _open, close_minute = session
-        day = pd.Timestamp(start.date(), tz=zone)
-        return (day + pd.Timedelta(minutes=close_minute)).tz_convert("UTC")
+        return _session_close(start.date(), session).tz_convert("UTC")
     if interval == "1W":
         if kind == "crypto" or not session:
             return start + pd.Timedelta(days=7)
-        zone, _open, close_minute = session
-        friday = pd.Timestamp((start + pd.Timedelta(days=4)).date(), tz=zone)
-        return (friday + pd.Timedelta(minutes=close_minute)).tz_convert("UTC")
+        return _session_close((start + pd.Timedelta(days=4)).date(), session, weekly=True).tz_convert("UTC")
     end = start + pd.Timedelta(minutes=step)
     if kind != "crypto" and session:
-        zone, _open, close_minute = session
-        local = start.tz_convert(zone)
-        close = local.normalize() + pd.Timedelta(minutes=close_minute)
-        end = min(end.tz_convert(zone), close)
+        zone = session[0]
+        end = min(end.tz_convert(zone), _session_close(start.tz_convert(zone).date(), session))
     return end.tz_convert("UTC") if end.tzinfo is not None else end.tz_localize("UTC")
 
 
@@ -383,6 +408,48 @@ CACHE = _Cache()
 _TTL = {"15m": 60, "60m": 120, "1d": 300}
 
 
+_META = ("exchangeTimezoneName", "currentTradingPeriod", "regularMarketTime", "regularMarketPrice", "regularMarketDayHigh",
+         "regularMarketDayLow")
+
+# Waits (seconds) before each try of a Yahoo load. One try for the app's pages, so a chart doesn't hang; the batch jobs
+# (funnel checks, their audit, scheduled scans) set BATCH_WAITS, so a refused burst is asked again (24 Dec 2026).
+# A job waits RETRY_LEFT seconds in all, and not at all once QUIT loads in a row have failed every try: in a Yahoo outage
+# 470 shares would otherwise wait an hour and the job be stopped half way.
+RETRY_WAITS: tuple = (0,)
+BATCH_WAITS = (0, 2, 6, 15)
+QUIT = 6
+RETRY_LEFT = {"seconds": 0.0, "failed": 0}
+
+
+def retry(waits: tuple, seconds: float) -> None:
+    """How this job asks again after a refused load, and for how long in all. retry((0,), 0): the pages' way."""
+    global RETRY_WAITS
+    RETRY_WAITS = waits
+    RETRY_LEFT.update(seconds=float(seconds), failed=0)
+
+
+def _asked(fetch, symbol, yahoo_interval, start, period):
+    """The first answer with bars, asked again after each wait. The last failure is raised."""
+    raw, meta, failed = None, {}, None
+    for wait in RETRY_WAITS:
+        if wait:
+            if RETRY_LEFT["seconds"] < wait or RETRY_LEFT["failed"] >= QUIT:
+                break
+            RETRY_LEFT["seconds"] -= wait
+            time.sleep(wait)
+        try:
+            raw, meta = fetch(symbol, yahoo_interval, start, period)
+            failed = None
+        except Exception as exc:
+            raw, failed = None, exc
+        if raw is not None and not raw.empty:
+            break
+    RETRY_LEFT["failed"] = 0 if raw is not None and not raw.empty else RETRY_LEFT["failed"] + 1
+    if failed is not None:
+        raise failed
+    return raw, meta
+
+
 def _yahoo_fetch(symbol: str, yahoo_interval: str, start: str | None, period: str | None):
     """Raw Yahoo bars plus Yahoo's session details. Regular hours only."""
     from data_fetchers import _ohlcv, _yahoo
@@ -394,11 +461,17 @@ def _yahoo_fetch(symbol: str, yahoo_interval: str, start: str | None, period: st
     else:
         kwargs["period"] = period or "max"
     raw = ticker.history(**kwargs)
+    # By name only: copying the whole of it makes yfinance send another request (1-hour bars, 5 days) for a field we
+    # don't use, which doubled the load and, when refused, lost all the rest (25 Dec 2026).
     meta = {}
     try:
-        meta = dict(ticker.history_metadata or {})
+        found = ticker.history_metadata
+        for name in _META:
+            value = found.get(name)
+            if value is not None:
+                meta[name] = value
     except Exception:
-        meta = {}
+        pass
     if raw is None or raw.empty:
         return _empty(), meta
     from data_fetchers import adjust_share_changes, fill_late_session
@@ -422,7 +495,7 @@ def build_candles(raw: pd.DataFrame, interval: str, kind: str, meta: dict | None
     if kind == "crypto":
         return group_utc(raw, step), None
     base_step = 15 if interval in ("15m", "30m") else 60
-    session = session_from_metadata(meta) or session_from_bars(_clean(raw), base_step)
+    session = full_session(session_from_metadata(meta), _clean(raw), base_step)
     return group_session(raw, step, session), session
 
 
@@ -443,11 +516,15 @@ def load_candles(kind: str, asset_id: str, interval: str, range_key: str, now=No
         return out
     symbol = yahoo_symbol(kind, asset_id)
     binance = _binance_candles(kind, asset_id, symbol, interval, range_key, fetch) if kind == "crypto" else None
+    if isinstance(binance, str):                # the coin's Binance pair, which did not answer
+        failed, binance = binance, None
+    else:
+        failed = ""
     if binance is not None:                     # crypto: Binance spot candles (binance_data.py); Yahoo is the fallback
         candles, session, symbol, source = binance
         return _finish(out, candles, session, symbol, source, interval, kind, range_key, now)
     if not symbol:
-        out["error"] = "Neither Binance nor Yahoo Finance has candles for this coin, so only the shared daily chart is available."
+        out["error"] = failed or "Neither Binance nor Yahoo Finance has candles for this coin, so only the shared daily chart is available."
         return out
     yahoo_interval = _SOURCE[interval][0]
     start, period = fetch_window(interval, range_key, kind)
@@ -455,7 +532,8 @@ def load_candles(kind: str, asset_id: str, interval: str, range_key: str, now=No
     cached = CACHE.get(key, _TTL.get(yahoo_interval, 120))
     if cached is None:
         try:
-            raw, meta = (fetch or _yahoo_fetch)(symbol, yahoo_interval, start, period)
+            raw, meta = fetch(symbol, yahoo_interval, start, period) if fetch else \
+                _asked(_yahoo_fetch, symbol, yahoo_interval, start, period)
         except Exception as exc:
             out["error"] = f"Could not load {INTERVAL_LABELS[interval]} candles for {symbol} ({exc})."
             return out
@@ -465,6 +543,9 @@ def load_candles(kind: str, asset_id: str, interval: str, range_key: str, now=No
     raw, meta = cached
     if raw is None or raw.empty:
         out["error"] = f"Yahoo Finance returned no {INTERVAL_LABELS[interval]} candles for {symbol}."
+        return out
+    if kind == "crypto" and fetch is None and _another_coin(asset_id, raw):
+        out["error"] = f"Yahoo Finance's {symbol} is a different coin with the same ticker, so its prices are not shown."
         return out
 
     # Commodities and Forex (cf_markets): futures and currencies trade round the clock on weekdays, so their candles
@@ -487,16 +568,27 @@ def load_candles(kind: str, asset_id: str, interval: str, range_key: str, now=No
     return _finish(out, candles, session, symbol, source, interval, grid, range_key, now)
 
 
-def _binance_candles(kind, asset_id, yahoo_ticker, interval, range_key, fetch=None):
-    """(candles, session, label, source) from Binance spot, or None (no pair, a test fetch, or Binance failed)."""
-    if fetch is not None:                       # tests pass their own Yahoo-shaped fetch
-        return None
+def _another_coin(asset_id, raw) -> bool:
+    """Yahoo's price is plainly not this coin's (binance_data.same_coin; 12 Dec 2026: OpenEden was shown Eden Network's).
+    When no price can be had to compare, the ticker stands: every one used here was checked by hand or by the coin list."""
     try:
         import binance_data as bn
 
-        pair = bn.pair_for(kind, asset_id, yahoo_ticker, None)
-        if pair is None:                        # no Yahoo ticker, or an odd one (UNI7083-USD): match by symbol and price
-            pair = bn.pair_for(kind, asset_id, None, bn.coingecko_coin(asset_id), price_of=bn.last_price)
+        return bn.same_coin(asset_id, float(raw["close"].dropna().iloc[-1])) is False
+    except Exception:
+        return False
+
+
+def _binance_candles(kind, asset_id, yahoo_ticker, interval, range_key, fetch=None):
+    """(candles, session, label, source) from Binance spot; None (no pair, or a test fetch); or, when the coin's pair
+    did not answer, a sentence saying so."""
+    if fetch is not None:                       # tests pass their own Yahoo-shaped fetch
+        return None
+    pair = None
+    try:
+        import binance_data as bn
+
+        pair = bn.checked_pair(asset_id, yahoo_ticker)
         if pair is None:
             return None
         days = RANGE_DAYS[range_key]
@@ -509,11 +601,12 @@ def _binance_candles(kind, asset_id, yahoo_ticker, interval, range_key, fetch=No
             if cached is not None and not cached.empty:
                 CACHE.put(key, cached)
         if cached is None or cached.empty:
-            return None
+            return f"Binance sent no {INTERVAL_LABELS[interval]} candles for {pair}. Try again in a minute."
         label = pair.replace(bn.QUOTE, "/" + bn.QUOTE)
         return cached.copy(), None, label, f"Binance spot {label} {INTERVAL_LABELS[interval]} candles (UTC)"
-    except Exception:
-        return None
+    except Exception as exc:
+        print(f"Binance candles for {asset_id} ({pair or 'no pair yet'}): {type(exc).__name__}", flush=True)
+        return f"Binance did not send candles for {pair} just now. Try again in a minute." if pair else None
 
 
 def _finish(out, candles, session, symbol, source, interval, kind, range_key, now):

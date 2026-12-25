@@ -298,8 +298,13 @@ def full_daily(kind: str, asset_id: str) -> pd.DataFrame | None:
     else:
         ticker = str(asset_id).upper()
     frame = None
+    known = kind != "crypto" or ticker in (data_fetchers.YAHOO_TICKER_BY_ID.get(coin), data_fetchers.YF_BY_COINGECKO_ID.get(coin))
     if ticker:
         raw = data_fetchers._history_from_yahoo(ticker, "max")
+        if kind == "crypto" and raw is not None and len(raw):         # the same coin? (R6: this path guessed)
+            same = bn.same_coin(coin, float(raw["close"].dropna().iloc[-1]))
+            if same is False or (same is None and not known):
+                raw = None
         if raw is not None and len(raw) >= 80:
             raw.index = pd.to_datetime(raw.index, utc=True).normalize()
             raw = raw[~raw.index.duplicated(keep="last")]
@@ -310,7 +315,7 @@ def full_daily(kind: str, asset_id: str) -> pd.DataFrame | None:
         try:
             import binance_data as bn
 
-            pair = bn.pair_for("crypto", str(asset_id), ticker, None)
+            pair = bn.checked_pair(str(asset_id), ticker if known else None)
             raw = bn.klines(pair, "1D", None) if pair else None
             if raw is not None and len(raw) >= 80:
                 pos = signals_v2.last_completed_position(raw.index, kind)

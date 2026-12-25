@@ -35,13 +35,28 @@ US_EARLY_CLOSE = {"2026-11-27", "2026-12-24", "2027-11-26"}
 STEP_MINUTES = {"15m": 15, "30m": 30, "1h": 60, "4h": 240, "12h": 720}
 
 
+def close_of(day) -> pd.Timestamp:
+    """When New York closed that day (a date): 16:00, or 13:00 on its early days (24 Dec 2026)."""
+    key = day.strftime("%Y-%m-%d")
+    return pd.Timestamp(f"{key} {'13:00' if key in US_EARLY_CLOSE else '16:00'}", tz=NEW_YORK)
+
+
+def week_close(monday) -> pd.Timestamp | None:
+    """The close of that week's last trading day (monday: a date)."""
+    for n in range(4, -1, -1):
+        day = monday + timedelta(days=n)
+        if day.strftime("%Y-%m-%d") not in US_HOLIDAYS:
+            return close_of(day)
+    return None
+
+
 def session_closes(timeframe: str, day) -> list[pd.Timestamp]:
     """The candle closes of one New York trading day (candles counted from the 09:30 open, as the chart builds them)."""
     key = day.strftime("%Y-%m-%d")
     if day.weekday() >= 5 or key in US_HOLIDAYS:
         return []
     open_ = pd.Timestamp(f"{key} 09:30", tz=NEW_YORK)
-    close = pd.Timestamp(f"{key} {'13:00' if key in US_EARLY_CLOSE else '16:00'}", tz=NEW_YORK)
+    close = close_of(day)
     if timeframe in ("1D", "1W"):
         return [close]
     step = pd.Timedelta(minutes=STEP_MINUTES[timeframe])

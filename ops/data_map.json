@@ -44,12 +44,12 @@
     "funnel_runner.py"
    ],
    "order": "Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most",
-   "store": "Private storage bucket: prices/daily (5 years, one file per market, and a list of each asset's newest day)",
+   "store": "Private storage bucket: prices/daily (10 years, one file per market, and a list of each asset's newest day)",
    "refresh": "Weekday nights after New York closes, with the share list; tried again every two hours until complete",
    "why": "A finished day never changes, except for splits, dividends and corrections",
-   "readers": "Funnels' daily share stages, which wait for the night's file",
+   "readers": "Funnels' daily and weekly share stages, which wait for the night's file",
    "check": "admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current",
-   "planned": "Step 8, with the charts: futures and currencies, then charts and scans. A paid source before members are charged"
+   "planned": "A paid source before members are charged"
   },
   {
    "id": "prices-live",
@@ -68,13 +68,13 @@
     "market_overview.py",
     "web/src/lib/assets.js"
    ],
-   "order": "Coins: Binance, then Yahoo. Everything else: Yahoo. Bitcoin's hourly move for news: Coinbase",
+   "order": "Coins: Binance (pair checked by price: binance_data.checked_pair), then Yahoo when the price is the same coin's. Everything else: Yahoo, asked again in batch jobs when refused. Bitcoin's hourly move for news: Coinbase",
    "store": "Memory only, 1 to 5 minutes",
    "refresh": "When someone looks; funnels when they run",
    "why": "Intraday prices are not worth keeping",
    "readers": "Charts, Snapshot, funnels, scans, briefings",
    "check": "Funnel stages: undecided and not evaluated (admin_watch.py)",
-   "planned": "Steps 6 to 8: daily and weekly candles come from the saved prices",
+   "planned": "One option later: Bitcoin hourly for news from the candle loader (Coinbase copies)",
    "strays": {
     "tradelog_spot.py": "Binance prices to value members' spot trades"
    }
@@ -155,7 +155,7 @@
    "check": "admin_watch.py MARKET OVERVIEW",
    "planned": "",
    "strays": {
-    "special_video.py": "the S&P 500's move for the breaking-news video; to merge with the candle loader (step 8)"
+    "special_video.py": "the S&P 500's move for the breaking-news video"
    }
   },
   {
@@ -238,8 +238,8 @@
    "refresh": "Hourly",
    "why": "Each hour's first-seen time is needed for honest replays",
    "readers": "Liquidation and crowding signals, asset page",
-   "check": "Job failure; admin_watch.py DERIVATIVES: age of the newest row",
-   "planned": "Step 8: wait at the rate limit instead of giving up; stop writing liquidation_history"
+   "check": "Job failure; admin_watch.py DERIVATIVES: newest row, and how many of the top 100 coins are late",
+   "planned": ""
   },
   {
    "id": "order-book",

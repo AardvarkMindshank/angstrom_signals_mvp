@@ -305,9 +305,10 @@ def merge_history(history: dict, data: dict) -> dict:
     for ticker, parts in (data.get("assets") or {}).items():
         for part, d in parts.items():
             past = assets.setdefault(ticker, {}).setdefault(part, [])
-            same = [e for e in past if e.get("as_of") == d.get("as_of") and e.get("reading") == d.get("reading")]
-            if same:
-                d["first_seen_at"] = same[0]["first_seen_at"]
+            # against the newest entry for that date, not any: a value revised from A to B and back to A is news (R12)
+            last = next((e for e in reversed(past) if e.get("as_of") == d.get("as_of")), None)
+            if last and last.get("reading") == d.get("reading"):
+                d["first_seen_at"] = last["first_seen_at"]
             else:
                 d["first_seen_at"] = made
                 past.append({k: v for k, v in d.items() if k in HISTORY_FIELDS})

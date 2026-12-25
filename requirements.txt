@@ -1,7 +1,7 @@
 plotly
 pandas
 pandas-ta
-yfinance
+yfinance==1.9.0            # pinned: an update can change prices or sessions (step 8, 25 Dec)
 requests
 python-dotenv
 supabase
