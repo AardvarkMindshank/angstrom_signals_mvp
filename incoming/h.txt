@@ -1,0 +1,17 @@
+HTTP/2 303 
+content-type: application/binary
+location: https://drive.usercontent.google.com/download?id=1XCjVUO8cFTLBDQeLgyikNqn746x8x_ra&export=download
+content-length: 0
+x-content-type-options: nosniff
+HTTP/2 302 
+content-type: application/binary
+location: https://accounts.google.com/ServiceLogin?service=wise&passive=1209600&continue=https://drive.usercontent.google.com/download?id%3D1XCjVUO8cFTLBDQeLgyikNqn746x8x_ra%26export%3Ddownload&follow
+content-length: 0
+HTTP/2 302 
+content-type: application/binary
+location: https://accounts.google.com/v3/signin/identifier?continue=https://drive.usercontent.google.com/download?id%3D1XCjVUO8cFTLBDQeLgyikNqn746x8x_ra%26export%3Ddownload&followup=https://drive.user
+content-length: 0
+x-content-type-options: nosniff
+HTTP/2 200 
+content-type: text/html; charset=utf-8
+x-content-type-options: nosniff
