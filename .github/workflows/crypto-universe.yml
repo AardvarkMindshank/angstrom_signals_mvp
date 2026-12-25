@@ -30,7 +30,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           TOP: ${{ github.event.inputs.top || '500' }}
         run: |
-          pip install -q pandas requests supabase yfinance
+          pip install -q pandas requests supabase yfinance==1.9.0
           python crypto_universe.py out --top "$TOP" --save | tee out_summary.txt || failed=1
           { echo '### Crypto universe'; echo '```'; cat out_summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit ${failed:-0}

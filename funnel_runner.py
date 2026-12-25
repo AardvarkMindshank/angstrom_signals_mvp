@@ -729,7 +729,7 @@ def _newest_close(kind: str, asset_id: str, timeframe: str, cutoff: pd.Timestamp
         return cutoff
 
 
-SAVED_SIZES = {"1D", "1W"}      # candle sizes made from the saved daily prices (5 years: about 260 weeks)
+SAVED_SIZES = {"1D", "1W"}      # candle sizes made from the saved daily prices (10 years: about 520 weeks)
 SAVED = None          # price_store.Reader: shares' daily prices, saved each night (data review step 6; default_evaluate)
 
 

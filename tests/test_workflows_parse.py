@@ -59,3 +59,15 @@ def test_a_run_on_a_work_branch_does_not_stop_the_real_job(tmp_path):
     out = subprocess.run(["bash", "-c", body + "\nstart_if_quiet equity-universe.yml 600"], capture_output=True,
                          text=True, env={"PATH": f"{tmp_path}:/usr/bin:/bin", "GITHUB_REPOSITORY": "x/y"}).stdout
     assert out.strip() == "started equity-universe.yml"
+
+
+def test_the_yahoo_tool_has_one_version_everywhere():
+    """An update to yfinance can change prices or sessions, so every job uses the app's version (step 8)."""
+    import pathlib, re
+    root = pathlib.Path(__file__).resolve().parent.parent
+    pinned = re.search(r"^yfinance==([\d.]+)", (root / "requirements.txt").read_text(), re.M)
+    assert pinned
+    for path in sorted((root / ".github/workflows").glob("*.yml")):
+        for line in path.read_text().splitlines():
+            if "pip install" in line and re.search(r"\byfinance\b", line) and "-r requirements.txt" not in line:
+                assert f"yfinance=={pinned[1]}" in line, path.name
