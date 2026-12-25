@@ -5,15 +5,19 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
 ## PROPOSED: how George tries to make money (Angus, 25 Dec 2026: "document some additional extensions to our engine to allow for my ideas")
 Full design, evidence and sources: the Claude Doc "How George tries to make money"
 (https://claude.ai/artifact/B3hYXVwKgyt722MyBUkELc). Trader- and quant-reviewed 25 Dec; both rejected the first draft and their
-corrections are in it. **Not agreed yet, nothing to build:** waiting for Angus on (1) the split and its worst case (about -35% in a
-2008), (2) a named exception to the forward-window rule (research.md): paper pots shown daily, decided on yearly,
-(3) reading his own Journal trades first. After the dividend switch.
+corrections are in it. **Angus, 25 Dec 2026:** accepts the split and its worst case (about -35% in a 2008); reading his own
+trades is allowed but is a late side job (mostly copy-trading losses). He rejected "decisions yearly" as too rigid, rightly.
+**Still needs his yes before 1 Jan 2027:** a named exception to the forward-window rule (research.md) so George's results
+are shown daily and judged on the timetable below. After the dividend switch; "Your calls" (with passes recorded) first.
+- **Timetable (quant and trader reviews, 25 Dec):** positions and volatility sizing daily (Trend weekly with a buffer); faults stopped
+  at once; one new paper entrant a month, new versions included, eight live at most (12 a year); pilot checked once, at 30 separate bets and
+  6 months; more money, or a new version replacing an old one, from month 12 then quarterly to year 5, at 3.5 standard
+  errors (new versions on the paired difference as well); Core reviewed yearly, for structural reasons only.
+- **Stops:** agreed falls and any account-wide stop apply to the trading money only, never to Hold, Trend or Panic.
 - Core: Hold, Trend, Panic buying (Angus's idea; policy, not provable). Paper: Overreaction (Angus's idea; no-news falls only), coin
   unlocks (first as a "don't buy" warning). "Your calls": his "obvious rebound" taps, locked in and scored.
 - AI gathers facts, prosecutes ideas, executes and keeps books; it never decides whether a fall is an overreaction
   (published tests: its verdicts didn't predict rebounds).
-- Promotion: 30 bets and 6 months earns only a small pilot stake; size only at a yearly look, 3 standard errors over a benchmark
-  with the same market exposure.
 - Conflicts with docs/design/trade.md to settle when agreed: the 10% fall that drops FFS to Autopilot applies to the trading
   money only, never to Hold, Trend or the Panic reserve.
 
