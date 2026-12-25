@@ -27,6 +27,17 @@ Status: open · in progress (who) · done · recurred · expected (by design, wi
 
 | R12 | cf_drivers history matched on (date, reading), so a value that changed A to B and back to A on the same date never recorded the return to A | fixed 25 Dec (step 8): compares with the newest entry | cf_drivers.merge_history | tests/test_step8.py | CAPITAL FLOWS line |
 
+## From the daily self-healing check, 25 Dec 2026
+
+| # | Fault | Status | Paths | Test | Daily check |
+|---|---|---|---|---|---|
+| H1 | Crypto flush ▲ / squeeze ▼ stage 2 (liquidation sweep, needs derivatives) Unknown for about 45% of coins (60 of 131), in every funnel audit since 24 Dec. The provided funnels run on the whole usable coin list (funnel_templates.provided_funnel "pool": {}, 174 coins), but derivatives are kept for watched coins and the first 100 included coins by rank only (liquidation_levels.TOP_COINS, coins_to_refresh). The old fast funnels' FAST_POOL (top 100) matched; the 19 Dec settings model dropped it | open: architecture-reviewer (25 Dec) advises one shared definition of the covered coins for pool and coverage, and a "not covered" answer distinct from Unknown in the signal (certified files, overlaps R10). Widening coverage (about 74 more Coinalyze calls an hour) is Angus's call; asked 25 Dec | funnel_templates, liquidation_levels, funnel_runner.pool_members, signals_market | — | healer's funnel audit |
+| H2 | Forex trend stage 2 (rate gap) Unknown for USD/THB and the Dollar Index: cf_markets lists 16 forex assets, cf_drivers.PAIRS 14 (no Thai rate; the index is not a pair) | open: reviewer advises "not applicable" in drivers.rate_gap, counted apart from Unknown; a Thai rate source is Angus's call; asked 25 Dec | cf_drivers, signals_drivers | — | healer's funnel audit |
+| H3 | CoinDesk's own feed refused (HTTP 429) on every news pass since about 5 Dec (worked 4 Dec), seen only in the log line; Google News still carries its stories | open: reviewer advises a per-feed failure count in app_settings read by freshness.watch_problems, then drop the feed or slow it; dropping asked of Angus 25 Dec. A GitHub probe of the feed could not be run from the healer | news_wire, freshness, ops/data_map.json news | — | healer's log scan (alerts "failed:") |
+| H4 | Crypto day ▲ / ▼ 15-minute stage: one coin's Session VWAP Unknown in every audit since 24 Dec (1 of 4 to 7) | open: which coin and why not yet found (the audit prints no asset names) | — | — | healer's funnel audit |
+| H5 | futures-recorder log "Failed downloads ... possibly delisted" for this month's and expired contracts (11 on 25 Dec) | expected: the recorder asks every month from the current one and drops contracts with no recent closes as expired (futures_recorder.py STALE_DAYS, rows_for); the job fails if more than 3 commodities fall under 2 contracts | futures_recorder | — | RECORDERS line |
+| H6 | admin_watch FUNNEL STAGES shows 0 stage runs | expected: there are no saved funnels since members' funnels were cleared (13 Dec, sql/2027-01-29_reset_member_configs.sql); the healer's funnel audit checks the provided funnels | — | — | — |
+
 ## From the full data review, 24 Dec 2026 (every source, its use and its waste)
 
 Angus approved all eight steps and the daily check on every feed; Yahoo share prices kept privately during the free
