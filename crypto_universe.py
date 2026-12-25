@@ -292,6 +292,14 @@ def summary(u: dict) -> str:
     return "\n".join(lines)
 
 
+def checked_pair_of(row: dict) -> str | None:
+    """The Binance pair of a coin left off the list for something other than its identity (too new, thin, gappy): those
+    reasons come after its price was matched (build), so a watched one keeps its prices when CoinGecko refuses."""
+    reason, symbol = str(row.get("reason") or ""), str(row.get("symbol") or "").upper()
+    ok = "days on Binance" in reason or reason.startswith(("thin trading on Binance", "gappy hourly candles")) or "of the last 30 days without trading" in reason
+    return f"{symbol}{bn.QUOTE}" if ok and symbol.isalnum() and "Yahoo" not in reason else None
+
+
 def register(rows) -> None:
     """Tell the candle loaders about the universe's checked sources: a Binance pair, or a Yahoo ticker for coins
     Binance does not list. rows: crypto_universe table rows (coin_id, pair) of included coins."""

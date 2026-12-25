@@ -89,11 +89,13 @@ def with_crypto_sources(supabase, catalog: dict) -> dict:
             return catalog
         rows = []
         for i in range(0, len(ids), 200):
-            rows += (supabase.table("crypto_universe").select("coin_id, symbol, pair, included")
+            rows += (supabase.table("crypto_universe").select("coin_id, symbol, pair, included, reason")
                      .in_("coin_id", ids[i:i + 200]).execute().data or [])
         import crypto_universe
 
-        crypto_universe.register([r for r in rows if r.get("included") and r.get("pair")])
+        crypto_universe.register([r if r.get("included") else {**r, "pair": crypto_universe.checked_pair_of(r)} for r in rows
+                                  if (r.get("included") and r.get("pair")) or crypto_universe.checked_pair_of(r)])
+        bn.NOT_ON_BINANCE.update(r["coin_id"] for r in rows if not r.get("included") and not crypto_universe.checked_pair_of(r))
         symbols = {r["coin_id"]: str(r.get("symbol") or "").upper() for r in rows}
         import data_fetchers
 

@@ -31,7 +31,7 @@ def test_yahoo_missing_day_is_filled_from_binance(monkeypatch):
     import data_fetchers as df
     yahoo = _bars("2024-01-01", 700, tz="UTC", price=2.0)
     yahoo = yahoo.drop(yahoo.index[-2])                       # a recent day lost
-    monkeypatch.setattr(bn, "pair_for", lambda *a, **k: "NEWUSDT")
+    monkeypatch.setattr(bn, "checked_pair", lambda *a, **k: "NEWUSDT")
     monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars(str((yahoo.index[-1] - pd.Timedelta(days=59)).date()), 60, tz="UTC", price=2.1))
     monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: yahoo)
     got, err = df.fetch_crypto_data("bitcoin", 700)
@@ -142,19 +142,33 @@ def test_stock_logo_keeps_finnhub_and_rejects_non_pictures(monkeypatch):
     df._LOGO_MISS.clear()
 
 
-def test_a_coingecko_refusal_keeps_the_symbol_we_were_given(monkeypatch):
-    # 11 Dec 2026: CoinGecko's 429 wiped the watchlist's symbol, so no Binance pair was tried (Stacks, Midnight).
+def test_a_coingecko_refusal_leaves_a_listed_coin_priced_and_never_trusts_a_label(monkeypatch):
+    # 11 Dec 2026: CoinGecko's 429 left Stacks and Midnight unpriced on every pass. The coin list now supplies the pair it
+    # matched by price, for a coin it left out as too new or thin as well. A label alone is not believed (W9, 25 Dec 2026).
     import binance_data as bn
+    import crypto_universe as cu
     import data_fetchers as df
-    monkeypatch.setattr(df, "_coingecko_symbol", lambda coin_id: None)
-    monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    monkeypatch.setattr(bn, "coingecko_coin", lambda coin_id: None)
+    monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("429")))
+    monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: _bars("2025-01-01", 700, tz="UTC", price=1.0))
     monkeypatch.setattr(bn, "KNOWN_PAIRS", {})
+    monkeypatch.setattr(bn, "_VERDICTS", {})
+    monkeypatch.setattr(bn, "trading_pairs", lambda *a: {"STX": "STXUSDT"})
+    monkeypatch.setattr(bn, "last_price", lambda pair: 1.0)
     asked = []
-    monkeypatch.setattr(bn, "pair_for", lambda kind, cid, sym, cg: asked.append(sym) or ("STXUSDT" if sym == "STX-USD" else None))
-    monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars("2025-01-01", 700, tz="UTC", price=1.0))
+    monkeypatch.setattr(bn, "klines", lambda pair, *a, **k: asked.append(pair) or _bars("2025-01-01", 700, tz="UTC", price=1.0))
     monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
     got, err = df.fetch_crypto_data("blockstack-test", 600, "STX")
-    assert err is None and len(got) == 700 and "STX-USD" in asked
+    assert err and got.empty and not asked
+    row = {"coin_id": "blockstack-test", "symbol": "stx", "reason": "only 200 days on Binance (needs 365)"}
+    assert cu.checked_pair_of(row) == "STXUSDT"
+    assert cu.checked_pair_of({**row, "reason": "thin trading on Binance (about $90k a day; needs $1,000k)"}) == "STXUSDT"
+    for other in ("Binance's coin with this ticker has a different price (another coin)", "not traded on Binance against USDT",
+                  "only 90 days on Yahoo", "a stablecoin", None):
+        assert cu.checked_pair_of({**row, "reason": other}) is None
+    cu.register([{**row, "pair": cu.checked_pair_of(row)}])
+    got, err = df.fetch_crypto_data("blockstack-test", 600, "STX")
+    assert err is None and len(got) == 700 and asked == ["STXUSDT"]
 
 
 def test_yahoo_history_of_another_coin_with_the_same_symbol_is_not_used(monkeypatch):
@@ -165,7 +179,7 @@ def test_yahoo_history_of_another_coin_with_the_same_symbol_is_not_used(monkeypa
     monkeypatch.setattr(df, "_coingecko_symbol", lambda coin_id: "EDEN")
     monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
     monkeypatch.setattr(df, "_fill_from_coingecko", lambda frame, *a, **k: frame)
-    monkeypatch.setattr(bn, "pair_for", lambda *a, **k: "EDENUSDT")
+    monkeypatch.setattr(bn, "checked_pair", lambda *a, **k: "EDENUSDT")
     monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars("2025-09-30", 439, tz="UTC", price=0.1))
     monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
     monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: _bars("2024-12-13", 731, tz="UTC", price=0.0013))
@@ -178,7 +192,7 @@ def test_yahoo_that_agrees_with_binance_still_gives_the_longer_history(monkeypat
     import data_fetchers as df
     monkeypatch.setattr(df, "_coingecko_symbol", lambda coin_id: "NEW")
     monkeypatch.setattr(df, "_fill_from_coingecko", lambda frame, *a, **k: frame)
-    monkeypatch.setattr(bn, "pair_for", lambda *a, **k: "NEWUSDT")
+    monkeypatch.setattr(bn, "checked_pair", lambda *a, **k: "NEWUSDT")
     monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars("2025-09-30", 439, tz="UTC", price=0.1))
     monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
     monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: _bars("2024-12-13", 731, tz="UTC", price=0.104))

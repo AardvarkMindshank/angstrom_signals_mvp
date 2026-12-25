@@ -37,9 +37,9 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Why that often | A finished day never changes, except for splits, dividends and corrections |
 | From, in order | Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most |
 | Kept in | Private storage bucket: prices/daily (5 years, one file per market, and a list of each asset's newest day) |
-| Read by | Funnels' daily share stages, which wait for the night's file |
+| Read by | Funnels' daily and weekly share stages, which wait for the night's file |
 | Checked by | admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current |
-| Still to change | Step 8, with the charts: futures and currencies, then charts and scans. A paid source before members are charged |
+| Still to change | A paid source before members are charged |
 | Code | price_store.py, equity_universe.py, funnel_runner.py |
 
 ### Candles for charts, funnels and scans, 15 minutes to 1 week
@@ -48,11 +48,11 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 |---|---|
 | How often | When someone looks; funnels when they run |
 | Why that often | Intraday prices are not worth keeping |
-| From, in order | Coins: Binance, then Yahoo. Everything else: Yahoo. Bitcoin's hourly move for news: Coinbase |
+| From, in order | Coins: Binance (pair checked by price: binance_data.checked_pair), then Yahoo when the price is the same coin's. Everything else: Yahoo, asked again in batch jobs when refused. Bitcoin's hourly move for news: Coinbase |
 | Kept in | Memory only, 1 to 5 minutes |
 | Read by | Charts, Snapshot, funnels, scans, briefings |
 | Checked by | Funnel stages: undecided and not evaluated (admin_watch.py) |
-| Still to change | Steps 6 to 8: daily and weekly candles come from the saved prices |
+| Still to change | One option later: Bitcoin hourly for news from the candle loader (Coinbase copies) |
 | Code | chart_data.py, chart_candles.py, binance_data.py, breaking_news.py, special_video.py, market_overview.py, web/src/lib/assets.js |
 | Also read by | tradelog_spot.py: Binance prices to value members' spot trades |
 
@@ -91,7 +91,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Read by | Market strip, briefings, video |
 | Checked by | admin_watch.py MARKET OVERVIEW |
 | Code | market_overview.py, market_gauges.py, credit_levels.py, fred.py, fear_greed.py |
-| Also read by | special_video.py: the S&P 500's move for the breaking-news video; to merge with the candle loader (step 8) |
+| Also read by | special_video.py: the S&P 500's move for the breaking-news video |
 
 ### The macro readings behind the Tides
 
@@ -140,8 +140,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | From, in order | Coinalyze |
 | Kept in | Database: liquidation levels; daily files on the reports branch |
 | Read by | Liquidation and crowding signals, asset page |
-| Checked by | Job failure; admin_watch.py DERIVATIVES: age of the newest row |
-| Still to change | Step 8: wait at the rate limit instead of giving up; stop writing liquidation_history |
+| Checked by | Job failure; admin_watch.py DERIVATIVES: newest row, and how many of the top 100 coins are late |
 | Code | liquidation_levels.py, derivatives_job.py |
 
 ### Bitcoin and Ether futures order book, and crowding

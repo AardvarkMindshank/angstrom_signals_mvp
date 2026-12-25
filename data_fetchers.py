@@ -456,22 +456,9 @@ COIN_LIST_SYMBOLS: dict[str, str] = {}      # coin id -> symbol, from the crypto
 
 
 def _coingecko_symbol(coin_id: str) -> str | None:
-    response = requests.get(
-        f"https://api.coingecko.com/api/v3/coins/{coin_id}",
-        params={
-            "localization": "false",
-            "tickers": "false",
-            "market_data": "false",
-            "community_data": "false",
-            "developer_data": "false",
-            "sparkline": "false",
-        },
-        headers=_HEADERS,
-        timeout=15,
-    )
-    if response.status_code != 200:
-        return None
-    symbol = (response.json() or {}).get("symbol")
+    import binance_data as bn
+
+    symbol = (bn.coingecko_coin(coin_id) or {}).get("symbol")         # one answer serves the symbol and the price check
     return str(symbol).upper() if symbol else None
 
 
@@ -647,6 +634,7 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
 
     period = period_for_days(days)
     ticker = YAHOO_TICKER_BY_ID.get(coin_id) or YF_BY_COINGECKO_ID.get(coin_id)
+    guessed = ticker is None             # from here on a symbol alone: never believed without a price check (W9)
     yahoo_error = None
 
     if ticker is None:
@@ -673,9 +661,9 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
 
         # The Binance pair from the coin's plain symbol: Yahoo's own ticker can carry a number (APT21794-USD for Aptos),
         # so the plain one (APT-USD), and the symbol on the watchlist ("Aptos (APT)"), are tried as well.
-        for cand in (ticker, YF_BY_COINGECKO_ID.get(coin_id), f"{symbol}-USD" if symbol else None):
-            if cand and not pair:
-                pair = bn.pair_for("crypto", coin_id, cand, None)
+        # A symbol from the watchlist or CoinGecko counts only when the prices agree (binance_data.checked_pair).
+        for cand in (None,) if guessed else (ticker, YF_BY_COINGECKO_ID.get(coin_id)):
+            pair = pair or bn.checked_pair(coin_id, cand)
         if pair:
             raw = bn.klines(pair, "1D", pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=int(days) + 2))
             if raw is not None and len(raw) >= 16:
@@ -694,6 +682,8 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
                 # EDEN-USD, which is another coin (Eden Network, about $0.001 against OpenEden's $0.10), and its prices
                 # were stored as OpenEden's. Yahoo is used only when it agrees with the coin's own Binance prices.
                 yahoo_error = f"Yahoo's {ticker} is a different coin from Binance's {pair}."
+            elif len(df) >= 15 and guessed and recent is None and bn.same_coin(coin_id, float(df["close"].iloc[-1])) is not True:
+                yahoo_error = f"Yahoo's {ticker} could not be confirmed as this coin."
             elif len(df) >= 15:
                 return _fill_recent(df, recent), None
             else:

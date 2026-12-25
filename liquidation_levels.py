@@ -38,8 +38,11 @@ MAP_RANGE = 0.15               # the liquidation map shows buckets within 15% of
 MAP_MIN_USD = 1000             # and leaves out the specks
 
 
+WAITS, LONGEST_WAIT = 3, 60.0   # Coinalyze.get: how often it waits after a refusal, and for how long at most (seconds)
+
+
 class RateLimited(Exception):
-    """Coinalyze answered 429. Stop for this run; the next run carries on."""
+    """Coinalyze kept answering 429 (Coinalyze.get waited and asked again). Stop for this run; the next carries on."""
 
 
 # ---------------------------------------------------------------- the model
@@ -169,14 +172,25 @@ class Coinalyze:
         self.key = api_key
         self.session = session or requests.Session()
         self.calls = 0
+        self.deadline: float | None = None           # time.monotonic() after which it no longer waits
 
     def get(self, path: str, **params):
+        """A refused request (429) is asked again after the wait Coinalyze names, up to WAITS times and never past the
+        deadline: one refusal used to end the hour's run for every coin after it."""
         params["api_key"] = self.key
-        response = self.session.get(f"{API_BASE}{path}", params=params, timeout=20)
-        if response.status_code == 429:
-            raise RateLimited(response.headers.get("Retry-After", ""))
-        response.raise_for_status()
-        return response.json()
+        for left in range(WAITS, -1, -1):
+            response = self.session.get(f"{API_BASE}{path}", params=params, timeout=20)
+            if response.status_code != 429:
+                response.raise_for_status()
+                return response.json()
+            said = response.headers.get("Retry-After", "")
+            try:
+                wait = min(max(float(said), 1.0), LONGEST_WAIT) + 0.5
+            except (TypeError, ValueError):
+                wait = 20.0
+            if not left or (self.deadline is not None and time.monotonic() + wait > self.deadline):
+                raise RateLimited(said)
+            time.sleep(wait)
 
     def daily(self, path: str, symbols: list[str], days: int, **extra) -> dict[str, list[dict]]:
         """Daily points (the close of each UTC day) for the last `days` days; Coinalyze keeps daily data for good."""
@@ -365,7 +379,7 @@ def levels_for_coin(client: Coinalyze, markets: list[dict], hours: int = LOOKBAC
     With a usable stored record (7 Dec 2026) only the last INCREMENT_HOURS are fetched and laid over the stored
     series, which then keeps its last `hours`; the levels are rebuilt from the whole series, so the answer is the
     same as a full fetch. That keeps an hourly update of the top 100 coins inside Coinalyze's 40 calls a minute."""
-    now = now or time.time()
+    given, now = now, now or time.time()
     symbols = [str(m["symbol"]) for m in markets]
     step = _incremental(previous, symbols, now)
     span = INCREMENT_HOURS if step else hours
@@ -398,7 +412,10 @@ def levels_for_coin(client: Coinalyze, markets: list[dict], hours: int = LOOKBAC
         result["liquidation_error"] = str(exc)[:120]
     fresh = build_series(bars, oi, ratios, funding, liquidations)
     # an hour counts as had once it closed SETTLE seconds ago (the exchanges' last reports for it are in by then)
-    fresh["seen"] = [int(now) if int(t) + 3600 + SETTLE <= now else None for t in fresh["t"]]
+    # `now` decides which hours were closed when we asked; "seen" is when the last answer came (a refused request may have
+    # waited minutes), so a replay never thinks we had an hour before we did
+    had = int(given or time.time())
+    fresh["seen"] = [had if int(t) + 3600 + SETTLE <= now else None for t in fresh["t"]]
     series = merge_series((previous or {}).get("series") if step else None, fresh, since=int(now) - hours * 3600)
     result.update(levels_from_series(series))
     result["series"] = series
@@ -512,6 +529,7 @@ def refresh_due(supabase, catalog: dict, api_key: str, crypto_ticker, budget: in
     if not due:
         return counts
     client = Coinalyze(api_key)
+    client.deadline = deadline if deadline is not None else time.monotonic()      # no deadline given: no waiting
     try:
         if pacer:
             pacer.wait_for(2)
@@ -564,39 +582,8 @@ def refresh_due(supabase, catalog: dict, api_key: str, crypto_ticker, budget: in
                 on_conflict="asset_key", returning="minimal").execute()
         except Exception as exc:
             print(f"Liquidation levels: one coin could not be saved: {str(exc)[:160]}")
-        if record.get("status") == "ok":
-            save_history(supabase, key, stored_at, record)
     counts["calls"] = client.calls
     return counts
-
-
-HISTORY_DAYS = 2               # the classic app compares the last two snapshots; no more is read
-
-
-def save_history(supabase, key: str, stored_at: str, record: dict) -> None:
-    """Keep one snapshot per coin per update, for HISTORY_DAYS, so the change since the last update can be shown. (Kept
-    short since 7 Dec 2026: the hourly series are archived on the reports branch instead, derivatives_archive.py.)"""
-    series = record.get("series") or {}
-
-    def last(name):
-        values = [v for v in series.get(name) or [] if v is not None]
-        return values[-1] if values else None
-
-    try:
-        supabase.table("liquidation_history").insert({
-            "asset_key": key,
-            "recorded_at": stored_at,
-            "price": record.get("price"),
-            "longs": record.get("longs") or [],
-            "shorts": record.get("shorts") or [],
-            "open_interest": last("oi"),
-            "funding": last("funding"),
-            "long_short": last("ls"),
-        }).execute()
-        cutoff = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - HISTORY_DAYS * 86400))
-        supabase.table("liquidation_history").delete().eq("asset_key", key).lt("recorded_at", cutoff).execute()
-    except Exception as exc:
-        print(f"Liquidation history not saved for {key}. Run the latest supabase_rls.sql. {str(exc)[:120]}")
 
 
 def _epoch(value) -> float | None:

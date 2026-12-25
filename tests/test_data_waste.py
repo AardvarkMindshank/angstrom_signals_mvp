@@ -111,12 +111,12 @@ def test_a_search_with_no_headlines_waits(monkeypatch):
 
 def _no_prices(monkeypatch, coingecko):
     import data_fetchers as df
+    tickers = []
     monkeypatch.setattr(df, "_coingecko_symbol", coingecko)
-    monkeypatch.setattr(df, "_history_from_yahoo", lambda *a: (_ for _ in ()).throw(RuntimeError("none")))
+    monkeypatch.setattr(df, "_history_from_yahoo", lambda t, *a: tickers.append(t) or (_ for _ in ()).throw(RuntimeError("none")))
     monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a: (_ for _ in ()).throw(RuntimeError("none")))
-    asked = []
-    monkeypatch.setattr(bn, "pair_for", lambda kind, cid, cand, cg: asked.append(cand))
-    return df, asked
+    monkeypatch.setattr(bn, "checked_pair", lambda *a: None)
+    return df, tickers
 
 
 def test_a_coin_on_our_list_is_not_asked_of_coingecko(monkeypatch):

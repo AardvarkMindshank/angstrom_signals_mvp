@@ -19,6 +19,19 @@
 - **The futures and currencies file.** Its readers would be funnels over 16 assets each, which Yahoo answers without trouble. With charts
   staying live, nothing else reads it.
 
+## Added by the architecture review (25 Dec), all built
+- Reading Yahoo's session details made yfinance send a second request on every daily and weekly load. Only the fields used are read.
+- A funnel check loaded every history twice (its cache held 24, a chunk is 40). The prefetch now hands them over.
+- Weekly share stages read the saved file too (they asked Yahoo for about 500 whole histories at once).
+- The retry that broke certification on 24 Dec is back: one try for pages, four in batch jobs, three in scheduled scans.
+- Yahoo's 13:00 close on an early day would have cut every earlier day's afternoon. New York's usual close is always 16:00 and one calendar
+  (market_hours.close_of, week_close) shortens the early days.
+- Same coin: one function (binance_data.checked_pair, same_coin) for charts, 5-minute candles, stored prices and Set history. A refusal is
+  not an answer: asked again in 10 minutes. Only a price that plainly differs, or a guessed ticker that can't be confirmed, is refused.
+- An hour of futures data is "seen" when its answer came. R12 (driver history) included.
+- Not cleared: the rows already in liquidation_history (two days of them; nobody reads the table).
+- Dividends (part 5) are a separate change, not certified, after 27 Dec. Trader and quant reviewers: go, prices as traded.
+
 ## Proof
 Same-coin check run over every listed coin before switching: which would lose their fallback and why. Certification: one run, by
 certify.yml on work/certify, after all reviews.

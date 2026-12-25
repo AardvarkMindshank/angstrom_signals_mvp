@@ -41,7 +41,7 @@ CHUNK = 40                                      # prism.MAX_ASSETS
 
 # Market hours live in signal_library/market_hours.py (13 Dec 2026), shared with the signal library's old-prices rule.
 from signal_library.market_hours import (  # noqa: E402,F401
-    FREQ, NEW_YORK, SETTLE, SETTLE_BY_MARKET, STEP_MINUTES, US_EARLY_CLOSE, US_HOLIDAYS, cf_close, latest_close,
+    FREQ, NEW_YORK, SETTLE, SETTLE_BY_MARKET, STEP_MINUTES, US_HOLIDAYS, cf_close, latest_close,
 )
 from signal_library.market_hours import session_closes as _session_closes  # noqa: E402,F401
 
@@ -659,12 +659,18 @@ def default_evaluate(supabase):
     from signal_library.replay_display import display_run
 
     SAVED = price_store.Reader(supabase, "equity") if supabase is not None else None
+    if supabase is not None:             # the funnel job, its audit and George's build: all batch jobs
+        import chart_data
+
+        chart_data.RETRY_WAITS = chart_data.BATCH_WAITS
 
     def evaluate(doc, assets, cutoff):
         if assets and cf_markets.market_of(assets[0][1]) == "equity" and assets[0][0] == "equity":
             prices_ready(doc, cutoff)
-        failed = prefetch(doc, assets)
-        run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True, candles=short_candles)
+        held: dict = {}                      # handed to the check: its cache was too small, so each was loaded twice
+        failed = prefetch(doc, assets, held)
+        run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True,
+                          candles=lambda *key: held.get(key) or short_candles(*key))
         rows = prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))
         return not_evaluated(rows, failed, evaluate)
     evaluate.newest = newest_close
@@ -707,6 +713,7 @@ def _newest_close(kind: str, asset_id: str, timeframe: str, cutoff: pd.Timestamp
         return cutoff
 
 
+SAVED_SIZES = {"1D", "1W"}      # candle sizes made from the saved daily prices (5 years: about 260 weeks)
 SAVED = None          # price_store.Reader: shares' daily prices, saved each night (data review step 6; default_evaluate)
 
 
@@ -719,11 +726,11 @@ def timeframes_of(doc: dict) -> set[str]:
 
 
 def waits_for_prices(doc: dict, cutoff: pd.Timestamp) -> bool:
-    """A shares stage that reads daily candles, on any chart, waits until the saved prices hold the last session closed
+    """A shares stage that reads daily or weekly candles, on any chart, waits until the saved prices hold the last session closed
     by its cutoff (25 Dec 2026). Before, it ran minutes after the close and asked Yahoo for about 500 histories at once,
     and most came back empty. It never gives up and guesses: the stage stays unclaimed, so it runs whenever the prices
     come (the nightly job tries again every two hours), and the daily check reports them late."""
-    if SAVED is None or "1D" not in timeframes_of(doc):
+    if SAVED is None or not SAVED_SIZES & timeframes_of(doc):
         return False
     import price_store
 
@@ -747,7 +754,7 @@ def close_to_check(evaluate, doc: dict, timeframe: str, now: pd.Timestamp, marke
 def prices_ready(doc: dict, cutoff: pd.Timestamp) -> None:
     """Read the saved prices for a stage just claimed. Raises when they can't be read, so the stage is marked failed and
     tried again, instead of 470 shares counting as "Not evaluated" for that session."""
-    if SAVED is None or "1D" not in timeframes_of(doc):
+    if SAVED is None or not SAVED_SIZES & timeframes_of(doc):
         return
     import price_store
 
@@ -759,33 +766,10 @@ def prices_ready(doc: dict, cutoff: pd.Timestamp) -> None:
 def short_candles(kind: str, asset_id: str, timeframe: str):
     from signal_library.replay_display import live_candles
 
-    if kind != "equity" or timeframe not in ("1D", "1W") or cf_markets.market_of(asset_id) != "equity":
-        return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe))
-    saved = {"fetch": SAVED.fetch} if SAVED is not None and timeframe == "1D" else {}
-    ends = lambda start: true_close(start, timeframe)       # noqa: E731
-    return early_closes(live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe), closes_at=ends, **saved))
-
-
-def true_close(start: pd.Timestamp, timeframe: str) -> pd.Timestamp | None:
-    """When a share's daily or weekly candle really closes, if not at 16:00 (on the Friday); None: the usual hour. Candles
-    are stamped midnight UTC on their own day, weeks on the Monday."""
-    import price_store
-
-    if timeframe == "1W":
-        return price_store.week_close(start.date())
-    return price_store.close_of(start.date()) if start.strftime("%Y-%m-%d") in US_EARLY_CLOSE else None
-
-
-def early_closes(history):
-    """A daily candle ends at its own day's close, a weekly one at the close of its last trading day. Every one was taken
-    to end at 16:00 (on the Friday), so on an early day (13:00 on 24 Dec 2026) and in a week with a holiday on Friday the
-    newest candle seemed to close after the check, which then read the one before."""
-    if getattr(history, "ends", None) is not None:
-        for i, start in enumerate(history.raw.index):
-            close = true_close(start, history.timeframe)
-            if close is not None:
-                history.ends[i] = close.value
-    return history
+    saved = {}
+    if kind == "equity" and timeframe in SAVED_SIZES and SAVED is not None and cf_markets.market_of(asset_id) == "equity":
+        saved = {"fetch": SAVED.fetch}
+    return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe), **saved)
 
 
 def not_evaluated(rows: list[dict], failed: dict, counter=None) -> list[dict]:
@@ -806,9 +790,9 @@ def not_evaluated(rows: list[dict], failed: dict, counter=None) -> list[dict]:
     return out
 
 
-def prefetch(doc: dict, assets, workers: int = 8) -> dict:
-    """Load the candles every member needs for these assets at once (network-bound), into chart_data's cache, so the
-    reconstruction that follows reads them from memory instead of one asset at a time."""
+def prefetch(doc: dict, assets, held: dict | None = None, workers: int = 8) -> dict:
+    """Load the candles every member needs for these assets at once (network-bound), into `held` {(kind, asset, timeframe):
+    candles or the reason there are none}, so the check that follows never downloads them again."""
     from concurrent.futures import ThreadPoolExecutor
 
     timeframes = timeframes_of(doc)
@@ -822,6 +806,8 @@ def prefetch(doc: dict, assets, workers: int = 8) -> dict:
         err = "no answer" if h is None else (h.get("error") if isinstance(h, dict) else None)
         if err:
             failed.setdefault(asset_id, f"{tf}: {str(err)[:120]}")
+        if held is not None:
+            held[(kind, asset_id, tf)] = {"error": str(err)[:200]} if err else h
     return failed
 
 

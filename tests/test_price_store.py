@@ -229,22 +229,26 @@ def test_the_day_enough_shares_hold():
     assert ps.held_by_enough({}) is None
 
 
-def test_a_week_cut_short_is_read_the_same_evening(monkeypatch):
+def test_a_week_cut_short_is_read_the_same_evening():
     """24 Dec 2026, 13:10 in New York: the week is over (Friday is Christmas), but its candle was dropped as unfinished
     until Friday 16:00, so the check read the week before."""
+    c = pd.DataFrame({k: [50.0, 60.0] for k in ("open", "high", "low", "close", "volume")},
+                     index=pd.DatetimeIndex(["2026-12-14", "2026-12-21"], tz="UTC"))
+    forming = lambda t: bool(chart_data.mark_forming(c, "1W", "equity", pd.Timestamp(t, tz="America/New_York"),   # noqa: E731
+                                                     ("America/New_York", 570, 960))["forming"].iloc[-1])
+    assert not forming("2026-12-24 13:10") and forming("2026-12-24 12:50") and forming("2026-12-23 16:10")
+
+
+def test_weekly_share_candles_come_from_the_saved_file_and_wait_for_it(monkeypatch):
+    """The first stage of the provided share funnel is weekly: it asked Yahoo for about 500 whole histories at once."""
     import funnel_runner as fr
-    from signal_library import replay_display as rd
-    from signal_library.replay import window_positions
-    weeks = pd.date_range("2024-01-01", "2026-12-21", freq="7D", tz="UTC")
-    c = pd.DataFrame({k: np.linspace(50, 90, len(weeks)) for k in ("open", "high", "low", "close", "volume")}, index=weeks)
-    c["forming"] = [False] * (len(weeks) - 1) + [True]
-    monkeypatch.setattr(chart_data, "load_candles", lambda *a, **k: {"error": None, "candles": c, "session": ("America/New_York", 570, 960)})
-    clock = lambda t: type("T", (pd.Timestamp,), {"now": staticmethod(lambda tz=None: pd.Timestamp(t, tz="America/New_York").tz_convert("UTC"))})   # noqa: E731
-    pandas = type("P", (), {"__getattr__": lambda _s, n: getattr(pd, n)})()
-    monkeypatch.setattr(rd, "pd", pandas)
-    pandas.Timestamp = clock("2026-12-24 13:10")
-    h = fr.short_candles("equity", "AAPL", "1W")
-    _a, stop = window_positions(h, pd.Timestamp("2026-12-24 13:00", tz="America/New_York"))
-    assert h.raw.index[stop - 1].date() == date(2026, 12, 21)
-    pandas.Timestamp = clock("2026-12-23 16:10")                                            # not over yet
-    assert fr.short_candles("equity", "AAPL", "1W").raw.index[-1].date() == date(2026, 12, 14)
+    store = db()
+    ps.save(store, "equity", {t: ps.bars_of(yahoo(), LAST) for t in ("AAPL", "SPY")}, ["AAPL"])
+    monkeypatch.setattr(ps, "finished", lambda *a, **k: LAST)
+    monkeypatch.setattr(chart_data, "CACHE", chart_data._Cache())
+    monkeypatch.setattr(fr, "SAVED", ps.Reader(store, live=lambda *a: 1 / 0))
+    weekly = {"standalone": [{"ref": {"timeframe": "1W"}}]}
+    close = pd.Timestamp("2026-12-24 13:00", tz="America/New_York")
+    assert fr.waits_for_prices(weekly, close) and not fr.waits_for_prices(weekly, close - pd.Timedelta(days=1))
+    assert len(fr.short_candles("equity", "AAPL", "1W").raw) > 100
+

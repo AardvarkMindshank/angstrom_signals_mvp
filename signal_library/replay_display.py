@@ -24,10 +24,9 @@ from .replay import (
 MAX_DISPLAY_STEPS = 90
 
 
-def live_candles(kind: str, asset_id: str, timeframe: str, range_key: str | None = None, fetch=None, closes_at=None):
+def live_candles(kind: str, asset_id: str, timeframe: str, range_key: str | None = None, fetch=None):
     """The longest candle history the chart can load for this timeframe (or the range asked for), without the forming
-    candle. fetch: saved daily prices instead of a download (price_store.Reader.fetch). closes_at(start) -> when that
-    candle really closes, for sessions the chart takes to end at the usual hour (early days, weeks cut short)."""
+    candle. fetch: saved daily prices instead of a download (price_store.Reader.fetch)."""
     import chart_data
 
     ranges = [r for r in reversed(chart_data.RANGES) if chart_data.availability(timeframe, r)[0]]
@@ -40,11 +39,6 @@ def live_candles(kind: str, asset_id: str, timeframe: str, range_key: str | None
     if loaded.get("error"):
         return {"error": loaded["error"]}
     candles = loaded["candles"]
-    if closes_at and len(candles) and "forming" in candles.columns:
-        end = closes_at(candles.index[-1])
-        if end is not None:
-            candles = candles.copy()
-            candles.iloc[-1, candles.columns.get_loc("forming")] = pd.Timestamp.now(tz="UTC") < end
     raw = candles[~candles["forming"].astype(bool)] if "forming" in candles.columns else candles
     if raw.empty:
         return {"error": f"No closed {timeframe} candles."}

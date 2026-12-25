@@ -206,25 +206,72 @@ def klines(pair: str, interval: str, start: pd.Timestamp | None, get=_get) -> pd
     return frame[~frame.index.duplicated(keep="last")].sort_index()
 
 
-_COINS: dict = {}
+_COINS: dict = {}                       # coin id -> (when it runs out, CoinGecko's answer or None)
+NOT_ON_BINANCE: set = set()             # coin ids the coin list looked up and found no pair for: not asked again
+_VERDICTS: dict = {}                    # what a price check decided -> (when, answer); an answer stands for a day
+COIN_KEEP, COIN_NONE, COIN_FAILED, VERDICT_KEEP = 300, 86_400, 600, 86_400       # seconds
+SAME_COIN = 0.15                        # a daily close against a price now may differ this much and be the same coin
 
 
 def coingecko_coin(asset_id: str) -> dict | None:
-    """{"symbol", "current_price"} from CoinGecko for one coin id, kept for a day (for coins without a Yahoo ticker)."""
-    if asset_id in KNOWN_PAIRS:                 # already checked by the crypto universe
-        return None
+    """{"symbol", "current_price"} from CoinGecko for one coin id. The price is kept 5 minutes (it is compared with
+    another price now), "no such coin" a day, and a refusal 10 minutes: it used to stand a day as "no such coin"."""
     hit = _COINS.get(asset_id)
-    if hit and time.time() - hit[0] < 86_400:
+    if hit and time.time() < hit[0]:
         return hit[1]
+    found, keep = None, COIN_FAILED
     try:
         r = requests.get("https://api.coingecko.com/api/v3/coins/markets", headers=_HEADERS, timeout=10,
                          params={"vs_currency": "usd", "ids": asset_id, "per_page": 1, "page": 1})
-        rows = r.json() if r.status_code == 200 else []
-        found = {"symbol": rows[0].get("symbol"), "current_price": rows[0].get("current_price")} if rows else None
+        if r.status_code == 200:
+            rows = r.json()
+            found = {"symbol": rows[0].get("symbol"), "current_price": rows[0].get("current_price")} if rows else None
+            keep = COIN_KEEP if found else COIN_NONE
     except Exception:
-        return None
-    _COINS[asset_id] = (time.time(), found)
+        pass
+    _COINS[asset_id] = (time.time() + keep, found)
     return found
+
+
+def checked_pair(asset_id: str, yahoo_ticker: str | None = None) -> str | None:
+    """The coin's Binance pair, one way for every reader (25 Dec 2026): the coin list's own (price-checked overnight), or
+    by a ticker from our own tables, or by its CoinGecko symbol when both prices agree. Never by a symbol alone: two
+    coins can share one. None: not on Binance, or not confirmed."""
+    if asset_id in KNOWN_PAIRS:
+        return KNOWN_PAIRS[asset_id]
+    pair = pair_for("crypto", asset_id, yahoo_ticker) if yahoo_ticker else None
+    if pair:
+        return pair
+    if asset_id in NOT_ON_BINANCE:
+        return None
+    hit = _VERDICTS.get(("pair", asset_id))
+    if hit and time.time() - hit[0] < VERDICT_KEEP:
+        return hit[1]
+    coin = coingecko_coin(asset_id)
+    if not coin:
+        return None
+    base = trading_pairs().get(str(coin.get("symbol") or "").upper())
+    pair = pair_for("crypto", asset_id, None, coin, price_of=last_price)
+    if pair or not base or (last_price(base) and coin.get("current_price")):      # decided, not merely unanswered
+        if trading_pairs():
+            _VERDICTS[("pair", asset_id)] = (time.time(), pair)
+    return pair
+
+
+def same_coin(asset_id: str, price: float) -> bool | None:
+    """Is another source's latest price this coin's? Against its Binance pair, else CoinGecko. None: nothing to compare."""
+    if KNOWN_PAIRS.get(asset_id, "") is None:       # the coin list checked its Yahoo ticker overnight
+        return True
+    hit = _VERDICTS.get(("yahoo", asset_id))
+    if hit and time.time() - hit[0] < VERDICT_KEEP:
+        return hit[1]
+    pair = checked_pair(asset_id)
+    ours = (last_price(pair) if pair else None) or (coingecko_coin(asset_id) or {}).get("current_price")
+    if not ours or not price:
+        return None
+    verdict = abs(float(price) / float(ours) - 1) <= SAME_COIN
+    _VERDICTS[("yahoo", asset_id)] = (time.time(), verdict)
+    return verdict
 
 
 _PRICES = _Timed(60)

@@ -262,12 +262,7 @@ class Reader:
         return self._live(symbol, yahoo_interval, start, period)
 
 
-def close_of(day: date) -> pd.Timestamp:
-    """When New York closed that day: 16:00, or 13:00 on its early days (24 Dec 2026)."""
-    from signal_library.market_hours import NEW_YORK, US_EARLY_CLOSE
-
-    hour = 13 if day.isoformat() in US_EARLY_CLOSE else 16
-    return pd.Timestamp(datetime(day.year, day.month, day.day, hour), tz=NEW_YORK)
+from signal_library.market_hours import close_of, week_close      # noqa: E402,F401  (one calendar: 25 Dec 2026)
 
 
 def session_at(cutoff: pd.Timestamp) -> date:
@@ -279,11 +274,3 @@ def session_at(cutoff: pd.Timestamp) -> date:
     while not trading_day(day) or close_of(day) > at:
         day -= timedelta(days=1)
     return day
-
-
-def week_close(monday: date) -> pd.Timestamp | None:
-    """The close of that week's last trading day."""
-    from price_health import trading_day
-
-    days = [d for d in (monday + timedelta(days=n) for n in range(5)) if trading_day(d)]
-    return close_of(days[-1]) if days else None

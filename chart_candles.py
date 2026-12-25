@@ -112,9 +112,7 @@ def five_minute(kind: str, asset_id: str, range_key: str, now=None, klines=None)
     try:
         import binance_data as bn
 
-        pair = bn.pair_for(kind, asset_id, chart_data.yahoo_symbol(kind, asset_id), None)
-        if pair is None:
-            pair = bn.pair_for(kind, asset_id, None, bn.coingecko_coin(asset_id), price_of=bn.last_price)
+        pair = bn.checked_pair(asset_id, chart_data.yahoo_symbol(kind, asset_id))
     except Exception:
         pair = None
     if pair is None:
