@@ -27,6 +27,7 @@ import cf_markets
 import funnel as fn
 
 BUDGET_SECONDS = 35 * 60
+HARD_SECONDS = 48 * 60          # a stage still running then is failed, so the next pass redoes it (the job is stopped at 55)
 STALE_CLAIM = timedelta(minutes=60)
 MAX_SENTIMENT = 10                  # news-sentiment runs per funnel pass (each one is a paid AI call)
 WORDS = {"15m": "15-minute", "30m": "30-minute", "1h": "1-hour", "4h": "4-hour", "12h": "12-hour", "1D": "daily",
@@ -153,7 +154,7 @@ def stage_doc(f: dict, stage: dict) -> dict:
 
 
 def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Timestamp, log=print,
-               out_of_time=lambda: False) -> dict:
+               out_of_time=lambda: False, must_stop=lambda: False) -> dict:
     """One pass of one funnel. universe: coin id -> {symbol, name}. evaluate(set_body, assets, cutoff) -> rows.
     Places are saved after every stage, and no new stage starts once out_of_time() says so (the next pass picks up
     the stages left, at the same close)."""
@@ -221,6 +222,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             # markets read candle times (newest_close), from the candles the check has just loaded.
             newest = getattr(evaluate, "newest", None) if market in cf_markets.MARKETS else None
             for i in range(0, len(coins), CHUNK):
+                if must_stop():        # fail the stage, so it is tried again, before the job is stopped
+                    raise RuntimeError("out of time half way; tried again next pass")
                 part = [(cf_markets.engine(market), c, universe[c].get("name") or c) for c in coins[i:i + CHUNK]]
                 log(f"Funnel {f['name']} · stage {k + 1} ({stage['timeframe']}, close {cutoff:%d %b %H:%M} UTC): "
                     f"{i}/{len(coins)} checked, {time.monotonic() - began:.0f}s")
@@ -427,7 +430,8 @@ def run_all(store, evaluate, now=None, log=print, budget_seconds=BUDGET_SECONDS,
             members = pool_members(members, f.get("pool"), watch)
         try:
             out[f["id"]] = run_funnel(store, f, members, evaluate, now, log,
-                                      out_of_time=lambda: clock() - started > budget_seconds)
+                                      out_of_time=lambda: clock() - started > budget_seconds,
+                                      must_stop=lambda: clock() - started > HARD_SECONDS)
             out["funnels"] += 1
         except Exception as exc:
             log(f"Funnel {f['id']} failed: {str(exc)[:200]}")
@@ -662,16 +666,27 @@ def default_evaluate(supabase):
     if supabase is not None:             # the funnel job, its audit and George's build: all batch jobs
         import chart_data
 
-        chart_data.RETRY_WAITS = chart_data.BATCH_WAITS
+        chart_data.retry(chart_data.BATCH_WAITS, 300)
 
     def evaluate(doc, assets, cutoff):
         if assets and cf_markets.market_of(assets[0][1]) == "equity" and assets[0][0] == "equity":
             prices_ready(doc, cutoff)
         held: dict = {}                      # handed to the check: its cache was too small, so each was loaded twice
         failed = prefetch(doc, assets, held)
-        run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True,
-                          candles=lambda *key: held.get(key) or short_candles(*key))
+        lost: dict = {}                      # a benchmark (S&P 500, Bitcoin) that couldn't be loaded: every asset needs it
+
+        def candles(kind, asset_id, timeframe):
+            h = held.get((kind, asset_id, timeframe))
+            if h is None:
+                h = short_candles(kind, asset_id, timeframe)
+                if isinstance(h, dict) and h.get("error"):
+                    lost[asset_id] = f"{asset_id} {timeframe}: {str(h['error'])[:100]}"
+            return h
+        run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True, candles=candles)
         rows = prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))
+        if lost:
+            why = next(iter(lost.values()))
+            failed.update({r["id"]: why for r in rows if r.get("answer") == "unknown" and r["id"] not in failed})
         return not_evaluated(rows, failed, evaluate)
     evaluate.newest = newest_close
     evaluate.waits = waits_for_prices

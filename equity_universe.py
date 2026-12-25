@@ -54,11 +54,11 @@ def constituents() -> list[dict]:
 
 def quality(ticker: str, now: pd.Timestamp, keep: dict | None = None) -> dict | None:
     """Price, median dollar volume (30 sessions), days of history, market cap and next earnings, from Yahoo. keep: gets
-    the ticker's 5 years of daily prices, for the saved prices (price_store.py)."""
+    the ticker's 10 years of daily prices, for the saved prices (price_store.py)."""
     import yfinance as yf
 
     t = yf.Ticker(ticker)
-    daily = t.history(period="5y", interval="1d", auto_adjust=False)
+    daily = t.history(period="10y", interval="1d", auto_adjust=False)
     if daily is None or daily.empty:
         return None
     from data_fetchers import fill_late_session

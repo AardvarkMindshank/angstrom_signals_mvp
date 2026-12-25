@@ -233,6 +233,32 @@ def coingecko_coin(asset_id: str) -> dict | None:
     return found
 
 
+def ask_coins(asset_ids) -> None:
+    """Put several coins to CoinGecko in one request, before anything asks for them one by one."""
+    ids = sorted({str(a) for a in asset_ids if a not in KNOWN_PAIRS and time.time() >= (_COINS.get(a) or (0,))[0]})[:250]
+    if not ids:
+        return
+    rows, keep = [], COIN_FAILED
+    try:
+        r = requests.get("https://api.coingecko.com/api/v3/coins/markets", headers=_HEADERS, timeout=15,
+                         params={"vs_currency": "usd", "ids": ",".join(ids), "per_page": 250, "page": 1})
+        if r.status_code == 200:
+            rows, keep = r.json(), COIN_NONE
+    except Exception:
+        pass
+    for a in ids:
+        _COINS[a] = (time.time() + keep, None)
+    for row in rows:
+        _COINS[row.get("id")] = (time.time() + COIN_KEEP, {"symbol": row.get("symbol"), "current_price": row.get("current_price")})
+
+
+def _kept(what: str, asset_id: str):
+    """A price check's earlier answer: a yes stands for a day, a no ten minutes (a coin that moved fast between the two
+    prices would otherwise go without its prices for a day)."""
+    at, answer = _VERDICTS.get((what, asset_id)) or (0.0, None)
+    return (answer,) if time.time() - at < (VERDICT_KEEP if answer else COIN_FAILED) else None
+
+
 def checked_pair(asset_id: str, yahoo_ticker: str | None = None) -> str | None:
     """The coin's Binance pair, one way for every reader (25 Dec 2026): the coin list's own (price-checked overnight), or
     by a ticker from our own tables, or by its CoinGecko symbol when both prices agree. Never by a symbol alone: two
@@ -244,9 +270,9 @@ def checked_pair(asset_id: str, yahoo_ticker: str | None = None) -> str | None:
         return pair
     if asset_id in NOT_ON_BINANCE:
         return None
-    hit = _VERDICTS.get(("pair", asset_id))
-    if hit and time.time() - hit[0] < VERDICT_KEEP:
-        return hit[1]
+    hit = _kept("pair", asset_id)
+    if hit:
+        return hit[0]
     coin = coingecko_coin(asset_id)
     if not coin:
         return None
@@ -262,9 +288,9 @@ def same_coin(asset_id: str, price: float) -> bool | None:
     """Is another source's latest price this coin's? Against its Binance pair, else CoinGecko. None: nothing to compare."""
     if KNOWN_PAIRS.get(asset_id, "") is None:       # the coin list checked its Yahoo ticker overnight
         return True
-    hit = _VERDICTS.get(("yahoo", asset_id))
-    if hit and time.time() - hit[0] < VERDICT_KEEP:
-        return hit[1]
+    hit = _kept("yahoo", asset_id)
+    if hit:
+        return hit[0]
     pair = checked_pair(asset_id)
     ours = (last_price(pair) if pair else None) or (coingecko_coin(asset_id) or {}).get("current_price")
     if not ours or not price:

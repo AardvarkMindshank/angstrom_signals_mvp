@@ -130,11 +130,11 @@ def session_from_metadata(meta: dict | None):
     tz = meta.get("exchangeTimezoneName")
     regular = ((meta.get("currentTradingPeriod") or {}).get("regular") or {})
     try:
-        start = int(regular["start"])
-        end = int(regular["end"])
-        zone = regular.get("timezone") or tz
-        start_local = pd.Timestamp(start, unit="s", tz="UTC").tz_convert(zone)
-        end_local = pd.Timestamp(end, unit="s", tz="UTC").tz_convert(zone)
+        # yfinance gives times with their zone, not the numbers Yahoo sends: reading only numbers left every foreign
+        # share on 09:30 to 16:00 (Frankfurt trades to 17:30), so its candle counted as finished early (25 Dec 2026)
+        zone = tz or regular.get("timezone")
+        when = lambda v: (v if isinstance(v, pd.Timestamp) else pd.Timestamp(int(v), unit="s", tz="UTC")).tz_convert(zone)  # noqa: E731
+        start_local, end_local = when(regular["start"]), when(regular["end"])
         found = (str(zone), start_local.hour * 60 + start_local.minute, end_local.hour * 60 + end_local.minute)
         # Yahoo gives the current day's hours. New York's usual close is 16:00: read on an early day (13:00), every
         # earlier day would lose its afternoon. The calendar shortens the early days themselves (_session_close).
@@ -403,8 +403,19 @@ _META = ("exchangeTimezoneName", "currentTradingPeriod", "regularMarketTime", "r
 
 # Waits (seconds) before each try of a Yahoo load. One try for the app's pages, so a chart doesn't hang; the batch jobs
 # (funnel checks, their audit, scheduled scans) set BATCH_WAITS, so a refused burst is asked again (24 Dec 2026).
+# A job waits RETRY_LEFT seconds in all, and not at all once QUIT loads in a row have failed every try: in a Yahoo outage
+# 470 shares would otherwise wait an hour and the job be stopped half way.
 RETRY_WAITS: tuple = (0,)
 BATCH_WAITS = (0, 2, 6, 15)
+QUIT = 6
+RETRY_LEFT = {"seconds": 0.0, "failed": 0}
+
+
+def retry(waits: tuple, seconds: float) -> None:
+    """How this job asks again after a refused load, and for how long in all. retry((0,), 0): the pages' way."""
+    global RETRY_WAITS
+    RETRY_WAITS = waits
+    RETRY_LEFT.update(seconds=float(seconds), failed=0)
 
 
 def _asked(fetch, symbol, yahoo_interval, start, period):
@@ -412,6 +423,9 @@ def _asked(fetch, symbol, yahoo_interval, start, period):
     raw, meta, failed = None, {}, None
     for wait in RETRY_WAITS:
         if wait:
+            if RETRY_LEFT["seconds"] < wait or RETRY_LEFT["failed"] >= QUIT:
+                break
+            RETRY_LEFT["seconds"] -= wait
             time.sleep(wait)
         try:
             raw, meta = fetch(symbol, yahoo_interval, start, period)
@@ -420,6 +434,7 @@ def _asked(fetch, symbol, yahoo_interval, start, period):
             raw, failed = None, exc
         if raw is not None and not raw.empty:
             break
+    RETRY_LEFT["failed"] = 0 if raw is not None and not raw.empty else RETRY_LEFT["failed"] + 1
     if failed is not None:
         raise failed
     return raw, meta

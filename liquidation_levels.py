@@ -177,11 +177,16 @@ class Coinalyze:
     def get(self, path: str, **params):
         """A refused request (429) is asked again after the wait Coinalyze names, up to WAITS times and never past the
         deadline: one refusal used to end the hour's run for every coin after it."""
-        params["api_key"] = self.key
         for left in range(WAITS, -1, -1):
-            response = self.session.get(f"{API_BASE}{path}", params=params, timeout=20)
+            # the key goes in a header and an error never carries the address (W17): a coin's error text is stored where
+            # signed-in members can read it
+            try:
+                response = self.session.get(f"{API_BASE}{path}", params=params, headers={"api_key": self.key}, timeout=20)
+            except Exception as exc:
+                raise RuntimeError(f"Coinalyze {path}: {type(exc).__name__}") from None
             if response.status_code != 429:
-                response.raise_for_status()
+                if response.status_code != 200:
+                    raise RuntimeError(f"Coinalyze {path}: status {response.status_code}")
                 return response.json()
             said = response.headers.get("Retry-After", "")
             try:
@@ -412,10 +417,11 @@ def levels_for_coin(client: Coinalyze, markets: list[dict], hours: int = LOOKBAC
         result["liquidation_error"] = str(exc)[:120]
     fresh = build_series(bars, oi, ratios, funding, liquidations)
     # an hour counts as had once it closed SETTLE seconds ago (the exchanges' last reports for it are in by then)
-    # `now` decides which hours were closed when we asked; "seen" is when the last answer came (a refused request may have
-    # waited minutes), so a replay never thinks we had an hour before we did
-    had = int(given or time.time())
-    fresh["seen"] = [had if int(t) + 3600 + SETTLE <= now else None for t in fresh["t"]]
+    # `now` decides which hours were closed when we asked; "seen" is set at the very end, when the last answer is in (a
+    # refused request may have waited minutes), so a replay never thinks we had an hour before we did
+    known = {t for t, s in zip(((previous or {}).get("series") or {}).get("t") or [],
+                               ((previous or {}).get("series") or {}).get("seen") or []) if s is not None} if step else set()
+    fresh["seen"] = [int(now) if int(t) + 3600 + SETTLE <= now else None for t in fresh["t"]]
     series = merge_series((previous or {}).get("series") if step else None, fresh, since=int(now) - hours * 3600)
     result.update(levels_from_series(series))
     result["series"] = series
@@ -435,6 +441,8 @@ def levels_for_coin(client: Coinalyze, markets: list[dict], hours: int = LOOKBAC
             result["daily_error"] = str(exc)[:120]
             if (previous or {}).get("daily"):
                 result["daily"], result["daily_at"] = previous["daily"], previous.get("daily_at")
+    had = int(given or time.time())
+    series["seen"] = [had if s is not None and t not in known else s for t, s in zip(series["t"], series["seen"])]
     if (previous or {}).get("usual"):
         result["usual"] = previous["usual"]          # the 30-day baselines, refreshed daily from the archive
     if (previous or {}).get("usuals"):

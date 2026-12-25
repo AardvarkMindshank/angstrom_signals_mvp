@@ -493,9 +493,15 @@ def _coingecko_ohlc(coin_id: str, days: int) -> pd.DataFrame:
 SAME_COIN_TOLERANCE = 0.15     # Yahoo's and Binance's closes on the same days may differ this much (median)
 
 
+def _plain(at) -> pd.Timestamp:
+    at = pd.Timestamp(at)
+    return at.tz_convert("UTC").tz_localize(None) if at.tzinfo else at
+
+
 def _same_coin(df: pd.DataFrame, recent: pd.DataFrame | None) -> bool:
     """Whether Yahoo's history is the same coin as Binance's candles: their closes on the last shared days (up to 10)
-    agree within SAME_COIN_TOLERANCE. With no Binance candles, or no shared day, there is nothing to tell them apart."""
+    agree within SAME_COIN_TOLERANCE. With no Binance candles there is nothing to compare; with no shared day it is not
+    confirmed, so no (25 Dec 2026: a dead coin's history that ended before this one was listed was taken for it)."""
     if recent is None or recent.empty or df is None or df.empty:
         return True
     def days(frame):
@@ -509,7 +515,7 @@ def _same_coin(df: pd.DataFrame, recent: pd.DataFrame | None) -> bool:
     shared = shared[:-1] if len(shared) > 1 else shared          # today's bar is still forming on both
     shared = shared[-10:]
     if not len(shared):
-        return True
+        return False
     yv = y[~y.index.duplicated(keep="last")].reindex(shared).astype(float)
     bv = b[~b.index.duplicated(keep="last")].reindex(shared).astype(float)
     ratio = (yv / bv).replace([float("inf"), -float("inf")], float("nan")).dropna()
@@ -685,6 +691,8 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
                 # EDEN-USD, which is another coin (Eden Network, about $0.001 against OpenEden's $0.10), and its prices
                 # were stored as OpenEden's. Yahoo is used only when it agrees with the coin's own Binance prices.
                 yahoo_error = f"Yahoo's {ticker} is a different coin from Binance's {pair}."
+            elif len(df) >= 15 and recent is None and (pd.Timestamp.now(tz="UTC").tz_localize(None) - _plain(df.index[-1])).days > 10:
+                yahoo_error = f"Yahoo's {ticker} stopped on {df.index[-1]:%d %b %Y}."
             elif len(df) >= 15 and guessed and recent is None and bn.same_coin(coin_id, float(df["close"].iloc[-1])) is not True:
                 yahoo_error = f"Yahoo's {ticker} could not be confirmed as this coin."
             elif len(df) >= 15:

@@ -57,9 +57,23 @@ def test_a_refused_load_is_asked_again_only_in_batch_jobs(monkeypatch):
     with pytest.raises(RuntimeError):
         cd._asked(fetch, "A", "1d", None, "1y")
     assert len(calls) == 1 and not slept
-    monkeypatch.setattr(cd, "RETRY_WAITS", cd.BATCH_WAITS)
+    monkeypatch.setattr(cd, "RETRY_WAITS", (0,))
+    cd.retry(cd.BATCH_WAITS, 300)
     calls.clear()
     assert len(cd._asked(fetch, "A", "1d", None, "1y")[0]) == 30 and slept == [2, 6]
+    # an outage: after six loads in a row have failed every try, no more waiting; and never past the job's allowance
+    slept.clear()
+    down = lambda *a: (_ for _ in ()).throw(RuntimeError("down"))     # noqa: E731
+    for _ in range(50):
+        with pytest.raises(RuntimeError):
+            cd._asked(down, "A", "1d", None, "1y")
+    assert len(slept) == 18
+    cd.retry(cd.BATCH_WAITS, 10)
+    slept.clear()
+    with pytest.raises(RuntimeError):
+        cd._asked(down, "A", "1d", None, "1y")
+    assert slept == [2, 6]
+    cd.retry((0,), 0)
 
 
 def test_a_funnel_check_loads_each_candle_history_once(monkeypatch):
@@ -81,21 +95,28 @@ def test_a_funnel_check_loads_each_candle_history_once(monkeypatch):
 
 # ---- New York's hours
 
+def _given(zone, open_, close):
+    """What yfinance really hands over: Yahoo's answer after its own formatting."""
+    from yfinance.utils import format_history_metadata
+    at = lambda t: int(pd.Timestamp(t, tz=zone).timestamp())     # noqa: E731
+    part = lambda: {"timezone": "EST", "gmtoffset": 0, "start": at(open_), "end": at(close)}     # noqa: E731
+    return format_history_metadata({"exchangeTimezoneName": zone, "currentTradingPeriod": {k: part() for k in ("pre", "regular", "post")}})
+
+
 def test_an_early_day_never_shortens_the_days_before_it():
-    """Yahoo gives today's hours. On 24 Dec they end at 13:00: every earlier day lost its afternoon bars."""
-    at = lambda t: int(pd.Timestamp(t, tz="America/New_York").timestamp())     # noqa: E731
-    meta = {"exchangeTimezoneName": "America/New_York", "currentTradingPeriod": {"regular": {
-        "timezone": "America/New_York", "start": at("2026-12-24 09:30"), "end": at("2026-12-24 13:00")}}}
-    session = cd.session_from_metadata(meta)
+    """Yahoo gives today's hours. On 24 Dec they end at 13:00: every earlier day would lose its afternoon bars."""
+    session = cd.session_from_metadata(_given("America/New_York", "2026-12-24 09:30", "2026-12-24 13:00"))
     assert session == ("America/New_York", 570, 960)
     index = pd.date_range("2026-12-23 09:30", periods=7, freq="1h", tz="America/New_York")
     day = pd.DataFrame({k: np.arange(1.0, 8) for k in ("open", "high", "low", "close", "volume")}, index=index)
     assert len(cd.group_session(day, 60, session)) == 7
     assert cd.candle_end(pd.Timestamp("2026-12-21", tz="UTC"), "1W", "equity", session) == pd.Timestamp("2026-12-24 18:00", tz="UTC")
-    london = {"exchangeTimezoneName": "Europe/London", "currentTradingPeriod": {"regular": {
-        "timezone": "Europe/London", "start": int(pd.Timestamp("2026-12-24 08:00", tz="Europe/London").timestamp()),
-        "end": int(pd.Timestamp("2026-12-24 12:30", tz="Europe/London").timestamp())}}}
-    assert cd.session_from_metadata(london)[2] == 750
+
+
+def test_a_foreign_share_keeps_its_own_hours():
+    session = cd.session_from_metadata(_given("Europe/Berlin", "2026-12-22 09:00", "2026-12-22 17:30"))
+    assert session == ("Europe/Berlin", 540, 1050)
+    assert cd.candle_end(pd.Timestamp("2026-12-22", tz="UTC"), "1D", "equity", session) == pd.Timestamp("2026-12-22 16:30", tz="UTC")
 
 
 # ---- the same coin
@@ -231,6 +252,9 @@ def test_an_hour_is_seen_when_its_answer_came_not_when_it_was_asked(monkeypatch)
     start = clock[0]
     got = ll.levels_for_coin(Client(), [{"symbol": "BTC", "has_long_short_ratio_data": True}], daily=False)
     assert got["series"]["seen"] == [int(start + 300)]
+    later = ll.levels_for_coin(Client(), [{"symbol": "BTC", "has_long_short_ratio_data": True}], daily=False,
+                               previous={**got, "status": "ok"})
+    assert later["series"]["seen"] == [int(start + 300)]              # an hour we had keeps its time
 
 
 # ---- drivers (R12)
@@ -249,3 +273,59 @@ def test_a_value_revised_and_put_back_is_recorded_again():
 def test_arbitrum_and_jupiter_use_their_own_yahoo_tickers():
     assert cd.yahoo_symbol("crypto", "arbitrum") == "ARB11841-USD" and cd.yahoo_symbol("crypto", "ARB") == "ARB11841-USD"
     assert cd.yahoo_symbol("crypto", "jupiter-exchange-solana") == "JUP29210-USD"
+
+
+def test_a_failed_benchmark_is_not_an_unknown(monkeypatch):
+    """The S&P 500 not loading made every share in the check Unknown, saved for that close and never tried again."""
+    import funnel_runner as fr
+    import prism
+    from signal_library import replay_display as rd
+
+    monkeypatch.setattr(fr, "short_candles", lambda k, a, tf: {"error": "429"} if a == "SPY" else "bars")
+    monkeypatch.setattr(rd, "display_run", lambda *a, **k: k["candles"])
+    monkeypatch.setattr(prism, "steps_needed", lambda doc: 1)
+
+    def run_now(doc, assets, live_context, replay):
+        replay[0]("equity", "SPY", "1D")
+        return [{"id": "AAPL", "answer": "unknown", "reason": "x"}, {"id": "MSFT", "answer": "no", "reason": "y"}]
+    monkeypatch.setattr(prism, "run_now", run_now)
+    rows = fr.default_evaluate(None)({"standalone": [{"ref": {"timeframe": "1D"}}]}, [("equity", "AAPL", ""), ("equity", "MSFT", "")],
+                                     pd.Timestamp("2026-12-23 21:00", tz="UTC"))
+    assert rows[0]["reason"].startswith("Not evaluated") and "SPY" in rows[0]["reason"] and rows[1]["answer"] == "no"
+
+
+def test_a_no_is_checked_again_in_ten_minutes_and_a_yes_tomorrow(coin, monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(bn.time, "time", lambda: now[0])
+    coin["gecko"] = {"symbol": "eden", "current_price": 0.12}             # it moved fast between the two prices
+    assert bn.checked_pair("openeden") is None
+    coin["gecko"] = {"symbol": "eden", "current_price": 0.10}
+    now[0] += 700
+    assert bn.checked_pair("openeden") == "EDENUSDT"
+    coin["gecko"] = None
+    now[0] += 80_000
+    assert bn.checked_pair("openeden") == "EDENUSDT"
+
+
+def test_the_coins_not_on_the_list_cost_one_request(monkeypatch):
+    monkeypatch.setattr(bn, "_COINS", {})
+    monkeypatch.setattr(bn, "KNOWN_PAIRS", {"bitcoin": "BTCUSDT"})
+    asked, code = [], [429]
+    monkeypatch.setattr(bn.requests, "get", lambda url, **k: asked.append(k["params"]["ids"]) or type("R", (), {
+        "status_code": code[0], "json": lambda s: [{"id": "a", "symbol": "a", "current_price": 1}]})())
+    bn.ask_coins(["bitcoin", "a", "b"])
+    assert bn.coingecko_coin("a") is None and bn.coingecko_coin("b") is None and asked == ["a,b"]      # refused: one ask in all
+    bn._COINS.clear(); code[0] = 200
+    bn.ask_coins(["a", "b"])
+    assert bn.coingecko_coin("a")["current_price"] == 1 and bn.coingecko_coin("b") is None and len(asked) == 2
+
+
+def test_a_missing_share_is_downloaded_once_a_job():
+    import price_store as ps
+
+    asked = []
+    r = ps.Reader(None, live=lambda *a: asked.append(a) or (bars(), {}))
+    r._frames, r.info = {"X": bars()}, {"newest": {}}
+    for _ in range(3):
+        r.fetch("AAPL", "1d", None, "max")
+    assert len(asked) == 1 and r.live_used == 1

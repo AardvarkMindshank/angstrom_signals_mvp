@@ -30,6 +30,9 @@
   not an answer: asked again in 10 minutes. Only a price that plainly differs, or a guessed ticker that can't be confirmed, is refused.
 - An hour of futures data is "seen" when its answer came. R12 (driver history) included.
 - Not cleared: the rows already in liquidation_history (two days of them; nobody reads the table).
+- Code review (25 Dec), all built: the Coinalyze key in a header; the nightly coin list keeps each coin's price-matched source even when it leaves the
+  coin off; one CoinGecko request a pass; ten years of saved share prices (weekly readings need up to 500 candles); a waiting allowance per job; foreign
+  shares' own hours; a benchmark that fails to load is "Not evaluated", not Unknown.
 - Dividends (part 5) are a separate change, not certified, after 27 Dec. Trader and quant reviewers: go, prices as traded.
 
 ## Proof

@@ -36,7 +36,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | How often | Weekday nights after New York closes, with the share list; tried again every two hours until complete |
 | Why that often | A finished day never changes, except for splits, dividends and corrections |
 | From, in order | Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most |
-| Kept in | Private storage bucket: prices/daily (5 years, one file per market, and a list of each asset's newest day) |
+| Kept in | Private storage bucket: prices/daily (10 years, one file per market, and a list of each asset's newest day) |
 | Read by | Funnels' daily and weekly share stages, which wait for the night's file |
 | Checked by | admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current |
 | Still to change | A paid source before members are charged |

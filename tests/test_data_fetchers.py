@@ -89,7 +89,8 @@ def test_nothing_fetched_when_no_day_is_missing(monkeypatch):
 def test_a_failing_filler_never_breaks_a_fetch(monkeypatch):
     import binance_data as bn
     import data_fetchers as df
-    yahoo = _bars("2025-01-01", 600, tz="UTC").iloc[:-3]
+    import pandas as pd
+    yahoo = _bars(str((pd.Timestamp.now() - pd.Timedelta(days=599)).date()), 600, tz="UTC").iloc[:-3]
     monkeypatch.setattr(bn, "pair_for", lambda *a, **k: None)
     monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: yahoo)
     monkeypatch.setattr(df, "_coingecko_symbol", lambda *a: "XMR")
@@ -160,13 +161,7 @@ def test_a_coingecko_refusal_leaves_a_listed_coin_priced_and_never_trusts_a_labe
     monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
     got, err = df.fetch_crypto_data("blockstack-test", 600, "STX")
     assert err and got.empty and not asked
-    row = {"coin_id": "blockstack-test", "symbol": "stx", "reason": "only 200 days on Binance (needs 365)"}
-    assert cu.checked_pair_of(row) == "STXUSDT"
-    assert cu.checked_pair_of({**row, "reason": "thin trading on Binance (about $90k a day; needs $1,000k)"}) == "STXUSDT"
-    for other in ("Binance's coin with this ticker has a different price (another coin)", "not traded on Binance against USDT",
-                  "only 90 days on Yahoo", "a stablecoin", None):
-        assert cu.checked_pair_of({**row, "reason": other}) is None
-    cu.register([{**row, "pair": cu.checked_pair_of(row)}])
+    cu.register([{"coin_id": "blockstack-test", "symbol": "STX", "included": False, "pair": "STXUSDT", "reason": "thin"}])
     got, err = df.fetch_crypto_data("blockstack-test", 600, "STX")
     assert err is None and len(got) == 700 and asked == ["STXUSDT"]
 
@@ -205,4 +200,25 @@ def test_same_coin_check():
     assert df._same_coin(_bars("2025-01-01", 30, tz="UTC", price=1.05), _bars("2025-01-10", 30, tz="UTC", price=1.0))
     assert not df._same_coin(_bars("2025-01-01", 30, tz="UTC", price=0.001), _bars("2025-01-10", 30, tz="UTC", price=0.1))
     assert df._same_coin(_bars("2025-01-01", 30, price=0.001), None)                       # nothing to compare
-    assert df._same_coin(_bars("2025-01-01", 5, price=0.001), _bars("2025-03-01", 5, price=0.1))   # no shared day
+    assert not df._same_coin(_bars("2025-01-01", 5, price=0.001), _bars("2025-03-01", 5, price=0.1))   # no shared day
+
+
+def test_a_dead_coins_history_is_not_taken_for_a_new_one(monkeypatch):
+    """25 Dec 2026: Yahoo's ticker belonged to a coin that ended in 2024; with no shared day it was believed."""
+    import binance_data as bn
+    import pandas as pd
+    import data_fetchers as df
+    monkeypatch.setattr(df, "_coingecko_symbol", lambda coin_id: "NEW")
+    monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("none")))
+    monkeypatch.setattr(df, "_fill_from_coingecko", lambda frame, *a, **k: frame)
+    monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
+    today = pd.Timestamp.now().normalize()
+    monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars(str((today - pd.Timedelta(days=39)).date()), 40, tz="UTC", price=0.1))
+    monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: _bars("2022-11-01", 500, tz="UTC", price=0.1))
+    monkeypatch.setattr(bn, "checked_pair", lambda *a, **k: "NEWUSDT")
+    got, err = df.fetch_crypto_data("newcoin-test", 500, "NEW")
+    assert err is None and len(got) == 40
+    monkeypatch.setattr(bn, "checked_pair", lambda *a, **k: None)
+    monkeypatch.setattr(bn, "same_coin", lambda *a: True)
+    got, err = df.fetch_crypto_data("newcoin-test", 500, "NEW")
+    assert got.empty and err

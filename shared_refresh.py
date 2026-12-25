@@ -93,9 +93,9 @@ def with_crypto_sources(supabase, catalog: dict) -> dict:
                      .in_("coin_id", ids[i:i + 200]).execute().data or [])
         import crypto_universe
 
-        crypto_universe.register([r if r.get("included") else {**r, "pair": crypto_universe.checked_pair_of(r)} for r in rows
-                                  if (r.get("included") and r.get("pair")) or crypto_universe.checked_pair_of(r)])
-        bn.NOT_ON_BINANCE.update(r["coin_id"] for r in rows if not r.get("included") and not crypto_universe.checked_pair_of(r))
+        crypto_universe.register([r for r in rows if r.get("pair")])           # left off the funnels' list or not
+        bn.NOT_ON_BINANCE.update(r["coin_id"] for r in rows if crypto_universe.not_on_binance(r))
+        bn.ask_coins(ids)                                                     # the rest, in one request
         symbols = {r["coin_id"]: str(r.get("symbol") or "").upper() for r in rows}
         import data_fetchers
 

@@ -27,7 +27,7 @@ import pandas as pd
 BUCKET = "prices"
 PRICES = ["open", "high", "low", "close"]
 COLUMNS = [*PRICES, "adj_close", "volume"]
-YEARS = 5
+YEARS = 10                # weekly readings need up to 500 candles; the lists and gates still say how many days they saw
 ENOUGH = 0.98             # share of a market's assets that must hold a session for the market to count as current
 BENCHMARKS = {"equity": ("SPY",)}
 
@@ -210,6 +210,7 @@ class Reader:
         self._frames: dict | None = None
         self.info: dict = {}
         self.live_used = 0
+        self._got: dict = {}                   # what those live downloads gave, kept for the job
         self.problem = ""
         self.need: date | None = None          # the session a check needs; None: the newest finished one
         self._lock = threading.RLock()         # candles are loaded by several threads at once
@@ -250,17 +251,24 @@ class Reader:
             from data_fetchers import adjust_share_changes       # share changes the source missed, as for a download
 
             return adjust_share_changes(symbol, bars), {"exchangeTimezoneName": "America/New_York"}
-        if yahoo_interval == "1d":
-            with self._lock:
-                if self.live_used >= self.LIVE_AT_MOST:
-                    raise RuntimeError("not in the saved prices, and this job's live downloads are used up")
-                self.live_used += 1
-        if self._live is None:
-            import chart_data
+        if yahoo_interval != "1d":
+            return self._download(symbol, yahoo_interval, start, period)
+        key = (symbol, start, period)
+        with self._lock:
+            if key in self._got:                 # a daily and a weekly stage, or two funnels, ask once
+                return self._got[key]
+            if self.live_used >= self.LIVE_AT_MOST:
+                raise RuntimeError("not in the saved prices, and this job's live downloads are used up")
+            self.live_used += 1
+        got = self._download(symbol, yahoo_interval, start, period)
+        self._got[key] = got
+        return got
 
-            self._live = chart_data._yahoo_fetch
-        return self._live(symbol, yahoo_interval, start, period)
+    def _download(self, symbol, yahoo_interval, start, period):
+        import chart_data
 
+        return self._live(symbol, yahoo_interval, start, period) if self._live else \
+            chart_data._asked(chart_data._yahoo_fetch, symbol, yahoo_interval, start, period)
 
 from signal_library.market_hours import close_of, week_close      # noqa: E402,F401  (one calendar: 25 Dec 2026)
 
