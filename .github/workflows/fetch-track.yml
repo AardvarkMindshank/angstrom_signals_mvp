@@ -1,0 +1,15 @@
+name: fetch-track
+on: { push: { branches: [work/fetch-track], paths: [".github/workflows/fetch-track.yml"] } }
+permissions: { contents: write }
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - run: |
+          mkdir -p incoming
+          curl -sSL -D incoming/headers.txt -o incoming/track "https://drive.google.com/uc?export=download&id=1XCjVUO8cFTLBDQeLgyikNqn746x8x_ra" || true
+          grep -iE "^HTTP|content-(type|disposition|length)|^location" incoming/headers.txt | cut -c1-200 > incoming/h.txt; rm incoming/headers.txt; cat incoming/h.txt; file incoming/track; ls -l incoming
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -f incoming; git commit -qm "track"; git push -q
