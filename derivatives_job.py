@@ -27,6 +27,26 @@ RUN_MINUTES = 50               # a run stops starting coins after this; the next
 BACKFILL_HOURS = 2000          # Coinalyze keeps 1,500 to 2,000 hourly points
 
 
+class Coinalyze(ll.Coinalyze):
+    """The key goes in a header, and an error never carries the address. In the address it was in the text of every error,
+    and a coin's error text is saved where signed-in members can read it (code review, 25 Dec 2026; none was found
+    stored). Here because liquidation_levels.py is certified; it moves there with step 8."""
+
+    def get(self, path: str, **params):
+        try:
+            r = self.session.get(f"{ll.API_BASE}{path}", params=params, headers={"api_key": self.key}, timeout=20)
+        except Exception as exc:
+            raise RuntimeError(f"Coinalyze {path}: {type(exc).__name__}") from None
+        if r.status_code == 429:
+            raise ll.RateLimited(r.headers.get("Retry-After", ""))
+        if r.status_code != 200:
+            raise RuntimeError(f"Coinalyze {path}: status {r.status_code}")
+        return r.json()
+
+
+ll.Coinalyze = Coinalyze
+
+
 def _db():
     from supabase import create_client
 

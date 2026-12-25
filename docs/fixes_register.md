@@ -49,6 +49,7 @@ beta, a paid source before charging. Tests: tests/test_data_waste.py, tests/test
 | W14 | The five-minute worker counted a test run on a work branch as the real one, so the share prices for 24 Dec were not saved at 22:40 UTC (the 00:30 retry would have caught it). It now counts runs on main only, for every job it starts | fixed 25 Dec: alerts.yml, tests/test_workflows_parse.py; daily line SAVED SHARE PRICES |
 | W15 | A Tides source that stopped went on counting as today's, and a failed one was only a log line | fixed 25 Dec: tides.py, tests/test_one_loader.py; daily lines TIDES, TIDES DAILY |
 | W16 | A trade snapshotted while Fear & Greed or the VIX couldn't be read was saved without it for good | fixed 25 Dec: tradelog_sync.py waits up to 3 days, tests/test_one_loader.py; daily line JOURNAL READINGS |
+| W17 | The Coinalyze key travelled in the address, so an error's text held it, and a coin's error text is saved where signed-in members can read it. 115 stored records checked on 25 Dec: none held any part of it | fixed 25 Dec: derivatives_job.py, tests/test_coinalyze_key.py |
 | W10 | save_to_reports.sh is in the Set tests' frozen code hash (set_tests.py), so re-running their gate will refuse; the confirm run is done | expected |
 | W11 | Ripples, older faults found by the tester: turning a phone sets off false ripples; dragging back after hours open shows an empty stretch | open |
 
