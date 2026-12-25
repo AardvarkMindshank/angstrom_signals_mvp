@@ -12,6 +12,7 @@ brought back the 25 Nov fault (the 21:30 UTC Outlook runs hours before the night
 - Tides: the snapshot lists what was missing; each reading carries the day of its last real value, not today's; a source
   silent for over 10 days (inflation: 75) stops counting. The permanent daily record waits 12 hours before accepting an
   input that came back empty.
+- On purpose: if the VIX and Bitcoin are both missing the day is not saved at all until one returns; TIDES DAILY then says STALE.
 - admin_watch: TIDES (and when FRED's backup answered), TIDES DAILY, OPTIONS (shares, coins), CAPITAL FLOWS (each source), DERIVATIVES,
   JOURNAL READINGS. A trade waits at most 3 days for its reading.
 
