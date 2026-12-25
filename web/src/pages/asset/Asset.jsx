@@ -190,7 +190,7 @@ export default function Asset({ assetKey, tab, account }) {
         {on === "sets" && <Sets assetKey={assetKey} />}
         {on === "community" && <Community row={row} score={m} />}
       </div>
-      <p className="sub" style={{ marginTop: 8 }}>{crypto ? T("Prices from Binance; derivatives from Coinalyze.") : fx ? T("Prices from Yahoo Finance.") : cf ? T("Prices from Yahoo Finance: the front futures contract.") : T("Prices from Yahoo Finance.")} {T("Readings, news sentiment and Tides from MarketNavi, the same numbers as the rest of the app. Descriptive readings, not financial advice.")}</p>
+      <p className="sub" style={{ marginTop: 8 }}>{crypto && meta && !meta.pair ? T("Prices from Yahoo Finance.") : crypto ? T("Prices from Binance; derivatives from Coinalyze.") : fx ? T("Prices from Yahoo Finance.") : cf ? T("Prices from Yahoo Finance: the front futures contract.") : T("Prices from Yahoo Finance.")} {T("Readings, news sentiment and Tides from MarketNavi, the same numbers as the rest of the app. Descriptive readings, not financial advice.")}</p>
     </div>
   );
 }

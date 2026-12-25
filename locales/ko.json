@@ -6097,5 +6097,7 @@
   "eToro demo: MarketNavi moves it closer after each close, never further away, and closes the position if a close is past it. Tap the title for more.": "eToro 데모: MarketNavi가 종가마다 더 가깝게 옮기고, 멀리 옮기지는 않으며, 종가가 그 선을 넘으면 포지션을 청산합니다. 자세한 내용은 제목을 누르세요.",
   "The ticket is filled in from MarketNavi's standard set-ups; you change any number and place it.": "MarketNavi의 표준 셋업으로 티켓이 채워집니다. 어떤 숫자든 바꾼 뒤 주문하세요.",
   "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice. New trades are only sent from the trade ticket, after you confirm them. On the eToro demo, MarketNavi can move safety exits and close positions for you (Settings › Trading).": "George는 퍼널의 규칙에 맞는 자산과 조건이 바뀌는 지점을 설명합니다. 금융 조언이 아닙니다. 새 거래는 확인 후 거래 티켓에서만 전송됩니다. eToro 데모에서는 MarketNavi가 안전 청산선을 옮기고 포지션을 청산해 드릴 수 있습니다(설정 › 거래).",
-  "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice, and nothing here places an order.": "George는 어떤 자산이 퍼널의 규칙에 맞는지, 조건이 어디서 바뀌는지 설명합니다. 투자 조언이 아니며, 여기서는 주문이 나가지 않습니다."
+  "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice, and nothing here places an order.": "George는 어떤 자산이 퍼널의 규칙에 맞는지, 조건이 어디서 바뀌는지 설명합니다. 투자 조언이 아니며, 여기서는 주문이 나가지 않습니다.",
+  "Saved daily prices (the live candles couldn't load just now)": "저장된 일별 가격(실시간 캔들을 지금 불러올 수 없음)",
+  "No candles of this size for this asset. Try the daily chart.": "이 자산에는 이 크기의 캔들이 없습니다. 일봉 차트를 사용해 보세요."
 }

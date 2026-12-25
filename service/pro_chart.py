@@ -46,6 +46,21 @@ def _stored_daily(db, asset_type: str, aid: str):
         return None
 
 
+def _brief(error: str) -> bool:
+    """The source didn't answer this time (as against: it has no candles for this asset)."""
+    return error.startswith(("Could not load", "Binance sent no", "Binance did not", "Yahoo Finance returned no"))
+
+
+def _plain_error(error: str) -> str:
+    """What a member reads when candles fail (25 Dec 2026): never a raw error or a source's own code. The details stay in
+    the log. Any other sentence (a range too long for a size) is already written for members."""
+    if _brief(error):
+        return i18n.t("The chart couldn't load just now. Please try again.")
+    if error.startswith(("Neither Binance", "Yahoo Finance's")) or error.endswith(" in this range."):
+        return i18n.t("No candles of this size for this asset. Try the daily chart.")
+    return error
+
+
 def candles_with_indicators(db, asset_type: str, aid: str, interval: str, range_key: str) -> dict:
     """{frame, start, session, source} or {error}. As app._tv_candles, cached for a minute across members."""
     from chart_indicators import add_chart_only
@@ -58,6 +73,8 @@ def candles_with_indicators(db, asset_type: str, aid: str, interval: str, range_
             return hit[1]
     kind = _kind(asset_type)
     loaded = chart_candles.load_candles(kind, aid, interval, range_key)
+    if loaded["error"]:
+        print(f"chart {asset_type}|{aid} {interval}: {str(loaded['error'])[:200]}", flush=True)
     if loaded["error"] and interval in ("1D", "1W", "1Mo") and chart_candles.availability(interval, range_key)[0]:
         daily = _stored_daily(db, asset_type, aid)
         if daily is not None and not daily.empty:
@@ -71,11 +88,13 @@ def candles_with_indicators(db, asset_type: str, aid: str, interval: str, range_
                 start = candles.index[0] if days is None else max(
                     candles.index[0], pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=days))
                 loaded = {"candles": candles, "start": start, "session": None, "error": None,
-                          "source": i18n.t("Shared daily prices (neither Binance nor Yahoo has candles for this coin)")
+                          "source": (i18n.t("Saved daily prices (the live candles couldn't load just now)")
+                                      if asset_type != "Crypto" or _brief(loaded["error"]) else
+                                      i18n.t("Shared daily prices (neither Binance nor Yahoo has candles for this coin)"))
                           + (i18n.t(", grouped into weeks") if interval == "1W" else
                              i18n.t(", grouped into months") if interval == "1Mo" else "")}
     if loaded["error"]:
-        return {"error": loaded["error"]}
+        return {"error": _plain_error(loaded["error"])}
     candles = loaded["candles"]
     frame = calculate_indicators(candles[["open", "high", "low", "close", "volume"]])
     frame["forming"] = candles["forming"]

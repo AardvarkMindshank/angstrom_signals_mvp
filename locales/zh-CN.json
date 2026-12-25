@@ -6097,5 +6097,7 @@
   "eToro demo: MarketNavi moves it closer after each close, never further away, and closes the position if a close is past it. Tap the title for more.": "eToro 模拟账户：MarketNavi 在每次收盘后把它移近，绝不移远；如果收盘价越过它，就平仓。点击标题了解更多。",
   "The ticket is filled in from MarketNavi's standard set-ups; you change any number and place it.": "交易单按 MarketNavi 的标准设置填好；你可修改任何数字后下单。",
   "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice. New trades are only sent from the trade ticket, after you confirm them. On the eToro demo, MarketNavi can move safety exits and close positions for you (Settings › Trading).": "George 描述哪些资产符合漏斗的规则，以及条件在哪里变化。并非财务建议。新交易只会在你确认后从交易单发出。在 eToro 模拟账户上，MarketNavi 可以替你移动安全退出位并平仓（设置 › 交易）。",
-  "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice, and nothing here places an order.": "George 描述哪些资产符合漏斗的规则，以及条件在哪里改变。这不是投资建议，这里也不会下单。"
+  "George describes which assets fit the funnels' rules and where conditions change. It is not financial advice, and nothing here places an order.": "George 描述哪些资产符合漏斗的规则，以及条件在哪里改变。这不是投资建议，这里也不会下单。",
+  "Saved daily prices (the live candles couldn't load just now)": "已保存的日线价格（实时K线暂时无法加载）",
+  "No candles of this size for this asset. Try the daily chart.": "此资产没有这种周期的K线。请试试日线图。"
 }

@@ -372,3 +372,26 @@ def test_the_app_never_shows_or_asks_binance_for_a_yahoo_code():
     text = (pathlib.Path(__file__).resolve().parent.parent / "web/src/lib/assets.js").read_text()
     line = next(x for x in text.splitlines() if "pair: " in x and "r.pair" in x)
     assert 'startsWith("yahoo:") ? null : r.pair' in line
+
+
+def test_a_failed_chart_reads_plainly_and_says_the_true_reason(monkeypatch):
+    """A failed source showed its raw error, and Bitcoin's saved prices said no source had it (tester, 25 Dec 2026)."""
+    from service import pro_chart as pro
+
+    raw = "Could not load 1 hour candles for XMR-USD (HTTPSConnectionPool(host='query2.finance.yahoo.com'))."
+    said = {"error": raw, "candles": None}
+    monkeypatch.setattr(pro.chart_candles, "load_candles", lambda *a, **k: dict(said))
+    pro._frames.clear()
+    got = pro.candles_with_indicators(None, "Crypto", "monero", "1h", "1M")["error"]
+    assert got == "The chart couldn't load just now. Please try again."
+    assert pro._plain_error("Binance sent no 1 hour candles for EDENUSDT. Try again in a minute.") == got
+    assert "same ticker" not in pro._plain_error("Yahoo Finance's X-USD is a different coin with the same ticker, so ...")
+
+    days = pd.date_range(end=pd.Timestamp.now(tz="UTC").normalize(), periods=400, freq="D")
+    held = pd.DataFrame({c: [float(100 + i % 7) for i in range(400)] for c in ("open", "high", "low", "close", "volume")}, index=days)
+    monkeypatch.setattr(pro, "_stored_daily", lambda *a: held)
+    for kind, error, words in (("Crypto", raw, "couldn't load just now"), ("Stock", raw, "couldn't load just now"),
+                               ("Crypto", "Neither Binance nor Yahoo Finance has candles for this coin", "neither Binance")):
+        said["error"] = error
+        pro._frames.clear()
+        assert words in pro.candles_with_indicators(None, kind, "x", "1D", "1Y")["source"]
