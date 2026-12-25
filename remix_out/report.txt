@@ -1,0 +1,7 @@
+old tune left (0 none, 1 all): before 0.309 voices 0.049 new 0.051
+words 327 327 same 0.982
+replace ['six'] -> ['6']
+replace ['bitcoin'] -> ['coin']
+replace ['headlines', 'cite'] -> ['headline', 'site']
+replace ['bitcoin'] -> ['coin']
+replace ['seven'] -> ['7']
