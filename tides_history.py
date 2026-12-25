@@ -78,10 +78,11 @@ def fetch_first_releases(series_id: str, key: str) -> pd.DataFrame:
     """ALFRED: each observation's first-released value and the date it was released (output_type 4)."""
     import requests
 
-    r = requests.get("https://api.stlouisfed.org/fred/series/observations", timeout=60, params={
+    import fred
+
+    r = fred.request(requests.get, fred.SERVICE, series_id, 60, {
         "series_id": series_id, "api_key": key, "file_type": "json", "output_type": 4,
         "realtime_start": "1990-01-01", "realtime_end": "9999-12-31", "observation_start": "2000-01-01"})
-    r.raise_for_status()
     rows = [(o["date"], o["realtime_start"], o["value"]) for o in r.json()["observations"]]
     frame = pd.DataFrame(rows, columns=["month", "released", "value"])
     frame["month"] = pd.to_datetime(frame["month"])
@@ -239,6 +240,7 @@ def storm_events(raw: dict, end: str) -> pd.DataFrame:
 
 LIVE_START = "2017-01-01"            # enough warm-up for the days after the saved history (from 30 Oct 2024)
 LIVE_FROM = pd.Timestamp("2024-10-30")
+WAIT = pd.Timedelta(hours=12)         # for an input that failed; then the day is saved without it (admin_watch TIDES DAILY)
 FINAL_AFTER = pd.Timedelta(hours=22)  # a business day's row is final once its US close is well past (22:00 UTC)
 
 
@@ -275,9 +277,20 @@ def refresh_daily(supabase, log=print, now=None) -> int:
     if pd.bdate_range(last + pd.Timedelta(days=1), due).empty:
         return 0
     yahoo, fred = td.symbols_needed()
-    raw = {sym: fetch_yahoo(sym, LIVE_START, (now + pd.Timedelta(days=1)).strftime("%Y-%m-%d")) for sym in sorted(yahoo)}
-    for sid in sorted(fred - {"CPIAUCSL"}):
-        raw[f"fred:{sid}"] = td.fetch_fred(sid)
+    end = (now + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    raw = {}
+    for name, read in [*((s, lambda s=s: fetch_yahoo(s, LIVE_START, end)) for s in sorted(yahoo)),
+                       *((f"fred:{s}", lambda s=s: td.fetch_fred(s)) for s in sorted(fred - {"CPIAUCSL"}))]:
+        try:
+            raw[name] = read()
+        except Exception as exc:
+            log(f"Tides daily: {name} not read ({type(exc).__name__})")
+            raw[name] = pd.Series(dtype=float)
+    empty = sorted(k for k, v in raw.items() if v.empty)
+    raw.update({k: pd.Series(dtype=float, index=pd.DatetimeIndex([])) for k in empty})      # dated, so the sums below work
+    if empty and now.tz_convert("UTC").tz_localize(None) < due + FINAL_AFTER + WAIT:
+        log(f"Tides daily: without {', '.join(empty)}; tried again later (a saved day never changes)")
+        return 0
     key = os.environ.get("FRED_API_KEY", "")
     if not key:
         log("Tides daily skipped: FRED_API_KEY is not set (needed for inflation's release dates)")

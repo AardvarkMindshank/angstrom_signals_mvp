@@ -89,12 +89,24 @@
   {
    "description": "frozen development daily data for JPM, before 2024-10-30",
    "name": "dev-JPM"
+  },
+  {
+   "description": "real BTC-USD 1-hour and 4-hour candles, 240 days before 2024-10-30",
+   "name": "dev-intraday-BTC-USD"
+  },
+  {
+   "description": "real ETH-USD 1-hour and 4-hour candles, 240 days before 2024-10-30",
+   "name": "dev-intraday-ETH-USD"
+  },
+  {
+   "description": "real SOL-USD 1-hour and 4-hour candles, 240 days before 2024-10-30",
+   "name": "dev-intraday-SOL-USD"
   }
  ],
  "generated_by": {
-  "git_commit": null,
+  "git_commit": "4eca91219628b17d69e0e3c63859729108345072",
   "note": "administrative; not compared",
-  "run_id": null
+  "run_id": "51672053739"
  },
  "signals": {
   "bollinger.position@1": {
@@ -218,14 +230,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -233,11 +248,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "bollinger.position@1:1h:65ba6e3c0a": 424
+     "bollinger.position@1:1h:65ba6e3c0a": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": false,
     "slice_reason": "synthetic-crypto-s11 T=2023-10-30T12:59:59+00:00: .value.standard_score: differs by 2.2e-09 (beyond the 1e-09 tolerance)"
@@ -272,14 +287,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -287,11 +305,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "bollinger.position@1:4h:f22eebcab5": 425
+     "bollinger.position@1:4h:f22eebcab5": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -423,14 +441,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -438,12 +459,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "breakout.channel@1:1h:8cab42b940": 316
+     "breakout.channel@1:1h:8cab42b940": 614
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 108,
-     "ok": 316
+     "ok": 614
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -479,14 +500,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -494,12 +518,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "breakout.channel@1:4h:0170537bec": 316
+     "breakout.channel@1:4h:0170537bec": 605
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 109,
-     "ok": 316
+     "ok": 605
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -625,14 +649,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -640,11 +667,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "candle.shape@1:1h:228d83d9ef": 424
+     "candle.shape@1:1h:228d83d9ef": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -679,14 +706,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -694,11 +724,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "candle.shape@1:4h:ae3a7a3c8f": 425
+     "candle.shape@1:4h:ae3a7a3c8f": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1011,14 +1041,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -1026,11 +1059,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "flow.money@1:1h:f92d9d94ff": 424
+     "flow.money@1:1h:f92d9d94ff": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1065,14 +1098,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -1080,11 +1116,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "flow.money@1:4h:a7d18d796f": 425
+     "flow.money@1:4h:a7d18d796f": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1263,14 +1299,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -1278,11 +1317,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ichimoku.position@1:1h:43aa33068c": 424
+     "ichimoku.position@1:1h:43aa33068c": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1317,14 +1356,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -1332,11 +1374,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ichimoku.position@1:4h:5d6315846e": 425
+     "ichimoku.position@1:4h:5d6315846e": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1660,14 +1702,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 304,
-     "poison": 1480,
-     "reference": 740,
-     "slice": 740,
-     "timestamps": 740
+     "cache": 544,
+     "poison": 2672,
+     "reference": 1336,
+     "slice": 1336,
+     "timestamps": 1336
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -1675,13 +1720,13 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "level.avwap@1:1h:1e078bd470": 316,
-     "level.avwap@1:1h:8f2a0aba64": 316
+     "level.avwap@1:1h:1e078bd470": 614,
+     "level.avwap@1:1h:8f2a0aba64": 614
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 108,
-     "ok": 632
+     "ok": 1228
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1718,14 +1763,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 212,
-     "poison": 1050,
-     "reference": 525,
-     "slice": 525,
-     "timestamps": 525
+     "cache": 448,
+     "poison": 2206,
+     "reference": 1103,
+     "slice": 1103,
+     "timestamps": 1103
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -1733,13 +1781,13 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "level.avwap@1:4h:99099c2e5a": 100,
-     "level.avwap@1:4h:de7460283c": 318
+     "level.avwap@1:4h:99099c2e5a": 389,
+     "level.avwap@1:4h:de7460283c": 607
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 107,
-     "ok": 418
+     "ok": 996
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1867,14 +1915,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -1882,11 +1933,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "level.fvg@1:1h:93055ab3ec": 424
+     "level.fvg@1:1h:93055ab3ec": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1921,14 +1972,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -1936,11 +1990,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "level.fvg@1:4h:d604e960fc": 425
+     "level.fvg@1:4h:d604e960fc": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2070,14 +2124,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -2085,12 +2142,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "level.volume_profile@1:1h:764ddbf82f": 316
+     "level.volume_profile@1:1h:764ddbf82f": 614
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 108,
-     "ok": 316
+     "ok": 614
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2126,14 +2183,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -2141,12 +2201,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "level.volume_profile@1:4h:f173cf60ca": 318
+     "level.volume_profile@1:4h:f173cf60ca": 607
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 107,
-     "ok": 318
+     "ok": 607
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2185,14 +2245,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 348,
-     "poison": 1696,
-     "reference": 848,
-     "slice": 848,
-     "timestamps": 848
+     "cache": 588,
+     "poison": 2888,
+     "reference": 1444,
+     "slice": 1444,
+     "timestamps": 1444
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -2200,12 +2263,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "levels.session@1:1h:62d9c19b13": 424,
-     "levels.session@1:1h:6f2c7eed9b": 424
+     "levels.session@1:1h:62d9c19b13": 722,
+     "levels.session@1:1h:6f2c7eed9b": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 848
+     "ok": 1444
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2241,14 +2304,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 252,
-     "poison": 1250,
-     "reference": 625,
-     "slice": 625,
-     "timestamps": 625
+     "cache": 606,
+     "poison": 2984,
+     "reference": 1492,
+     "slice": 1492,
+     "timestamps": 1492
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -2256,14 +2322,14 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "levels.session@1:4h:36f417a5ec": 100,
-     "levels.session@1:4h:7acaa7af15": 100,
-     "levels.session@1:4h:9d23828d6c": 100
+     "levels.session@1:4h:36f417a5ec": 389,
+     "levels.session@1:4h:7acaa7af15": 389,
+     "levels.session@1:4h:9d23828d6c": 389
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 325,
-     "ok": 300
+     "ok": 1167
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2390,14 +2456,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -2405,11 +2474,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "levels.zones@1:1h:47d07c478a": 424
+     "levels.zones@1:1h:47d07c478a": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2444,14 +2513,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -2459,11 +2531,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "levels.zones@1:4h:92c272a956": 425
+     "levels.zones@1:4h:92c272a956": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2590,14 +2662,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -2605,11 +2680,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ma.line@1:1h:3e09fdb04b": 424
+     "ma.line@1:1h:3e09fdb04b": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2644,14 +2719,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -2659,11 +2737,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ma.line@1:4h:8a1a46ebea": 425
+     "ma.line@1:4h:8a1a46ebea": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2792,14 +2870,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -2807,11 +2888,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ma.pair@1:1h:068c4faf11": 424
+     "ma.pair@1:1h:068c4faf11": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2846,14 +2927,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -2861,11 +2945,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ma.pair@1:4h:832c975b77": 425
+     "ma.pair@1:4h:832c975b77": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2992,14 +3076,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -3007,11 +3094,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ma.position@1:1h:2d10af882a": 424
+     "ma.position@1:1h:2d10af882a": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3046,14 +3133,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -3061,11 +3151,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ma.position@1:4h:01afeb0d2b": 425
+     "ma.position@1:4h:01afeb0d2b": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3192,14 +3282,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -3207,11 +3300,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "macd.level@1:1h:d4c68b8723": 424
+     "macd.level@1:1h:d4c68b8723": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3246,14 +3339,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -3261,11 +3357,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "macd.level@1:4h:14ec43bb83": 425
+     "macd.level@1:4h:14ec43bb83": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3392,14 +3488,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -3407,11 +3506,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "momentum.direction@1:1h:896d30a5e5": 424
+     "momentum.direction@1:1h:896d30a5e5": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3446,14 +3545,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -3461,11 +3563,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "momentum.direction@1:4h:79412ed507": 425
+     "momentum.direction@1:4h:79412ed507": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3688,14 +3790,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -3703,12 +3808,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "obv.balance@1:1h:2cafae1e5b": 316
+     "obv.balance@1:1h:2cafae1e5b": 614
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 108,
-     "ok": 316
+     "ok": 614
     },
     "slice_equivalent": false,
     "slice_reason": "synthetic-crypto-s11 T=2024-06-25T00:29:59+00:00: .value.obv: differs by 2.9e+05 (beyond the 1e-09 tolerance)"
@@ -3744,14 +3849,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -3759,12 +3867,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "obv.balance@1:4h:b4e48db53a": 318
+     "obv.balance@1:4h:b4e48db53a": 607
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 107,
-     "ok": 318
+     "ok": 607
     },
     "slice_equivalent": false,
     "slice_reason": "synthetic-crypto-s11 T=2024-05-17T19:59:59+00:00: .value.obv: differs by 3.1e+05 (beyond the 1e-09 tolerance)"
@@ -3945,14 +4053,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -3960,11 +4071,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "osc.dot_pressure@1:1h:fa05cc6deb": 424
+     "osc.dot_pressure@1:1h:fa05cc6deb": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3999,14 +4110,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -4014,11 +4128,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "osc.dot_pressure@1:4h:025b2bc958": 425
+     "osc.dot_pressure@1:4h:025b2bc958": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4145,14 +4259,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -4160,11 +4277,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "osc.stoch_rsi@1:1h:d1cfa93e07": 424
+     "osc.stoch_rsi@1:1h:d1cfa93e07": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4199,14 +4316,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -4214,11 +4334,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "osc.stoch_rsi@1:4h:62596fc103": 425
+     "osc.stoch_rsi@1:4h:62596fc103": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4346,14 +4466,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -4361,11 +4484,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "osc.wavetrend@1:1h:46ea9f4839": 424
+     "osc.wavetrend@1:1h:46ea9f4839": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4400,14 +4523,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -4415,11 +4541,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "osc.wavetrend@1:4h:4daa7f7b9b": 425
+     "osc.wavetrend@1:4h:4daa7f7b9b": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4678,14 +4804,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 348,
-     "poison": 1696,
-     "reference": 848,
-     "slice": 848,
-     "timestamps": 848
+     "cache": 588,
+     "poison": 2888,
+     "reference": 1444,
+     "slice": 1444,
+     "timestamps": 1444
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -4693,12 +4822,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "price.change@1:1h:74de761d06": 424,
-     "price.change@1:1h:99ff0671e6": 424
+     "price.change@1:1h:74de761d06": 722,
+     "price.change@1:1h:99ff0671e6": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 848
+     "ok": 1444
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4734,14 +4863,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 344,
-     "poison": 1700,
-     "reference": 850,
-     "slice": 850,
-     "timestamps": 850
+     "cache": 580,
+     "poison": 2856,
+     "reference": 1428,
+     "slice": 1428,
+     "timestamps": 1428
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -4749,12 +4881,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "price.change@1:4h:3566636b41": 425,
-     "price.change@1:4h:9b75d17c03": 425
+     "price.change@1:4h:3566636b41": 714,
+     "price.change@1:4h:9b75d17c03": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 850
+     "ok": 1428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4881,14 +5013,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -4896,11 +5031,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "regime.state@1:1h:5d360f2a7d": 424
+     "regime.state@1:1h:5d360f2a7d": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4935,14 +5070,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -4950,11 +5088,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "regime.state@1:4h:7570b4b2e3": 425
+     "regime.state@1:4h:7570b4b2e3": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5089,14 +5227,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 522,
-     "poison": 2544,
-     "reference": 1272,
-     "slice": 1272,
-     "timestamps": 1272
+     "cache": 882,
+     "poison": 4332,
+     "reference": 2166,
+     "slice": 2166,
+     "timestamps": 2166
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -5104,13 +5245,13 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "rsi.level@1:1h:0bcb691448": 424,
-     "rsi.level@1:1h:c1b0360bd8": 424,
-     "rsi.level@1:1h:fa4f375103": 424
+     "rsi.level@1:1h:0bcb691448": 722,
+     "rsi.level@1:1h:c1b0360bd8": 722,
+     "rsi.level@1:1h:fa4f375103": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 1272
+     "ok": 2166
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5147,14 +5288,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 516,
-     "poison": 2550,
-     "reference": 1275,
-     "slice": 1275,
-     "timestamps": 1275
+     "cache": 870,
+     "poison": 4284,
+     "reference": 2142,
+     "slice": 2142,
+     "timestamps": 2142
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -5162,13 +5306,13 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "rsi.level@1:4h:5794e4cb1d": 425,
-     "rsi.level@1:4h:7b67aee164": 425,
-     "rsi.level@1:4h:eb7e69e97e": 425
+     "rsi.level@1:4h:5794e4cb1d": 714,
+     "rsi.level@1:4h:7b67aee164": 714,
+     "rsi.level@1:4h:eb7e69e97e": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 1275
+     "ok": 2142
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5351,14 +5495,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -5366,11 +5513,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "shape.classic@1:1h:b18771a073": 424
+     "shape.classic@1:1h:b18771a073": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5405,14 +5552,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -5420,11 +5570,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "shape.classic@1:4h:bf811c1bed": 425
+     "shape.classic@1:4h:bf811c1bed": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5551,14 +5701,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -5566,11 +5719,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "sonar.markers@1:1h:ce24432a75": 424
+     "sonar.markers@1:1h:ce24432a75": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5605,14 +5758,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -5620,11 +5776,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "sonar.markers@1:4h:f86b499964": 425
+     "sonar.markers@1:4h:f86b499964": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5751,14 +5907,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -5766,11 +5925,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "stochastic.level@1:1h:8fa027d43c": 424
+     "stochastic.level@1:1h:8fa027d43c": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5805,14 +5964,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -5820,11 +5982,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "stochastic.level@1:4h:c27dcfc7fa": 425
+     "stochastic.level@1:4h:c27dcfc7fa": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5985,14 +6147,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -6000,11 +6165,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "structure.breaks@1:1h:ac01ea0bb2": 424
+     "structure.breaks@1:1h:ac01ea0bb2": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6039,14 +6204,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -6054,11 +6222,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "structure.breaks@1:4h:b11258fc29": 425
+     "structure.breaks@1:4h:b11258fc29": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6185,14 +6353,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -6200,11 +6371,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "structure.swings@1:1h:ad02f5709a": 424
+     "structure.swings@1:1h:ad02f5709a": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6239,14 +6410,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -6254,11 +6428,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "structure.swings@1:4h:aa3b7e3216": 425
+     "structure.swings@1:4h:aa3b7e3216": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6406,14 +6580,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 1044,
-     "poison": 5088,
-     "reference": 2544,
-     "slice": 2544,
-     "timestamps": 2544
+     "cache": 1764,
+     "poison": 8664,
+     "reference": 4332,
+     "slice": 4332,
+     "timestamps": 4332
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -6421,16 +6598,16 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ta.divergence@2:1h:1114be2fb1": 424,
-     "ta.divergence@2:1h:77883b0bd7": 424,
-     "ta.divergence@2:1h:a0e44ecb90": 424,
-     "ta.divergence@2:1h:b6103131a9": 424,
-     "ta.divergence@2:1h:bbaf7c96ab": 424,
-     "ta.divergence@2:1h:c05c7c3223": 424
+     "ta.divergence@2:1h:1114be2fb1": 722,
+     "ta.divergence@2:1h:77883b0bd7": 722,
+     "ta.divergence@2:1h:a0e44ecb90": 722,
+     "ta.divergence@2:1h:b6103131a9": 722,
+     "ta.divergence@2:1h:bbaf7c96ab": 722,
+     "ta.divergence@2:1h:c05c7c3223": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 2544
+     "ok": 4332
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6470,14 +6647,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 1032,
-     "poison": 5100,
-     "reference": 2550,
-     "slice": 2550,
-     "timestamps": 2550
+     "cache": 1740,
+     "poison": 8568,
+     "reference": 4284,
+     "slice": 4284,
+     "timestamps": 4284
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -6485,16 +6665,16 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "ta.divergence@2:4h:3da8754a5b": 425,
-     "ta.divergence@2:4h:690aef9036": 425,
-     "ta.divergence@2:4h:894ea2351f": 425,
-     "ta.divergence@2:4h:a405ab9efd": 425,
-     "ta.divergence@2:4h:cfba8741b2": 425,
-     "ta.divergence@2:4h:e79242f346": 425
+     "ta.divergence@2:4h:3da8754a5b": 714,
+     "ta.divergence@2:4h:690aef9036": 714,
+     "ta.divergence@2:4h:894ea2351f": 714,
+     "ta.divergence@2:4h:a405ab9efd": 714,
+     "ta.divergence@2:4h:cfba8741b2": 714,
+     "ta.divergence@2:4h:e79242f346": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 2550
+     "ok": 4284
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6703,14 +6883,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -6718,11 +6901,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "trend.direction@1:1h:6e62f24463": 424
+     "trend.direction@1:1h:6e62f24463": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6757,14 +6940,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -6772,11 +6958,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "trend.direction@1:4h:cfd8730f4d": 425
+     "trend.direction@1:4h:cfd8730f4d": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6903,14 +7089,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -6918,11 +7107,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volatility.atr_trend@1:1h:c641f39b29": 424
+     "volatility.atr_trend@1:1h:c641f39b29": 722
     },
     "reason": null,
     "result_statuses": {
-     "ok": 424
+     "ok": 722
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6957,14 +7146,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -6972,11 +7164,11 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volatility.atr_trend@1:4h:3be01ad326": 425
+     "volatility.atr_trend@1:4h:3be01ad326": 714
     },
     "reason": null,
     "result_statuses": {
-     "ok": 425
+     "ok": 714
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -7106,14 +7298,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -7121,12 +7316,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volume.cmf@1:1h:3419f67f3e": 316
+     "volume.cmf@1:1h:3419f67f3e": 614
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 108,
-     "ok": 316
+     "ok": 614
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -7162,14 +7357,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -7177,12 +7375,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volume.cmf@1:4h:cd316ccbc6": 318
+     "volume.cmf@1:4h:cd316ccbc6": 607
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 107,
-     "ok": 318
+     "ok": 607
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -7312,14 +7510,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -7327,12 +7528,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volume.heavy_candle@1:1h:cd0d21426d": 316
+     "volume.heavy_candle@1:1h:cd0d21426d": 614
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 108,
-     "ok": 316
+     "ok": 614
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -7368,14 +7569,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -7383,12 +7587,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volume.heavy_candle@1:4h:e0dde12782": 318
+     "volume.heavy_candle@1:4h:e0dde12782": 607
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 107,
-     "ok": 318
+     "ok": 607
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -7518,14 +7722,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 174,
-     "poison": 848,
-     "reference": 424,
-     "slice": 424,
-     "timestamps": 424
+     "cache": 294,
+     "poison": 1444,
+     "reference": 722,
+     "slice": 722,
+     "timestamps": 722
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -7533,12 +7740,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volume.mfi@1:1h:621a82efe5": 208
+     "volume.mfi@1:1h:621a82efe5": 506
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 216,
-     "ok": 208
+     "ok": 506
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -7574,14 +7781,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -7589,12 +7799,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volume.mfi@1:4h:84e5c1d4fb": 209
+     "volume.mfi@1:4h:84e5c1d4fb": 498
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 216,
-     "ok": 209
+     "ok": 498
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -7726,14 +7936,17 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 346,
-     "poison": 1680,
-     "reference": 840,
-     "slice": 840,
-     "timestamps": 840
+     "cache": 706,
+     "poison": 3468,
+     "reference": 1734,
+     "slice": 1734,
+     "timestamps": 1734
     },
-    "cutoffs": 424,
+    "cutoffs": 722,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 98,
+     "dev-intraday-ETH-USD": 100,
+     "dev-intraday-SOL-USD": 100,
      "synthetic-commodity-s37": 108,
      "synthetic-crypto-s11": 101,
      "synthetic-equity-s23": 107,
@@ -7741,14 +7954,14 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volume.relative@1:1h:06dd98df38": 208,
-     "volume.relative@1:1h:704667a8c0": 208,
-     "volume.relative@1:1h:7e4afc379e": 316
+     "volume.relative@1:1h:06dd98df38": 506,
+     "volume.relative@1:1h:704667a8c0": 506,
+     "volume.relative@1:1h:7e4afc379e": 614
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 108,
-     "ok": 732
+     "ok": 1626
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -7786,14 +7999,17 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 172,
-     "poison": 850,
-     "reference": 425,
-     "slice": 425,
-     "timestamps": 425
+     "cache": 290,
+     "poison": 1428,
+     "reference": 714,
+     "slice": 714,
+     "timestamps": 714
     },
-    "cutoffs": 425,
+    "cutoffs": 714,
     "cutoffs_per_dataset": {
+     "dev-intraday-BTC-USD": 97,
+     "dev-intraday-ETH-USD": 93,
+     "dev-intraday-SOL-USD": 99,
      "synthetic-commodity-s37": 109,
      "synthetic-crypto-s11": 100,
      "synthetic-equity-s23": 109,
@@ -7801,12 +8017,12 @@
     },
     "failures": 0,
     "readings_per_setting": {
-     "volume.relative@1:4h:90948ddd29": 318
+     "volume.relative@1:4h:90948ddd29": 607
     },
     "reason": null,
     "result_statuses": {
      "insufficient_data": 107,
-     "ok": 318
+     "ok": 607
     },
     "slice_equivalent": true,
     "slice_reason": null

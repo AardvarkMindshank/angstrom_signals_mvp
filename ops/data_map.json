@@ -49,7 +49,7 @@
    "why": "A finished day never changes, except for splits, dividends and corrections",
    "readers": "Funnels' daily share stages, which wait for the night's file",
    "check": "admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current",
-   "planned": "Step 7: coins, futures and currencies. Step 8: charts and scans. A paid source before members are charged"
+   "planned": "Step 8, with the charts: futures and currencies, then charts and scans. A paid source before members are charged"
   },
   {
    "id": "prices-live",
@@ -143,18 +143,19 @@
    "files": [
     "market_overview.py",
     "market_gauges.py",
-    "credit_levels.py"
+    "credit_levels.py",
+    "fred.py",
+    "fear_greed.py"
    ],
-   "order": "Each gauge has its own list in market_gauges.py",
+   "order": "Each gauge has its own list in market_gauges.py. FRED: fred.py (the service, then the public CSV). Fear & Greed: fear_greed.py, also read by the trade log",
    "store": "Database: app_settings (market_overview)",
    "refresh": "About every 15 minutes",
    "why": "A glance at the market now",
    "readers": "Market strip, briefings, video",
    "check": "admin_watch.py MARKET OVERVIEW",
-   "planned": "Step 7: only what the saved prices lack; one Fear & Greed loader",
+   "planned": "",
    "strays": {
-    "tradelog_sync.py": "its own Fear & Greed read for the trade log; to merge in step 7",
-    "special_video.py": "the S&P 500's move for the breaking-news video; to merge in step 7"
+    "special_video.py": "the S&P 500's move for the breaking-news video; to merge with the candle loader (step 8)"
    }
   },
   {
@@ -168,15 +169,16 @@
    "files": [
     "tides.py",
     "tides_history.py",
-    "credit_levels.py"
+    "credit_levels.py",
+    "fred.py"
    ],
-   "order": "Yahoo and FRED",
+   "order": "Yahoo, and FRED through fred.py (the service, then the public CSV)",
    "store": "Database: tides_snapshots, tides_daily",
    "refresh": "Every 6 hours; one daily record",
    "why": "Macro series update once a day at most",
    "readers": "Tides page, signals, briefings",
-   "check": "Admin freshness watch",
-   "planned": "Step 7: prices from the saved history",
+   "check": "Admin freshness watch; admin_watch.py TIDES: every missing or stopped input",
+   "planned": "",
    "strays": {
     "sentiment.py": "a link to FRED on the market mood, no data read"
    }
@@ -188,13 +190,15 @@
     "api.stlouisfed.org",
     "publicreporting.cftc.gov",
     "api.eia.gov",
-    "www.eia.gov"
+    "www.eia.gov",
+    "fred.stlouisfed.org"
    ],
    "yahoo": false,
    "files": [
-    "cf_drivers.py"
+    "cf_drivers.py",
+    "fred.py"
    ],
-   "order": "Rates: FRED, a list per currency. Positions: CFTC. Stocks: EIA service, then its files",
+   "order": "Rates: FRED through fred.py, a list per currency. Positions: CFTC. Stocks: EIA service, then its files",
    "store": "Storage: briefings/drivers (newest and history, with first-seen times)",
    "refresh": "Daily at 23:17 UTC",
    "why": "Published daily, weekly or monthly",
@@ -234,7 +238,7 @@
    "refresh": "Hourly",
    "why": "Each hour's first-seen time is needed for honest replays",
    "readers": "Liquidation and crowding signals, asset page",
-   "check": "Job failure",
+   "check": "Job failure; admin_watch.py DERIVATIVES: age of the newest row",
    "planned": "Step 8: wait at the rate limit instead of giving up; stop writing liquidation_history"
   },
   {
@@ -282,8 +286,8 @@
    "refresh": "Shares once a day after 14:30 UTC; coins every few hours; pages when opened",
    "why": "Open interest updates once a day",
    "readers": "Max pain signal, options pages",
-   "check": "Job log",
-   "planned": "Step 7: one chain loader"
+   "check": "admin_watch.py OPTIONS: age of the newest row",
+   "planned": "Later, on its own: one option-chain loader (four today)"
   },
   {
    "id": "insights",
@@ -312,7 +316,7 @@
    "why": "Slow-moving facts. Shares only: futures and currencies have none",
    "readers": "Asset page, insight signals",
    "check": "admin_watch.py EARNINGS DATES",
-   "planned": "Step 7: price history from the saved prices",
+   "planned": "",
    "strays": {
     "watchlist_names.py": "CoinGecko names for coins added by hand, hourly"
    }
@@ -358,8 +362,8 @@
    "refresh": "Every 6 hours",
    "why": "Published daily",
    "readers": "Flow signals, briefings",
-   "check": "None yet",
-   "planned": "Daily check"
+   "check": "admin_watch.py CAPITAL FLOWS: age of the newest row",
+   "planned": ""
   },
   {
    "id": "news",

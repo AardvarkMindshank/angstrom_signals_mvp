@@ -122,3 +122,19 @@ def test_daily_record_adds_only_finished_days(monkeypatch):
     assert days[0] == "2021-06-01" and days[-1] == "2021-06-28"
     assert th.refresh_daily(db, now=now) == 0                # nothing new until the next day is final
     assert db.saved[-1]["body"]["tide"] in ("in", "slack", "out")
+
+
+def test_a_failed_input_waits_twelve_hours_then_the_day_is_saved_without_it(monkeypatch):
+    raw = _raw()
+
+    def fred(sid):
+        raise RuntimeError("withdrawn")
+    monkeypatch.setenv("FRED_API_KEY", "test")
+    monkeypatch.setattr(th, "fetch_yahoo", lambda sym, a, b: raw[sym])
+    monkeypatch.setattr(td, "fetch_fred", fred)
+    monkeypatch.setattr(th, "fetch_first_releases", lambda sid, key: raw["cpi"] if sid == "CPIAUCNS" else raw["jobs"])
+    monkeypatch.setattr(th, "LIVE_FROM", pd.Timestamp("2021-06-01"))
+    db = _Db()
+    assert th.refresh_daily(db, now=pd.Timestamp("2021-06-29 09:00", tz="UTC")) == 0 and not db.saved
+    assert th.refresh_daily(db, now=pd.Timestamp("2021-06-29 11:00", tz="UTC")) > 0
+    assert db.saved[-1]["day"] == "2021-06-28"

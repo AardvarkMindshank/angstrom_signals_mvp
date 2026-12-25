@@ -31,7 +31,6 @@ HISTORY_KEEP = 520                                         # values kept per ass
 HISTORY_FIELDS = ("as_of", "reading", "first_seen_at", "percentile", "long_pct", "gap", "change_3m", "vs_normal_pct",
                   "base", "quote", "kind", "contract")
 COT_URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"     # legacy report, futures only
-FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
 COT_WEEKS = 156                       # three years
 RATES_STALE_DAYS = 150
 
@@ -53,7 +52,7 @@ COT = {
 RATES = {"USD": ["DFEDTARU"], "EUR": ["ECBDFR"], "JPY": ["IR3TIB01JPM156N"],
          "GBP": ["IRSTCI01GBM156N", "IR3TIB01GBM156N"],   # UK: overnight interbank (OECD, current); 3-month ended Jan 2026
          "AUD": ["IR3TIB01AUM156N"], "CAD": ["IR3TIB01CAM156N"], "CHF": ["IR3TIB01CHM156N"], "NZD": ["IR3TIB01NZM156N"],
-         "MXN": ["IR3TIB01MXM156N"], "INR": ["INDIR3TIB01STM", "IRSTCI01INM156N", "IR3TIB01INM156N"],
+         "MXN": ["IR3TIB01MXM156N"], "INR": ["INDIR3TIB01STM", "IRSTCI01INM156N"],   # IR3TIB01INM156N no longer exists at FRED (25 Dec 2026)
          "CNY": ["IR3TIB01CNM156N"]}
 PAIRS = {"EURUSD=X": ("EUR", "USD"), "USDJPY=X": ("USD", "JPY"), "GBPUSD=X": ("GBP", "USD"), "AUDUSD=X": ("AUD", "USD"),
          "USDCHF=X": ("USD", "CHF"), "USDCAD=X": ("USD", "CAD"), "NZDUSD=X": ("NZD", "USD"), "EURGBP=X": ("EUR", "GBP"),
@@ -162,19 +161,9 @@ def positioning(rows: list[dict], sign: int = 1) -> dict | None:
 # ------------------------------------------------------------------------------------------------------ FRED series
 
 def fetch_fred(series_id: str, key: str, start: str, get=None) -> list[tuple[str, float]]:
-    import requests
+    import fred
 
-    get = get or requests.get
-    r = get(FRED_URL, timeout=60, params={"series_id": series_id, "api_key": key, "file_type": "json",
-                                          "observation_start": start})
-    r.raise_for_status()
-    out = []
-    for o in r.json().get("observations", []):
-        try:
-            out.append((o["date"], float(o["value"])))
-        except (KeyError, ValueError):
-            continue
-    return out
+    return fred.series(series_id, start, key=key, get=get, timeout=60)
 
 
 def rate_gap(base: list[tuple[str, float]], quote: list[tuple[str, float]]) -> dict | None:
