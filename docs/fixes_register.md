@@ -54,6 +54,7 @@ beta, a paid source before charging. Tests: tests/test_data_waste.py, tests/test
 | W19 | Half days on markets abroad were read as full days | fixed 25 Dec (step 8): the session comes from the exchange's own record; tests/test_step8.py |
 | W20 | set_history rows for Arbitrum and Jupiter were built with the wrong coins' prices | open: rebuild those rows |
 | W21 | A coin priced from Yahoo showed "Binance yahoo:XMR-USD" and "Prices from Binance" on its page, and its hourly chart asked Binance for that code; a failed Pro chart showed the raw error, or said no source had the asset when one had only failed | fixed 25 Dec: web assets.js, Asset.jsx, service/pro_chart.py, tests/test_step8.py |
+| W22 | Two shares closing at the same price on the same day could be given each other's Trend, Stretch and Flow (every asset is scored under one name, and answers are kept 15 minutes by last close, day and number of days). Found by a count that couldn't be right | fixed 25 Dec: group_readings.py, tests/test_readings_mixup.py |
 | W10 | save_to_reports.sh is in the Set tests' frozen code hash (set_tests.py), so re-running their gate will refuse; the confirm run is done | expected |
 | W11 | Ripples, older faults found by the tester: turning a phone sets off false ripples; dragging back after hours open shows an empty stretch | open |
 

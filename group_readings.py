@@ -144,6 +144,11 @@ def _stored_context_class():
             base = super().fingerprint(requires, timeframe)
             if "candles" not in requires or timeframe != "1D":
                 return base
+            # Every asset is read under the one name "dashboard", so the last close, its day and the number of days are
+            # not enough: two shares closing at the same price had each other's answers (25 Dec 2026).
+            mine = self.candles(timeframe).get("frame")
+            if mine is not None and len(mine):
+                base += f"|all:{float(mine['close'].sum())!r}:{float(mine['volume'].sum())!r}:{float(mine['high'].sum())!r}"
             from signal_library.signals_trend import _market, benchmark_id
 
             try:
