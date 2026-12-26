@@ -7,7 +7,7 @@
    "what": "In the crypto day funnels the 'VWAP reclaimed / lost' stage came back undecided for a few coins every day, and some readings for the cheapest coins were wrong.",
    "cause": "Readings were rounded to 6 decimal places. For coins worth a fraction of a cent (Shiba Inu, Pepe, Bonk, Wink, Terra Classic, BitTorrent) that left only one or two figures, or 0: their average daily range read 0, so anything measured against it was undecided, and a few readings came out wrong (a green candle read as flat, a moving-average cross that never happened).",
    "fix": "One rounding rule for prices everywhere: 6 decimals as before, but always at least 10 significant figures for values below 1, used by every signal, the liquidation levels, George's plans and the price shown on pages and in briefings. A test checks every signal reads the same for a coin costing a billionth as much, the signals were re-certified, and the daily funnel check now names any asset left undecided and why.",
-   "commit": "c698cf66"
+   "commit": "6bd48c5"
   },
   {
    "date": "2026-12-22",
