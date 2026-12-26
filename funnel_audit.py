@@ -96,6 +96,16 @@ def configs_part(db) -> dict:
     return out
 
 
+# 26 Dec 2026 (fixes register H4): the stage's reason for Unknown names only the outcome ("Session VWAP ... could not
+# be decided"), so a fault in one asset's readings could not be traced. Each Unknown now lists the asset (a public
+# ticker or coin id, never member data) and the reading's own reason, for the first few assets.
+UNKNOWN_NAMES = 12
+
+
+def unknown_line(asset_id: str, detail: str) -> str:
+    return f"{asset_id}: {detail}" if detail else asset_id
+
+
 def market_part(db, market: str) -> dict:
     store = fr.SupabaseStore(db)
     universe = store.universe(market)
@@ -117,6 +127,7 @@ def market_part(db, market: str) -> dict:
                 tally = collections.Counter()
                 why = collections.Counter()
                 passed = []
+                unknown_assets: list[str] = []
                 if alive:
                     doc = fr.stage_doc(f, stage)   # as the live runner does: settled for the chart and direction
                     key = json.dumps(doc, sort_keys=True, default=str) + cutoff.isoformat()
@@ -129,18 +140,21 @@ def market_part(db, market: str) -> dict:
                         except Exception as exc:                       # the whole chunk failed
                             got = [{"id": a[1], "answer": "unknown", "reason": f"error: {str(exc)[:120]}"} for a in part]
                         for r in got:
-                            cache[(key, r["id"])] = (r.get("answer"), (r.get("reason") or "")[:300])
+                            cache[(key, r["id"])] = (r.get("answer"), (r.get("reason") or "")[:300],
+                                                     (r.get("available_detail") or "")[:160])
                     for a in alive:
-                        ans, reason = cache.get((key, a), ("unknown", "no answer returned"))
+                        ans, reason, detail = cache.get((key, a), ("unknown", "no answer returned", ""))
                         ans = ans if ans in ("yes", "no") else "unknown"
                         tally[ans] += 1
                         if ans == "unknown":
                             why[reason[:300]] += 1
+                            if len(unknown_assets) < UNKNOWN_NAMES:
+                                unknown_assets.append(unknown_line(a, detail))
                         if ans == "yes":
                             passed.append(a)
                 rows.append({"stage": k + 1, "label": stage["label"], "timeframe": stage["timeframe"],
                              "close": cutoff.strftime("%d %b %H:%M"), "checked": len(alive), **dict(tally),
-                             "unknown_why": why.most_common(3)})
+                             "unknown_why": why.most_common(3), "unknown_assets": unknown_assets})
                 alive = passed
             results.append({"funnel": f["name"], "kind": kind, "direction": direction, "pool": len(members),
                             "stages": rows, "candidates_now": len(alive), "seconds": round(time.monotonic() - began)})
