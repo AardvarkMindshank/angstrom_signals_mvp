@@ -29,6 +29,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable
 
+from ta_core import keep  # noqa: F401  (one copy: ta_core; signals import it from here)
+
 # --------------------------------------------------------------------------- vocab
 
 # What kind of value a signal returns.

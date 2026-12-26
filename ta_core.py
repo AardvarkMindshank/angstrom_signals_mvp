@@ -26,6 +26,8 @@ Pure functions of a price frame or series; no data loading, nothing tuned on out
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pandas as pd
 
@@ -214,3 +216,22 @@ def candles_ago(flags: pd.Series, lookback: int) -> int:
     recent = flags.iloc[-lookback:].fillna(False).astype(bool).to_numpy()
     hits = np.flatnonzero(recent)
     return int(len(recent) - 1 - hits[-1]) if len(hits) else int(lookback)
+
+
+SIG_FIGS = 10          # a 100-dollar price at 6 decimals has 9
+PRICE_DIGITS = 6
+
+
+def keep(value: float, digits: int = 6) -> float:
+    """`value` rounded to `digits` decimals; at PRICE_DIGITS decimals or more (the precision prices are kept at), never to fewer
+    than SIG_FIGS significant figures. 26 Dec 2026 (fixes register H4): a plain 6 decimals turned the prices of coins
+    worth a fraction of a cent (Shiba Inu, Pepe, Bonk, BitTorrent) into one or two figures or 0, so their ATR read 0,
+    the VWAP 0 and readings in ATR came back Unknown. Fewer decimals are asked for scale-free values (percentages,
+    0-100 oscillators, ATR multiples) whose thresholds assume them (a stochastic's 20.01), so those stay as asked."""
+    if digits < PRICE_DIGITS:
+        return round(value, digits)
+    if not math.isfinite(value):
+        return value
+    if value == 0 or abs(value) >= 1:        # 1 and above: 6 decimals already hold 7 figures or more, as before
+        return round(value, digits)
+    return round(value, max(digits, SIG_FIGS - 1 - math.floor(math.log10(abs(value)))))

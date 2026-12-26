@@ -12,6 +12,7 @@ import pandas as pd
 import pandas_ta as ta
 
 import ta_core
+from ta_core import keep
 from regime import latest_regime, multipliers_for
 
 
@@ -415,7 +416,7 @@ def compute_score(df: pd.DataFrame, weights: dict | None = None, adaptive: bool 
         "label": _label_for(score),
         "reasons": reasons,
         "confluence": int(bullish - bearish),
-        "latest_price": round(close, 4) if close < 1 else round(close, 2),
+        "latest_price": (round(close, 4) if close >= 0.01 else keep(float(close), 6)) if close < 1 else round(close, 2),
         "rsi": round(rsi, 1) if rsi is not None else None,
         "change_1d": round(change_1d, 1) if change_1d is not None else None,
         "change_7d": round(change_7d, 1) if change_7d is not None else None,

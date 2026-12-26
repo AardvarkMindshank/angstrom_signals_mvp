@@ -197,6 +197,6 @@ def chart_shapes(ctx, timeframe, params):
                      and s["confirmed_index"] >= start]
         value[f"{kind}_stage"] = stage
         value[f"{kind}_ago"] = int(last - max(confirmed)) if confirmed else int(lookback)
-        value[f"{kind}_neckline"] = _r(latest["neckline"]) if latest and stage != "none" else None
-        value[f"{kind}_target"] = _r(latest["target"]) if latest and stage != "none" else None
+        value[f"{kind}_neckline"] = _r(latest["neckline"], 6) if latest and stage != "none" else None
+        value[f"{kind}_target"] = _r(latest["target"], 6) if latest and stage != "none" else None
     return _ok(ctx, loaded, timeframe, frame, value, {**params, "shapes_found": len(shapes)})

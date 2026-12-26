@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
+from ta_core import keep
+
 import funnel_runner as fr
 import funnel_templates as ft
 
@@ -148,7 +150,7 @@ def plan_levels(direction: str, price: float, atr: float | None, support: list, 
     if t2 is not None and ((long and t2 <= t1) or (not long and t2 >= t1)):
         t2, t2_from = None, None
     risk = abs(mid - stop)
-    return {"ladder": ladder, "average_entry": mid, "price": price, "atr": round(atr, 6), "entry": entry,
+    return {"ladder": ladder, "average_entry": mid, "price": price, "atr": keep(atr, 6), "entry": entry,
             "wrong_if": {"price": stop, "from": stop_from},
             "target_1": {"price": t1, "from": "atr"},
             "target_2": None if t2 is None else {"price": t2, "from": t2_from},

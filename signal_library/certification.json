@@ -1,5 +1,5 @@
 {
- "code_sha256": "eba37691850f2fe5edea6154f9568241c21a7123cda7b972f64d69d1e42c7bf8",
+ "code_sha256": "0d853808aca700533b017ec2faaad98e388a98655c039f651269f259a70a821a",
  "cutoffs_per_dataset_minimum": 50,
  "datasets": [
   {
@@ -104,9 +104,9 @@
   }
  ],
  "generated_by": {
-  "git_commit": "348ba74d9865e971be482d8dff6a399329641cb4",
+  "git_commit": null,
   "note": "administrative; not compared",
-  "run_id": "51702540936"
+  "run_id": null
  },
  "signals": {
   "bollinger.position@1": {
@@ -255,7 +255,7 @@
      "ok": 722
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2023-10-30T12:59:59+00:00: .value.standard_score: differs by 2.2e-09 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2023-10-30T12:59:59+00:00: .value.position: differs by 1.6e-09 (beyond the 1e-09 tolerance)"
    },
    "30m": {
     "algorithm": "certified",
@@ -282,7 +282,7 @@
      "ok": 429
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2023-10-30T13:29:59+00:00: .value.standard_score: differs by 1.6e-08 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2023-10-30T13:29:59+00:00: .value.band_width: differs by 2.0e-09 (beyond the 1e-09 tolerance)"
    },
    "4h": {
     "algorithm": "certified",

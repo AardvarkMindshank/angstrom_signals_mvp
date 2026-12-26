@@ -29,6 +29,8 @@ import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
+from ta_core import keep
+
 BUCKET = "briefings"
 SECTIONS = ("markets", "tides", "watchlist", "changes", "funnels", "events")
 SECTION_NAMES = {"markets": "🌍 Market sentiment", "tides": "🌊 The Tide", "watchlist": "⭐ Your watchlist",
@@ -474,11 +476,11 @@ def _candle_moves(kind: str, asset_id: str, load=None, now: datetime | None = No
     if len(closes) < 8:
         return {}
     week = -8 if kind == "crypto" else -6
-    return {"latest_price": round(closes[-1], 4),
+    return {"latest_price": round(float(closes[-1]), 4) if abs(closes[-1]) >= 0.01 else keep(float(closes[-1]), 6),
             "change_1d": change_24h if change_24h is not None else _pct(closes[-1], closes[-2]),
             "change_7d": _pct(closes[-1], closes[week]), "last_day": last_day,
             "as_of": as_of.isoformat() if as_of is not None else None,
-            "week_closes": [round(x, 6) for x in closes[week:]],         # the closes the week's change spans
+            "week_closes": [keep(float(x), 6) for x in closes[week:]],         # the closes the week's change spans
             "week_days": days[week:]}
 
 

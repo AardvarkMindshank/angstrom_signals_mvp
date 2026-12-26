@@ -25,7 +25,7 @@ import ta_core
 from . import swings as sw
 from .core import (CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult,
                    signal)
-from .signals_basic import YAHOO, _num, bar_times, closed_candles
+from .signals_basic import YAHOO, _num, keep, bar_times, closed_candles
 
 
 def _ok(ctx, loaded, timeframe, frame, value, evidence, notes=None):
@@ -37,7 +37,7 @@ def _ok(ctx, loaded, timeframe, frame, value, evidence, notes=None):
 
 def _r(x, digits=4):
     x = _num(x)
-    return None if x is None else round(x, digits)
+    return None if x is None else keep(x, digits)
 
 
 ema = ta_core.ema          # TradingView's ta.ema (one copy: ta_core, 13 Dec 2026)

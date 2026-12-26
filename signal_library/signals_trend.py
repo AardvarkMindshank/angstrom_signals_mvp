@@ -16,7 +16,7 @@ import pandas as pd
 import ta_core
 
 from .core import CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal
-from .signals_basic import ROLLS, YAHOO, _num, bar_times, closed_candles, is_commodity
+from .signals_basic import ROLLS, YAHOO, _num, keep, bar_times, closed_candles, is_commodity
 
 MONTHS = 12
 FABER_MONTHS = 10
@@ -36,7 +36,7 @@ def _unknown(ctx, note):
 
 def _r(x, digits=4):
     x = _num(x)
-    return None if x is None else round(x, digits)
+    return None if x is None else keep(x, digits)
 
 
 def _market(ctx) -> str:

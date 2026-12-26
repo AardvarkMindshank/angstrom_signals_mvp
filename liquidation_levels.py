@@ -23,6 +23,8 @@ import time
 
 import requests
 
+from ta_core import keep as keep_figures
+
 API_BASE = "https://api.coinalyze.net/v1"
 # Share of new positions assumed at each leverage. A guess, as in every public model.
 LEVERAGE_MIX = {10: 0.35, 25: 0.30, 50: 0.20, 100: 0.15}
@@ -94,7 +96,7 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
             usd = sum(sum(book[k]) for k in hit)
             if usd >= MAP_MIN_USD:
                 price = sum(_bucket_price(k) * sum(book[k]) for k in hit) / usd
-                sweeps.append({"t": t, "side": side, "usd": round(usd, 2), "price": round(price, 8),
+                sweeps.append({"t": t, "side": side, "usd": round(usd, 2), "price": keep_figures(price, 8),
                                "book_usd": round(book_usd, 2)})
             for index in hit:
                 del book[index]
@@ -127,7 +129,7 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
     def strongest(book: dict[int, list[float]]) -> list[dict]:
         merged = merge_nearby([(_bucket_price(k), sum(v)) for k, v in book.items() if sum(v) > 0])
         rows = sorted(merged, key=lambda item: item[1], reverse=True)[:per_side]
-        return [{"price": round(price, 8), "usd": round(usd, 2)} for price, usd in rows]
+        return [{"price": keep_figures(price, 8), "usd": round(usd, 2)} for price, usd in rows]
 
     def mapped(book: dict[int, list[float]], side: str) -> list[list]:
         """Every bucket within MAP_RANGE of the price: [price, side, usd at each leverage] (the liquidation map)."""
@@ -135,7 +137,7 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
         for k, v in book.items():
             price = _bucket_price(k)
             if sum(v) >= MAP_MIN_USD and last_close and abs(price / last_close - 1) <= MAP_RANGE:
-                out.append([round(price, 8), side] + [round(x) for x in v])
+                out.append([keep_figures(price, 8), side] + [round(x) for x in v])
         return out
 
     return {"price": last_close, "longs": strongest(longs), "shorts": strongest(shorts), "sweeps": sweeps,

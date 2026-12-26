@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .core import keep
+
 
 def _arr(values) -> np.ndarray:
     return np.asarray(values, dtype=float)
@@ -274,7 +276,7 @@ def zones(high, low, close, atr: float, left=5, right=5, lookback=300, width_atr
         clusters.append(current)
 
     price = close[-1]
-    out = {**empty, "tolerance": round(tol, 8), "max_width": round(max_width, 8), "swings_considered": len(swings)}
+    out = {**empty, "tolerance": keep(tol, 8), "max_width": keep(max_width, 8), "swings_considered": len(swings)}
     for group in clusters:
         if len(group) < min_touches:
             out["ungrouped_swings"] += [{"kind": p["kind"], "index": p["index"], "price": p["price"]} for p in group]
@@ -286,11 +288,11 @@ def zones(high, low, close, atr: float, left=5, right=5, lookback=300, width_atr
         side = "support" if z_hi < price else "resistance" if z_lo > price else "at_price"
         distance = 0.0 if side == "at_price" else (price - z_hi if side == "support" else z_lo - price)
         zone = {
-            "low": round(z_lo, 8), "high": round(z_hi, 8), "mid": round((z_lo + z_hi) / 2, 8),
+            "low": keep(z_lo, 8), "high": keep(z_hi, 8), "mid": keep((z_lo + z_hi) / 2, 8),
             "touches": len(group), "highs": sum(p["kind"] == "high" for p in group),
             "lows": sum(p["kind"] == "low" for p in group), "last_touch_index": last_touch,
             "swing_indexes": sorted(p["index"] for p in group),
-            "distance": round(distance, 8), "distance_pct": round(distance / price * 100, 4) if price else None,
+            "distance": keep(distance, 8), "distance_pct": round(distance / price * 100, 4) if price else None,
             "distance_atr": round(distance / atr, 3),
         }
         zone.update(_retest(high, low, close, z_lo, z_hi))

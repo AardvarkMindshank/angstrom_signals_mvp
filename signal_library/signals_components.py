@@ -21,7 +21,7 @@ import signals_v2 as v2
 
 from .core import (CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalDefinition,
                    SignalResult, REGISTRY, signal)
-from .signals_basic import NO_VOLUME, YAHOO, _num, bar_times, closed_candles, no_volume
+from .signals_basic import NO_VOLUME, YAHOO, _num, keep, bar_times, closed_candles, no_volume
 
 MIN_CANDLES = 15     # signals_v2 needs at least 15 completed bars
 DAILY_ONLY_NOTE = ("Standard score uses daily-derived scaling (the Trend, Stretch and Flow readings' daily "
@@ -49,7 +49,7 @@ def scaling_note(component: str, timeframe: str, market: str) -> str | None:
 
 def _r(x, digits=6):
     x = _num(x)
-    return None if x is None else round(x, digits)
+    return None if x is None else keep(x, digits)
 
 
 def _natives_ma(row, frame, readings):
