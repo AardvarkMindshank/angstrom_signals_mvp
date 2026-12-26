@@ -184,29 +184,46 @@ def _check(response, provider: str) -> dict:
     return data
 
 
+# Claude thinks before it answers, and that counts toward max_tokens (Sonnet 5.6 can't have it off, 26 Dec 2026): room on
+# top of what a job asks for, so a short answer isn't cut off before its first word. Only what is used is paid for.
+THINKING_ROOM = 3000
+CARRY_ON = "Continue exactly where you stopped, without repeating anything."
+
+
+def claude_tokens(max_tokens: int, model_name: str) -> int:
+    return max_tokens if "haiku" in model_name else max_tokens + THINKING_ROOM
+
+
+def claude_refused(data: dict) -> None:
+    """A refusal comes back as a normal answer with little or no text: make it a failure, so the fallbacks run."""
+    if (data or {}).get("stop_reason") == "refusal":
+        raise RuntimeError("Claude declined to answer this one.")
+
+
 def chat(provider: str, system, messages: list[dict], max_tokens: int = 2500, post=requests.post,
          json_only: bool = False, timeout: int = 120, model_name: str | None = None) -> tuple[str, bool]:
     """One answer from `provider`. messages: [{role: user|assistant, content}]; an assistant message last means
-    "carry on from here" (Claude continues it; the others are asked to)."""
+    "carry on from here", asked in words (newer Claude models refuse a conversation that ends with their own turn)."""
     k = key(provider)
     if not k:
         raise RuntimeError(f"{label(provider)} isn't switched on: it needs {PROVIDERS[provider]['env']}.")
     m = model_name or model(provider)          # a job may ask for a lighter model (news tagging: Claude Haiku)
+    msgs = list(messages)
+    if msgs and msgs[-1]["role"] == "assistant":      # carry on: say so in words
+        msgs.append({"role": "user", "content": CARRY_ON})
     if provider == "claude":
         if isinstance(system, (tuple, list)) and len(system) == 2 and all(isinstance(s, str) for s in system):
             system = [{"type": "text", "text": system[0], "cache_control": {"type": "ephemeral"}},
                       {"type": "text", "text": system[1]}]
         data = _check(post(URLS["claude"], timeout=timeout, headers={
             "x-api-key": k, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-            data=json.dumps({"model": m, "max_tokens": max_tokens, "system": system, "messages": messages})),
+            data=json.dumps({"model": m, "max_tokens": claude_tokens(max_tokens, m), "system": system, "messages": msgs})),
             provider)
+        claude_refused(data)
         text = "".join(p.get("text", "") for p in data.get("content") or [] if p.get("type") == "text")
         return text, data.get("stop_reason") != "max_tokens"
 
     sys_text = _system_text(system)
-    msgs = list(messages)
-    if msgs and msgs[-1]["role"] == "assistant":      # carry on: say so in words
-        msgs.append({"role": "user", "content": "Continue exactly where you stopped, without repeating anything."})
 
     if provider == "grok":
         out = [{"role": "system", "content": sys_text}]

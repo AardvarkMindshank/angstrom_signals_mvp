@@ -26,8 +26,10 @@ import os
 
 import requests
 
+import ai_providers
+
 API_URL = "https://api.anthropic.com/v1/messages"
-MODEL = "claude-sonnet-5-5"            # Claude, the default; other AIs via ai_providers.py (Settings)
+MODEL = ai_providers.PROVIDERS["claude"]["model"]      # Claude, the default (named in one place); others via Settings
 MAX_TOKENS = 2500                      # an answer that reaches this is continued once (never cut off silently)
 MAX_TURNS = 12                         # earlier turns are dropped from what is sent, oldest first
 MAX_TOOL_ROUNDS = 6                    # look-ups per question before it must answer
@@ -371,8 +373,6 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
     person's choice in Settings), Claude by default. on_event (29 Nov 2026): the answer as it is written, for the
     new app to show word by word: {"t": "text", "d": words}, {"t": "status", "d": what it is looking up},
     {"t": "reset"} (words written before a look-up are dropped: the answer starts again)."""
-    import ai_providers
-
     key = api_key() if provider == "claude" else ai_providers.key(provider)
     if not key:
         raise RuntimeError(f"The AI Navigator needs {ai_providers.PROVIDERS[provider]['env']} in the app's "
@@ -391,7 +391,7 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
         if provider != "claude":
             text, done = ai_providers.chat(provider, system, msgs, max_tokens, post=post)
             return text, None if done else "max_tokens"
-        body = {"model": MODEL, "max_tokens": max_tokens, "system": system, "messages": msgs}
+        body = {"model": MODEL, "max_tokens": ai_providers.claude_tokens(max_tokens, MODEL), "system": system, "messages": msgs}
         if with_tools or used_tools[0]:
             import navigator_tools
 
@@ -414,6 +414,7 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
             raise RuntimeError(f"The AI service answered {response.status_code}: {detail[:200]}")
         data = _read_stream(response, on_event) if on_event is not None else response.json()
         ai_providers.meter("claude", MODEL, data)
+        ai_providers.claude_refused(data)
         if tools is not None and hasattr(tools, "timings"):
             u = data.get("usage") or {}
             tools.timings.append(("ai", round(_time.time() - step_started, 1), int(u.get("cache_read_input_tokens") or 0) > 0))
@@ -447,7 +448,8 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
         text, stop = call(messages)
     if stop == "max_tokens" and text.strip():
         # It ran out of room mid-answer: ask it to carry on from exactly where it stopped, once.
-        more, stop = call(messages + [{"role": "assistant", "content": text.rstrip()}])
+        more, stop = call(messages + [{"role": "assistant", "content": text.rstrip()},
+                                      {"role": "user", "content": ai_providers.CARRY_ON}])
         text = text.rstrip() + more if more[:1] in (" ", "\n", ",", ".", ";", ":", ")") else text.rstrip() + " " + more
     text = text.strip()
     if stop == "max_tokens":
@@ -484,6 +486,10 @@ def _read_stream(response, on_event) -> dict:
             if delta.get("type") == "text_delta":
                 block["text"] = block.get("text", "") + delta.get("text", "")
                 on_event({"t": "text", "d": delta.get("text", "")})
+            elif delta.get("type") == "thinking_delta":       # its reasoning goes back unchanged with a look-up's result
+                block["thinking"] = block.get("thinking", "") + delta.get("thinking", "")
+            elif delta.get("type") == "signature_delta":
+                block["signature"] = block.get("signature", "") + delta.get("signature", "")
             elif delta.get("type") == "input_json_delta":
                 block["_json"] += delta.get("partial_json", "")
         elif kind == "message_delta":

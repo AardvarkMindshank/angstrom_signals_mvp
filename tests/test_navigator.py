@@ -119,7 +119,9 @@ def test_an_answer_that_runs_out_of_room_is_continued(monkeypatch):
     monkeypatch.setattr(advisor, "api_key", lambda: "k")
     out = advisor.ask([], "plan", ("a", "b"), post=post, max_tokens=50)
     assert out == "the tide changes to slack only if the score stays above -0.20 for 5 closes."
-    assert sent[1]["messages"][-1]["role"] == "assistant"          # it carried on from its own words
+    # newer Claude models refuse a conversation that ends with their own turn: it is asked, in words, to carry on
+    assert [m["role"] for m in sent[1]["messages"][-2:]] == ["assistant", "user"]
+    assert sent[0]["max_tokens"] > 50                              # room for its thinking, which counts too
 
 
 def test_a_plan_cut_mid_sentence_is_written_again():
@@ -137,6 +139,9 @@ def test_a_streamed_answer_is_passed_on_word_by_word_and_put_back_together():
         {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
         {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Let me "}},
         {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "look."}},
+        {"type": "content_block_start", "index": 1, "content_block": {"type": "thinking", "thinking": "", "signature": ""}},
+        {"type": "content_block_delta", "index": 1, "delta": {"type": "thinking_delta", "thinking": "hm"}},
+        {"type": "content_block_delta", "index": 1, "delta": {"type": "signature_delta", "signature": "sig"}},
         {"type": "content_block_start", "index": 1, "content_block": {"type": "tool_use", "id": "t1", "name": "asset_readings", "input": {}}},
         {"type": "content_block_delta", "index": 1, "delta": {"type": "input_json_delta", "partial_json": "{\"asset\": "}},
         {"type": "content_block_delta", "index": 1, "delta": {"type": "input_json_delta", "partial_json": "\"BTC\"}"}},
@@ -154,4 +159,5 @@ def test_a_streamed_answer_is_passed_on_word_by_word_and_put_back_together():
     assert [e["d"] for e in seen] == ["Let me ", "look."]
     assert data["stop_reason"] == "tool_use" and data["usage"]["output_tokens"] == 20
     assert data["content"][0]["text"] == "Let me look."
-    assert data["content"][1]["input"] == {"asset": "BTC"} and "_json" not in data["content"][1]
+    assert data["content"][1] == {"type": "thinking", "thinking": "hm", "signature": "sig"}      # sent back unchanged
+    assert data["content"][2]["input"] == {"asset": "BTC"} and "_json" not in data["content"][2]
