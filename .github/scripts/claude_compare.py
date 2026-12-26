@@ -1,5 +1,7 @@
 """Weekly review A8 (Angus, 26 Dec 2026): one Claude model on 30 made-up jobs through the app's own code. Run once per
-model: python .github/scripts/claude_compare.py <model>. Made-up data only, so printing the answers is safe."""
+model: python .github/scripts/claude_compare.py <model>. Made-up data only, so printing the answers is safe.
+Run 51964082597, 26 Dec: 5.5 and 5.6 both 30 of 30 (the numbers it lists were sums, differences or in the prompt). 5.6
+middle times: plain questions 3.9 s (5.5: 4.4), with look-ups 4.5 (8.2), plans 13.1 (20.4); $0.74 against $0.88."""
 import json, os, random, re, sys, time
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo

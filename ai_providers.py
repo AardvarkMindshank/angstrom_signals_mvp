@@ -6,7 +6,7 @@ Four providers, each switched on by its own API key in the app's environment (a 
 the background worker). A provider without a key is shown but can't be picked. Keys never pass through the page.
 
     provider   key (secret name)    model (override with the *_MODEL secret)
-    claude     ANTHROPIC_API_KEY    claude-sonnet-5-5         (ANTHROPIC_MODEL)
+    claude     ANTHROPIC_API_KEY    claude-sonnet-5-6         (ANTHROPIC_MODEL)
     grok       XAI_API_KEY          grok-4.3                  (XAI_CHAT_MODEL)
     chatgpt    OPENAI_API_KEY       gpt-6-astra               (OPENAI_MODEL)
     gemini     GEMINI_API_KEY       gemini-pro-latest         (GEMINI_MODEL; Google's alias for its newest Pro model)
@@ -76,7 +76,7 @@ def meter(provider: str, model_name: str, data) -> None:
 
 PROVIDERS = {
     "claude": {"name": "Claude", "maker": "Anthropic", "env": "ANTHROPIC_API_KEY", "model_env": "ANTHROPIC_MODEL",
-               "model": "claude-sonnet-5-5", "images": True,
+               "model": "claude-sonnet-5-6", "images": True,       # to go back: claude-sonnet-5-5 (nothing else changes)
                "keys_at": "https://console.anthropic.com/settings/keys"},
     "grok": {"name": "Grok", "maker": "xAI", "env": "XAI_API_KEY", "model_env": "XAI_CHAT_MODEL",
              "model": "grok-4.3", "images": False, "keys_at": "https://console.x.ai"},

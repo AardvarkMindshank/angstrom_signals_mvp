@@ -161,3 +161,21 @@ def test_a_streamed_answer_is_passed_on_word_by_word_and_put_back_together():
     assert data["content"][0]["text"] == "Let me look."
     assert data["content"][1] == {"type": "thinking", "thinking": "hm", "signature": "sig"}      # sent back unchanged
     assert data["content"][2]["input"] == {"asset": "BTC"} and "_json" not in data["content"][2]
+
+
+def test_a_reply_with_no_words_is_a_failure_not_a_blank_answer(monkeypatch):
+    import pytest
+
+    class R:
+        status_code = 200
+
+        def __init__(self, stop):
+            self.stop = stop
+
+        def json(self):
+            return {"content": [{"type": "thinking", "thinking": "", "signature": "s"}], "stop_reason": self.stop}
+
+    monkeypatch.setattr(advisor, "api_key", lambda: "k")
+    for stop in ("end_turn", "max_tokens"):
+        with pytest.raises(RuntimeError):
+            advisor.ask([], "q", ("a", "b"), post=lambda *a, **k: R(stop))

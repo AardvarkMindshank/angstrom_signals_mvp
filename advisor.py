@@ -452,7 +452,9 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
                                       {"role": "user", "content": ai_providers.CARRY_ON}])
         text = text.rstrip() + more if more[:1] in (" ", "\n", ",", ".", ";", ":", ")") else text.rstrip() + " " + more
     text = text.strip()
-    if stop == "max_tokens":
+    if not text:                 # all thinking and no words: a failure ("try again"), never a blank or a bare "cut short"
+        raise RuntimeError("The AI gave no answer.")
+    if stop in ("max_tokens", "model_context_window_exceeded"):
         text += "\n\n*(This answer was long and was cut short. Ask the Navigator to finish it.)*"
     return text
 
