@@ -1,4 +1,5 @@
 -r requirements.txt
+-r service/requirements.txt  # the data service's own packages: without them 5 test files (sign-in, keys, private files, order tickets) were skipped
 pytest>=8
 scipy>=1.11  # research statistics tests
 PyYAML==6.0.4  # scheduler.py reads the workflow files (tests/test_scheduler.py)

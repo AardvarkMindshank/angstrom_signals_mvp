@@ -6,6 +6,17 @@ here, does what is obviously needed, and asks Angus about the rest. Newest revie
 
 Status: **done** · **doing** · **waiting for Angus** · **queued** (agreed, not started) · **parked** (decided not now).
 
+## Review of 26 Dec 2026 (docs/research/weekly_review_2026-12-26.md)
+
+| Item | What | Status | Where |
+| --- | --- | --- | --- |
+| P4 (dated) | George stays paused until the write-once ledger and scorer exist; fill, gap, weekend and same-bar rules and the minimum number of ideas written first; restart calendar (no share, futures or forex idea before Mon 4 Jan; crypto 1–3 Jan scored apart; weekend financing); model IDs and prompt version per idea, a model swap starts a new segment | waiting for Angus: part of the money plan (backlog, "how George tries to make money"); he stays paused until the record is built. The model and prompt behind each idea are added to that design | docs/design/trade.md §9 |
+| F12 | Keep `main` green: `fastapi` in test requirements, tests before a push to `main`, "red over an hour" a fault for the daily check (45 red runs 21–24 Dec) | done 26 Dec: the data service's packages are in requirements-dev.txt, with a test (since 24 Dec the failing tests had been skipped, not run); red Tests runs are already read by the daily check (fixes register R1). No pre-push hook: the full suite takes 10 minutes, and changes are tested before a push already | .github/workflows, tests/ |
+| G5 note | Weather fair → stormy overnight 25–26 Dec with US markets shut: a test case for G5's logging; the screen says when share inputs are stale and that thin books make crypto rougher | waiting for Angus (with G5) | daily_video.py, tides.py |
+| F13 | Freshness check follows each market's trading hours (cocoa weekend false alarm 19–20 Dec); the 3 of 107 shares with no earnings date since 21 Dec; missed funnel and derivatives slots checked slot by slot | checked 26 Dec. Cocoa was a real fault, not a false alarm: Yahoo's daily series shrank to one row on 19 Dec; fixed 20 Dec (data_fetchers._rebuild_short_future). Shares with no date: Admin › System › Earnings dates names them, looked up again about every 12 hours. Missed slots: late or skipped GitHub starts; the longest funnel gap was 63 min (22 Dec 06:26-07:29 UTC), the longest derivatives gap 2 hours; expected | freshness.py, admin_watch.py |
+| P6 | Re-sort queued research under Angus's 24 Dec rule: park P3's and G3's studies (adopt rules on published evidence, scorecard as a record), D1 on the same footing; G4 kept as data; A1 and A5 kept | done 26 Dec under Angus's 24 Dec rule: P3 and G3 parked as studies, D1 stays parked; G4, A1 and A5 kept | this tracker |
+| A8 | Sanity check of Claude Sonnet 5.6 against `claude-sonnet-5-5` (30 made-up or anonymised prompts, security-reviewer, margin set first, rollback pinned) | waiting for Angus | ai_providers.py |
+
 ## Review of 19 Dec 2026 (docs/research/weekly_review_2026-12-19.md)
 
 | Item | What | Status | Where |
@@ -13,15 +24,15 @@ Status: **done** · **doing** · **waiting for Angus** · **queued** (agreed, no
 | R4 | Register the forward-window tests (P4 scoring rule, G5 weather lag, any phase 5 readings) with both reviewers before 1 Jan 2027 | parked (Angus, 19 Dec): no 31 Dec deadline; each test is registered and reviewed when its study is ready, and its window starts then | — |
 | P4 | Write-once idea ledger (point-in-time, tradable price, costs, versions, unpublished candidates) and a fixed scoring rule before George's timer is turned back on; account for the 12–13 Dec ideas | proposed | — |
 | G6 | No George restart 21 Dec–2 Jan, or holiday-session ideas scored separately | proposed | — |
-| G5 | Log the weather's parts (mood, Tide, sea with VIX and Bitcoin parts, level before clipping, version); member wording "how rough, not which way" | proposed | — |
+| G5 | Log the weather's parts (mood, Tide, sea with VIX and Bitcoin parts, level before clipping, version); member wording "how rough, not which way" | waiting for Angus | — |
 | F7 | Gemini option still names `gemini-4-argon`, routed to Carbon since 15 Dec: choose Carbon or Hydrogen after a 30-prompt check; log the served model | done 19 Dec (Angus: keep the option, no test): default is Google's `gemini-pro-latest` alias; the served model is logged | ai_providers.py |
-| F9 | CoinGecko `/global` 429 on 4 of 9 admin checks: one shared cached fetch, back-off, demo key (security and compliance review); show age of held readings | done 20 Dec: the shared cached fetch with back-off is on main and the admin checks have had no CoinGecko 429 since; the demo key is not needed unless 429s return; showing a held reading's age queued | market_gauges.coingecko_global |
+| F9 | CoinGecko `/global` 429 on 4 of 9 admin checks: one shared cached fetch, back-off, demo key (security and compliance review); show age of held readings | recurred 22 Dec (Admin watch: market overview stale, 429; 6 of 7 checks fine; missed path not known). About 8,000 fewer provider requests a day since 24 Dec; the daily line keeps watching. Earlier: done 20 Dec: the shared cached fetch with back-off is on main and the admin checks have had no CoinGecko 429 since; the demo key is not needed unless 429s return; showing a held reading's age queued | market_gauges.coingecko_global |
 | F8 | Video script left out parts on 17 Dec (template used): find the cause, then a Claude fallback before the template | proposed | daily_video.py |
 | F10 | Email check fails: Resend key is send-only. Separate key for the check, or signed delivery webhooks; security-reviewer decides | deferred (Angus, 20 Dec): signed delivery webhooks, security-reviewer first, when more beta testers are joining | .github/scripts/email_check.py |
 | F11 | Check the 17 Dec ECB and 18 Dec BoJ hikes are in the decision table; rate-gap driver lags non-Fed/ECB hikes | checked 20 Dec: both days are in the table and every bank has its next date (RBI to Feb 2027, its calendar's end); the rate-gap lag is a signal change, left for the next signal work | signal_library/signals_drivers.py |
 | A5 | Gemini Decision 2 for headline scoring, tested with A1 (two labellers, pre-set margin) | proposed | — |
 | A7 | Gradium Full-Duplex TTS (presenter plus narrator), free to test until 31 Dec | parked (Angus, 19 Dec): it will charge later; today's free voice is good enough | — |
-| T1 | This review task's prompt still mentions the removed Render clock; Angus to update the wording | queued (Angus, 19 Dec: Claude updates it) (the review task's own prompt; the pick-up was rescheduled with its wording as set) | — |
+| T1 | This review task's prompt still mentions the removed Render clock; Angus to update the wording | done (seen 26 Dec: the prompt names the Supabase-started worker and the Render clock's removal) | — |
 | C1 | Classic-app cleanup: README, HANDOVER, checks.yml, deploy-new-app.yml, render.yaml, push_notify.py, Streamlit-only code paths, ClassicComponent comments; check the old Render service is gone | queued (Angus, 19 Dec) | weekly_review_2026-12-19.md |
 
 ## Review of 12 Dec 2026 (PR #5)
@@ -35,11 +46,11 @@ Status: **done** · **doing** · **waiting for Angus** · **queued** (agreed, no
 | P2.3 | Daily video screens still aimed at the classic app (failed 11 of 12) | done 12 Dec: aimed at the React app, tested | video/daily_screens.js |
 | P2.3b | Admin warning when fresh video screens fail | queued | — |
 | P2.4 | Classic-app checks turn every PR red | done 12 Dec: classic app and its checks removed | — |
-| P3 | Test (not ship) trend-aware dips and storm sizing | queued, needs P1 first; brief to both reviewers | — |
+| P3 | Test (not ship) trend-aware dips and storm sizing | parked 26 Dec (Angus's 24 Dec rule: no study a few years of data can't settle) | — |
 | D1 | Trailing stop: re-run on the right question | parked: to be redone as George's exit rules (Angus, 11 Dec) | — |
 | D2 | Cycle reading parked for George | parked | — |
 | D3 | No crash-playbook re-entry rule | done (nothing encoded) | — |
-| G3 | Crypto storm signal study | queued | — |
+| G3 | Crypto storm signal study | parked 26 Dec (same rule as P3) | — |
 | G4 | Commodity fear gauges (OVX, GVZ) | queued (backlog) | docs/backlog.md |
 | R3 | Forward hold-out window from 1 Jan 2027; lock each study's tests before its first run | done 12 Dec: approved by Angus, on condition the 30 Oct 2024 hold-out stays protected for every other test; enforced in code (research_guard.cut in every study loader; Apr 2025 dropped from the crash must-pass) | docs/workstreams/research.md, research_guard.py |
 | A1 | Sentiment model check (Grok retirement risk), about $1 | queued | — |
