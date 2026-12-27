@@ -342,15 +342,15 @@ def fill_late_session(symbol: str, raw: pd.DataFrame, meta: dict | None) -> pd.D
 # changed where the rows around it have it: older years that are right, or rows Yahoo corrects one day, are left alone.
 def currency_days(symbol: str, raw: pd.DataFrame, meta: dict) -> pd.DataFrame:
     """Yahoo's daily rows of a currency pair with each day's own closing price: the next row's opening price, which is the
-    same moment (midnight in London), kept within the day's high and low (after a Friday the next open is Monday's). The
-    newest day takes Yahoo's quote. Weekend rows are only the last price again, so they are used for that and left out."""
+    same moment (midnight in London). After a Friday the next open is Monday's, so it is kept within Friday's own high and
+    low. The yuan's rows are mostly one price all day: there the high and low are widened to hold the close. The newest day takes Yahoo's quote. Weekend rows are only the last price again, so they are used for that and left out."""
     prices = ["Open", "High", "Low", "Close"]
     rows = raw[raw[prices].notna().all(axis=1)].sort_index()
     if len(rows) < 2:
         return raw
     body, span = (rows["Close"] - rows["Open"]).abs(), rows["High"] - rows["Low"]
     typical = lambda s: s.rolling(41, center=True, min_periods=1).median()        # noqa: E731
-    late = typical(body) < 0.12 * typical(span)                                   # a real day's body is about half its range
+    late = typical(body) <= 0.12 * typical(span)                                  # a real day's body is about half its range
     following = rows["Open"].shift(-1)
     close = rows["Close"].where(~late | following.isna(), following)
     weekday = rows.index.dayofweek < 5
@@ -369,10 +369,11 @@ def currency_days(symbol: str, raw: pd.DataFrame, meta: dict) -> pd.DataFrame:
     out = rows.copy()
     out["Close"] = close.astype(float)
     changed = (late & (out["Close"] != rows["Close"])).to_numpy()
-    newest = changed & (pd.RangeIndex(len(out)) == len(out) - 1)                  # a live price may be past the row's range
-    out.loc[newest, "High"] = out.loc[newest, ["High", "Close"]].max(axis=1)
-    out.loc[newest, "Low"] = out.loc[newest, ["Low", "Close"]].min(axis=1)
-    out.loc[changed, "Close"] = out.loc[changed, "Close"].clip(out.loc[changed, "Low"], out.loc[changed, "High"])
+    friday = (rows.index.dayofweek == 4) & following.notna().to_numpy() & (span > 0).to_numpy()
+    held = changed & friday
+    out.loc[held, "Close"] = out.loc[held, "Close"].clip(out.loc[held, "Low"], out.loc[held, "High"])
+    out.loc[changed, "High"] = out.loc[changed, ["High", "Close"]].max(axis=1)
+    out.loc[changed, "Low"] = out.loc[changed, ["Low", "Close"]].min(axis=1)
     if "Adj Close" in out.columns:
         out["Adj Close"] = out["Close"]
     return out[weekday]

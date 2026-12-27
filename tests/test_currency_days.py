@@ -92,3 +92,13 @@ def test_charts_and_stored_prices_both_use_it(monkeypatch):
     stored = df._history_from_yahoo("EURUSD=X", "1y")
     want = df.currency_days("EURUSD=X", raw, meta)["Close"]
     assert list(chart["close"]) == list(stored["close"]) == list(want)
+
+
+def test_the_yuans_one_price_days_are_put_right_too():
+    h = hourly_market(120)
+    raw = yahoo_rows(h)
+    for c in ("High", "Low", "Close"):
+        raw[c] = raw["Open"]
+    got = df.fill_late_session("USDCNY=X", raw, quote(h))
+    assert list(got["Close"].iloc[:-1]) == list(raw["Open"].iloc[1:])
+    assert (got["High"] >= got[["Open", "Close"]].max(axis=1)).all() and (got["Low"] <= got[["Open", "Close"]].min(axis=1)).all()
