@@ -1,5 +1,5 @@
 {
- "code_sha256": "0d853808aca700533b017ec2faaad98e388a98655c039f651269f259a70a821a",
+ "code_sha256": "ed36c9bb916f5def09fec804b072b2245ee912a974aed4b5483c31e6ad1d4d34",
  "cutoffs_per_dataset_minimum": 50,
  "datasets": [
   {
@@ -104,9 +104,9 @@
   }
  ],
  "generated_by": {
-  "git_commit": null,
+  "git_commit": "b32fb096887498ccbd74a6b425c1c40a5346dbf8",
   "note": "administrative; not compared",
-  "run_id": null
+  "run_id": "52164980937"
  },
  "signals": {
   "bollinger.position@1": {
@@ -373,13 +373,13 @@
     "slice_reason": null
    },
    "1D": {
-    "algorithm": "certified",
+    "algorithm": "not_certified",
     "checks": {
-     "cache": 348,
-     "poison": 1702,
-     "reference": 851,
-     "slice": 851,
-     "timestamps": 851
+     "cache": 372,
+     "poison": 1816,
+     "reference": 908,
+     "slice": 908,
+     "timestamps": 908
     },
     "cutoffs": 454,
     "cutoffs_per_dataset": {
@@ -392,27 +392,27 @@
      "synthetic-equity-s23": 59,
      "synthetic-forex-s31": 55
     },
-    "failures": 0,
+    "failures": 114,
     "readings_per_setting": {
      "breakout.channel@1:1D:200baaf8ad": 342,
-     "breakout.channel@1:1D:538385a3c6": 397
+     "breakout.channel@1:1D:538385a3c6": 454
     },
-    "reason": null,
+    "reason": "synthetic-commodity-s37 T=2024-04-20T12:00:00+00:00 reference: .available_at: 2024-04-20T00:00:00+00:00 vs None",
     "result_statuses": {
      "insufficient_data": 112,
-     "ok": 739
+     "ok": 796
     },
-    "slice_equivalent": true,
-    "slice_reason": null
+    "slice_equivalent": false,
+    "slice_reason": "synthetic-commodity-s37 T=2024-04-20T12:00:00+00:00: .available_at: different kinds of value"
    },
    "1W": {
-    "algorithm": "certified",
+    "algorithm": "not_certified",
     "checks": {
-     "cache": 332,
-     "poison": 1628,
-     "reference": 814,
-     "slice": 814,
-     "timestamps": 814
+     "cache": 352,
+     "poison": 1728,
+     "reference": 864,
+     "slice": 864,
+     "timestamps": 864
     },
     "cutoffs": 432,
     "cutoffs_per_dataset": {
@@ -425,18 +425,18 @@
      "synthetic-equity-s23": 51,
      "synthetic-forex-s31": 50
     },
-    "failures": 0,
+    "failures": 21,
     "readings_per_setting": {
      "breakout.channel@1:1W:0c11d98a9a": 280,
-     "breakout.channel@1:1W:752c418238": 353
+     "breakout.channel@1:1W:752c418238": 374
     },
-    "reason": null,
+    "reason": "synthetic-commodity-s37 T=2024-06-03T00:00:00+00:00 reference: .available_at: 2024-06-03T00:00:00+00:00 vs None",
     "result_statuses": {
-     "insufficient_data": 181,
-     "ok": 633
+     "insufficient_data": 210,
+     "ok": 654
     },
-    "slice_equivalent": true,
-    "slice_reason": null
+    "slice_equivalent": false,
+    "slice_reason": "synthetic-commodity-s37 T=2024-06-03T00:00:00+00:00: .available_at: different kinds of value"
    },
    "1h": {
     "algorithm": "certified",

@@ -21,7 +21,7 @@ LAST_OLD_DAY = "2026-12-27"            # no saved share reading up to this day i
 CURRENCY_SINCE = datetime(2026, 12, 27, 10, 45, tzinfo=timezone.utc)
 CURRENCY_BASIS = "own-day"             # the marker on currency records that can carry one
 # Commodities the next day: each daily change is one contract's own, without the jump to the next (futures_rolls.py).
-COMMODITY_SINCE = datetime(2026, 12, 28, 6, 0, tzinfo=timezone.utc)
+COMMODITY_SINCE = datetime(2026, 12, 28, 0, 30, tzinfo=timezone.utc)
 COMMODITY_BASIS = "one-contract"
 LAST_OLD_COMMODITY_DAY = "2026-12-28"
 
