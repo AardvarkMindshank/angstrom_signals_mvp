@@ -218,7 +218,7 @@
    "store": "Database: futures_contracts, futures_open_interest (kept for good)",
    "refresh": "Weekday evenings (23:41 UTC)",
    "why": "Yahoo deletes expired contracts, so each day must be recorded",
-   "readers": "None yet: recorded for roll smoothing",
+   "readers": "weekly_video.py (checks its futures closes); recorded for roll smoothing",
    "check": "admin_watch.py RECORDERS",
    "planned": "Roll smoothing"
   },

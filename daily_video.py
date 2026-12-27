@@ -1092,11 +1092,12 @@ def pick_look(library: Path | None, clip: str, rng: random.Random) -> str:
     return rng.choice((clip, other)) if (library / other).exists() else clip
 
 
-def timeline(caps: dict, narr: dict) -> list[dict]:
-    """Segments [{kind, start, end, clip?, audio?}] from the clip and voice lengths (seconds)."""
+def timeline(caps: dict, narr: dict, order: list | None = None) -> list[dict]:
+    """Segments [{kind, start, end, clip?, audio?}] from the clip and voice lengths (seconds). `order`: another video's own
+    running order (weekly_video.py)."""
     # The Morning Outlook's order (24 Nov 2026): the Tide, the story of the day, then each market's sentiment card
     # and its numbers.
-    order = [("cap", "welcome"), ("narr", "date"), ("narr", "since"), ("cap", "weather"), ("cap", "sign_tides"), ("narr", "tides"),
+    order = order or [("cap", "welcome"), ("narr", "date"), ("narr", "since"), ("cap", "weather"), ("cap", "sign_tides"), ("narr", "tides"),
              ("cap", "sign_story"), ("narr", "story"), ("cap", "sign_equities"), ("narr", "stock_mood"),
              ("narr", "equities"), ("cap", "sign_crypto"), ("narr", "crypto_mood"), ("narr", "crypto"),
              ("cap", "sign_horizon"), ("narr", "horizon"),
@@ -1122,6 +1123,8 @@ def timeline(caps: dict, narr: dict) -> list[dict]:
         if who == "cap" and src.get("caption"):
             seg["caption"] = src["caption"]             # a blooper's own words beside it
         seg["clip" if who == "cap" else "audio"] = src["file"]
+        if who == "cap":
+            seg.update({k: src[k] for k in ("src", "gain") if k in src})
         out.append(seg)
         t += length + GAP
     return out
@@ -1231,7 +1234,10 @@ def typical_frame(clip: Path, out: Path, folder: Path, start: float = 0.4, step:
     return out
 
 
-def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, music: Path, work: Path, out: Path) -> Path:
+def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, music: Path, work: Path, out: Path,
+                  page: Path = PAGE, fade: float = 0, overlays: list[dict] | None = None) -> Path:
+    """One size of the video. page, fade (the presenter's clips fade in and out over this many seconds) and overlays (pictures
+    with see-through parts played over everything: [{frames, start, seconds}]) are the weekly video's (weekly_video.py)."""
     W, H = LAYOUTS[layout]["size"]
     bx, by, bw, bh = LAYOUTS[layout]["box"]
     total = segs[-1]["end"] + 0.2
@@ -1239,7 +1245,7 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
     page_spec = work / f"spec_{layout}.json"
     page_spec.write_text(json.dumps({**spec, "layout": layout, "segments": segs, "box": [bx, by, bw, bh],
                                      "total": total}, ensure_ascii=False))
-    subprocess.run(["node", str(RENDER), str(PAGE), str(page_spec), str(graphics), str(W), str(H), str(total), str(FPS)],
+    subprocess.run(["node", str(RENDER), str(page), str(page_spec), str(graphics), str(W), str(H), str(total), str(FPS)],
                    check=True)
     mask = work / f"mask_{layout}.png"
     rounded_mask(mask, bw, bh)
@@ -1257,20 +1263,30 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
             args += ["-i", str(weather_fx.THUNDER)]
     else:
         thunder = []
+    overlays = overlays or []
+    for o in overlays:                                   # after every other input, so their numbers stay as they were
+        args += ["-framerate", str(FPS), "-i", o["frames"]]
+    first_overlay = 3 + len(caps) + len(narr) + len(thunder[:2])
     f, n_caps = [], len(caps)
     f.append(f"[1:v]format=gray,split={n_caps}" + "".join(f"[m{i}]" for i in range(n_caps)))
     last = "[0:v]"
     for i, s in enumerate(caps):
         k = 2 + i
+        long = s["end"] - s["start"]
+        fades = f"fade=t=in:st=0:d={fade}:alpha=1,fade=t=out:st={long - fade:.3f}:d={fade}:alpha=1," if fade else ""
         f.append(f"[{k}:v]{clip_effect(Path(s['clip']).name, bw, bh)}fps={FPS},format=rgba,setpts=PTS-STARTPTS[c{i}]")
         f.append(f"[m{i}]fps={FPS},trim=duration={s['end'] - s['start']:.3f},setpts=PTS-STARTPTS[mm{i}];"
-                 f"[c{i}][mm{i}]alphamerge,setpts=PTS-STARTPTS+{s['start']}/TB[ca{i}]")
+                 f"[c{i}][mm{i}]alphamerge,{fades}setpts=PTS-STARTPTS+{s['start']}/TB[ca{i}]")
         f.append(f"{last}[ca{i}]overlay={bx}:{by}:enable='between(t,{s['start']},{s['end']})':eof_action=pass[v{i}]")
         last = f"[v{i}]"
+    for i, o in enumerate(overlays):
+        f.append(f"[{first_overlay + i}:v]format=rgba,setpts=PTS-STARTPTS+{o['start']}/TB[o{i}]")
+        f.append(f"{last}[o{i}]overlay=0:0:enable='between(t,{o['start']},{o['start'] + o['seconds']})':eof_action=pass[w{i}]")
+        last = f"[w{i}]"
     voices = []
     for i, s in enumerate(caps):
         who = Path(s["clip"]).name.split("_")[0]
-        gain = GUEST_GAIN if who in GUESTS else PRESENTERS.get(who, {}).get("gain", 1.0)   # the Cat's clips: 10% louder
+        gain = s["gain"] if "gain" in s else GUEST_GAIN if who in GUESTS else PRESENTERS.get(who, {}).get("gain", 1.0)   # the Cat's clips: 10% louder
         f.append(f"[{2 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
                  f"adelay={int(s['start'] * 1000)}:all=1[ac{i}]")
         voices.append(f"[ac{i}]")

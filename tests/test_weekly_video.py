@@ -1,0 +1,142 @@
+"""🏮 Shore Leave (weekly_video.py): its figures, its words and what stops it."""
+from datetime import date, datetime, timedelta, timezone
+
+import pandas as pd
+import pytest
+
+import daily_video as dv
+import weekly_video as w
+
+NOW = datetime(2026, 12, 27, 6, tzinfo=timezone.utc)
+START = {"GC": 4100, "SI": 44, "BZ": 90, "NG": 3.4, "HG": 4.4, "DX": 105, "EU": 1.07, "GB": 1.25, "US": 160, "AU": 0.62}
+
+
+def bars(ticker, step=1.001, volume=100.0, until="2026-12-28"):
+    ix = pd.bdate_range("2026-10-01", until, tz="UTC")
+    if not ticker.endswith("=X"):
+        ix = ix[ix.strftime("%m-%d") != "12-25"]
+    return pd.DataFrame({"close": [START[ticker[:2]] * step ** i for i in range(len(ix))], "volume": volume,
+                         "forming": [False] * len(ix)}, index=ix)
+
+
+def load(kind, ticker, interval, span):
+    busy = ticker in ("GCG27.CMX", "SIH27.CMX", "BZH27.NYM", "NGG27.NYM", "HGH27.CMX")
+    return {"error": None, "candles": bars(ticker, volume=1000.0 if busy else 5.0)}
+
+
+def test_one_date_one_contract_and_a_holiday_week():
+    f = w.figures(load, NOW)
+    assert (f["end"], f["week_from"], f["month_from"], f["days_in_week"]) == ("2026-12-24", "2026-12-18", "2026-11-24", 4)
+    by = {r["key"]: r for r in f["rows"]}
+    assert by["BZ=F"]["ticker"] == "BZH27.NYM" and by["GC=F"]["ticker"] == "GCG27.CMX"        # never the February Brent
+    assert "Mar 2027" in by["BZ=F"]["sub"]
+    r = by["GC=F"]
+    assert r["week"] == round((r["close"] / r["close_week"] - 1) * 100, 1) == 0.4              # four sessions, not seven days
+    assert "short holiday week" in w.date_words(f, NOW + timedelta(hours=7)) and "Thursday's close" in w.date_words(f, NOW)
+
+
+def test_a_new_bar_on_sunday_evening_changes_nothing():
+    late = datetime(2026, 12, 27, 23, 30, tzinfo=timezone.utc)                                 # markets open again
+    assert w.figures(load, late) == w.figures(load, NOW)
+    assert w.last_friday(NOW) == date(2026, 12, 25) and w.last_friday(datetime(2026, 12, 26, 3, tzinfo=timezone.utc)) == date(2026, 12, 18)
+
+
+def test_a_roll_cannot_make_a_move():
+    """The continuous ticker jumps when it changes contract: it is never asked for."""
+    asked = []
+    w.figures(lambda *a: (asked.append(a[1]), load(*a))[1], NOW)
+    assert not [t for t in asked if t.endswith("=F")]
+
+
+def test_missing_prices_stop_it():
+    with pytest.raises(w.NotReady):
+        w.figures(lambda k, t, i, s: {"error": "no answer", "candles": None} if t == "GBPUSD=X" else load(k, t, i, s), NOW)
+    with pytest.raises(w.NotReady):                                                            # a week-old price is not this week's
+        w.figures(lambda k, t, i, s: {"error": None, "candles": bars(t, until="2026-12-18")}, NOW)
+
+
+def test_recheck_lets_only_the_same_figures_through():
+    f = w.figures(load, NOW)
+    assert w.recheck(f, load, NOW) == []
+    assert w.recheck(f, load, NOW + timedelta(hours=18)) == []                                 # new bars don't matter: same days
+    assert w.recheck({}, load, NOW)                                                            # nothing kept: stopped
+
+    def broken(k, t, i, s):
+        if t == "EURUSD=X":
+            raise ConnectionError
+        got = load(k, t, i, s)
+        if t == "NGG27.NYM":
+            got["candles"].loc[pd.Timestamp("2026-12-24", tz="UTC"), "close"] *= 1.02
+        return got
+    said = " ".join(w.recheck(f, broken, NOW))
+    assert "Euro: not read" in said and "Natural gas: week" in said
+
+
+def test_the_words_match_the_moves():
+    f = w.figures(load, NOW)
+    for r in f["rows"]:
+        r["week"], r["month"] = 0.0, 0.0
+    by = {r["key"]: r for r in f["rows"]}
+    by["NG=F"].update(week=-6.1, month=3.2, close=3.41)
+    by["USDJPY=X"].update(week=0.6, close=161.9)
+    said = w.cargo_words(f)
+    assert said.startswith("US natural gas fell 6.1 percent over the week, to 3.41 dollars. Since the twenty-fourth of November, it is up 3.2 percent.")
+    assert "Gold was little changed, at" in said and "0.0 percent" not in said + w.money_words(f)
+    assert "The US dollar rose 0.6 percent against the yen. One dollar buys 161.9 yen." in w.money_words(f)
+    assert w.headline(f) == "Natural gas down 6.1%, the week's biggest commodity move"
+
+
+def test_drivers_say_where_things_stood_with_their_dates():
+    at = {"as_of": "2026-12-21"}
+    data = {"made_at": "2026-12-27T02:00:00+00:00", "assets": {
+        "NG=F": {"stocks": {"as_of": "2026-12-18", "vs_normal_pct": 9.1}}, "CL=F": {"stocks": {"as_of": "2026-12-18", "vs_normal_pct": 0}},
+        "SI=F": {"positioning": {"net": 11837, "percentile": 1, **at}}, "USDJPY=X": {"positioning": {"net": 90000, "percentile": 97, **at}},
+        "GC=F": {"positioning": {"net": 1, "percentile": 3, "as_of": "2026-11-20"}}}}
+    got = w.drivers(data, NOW)
+    assert [f["title"] for f in got] == ["US natural gas in storage: 9.1% above usual", "Silver futures: more bets on rises than falls",
+                                         "Japanese yen futures: more bets on falls than rises"]    # the file's yen is turned back
+    assert "lower than in about nine of every ten" in got[1]["text"] and "lower than" in got[2]["text"]   # low isn't the same as net short
+    with pytest.raises(w.NotReady):
+        w.drivers({**data, "made_at": "2026-12-24T02:00:00+00:00"}, NOW)
+
+
+def test_headlines_are_real_news_that_agrees_with_the_week():
+    f = w.figures(load, NOW)                                                                   # everything rose
+    h = lambda t, s="Reuters", d="Sat, 26 Dec 2026 06:35:00 GMT": {"title": t, "source": s, "published": d}   # noqa: E731
+    bad = [h("Gold Falls as Dollar Firms"), h("Gold rises to $5,000 forecast"), h("Will gold rise?"), h("Gold climbs", "Coinblog"),
+           h("Gold climbs in quiet trade", d="Mon, 14 Dec 2026 06:35:00 GMT"), h("Silver climbs")]
+    assert w.headlines({"GC=F": {"headlines": bad}}, f) == []
+    got = w.headlines({"GC=F": {"headlines": [*bad, h("Gold climbs in quiet holiday trade", "Nasdaq")]}}, f)
+    assert [x["title"] for x in got] == ["Gold climbs in quiet holiday trade"]
+    assert w.news_words(got) == "In the headlines. From Nasdaq: Gold climbs in quiet holiday trade."
+
+
+def test_the_page_still_fits_the_daily_one(tmp_path):
+    html = w.page(tmp_path).read_text()
+    for blue in ("#2dd4bf", "#04102a", "45,212,191", "#0b1f45"):
+        assert blue not in html
+    assert 'id="quay"' in html and "buildScreens = function" in html
+
+
+def test_every_clip_has_its_calm_frames_and_the_order_is_whole():
+    import json
+    freeze = json.loads(w.FREEZE.read_text())
+    for who in dv.PRESENTERS:
+        for side, kind in w.ORDER:
+            if side == "cap":
+                assert all(f"shore{who}_{kind}_{n}_1.mp4" in freeze for n in (1, 2)), (who, kind)
+    assert w.MUSIC.exists()
+
+
+def test_the_daily_video_is_drawn_as_before(tmp_path, monkeypatch):
+    ran = []
+    monkeypatch.setattr(dv.subprocess, "run", lambda args, **k: ran.append(args))
+    monkeypatch.setattr(dv, "rounded_mask", lambda *a: None)
+    segs = [{"kind": "welcome", "who": "cap", "start": 1.0, "end": 3.0, "clip": "cat_welcome_1_1.mp4"},
+            {"kind": "date", "who": "narr", "start": 3.2, "end": 6.0, "audio": "a.wav"}]
+    (tmp_path / "o.tmp.mp4").write_text("x")
+    dv.render_layout("land", {"data": {}}, segs, tmp_path, tmp_path / "m.mp3", tmp_path, tmp_path / "o.mp4")
+    assert str(dv.PAGE) in ran[0]
+    graph = ran[1][ran[1].index("-filter_complex") + 1]
+    assert "fade=t=in:st=0:d=0.25:alpha" not in graph and "[w0]" not in graph and "volume=1.1" in graph
+    assert ran[1][ran[1].index("-map") + 1] == "[v0]"

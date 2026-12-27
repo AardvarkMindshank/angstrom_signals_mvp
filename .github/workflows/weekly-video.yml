@@ -1,0 +1,84 @@
+# 🏮 "Shore Leave" (weekly_video.py): the weekly commodities and currencies video, for Sundays (agreed with Angus 23-24 Dec
+# 2026). Run by hand: it saves the video on the reports branch for Angus to see and posts nothing. "figures" prints the
+# prices and the words only, in a couple of minutes.
+name: weekly-video
+on:
+  workflow_dispatch:
+    inputs:
+      presenter:
+        description: "Who presents (blank: the week's draw): cap, mate, nav, deck, cat, cook, admiral or rat"
+        default: ""
+      figures:
+        description: "Only print the figures and the words"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: weekly-video
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        timeout-minutes: 25
+        run: |
+          # A stuck Ubuntu mirror once held this step for 25 minutes: give up on a silent mirror after 30 s and retry
+          echo 'Acquire::http::Timeout "30"; Acquire::https::Timeout "30"; Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/99timeouts > /dev/null
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install kokoro-onnx 'opencv-python-headless<5'   # OpenCV: the cover's eyes-open check
+          need=""
+          command -v ffmpeg >/dev/null || need="$need ffmpeg"
+          fc-list | grep -qi "Inter" || need="$need fonts-inter"
+          fc-list | grep -qi "Noto Color Emoji" || need="$need fonts-noto-color-emoji"
+          if [ -n "$need" ]; then
+            sudo apt-get -o Acquire::Retries=3 update -q
+            sudo apt-get -o Acquire::Retries=3 install -y -q --no-install-recommends $need
+          fi
+          npm install --no-save --silent playwright@1.63.0
+          # The browser download has hung for 25 minutes twice (24 Nov 2026): give each try 4 minutes, up to 3 tries.
+          # The runner already has Google Chrome and its libraries; the renderer falls back to it when this download fails.
+          timeout 180 npx playwright install chromium > /dev/null || echo "Playwright's browser didn't download; using the runner's Chrome."
+      - name: Voice model (cached)
+        if: ${{ !inputs.figures }}
+        id: voice
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830  # v4
+        with:
+          path: out/video/voice_model
+          key: kokoro-model-files-v1.0
+      - name: Voice model (download when not cached)
+        if: ${{ !inputs.figures && steps.voice.outputs.cache-hit != 'true' }}
+        run: |
+          mkdir -p out/video/voice_model
+          kokoro=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl -sSfL --retry 12 --retry-delay 30 --retry-all-errors -o out/video/voice_model/$f $kokoro/$f
+          done
+      - name: The figures and the words
+        run: python -u weekly_video.py --figures
+      - name: The crew's quayside clips
+        if: ${{ !inputs.figures }}
+        run: |
+          bash .github/scripts/read_reports.sh packs avatar_lab/library_shore
+          mkdir -p lib && for f in packs/avatar_lab/library_shore/*.tgz; do tar -xzf "$f" -C lib; done
+          [ "$(ls lib/*.mp4 | wc -l)" = 112 ] || { echo "Clips missing"; exit 1; }
+      - name: Make the video
+        if: ${{ !inputs.figures }}
+        env:                                     # typed inputs reach the command only as variables, never as code
+          PRESENTER: ${{ inputs.presenter }}
+        run: NODE_PATH="$PWD/node_modules" python -u weekly_video.py --library lib --out out/shore --presenter "$PRESENTER"
+      - name: Keep it for Angus to see
+        if: ${{ !inputs.figures }}
+        run: |
+          mkdir -p out/keep && cp out/shore/*.mp4 out/shore/shore.json out/keep/
+          bash .github/scripts/save_to_reports.sh "weekly_video/$(date -u +%Y-%m-%d_%H%M)" out/keep

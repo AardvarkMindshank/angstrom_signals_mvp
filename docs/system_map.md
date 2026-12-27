@@ -126,7 +126,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Why that often | Yahoo deletes expired contracts, so each day must be recorded |
 | From, in order | Yahoo |
 | Kept in | Database: futures_contracts, futures_open_interest (kept for good) |
-| Read by | None yet: recorded for roll smoothing |
+| Read by | weekly_video.py (checks its futures closes); recorded for roll smoothing |
 | Checked by | admin_watch.py RECORDERS |
 | Still to change | Roll smoothing |
 | Code | futures_recorder.py |

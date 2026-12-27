@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas><script>
+// The spinning coin that rolls across between a crew clip and its screen (Angus liked the sample, 23 Dec 2026).
+const c = document.getElementById("c"), x = c.getContext("2d");
+let W = 1920, H = 1080;
+window.size = (w, h) => { c.width = W = w; c.height = H = h; };
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+window.coin = (t, sym) => {
+  x.clearRect(0, 0, W, H);
+  if (t <= 0 || t >= 1) return;
+  const k = Math.max(W, H) / 1920, p = ease(t), edge = 300 * k, cx = -edge + p * (W + 2 * edge), cy = H / 2;
+  const grow = Math.sin(Math.PI * t), R = (140 + grow * 1250) * k, spin = Math.cos(t * Math.PI * 6), sx = Math.max(Math.abs(spin), 0.04);
+  x.save(); x.translate(cx, cy); x.rotate((t - 0.5) * 0.6); x.scale(sx, 1);
+  const g = x.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R);
+  g.addColorStop(0, "#fff1c1"); g.addColorStop(0.45, "#e9b949"); g.addColorStop(1, "#8a5a14");
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
+  x.lineWidth = R * 0.07; x.strokeStyle = "#6b4310"; x.beginPath(); x.arc(0, 0, R * 0.9, 0, 7); x.stroke();
+  x.lineWidth = R * 0.02; x.strokeStyle = "#ffe39a"; x.beginPath(); x.arc(0, 0, R * 0.82, 0, 7); x.stroke();
+  x.fillStyle = "#6b4310"; x.font = `900 ${R}px Inter, Arial, "Noto Color Emoji"`; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(spin > 0 ? sym[0] : sym[1], 0, R * 0.06); x.restore();
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.4 + t * 9, r = R * 1.05 + 30 * k * Math.sin(i + t * 20);
+    x.fillStyle = `rgba(255,226,140,${0.8 * grow})`; x.beginPath();
+    x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, k * (6 + 5 * Math.sin(i * 3 + t * 30)), 0, 7); x.fill();
+  }
+};
+</script></body></html>
