@@ -2,7 +2,7 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
-## AGREED, half built: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
+## AGREED, built, first one waiting for Angus: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
 Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 Dec, but the work stopped on 24 Dec for the data fixes.
 - **Done:** the eight crew members' quayside clips (video/avatar_lab/shore_library.json; reports branch run 51276787901), the lamp flicker and
   calm freeze frames (video/shore/*.py), the mahogany-and-brass design (video/shore/design/, sample numbers).
@@ -11,6 +11,10 @@ Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 D
 - **Rules from 27 Dec (register V1-V7):** code writes every sentence made of figures; the figures are checked before it can be posted;
   the first one is shown to Angus before it goes out.
 - Presenter chances: the same Admin sliders as the daily video.
+- **Built 27 Dec:** weekly_video.py, weekly-video.yml (by hand; posts nothing), video/shore/; posting: weekly-video.yml "publish" with the
+  approved folder, then social-post.yml day shore-<date> with claim. First one: reports branch weekly_video/2026-12-27_0713.
+- **After Angus approves the first:** start it on Sundays from alerts.yml (with the job in ops/data_map.json), a SHORE LEAVE line in
+  admin_watch.py (missing or unposted after Sunday), old files removed after about eight weeks.
 
 ## AGREED (design first): how George tries to make money (Angus, 25 Dec 2026: "document some additional extensions to our engine to allow for my ideas")
 Full design, evidence and sources: the Claude Doc "How George tries to make money"
