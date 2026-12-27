@@ -234,7 +234,7 @@ MACRO_MOODS = (
         "label": "Stock market",
         "query": "stock market outlook inflation interest rates earnings",
         "searches": ("stock market today", "Wall Street stocks", "Nasdaq", "S&P 500"),
-        "moves": (("equity", "SPY", "S&P 500"), ("equity", "QQQ", "Nasdaq 100")),
+        "moves": (("equity", "^GSPC", "S&P 500"), ("equity", "^NDX", "Nasdaq 100")),
     },
 )
 MOOD_SPECS = {spec["key"]: spec for spec in MACRO_MOODS}
