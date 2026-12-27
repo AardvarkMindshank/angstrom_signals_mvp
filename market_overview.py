@@ -145,11 +145,11 @@ def _get(url: str, **params):
 
 
 def _crypto_global() -> dict:
-    from market_gauges import coingecko_global
+    from market_gauges import coingecko_global, market_cap_change
     data = coingecko_global()                       # one shared, cached fetch with a back-off after a 429 (F9)
     return {
         "cap": _finite((data.get("total_market_cap") or {}).get("usd")),
-        "cap_change": _finite(data.get("market_cap_change_percentage_24h_usd")),
+        "cap_change": _finite(market_cap_change(data)),       # None when it disagrees with the big coins
         "btc_dom": _finite((data.get("market_cap_percentage") or {}).get("btc")),
     }
 

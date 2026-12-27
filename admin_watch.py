@@ -261,12 +261,52 @@ def feed_lines(db, now: datetime) -> list[str]:
     return out
 
 
+def video_line(db, now: datetime, candles=None) -> str:
+    """Did the newest daily video tell the right 24-hour moves? (27 Dec 2026: for two weeks it told the day before's.)
+    Its own figures, kept with it, against Binance's hourly prices for the same 24 hours."""
+    import json
+
+    try:
+        meta = json.loads(db.storage.from_("briefings").download("video/videos.json"))
+        day = max(meta)
+        told = meta[day].get("crypto_24h")
+        age = (now - datetime.fromisoformat(meta[day]["made_at"])).total_seconds() / 3600
+        if age > 30:
+            return f"DAILY VIDEO: PROBLEM, the newest is {age:.0f} hours old"
+        if not told:
+            return "DAILY VIDEO: PROBLEM, no 24-hour prices kept with it"
+        if candles is None:
+            import binance_data as bn
+            import pandas as pd
+
+            def candles(name, at):
+                pair = {"Bitcoin": "BTCUSDT", "Ether": "ETHUSDT", "Solana": "SOLUSDT", "XRP": "XRPUSDT", "BNB": "BNBUSDT"}[name]
+                end = int(pd.Timestamp(at).timestamp() * 1000)
+
+                def minute(ms):         # one candle each: Binance gives at most 1,000, and a day is 1,440
+                    return bn._get("/api/v3/klines", {"symbol": pair, "interval": "1m", "limit": 1, "startTime": ms // 60_000 * 60_000})[0]
+                return float(minute(end - 86_400_000)[1]), float(minute(end)[1])
+        out = []
+        for name, (change, at) in told.items():
+            if change is None or not at:
+                out.append(f"{name} not the last 24 hours")
+                continue
+            first, last = candles(name, at)
+            real = (last / first - 1) * 100
+            if abs(real - change) > 0.3:
+                out.append(f"{name} told {change:+.1f}%, was {real:+.1f}%")
+        return "DAILY VIDEO: " + ("PROBLEM, " + "; ".join(out) if out else f"ok, 24-hour prices match the market ({day})")
+    except Exception as exc:
+        return f"DAILY VIDEO: not read ({type(exc).__name__})"
+
+
 def main() -> None:
     from supabase import create_client
 
     db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
     for line in report(db):
         print(line, flush=True)
+    print(video_line(db, datetime.now(timezone.utc)), flush=True)
 
 
 if __name__ == "__main__":
