@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 SINCE = datetime(2026, 12, 27, 6, 0, tzinfo=timezone.utc)
 BASIS = "traded"                       # the marker on records that can carry one
 LAST_OLD_DAY = "2026-12-27"            # no saved share reading up to this day is compared with a later one
-CURRENCY_SINCE = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+CURRENCY_SINCE = datetime(2026, 12, 27, 10, 45, tzinfo=timezone.utc)
 CURRENCY_BASIS = "own-day"             # the marker on currency records that can carry one
 
 

@@ -184,6 +184,23 @@
    }
   },
   {
+   "id": "currency-closes",
+   "what": "Each currency pair's real Friday close (17:00 New York)",
+   "hosts": [],
+   "yahoo": true,
+   "files": [
+    "currency_closes.py",
+    "data_fetchers.py"
+   ],
+   "order": "Yahoo's hourly prices, once a Friday. Monday to Thursday need none: a day's close is the next daily row's open (data_fetchers.currency_days)",
+   "store": "Private storage bucket: prices/currency/fridays.json",
+   "refresh": "Daily at 23:17 UTC (cf-drivers job), only Fridays not saved yet",
+   "why": "Yahoo's daily rows give a currency the evening before's price as its close (fixes register V8); a finished Friday never changes",
+   "readers": "data_fetchers.currency_days, for every chart, stored history and signal of a currency pair",
+   "check": "Daily against the Federal Reserve's noon rates: every pair must sit nearest to the same day's rate (admin_watch.py DRIVERS problems)",
+   "planned": ""
+  },
+  {
    "id": "macro-drivers",
    "what": "Interest rates, speculator positions, oil and gas stocks",
    "hosts": [
