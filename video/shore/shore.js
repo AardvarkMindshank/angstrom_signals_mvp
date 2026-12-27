@@ -65,7 +65,7 @@ function shoreContent(seg) {
         <div style="font-size:${z(58, 76)}px;font-weight:800;margin-top:12px;line-height:1.08">${esc(e.what)}</div>
         ${e.why ? `<div class="sub" style="font-size:${z(36, 46)}px;margin-top:16px">${esc(e.why)}</div>` : ""}</div>`).join("") + "</div>";
   if (k === "close") return `<div style="text-align:center"><img class="it zoom" src="${d.brand.logo}" style="height:${z(500, 640)}px;max-width:100%;object-fit:contain">
-      <div class="it sub" style="font-size:${z(44, 56)}px;margin-top:${z(30, 50)}px;color:#fff;font-weight:700">Shore Leave · ${esc(d.date)}</div>
+      <div class="it sub" style="font-size:${z(44, 48)}px;white-space:nowrap;margin-top:${z(30, 50)}px;color:#fff;font-weight:700">Shore Leave · ${esc(d.date)}</div>
       <div class="it" style="display:inline-block;margin-top:${z(30, 44)}px;padding:${z("16px 40px", "20px 44px")};border-radius:999px;background:var(--teal);color:#170c07;font-weight:800;font-size:${z(44, 54)}px">${esc(d.brand.cta)}</div>
       <div class="it sub" style="font-size:${z(30, 40)}px;margin-top:${z(26, 40)}px;color:#e8d9c4">${esc(d.brand.domain)} · © ${d.brand.year} ${esc(d.brand.company)}<br>Readings describe markets. Not financial advice.</div></div>`;
   return "";
@@ -79,4 +79,14 @@ buildCover = function (spec) {
   if (k) k.innerHTML = P ? "Shore Leave" : "Shore<br>Leave";
   const date = document.querySelector("#cover .sub");
   if (date) date.insertAdjacentHTML("beforebegin", `<div class="sub" style="font-size:${P ? 54 : 54}px;margin-top:${P ? 14 : 18}px;color:#fff;font-weight:700">Commodities &amp; currencies</div>`);
+};
+
+// The quay fades back while there are words over it, so the lamp and the crane never cross the small print.
+const dailyRender = window.render;
+window.render = function (t) {
+  dailyRender(t);
+  if (!S) return;
+  let k = 0;
+  for (const s of S.segments) if (s.who === "narr") k = Math.max(k, Math.min(clamp((t - s.start + 0.4) / 0.5), clamp((s.end + 0.4 - t) / 0.5)));
+  $("quay").style.opacity = String(1 - 0.75 * k);
 };

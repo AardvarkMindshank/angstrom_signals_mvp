@@ -277,8 +277,9 @@ def date_words(fig: dict, day: datetime) -> str:
 def headline(fig: dict) -> str:
     top = biggest(fig)[0]
     if top["week"] == 0:
-        return "A quiet week for the main commodities"
-    return f"{top['name']} {'up' if top['week'] > 0 else 'down'} {abs(top['week']):.1f}%, the week's biggest commodity move"
+        return "A quiet week for our five commodities"
+    # "of our five": others we don't follow can move more (24 Dec 2026: platinum +4.4%, heating oil -5.2%)
+    return f"{top['name']} {'up' if top['week'] > 0 else 'down'} {abs(top['week']):.1f}%, the biggest mover of our five commodities"
 
 
 def cargo_words(fig: dict) -> str:
@@ -343,12 +344,12 @@ def drivers(data: dict, now: datetime) -> list[dict]:
         held = [(held[0][0], f"{held[0][1]} and {held[1][1]}", *held[0][2:])]              # the same thing twice is said once
     for _far, what, net, pct, as_of in held:
         side, other = ("rises", "falls") if net > 0 else ("falls", "rises")
-        rank = "lower" if pct <= 10 else "higher"
-        out.append({"title": f"{_cap(what)}: more bets on {side} than {other}",
-                    "text": f"On {_said(as_of)}, large speculators held more bets on {side} than on {other} in {what} futures. "
-                            f"The gap was {'smaller' if (net > 0) == (rank == 'lower') else 'bigger'} than in about nine of every ten weeks over three years.",
-                    "note": f"Large speculators in futures, {_day(as_of)}. The gap was {'smaller' if (net > 0) == (rank == 'lower') else 'bigger'} than in "
-                            "about nine of every ten weeks over three years. Source: CFTC"})
+        less = (net > 0) == (pct <= 10)                        # closer to even than usual, or further from it
+        out.append({"title": f"{_cap(what)}: unusually {'few' if less else 'many'} net bets on {side}",
+                    "text": f"On {_said(as_of)}, large speculators in {what} futures held more bets on {side} than on {other}, "
+                            f"{'but by less' if less else 'and by more'} than in about nine of every ten weeks over three years.",
+                    "note": f"Large speculators in futures, {_day(as_of)}: more bets on {side} than on {other}, {'but by less' if less else 'and by more'} "
+                            "than in about nine of every ten weeks over three years. Source: CFTC"})
     return out[:3]
 
 
@@ -585,6 +586,10 @@ def build(db, library: Path, out: Path, models: Path, now: datetime | None = Non
             "since_month": f"Since {_short(fig['month_from'])}",
             "brand": {"show": True, "logo": dv._logo_uri(), "domain": "marketnavi.ai", "company": "MarketNavi", "year": day.year, "cta": dv.CTA_WORDS}}
     spec["cover"] = dv.cover_spec(library, caps, spec, work, caps["welcome"]["src"])
+    if not json.loads(FREEZE.read_text())[caps["welcome"]["file"]].get("shut"):      # her calm open-eyed frame, not a half blink
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "0.1", "-i", caps["welcome"]["src"], "-frames:v", "1", "-q:v", "2",
+                        str(work / "cover_face.jpg")], check=True)
+        spec["cover"]["face"] = (work / "cover_face.jpg").resolve().as_uri()
     if not spec["cover"].get("face"):
         raise NotReady("No picture of the presenter for the cover")
     html, made = page(work), {}

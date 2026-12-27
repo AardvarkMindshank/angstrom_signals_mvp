@@ -94,7 +94,7 @@ def test_the_words_match_the_moves():
     assert "Gold was little changed, at" in said and "0.0 percent" not in said + w.money_words(f)
     assert "Against the yen, the US dollar rose 0.6 percent. One dollar buys about 162 yen." in w.money_words(f)
     assert "The euro was little changed, at 1.07 US dollars" in w.money_words(f).replace(f"{by['EURUSD=X']['close']:.2f}", "1.07")
-    assert w.headline(f) == "Natural gas down 6.1%, the week's biggest commodity move"
+    assert w.headline(f) == "Natural gas down 6.1%, the biggest mover of our five commodities"
 
 
 def test_drivers_say_where_things_stood_with_their_dates():
@@ -104,12 +104,12 @@ def test_drivers_say_where_things_stood_with_their_dates():
         "SI=F": {"positioning": {"net": 11837, "percentile": 1, **at}}, "USDJPY=X": {"positioning": {"net": 90000, "percentile": 97, **at}},
         "GC=F": {"positioning": {"net": 1, "percentile": 3, "as_of": "2026-11-20"}}}}
     got = w.drivers(data, NOW)
-    assert [f["title"] for f in got] == ["US natural gas in storage: about 9% above usual", "Silver: more bets on rises than falls",
-                                         "Japanese yen: more bets on falls than rises"]     # the file's yen is turned back
-    assert "The gap was smaller than" in got[1]["text"] and "The gap was bigger than" in got[2]["text"]
+    assert [f["title"] for f in got] == ["US natural gas in storage: about 9% above usual", "Silver: unusually few net bets on rises",
+                                         "Japanese yen: unusually many net bets on falls"]     # the file's yen is turned back
+    assert "more bets on rises than on falls, but by less than" in got[1]["text"] and "and by more than" in got[2]["text"]
     data["assets"]["USDJPY=X"]["positioning"]["percentile"] = 50
     data["assets"]["CL=F"]["positioning"] = {"net": 30039, "percentile": 1, **at}
-    assert [f["title"] for f in w.drivers(data, NOW)][1:] == ["US crude oil and silver: more bets on rises than falls"]
+    assert [f["title"] for f in w.drivers(data, NOW)][1:] == ["US crude oil and silver: unusually few net bets on rises"]
     with pytest.raises(w.NotReady):
         w.drivers({**data, "made_at": "2026-12-24T02:00:00+00:00"}, NOW)
 
@@ -176,7 +176,7 @@ def test_a_currency_day_ends_at_five_in_new_york():
 def test_nothing_is_posted_or_claimed_unless_every_figure_is_read_and_the_same(monkeypatch):
     import social_post as sp
 
-    info = {"day": "2026-12-27", "headline": "Copper up 1.2%, the week's biggest commodity move", "presenter": "The Captain", "seconds": 110,
+    info = {"day": "2026-12-27", "headline": "Copper up 1.2%, the biggest mover of our five commodities", "presenter": "The Captain", "seconds": 110,
             "made_at": NOW.isoformat(), "figures": {"rows": []}}
     did = []
     monkeypatch.setattr(sp, "_get", lambda path: type("R", (), {"json": lambda self: info, "status_code": 200, "text": ""})())
