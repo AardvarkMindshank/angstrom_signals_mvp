@@ -2,10 +2,14 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
-## AGREED, built, first one waiting for Angus: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
+## AGREED, first one approved and posted 27 Dec, weekly start still to build: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
 Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 Dec, but the work stopped on 24 Dec for the data fixes.
 - **Done:** the eight crew members' quayside clips (video/avatar_lab/shore_library.json; reports branch run 51276787901), the lamp flicker and
   calm freeze frames (video/shore/*.py), the mahogany-and-brass design (video/shore/design/, sample numbers).
+- **Done 27 Dec:** the first video posted (YouTube, Telegram, X); its own tab beside the daily video in the app and on the website (video/shore.json).
+- **Still to do:** start it by itself each Sunday (alerts.yml, with the job on ops/data_map.json), a line for it in admin_watch, files older than
+  about eight weeks removed.
+- **Also:** the fast funnels' help text says "the top 100 coins" (funnel_editor.py, help_topics.py); true only before 19 Dec.
 - **To build:** the job that makes it: real week and month figures for gold, silver, Brent, natural gas, copper and the main currencies;
   sections welcome, week, cargo, money, drivers, news, sign-off; crossfades only where nobody is talking; posting on Sundays.
 - **Rules from 27 Dec (register V1-V7):** code writes every sentence made of figures; the figures are checked before it can be posted;
