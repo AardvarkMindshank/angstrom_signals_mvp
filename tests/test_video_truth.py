@@ -71,3 +71,44 @@ def test_the_daily_check_holds_the_video_against_the_market():
     assert "PROBLEM, Bitcoin told +1.4%, was +0.1%" in line({"Bitcoin": [1.41, at]})
     assert "not the last 24 hours" in line({"Bitcoin": [1.41, None]})
     assert "PROBLEM" in line({})
+
+
+def test_the_storys_moves_are_the_videos_own_with_their_period():
+    import daily_video as dv
+    facts = {"cryptos": [{"name": "Bitcoin", "change_1d": -1.2, "as_of": "x", "one_day_change_covers": "the last 24 hours"}],
+             "key_markets": [{"name": "S&P 500 (the SPY fund)", "change_1d": 0.8, "session_day": "2026-12-24"}]}
+    lead = dv.with_the_videos_moves({"title": "t", "moves": [{"name": "Bitcoin", "change_1d": 1.41},
+                                                              {"name": "S&P 500", "change_1d": 0.5}, {"name": "Ether", "change_1d": 9}]}, facts)
+    assert [(m["name"], m["change_1d"], m["label"]) for m in lead["moves"]] == [("Bitcoin", -1.2, "24h"), ("S&P 500", 0.8, "Thu")]
+
+
+def test_a_move_that_could_not_be_read_is_never_told_as_zero():
+    import daily_video as dv
+    out = json.dumps(dv._template({"key_markets": [{"name": "S&P 500 (the SPY fund)"}], "cryptos": [{"name": "Bitcoin"}]}))
+    assert "0.0 percent" not in out
+
+
+def test_events_ahead_only_and_a_holiday_has_no_hour():
+    at = datetime(2027, 1, 1, 14, 30, tzinfo=timezone.utc)
+    assert briefing.event_when({"kind": "holiday", "name": "US stock markets closed (New Year's Day)", "at": at}) == "Friday 01 January, all day"
+    assert briefing.event_when({"kind": "cpi", "name": "US inflation (CPI)", "at": at}) == "Friday 01 January, 14:30 UTC"
+    now = datetime(2026, 12, 9, 21, 40, tzinfo=timezone.utc)                # the Fed decided at 19:00
+    facts = briefing.gather(None, "", {"settings": {}}, {"sections": ["events"], "assets": []}, now)
+    assert facts["events"] and not any("Fed" in e["what"] and "09 December" in e["when_utc"] for e in facts["events"])
+
+
+def test_the_daily_check_asks_for_two_minutes_a_day_apart(monkeypatch):
+    asked = []
+    def get(path, params=None, timeout=15):
+        asked.append(params)
+        return [[0, "100", 0, 0, "100.1"]]
+    monkeypatch.setattr(bn, "_get", get)
+    db = _DB({"2026-12-27": {"made_at": "2026-12-26T22:00:00+00:00", "crypto_24h": {"Bitcoin": [0.1, "2026-12-26T21:40:30+00:00"]}}})
+    assert admin_watch.video_line(db, datetime(2026, 12, 27, 6, tzinfo=timezone.utc)).startswith("DAILY VIDEO: ok")
+    assert asked[1]["startTime"] - asked[0]["startTime"] == 86_400_000 and all(p["limit"] == 1 for p in asked)
+
+
+def test_old_gold_is_flagged():
+    now = datetime(2026, 12, 24, 22, 0, tzinfo=timezone.utc)
+    assert freshness.old_markets({"key_markets": [{"name": "Gold", "last_day": "2026-12-18"}]}, now) == ["Gold: last value 2026-12-18"]
+    assert freshness.old_markets({"key_markets": [{"name": "Gold", "last_day": "2026-12-23"}]}, now) == []

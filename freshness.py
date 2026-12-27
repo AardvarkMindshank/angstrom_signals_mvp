@@ -75,7 +75,21 @@ def missing_closes(facts: dict, now: datetime | None = None) -> list[str]:
 
 
 def problems(db, facts: dict | None = None, now: datetime | None = None) -> list[str]:
-    return stale_inputs(db, now) + (missing_closes(facts, now) + day_old_coins(facts) if facts else [])
+    return stale_inputs(db, now) + (missing_closes(facts, now) + day_old_coins(facts) + old_markets(facts, now)
+                                      if facts else [])
+
+
+def old_markets(facts: dict, now: datetime | None = None) -> list[str]:
+    """Dollar, gold, oil and the fear index whose last value is over a session behind (Tides carries one forward)."""
+    import price_health
+
+    want = price_health.last_finished("Stock", now or datetime.now(timezone.utc))
+    out = []
+    for m in facts.get("key_markets") or []:
+        day = str(m.get("last_day") or "")[:10]
+        if day and (want - datetime.fromisoformat(day).date()).days > 4:
+            out.append(f"{m.get('name')}: last value {day}")
+    return out
 
 
 def day_old_coins(facts: dict) -> list[str]:

@@ -279,6 +279,23 @@ def top_story(views: dict, weekend: bool = False) -> dict | None:
     return {"market": best, **lead, "title": re.sub(r"^\s*\d{1,2}[.)]\s+", "", str(lead.get("title") or ""))}
 
 
+def with_the_videos_moves(lead: dict | None, facts: dict) -> dict | None:
+    """The story's moves are the video's own figures for the same markets, with their period (27 Dec 2026): the card's can
+    be up to two hours older, and two "24-hour" figures for one coin can't both be shown."""
+    if not lead:
+        return lead
+    ours = {**{c["name"]: c for c in facts.get("cryptos") or []},
+            **{str(k["name"]).split(" (")[0]: k for k in facts.get("key_markets") or []}}
+    out = []
+    for m in lead.get("moves") or []:
+        c = ours.get(m.get("name")) or {}
+        if c.get("change_1d") is None:
+            continue
+        label = "24h" if c.get("as_of") else briefing.session_word(c.get("session_day")) if c.get("session_day") else "last full day"
+        out.append({"name": m["name"], "change_1d": c["change_1d"], "covers": c.get("one_day_change_covers"), "label": label})
+    return {**lead, "moves": out}
+
+
 def strip_svg(report: dict | None, width: int) -> str:
     """The app's sentiment strip (sentiment_spread), coloured for the video's dark sea."""
     from sentiment_spread import spread_html
@@ -349,12 +366,13 @@ def _template(facts: dict, sections: dict = SECTIONS, views: dict | None = None,
     coins = facts.get("cryptos") or []
     tide = (facts.get("tide") or ["The Tide is steady."])[0]
     spy = km.get("S&P 500 (the SPY fund)", {})
-    eq = (f"The S&P 500 moved {spy.get('change_1d', 0):+.1f} percent {briefing.move_span(spy)}." if spy
-          else "Equities were mixed.")
+    eq = (f"The S&P 500 moved {spy['change_1d']:+.1f} percent {briefing.move_span(spy)}." if spy.get("change_1d") is not None
+          else "The S&P 500's move couldn't be read this morning.")
     btc = coins[0] if coins else {}
-    cr = f"Bitcoin moved {btc.get('change_1d', 0):+.1f} percent {briefing.move_span(btc)}." if btc else "Crypto was mixed."
+    cr = (f"Bitcoin moved {btc['change_1d']:+.1f} percent {briefing.move_span(btc)}." if btc.get("change_1d") is not None
+          else "Bitcoin's move couldn't be read this morning.")
     ev = facts.get("events") or []
-    hz = (" ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']} UTC." for i, e in enumerate(ev[:HORIZON_SHOWN]))
+    hz = (" ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']}." for i, e in enumerate(ev[:HORIZON_SHOWN]))
           if ev else "A quiet week on the calendar.")
     if story:
         story_out = {"title": "The story of the day", "asset": "", "text": f"{story['title']}. {story.get('why') or ''}".strip()}
@@ -1158,7 +1176,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     if facts["recent_events"]:
         plan = {"since": SINCE_LEN * len(facts["recent_events"]), **plan}
     print(f"Since yesterday: {len(facts['recent_events'])} event(s) with headlines", flush=True)
-    lead = top_story(views, weekend)
+    lead = with_the_videos_moves(top_story(views, weekend), facts)
     t0 = time.time()
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)
     print(f"Stage: script written by {writer} in {time.time() - t0:.0f} s", flush=True)
@@ -1245,10 +1263,9 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
 
 
 def told_24h(facts: dict) -> dict:
-    """What the video told of Bitcoin's and Ether's last 24 hours, and to when: {name: [change %, time or None]}. Kept with
+    """What the video told of each coin's last 24 hours, and to when: {name: [change %, time or None]}. Kept with
     the video so the daily check can hold it against the market (admin_watch.video_line; 27 Dec 2026)."""
-    return {c["name"]: [c.get("change_1d"), c.get("as_of")] for c in facts.get("cryptos") or []
-            if c.get("name") in ("Bitcoin", "Ether")}
+    return {c["name"]: [c.get("change_1d"), c.get("as_of")] for c in facts.get("cryptos") or []}
 
 
 def gate_notes(db, facts: dict, edition: str, now: datetime) -> list[str]:

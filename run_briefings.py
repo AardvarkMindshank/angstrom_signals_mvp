@@ -360,7 +360,7 @@ def make_general(db, url: str, edition: str, eid: str, now: datetime) -> bool:
         notes = freshness.problems(db, facts, now)
     script, writer = briefing.write_general(db, facts, edition, day)
     script = briefing.outlook_text(script)          # figures for readers (website, crew); the voice gets words
-    weather = briefing.weather(facts)
+    weather = briefing.weather(facts, day.weekday() >= 5)
     with tempfile.TemporaryDirectory() as tmp:
         mp3 = Path(tmp) / f"{eid}.mp3"
         seconds = briefing_audio.make(briefing.for_voice(script), mp3, "bf_emma", Path(tmp), weather=weather,

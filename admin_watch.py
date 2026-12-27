@@ -280,10 +280,12 @@ def video_line(db, now: datetime, candles=None) -> str:
             import pandas as pd
 
             def candles(name, at):
-                pair = {"Bitcoin": "BTCUSDT", "Ether": "ETHUSDT"}[name]
-                rows = bn._get("/api/v3/klines", {"symbol": pair, "interval": "1m", "limit": 1441,
-                                                  "endTime": int(pd.Timestamp(at).timestamp() * 1000)})
-                return float(rows[0][1]), float(rows[-1][4])
+                pair = {"Bitcoin": "BTCUSDT", "Ether": "ETHUSDT", "Solana": "SOLUSDT", "XRP": "XRPUSDT", "BNB": "BNBUSDT"}[name]
+                end = int(pd.Timestamp(at).timestamp() * 1000)
+
+                def minute(ms):         # one candle each: Binance gives at most 1,000, and a day is 1,440
+                    return bn._get("/api/v3/klines", {"symbol": pair, "interval": "1m", "limit": 1, "startTime": ms // 60_000 * 60_000})[0]
+                return float(minute(end - 86_400_000)[1]), float(minute(end)[1])
         out = []
         for name, (change, at) in told.items():
             if change is None or not at:

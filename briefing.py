@@ -291,8 +291,8 @@ def gather(supabase, user_id: str, prefs: dict, b: dict, now: datetime | None = 
         try:
             import macro_calendar
 
-            facts["events"] = [{"what": e["name"], "when_utc": e["at"].strftime("%A %d %B, %H:%M"), "why": e["why"]}
-                               for e in macro_calendar.upcoming(now, days=7) if e["at"] >= now - timedelta(hours=6)][:6]
+            facts["events"] = [{"what": e["name"], "when_utc": event_when(e), "why": e["why"]}
+                               for e in macro_calendar.upcoming(now, days=7) if e["at"] >= now][:6]     # ahead only
         except Exception:
             facts["events"] = []
     return facts
@@ -557,6 +557,12 @@ def recent_events(db, now: datetime) -> list[dict]:
     return out[:2]
 
 
+def event_when(e: dict) -> str:
+    """When an event is, in UTC; a market holiday is the whole day, not a time."""
+    day = e["at"].strftime("%A %d %B")
+    return f"{day}, all day" if e.get("kind") == "holiday" and "closed" in e["name"].lower() else f"{day}, {e['at']:%H:%M} UTC"
+
+
 def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
     """The facts for the Morning Outlook, the same for everyone: the markets' mood, the main markets, the top five
     coins, the Tide (with rocks ahead) and the week's events."""
@@ -582,14 +588,15 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
                 # forecast's week is 5. Coins: the stored reading is a rolling 24 hours, while the script says "the
                 # day to midnight UTC" (24 Nov 2026: Bitcoin -1.0% told for a UTC Monday the chart shows at 0.0%).
                 moves = _candle_moves(kind, asset_id, load, now)
-                for k in ("change_1d", "change_7d"):
+                for k in ("change_1d", "change_7d", "latest_price"):       # the price beside its moves (10 Dec: BNB's was old)
                     if moves.get(k) is not None:
                         item[k] = moves[k]
             item["as_of"] = moves.get("as_of")            # when a coin's 24 hours end; None: its last full day is told
             if kind == "equity":
                 item["session_day"] = moves.get("last_day")
             item["one_day_change_covers"] = one_day_covers(kind, moves.get("last_day"), now, moves.get("as_of"))
-            if kind == "equity":
+            if kind == "equity":        # both editions are heard on a later morning: the session is never "today"
+                item["one_day_change_covers"] = item["one_day_change_covers"].replace("(today)", "(not today)")
                 item.pop("latest_price", None)            # a fund's price means little to a listener; its moves do
             out.append(item)
     tides_markets = []
@@ -602,7 +609,7 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
             if c.get("status") == "ok":
                 tides_markets.append({"name": c.get("name"), "value": c.get("value"), "change_7d": c.get("change_7"),
                                       "change_30d": c.get("change_30"), "direction_30d": c.get("direction"),
-                                      "band_against_5_years": c.get("band"),
+                                      "band_against_5_years": c.get("band"), "last_day": c.get("as_of"),
                                       "unit_of_changes": "points" if c.get("unit") == "pts" else "percent"})
     except Exception as exc:
         print(f"Tides markets skipped in the forecast: {str(exc)[:120]}")
@@ -618,7 +625,7 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
             import macro_calendar
 
             nxt = [e for e in macro_calendar.upcoming(now, days=35) if e["tier"] != 0 and e["at"] >= now][:1]   # the next one ahead
-            facts["events"] = [{"what": e["name"], "when_utc": e["at"].strftime("%A %d %B, %H:%M"), "why": e["why"],
+            facts["events"] = [{"what": e["name"], "when_utc": event_when(e), "why": e["why"],
                                 "note": "nothing scheduled this week; this is the next one"} for e in nxt]
         except Exception:
             pass
@@ -653,7 +660,7 @@ GENERAL_MINUTES = 3
 def general_prompt(facts: dict, edition: str, day: datetime) -> tuple[str, list[dict]]:
     order = [s for s in GENERAL_SECTIONS if facts.get({"tides": "tide"}.get(s, s))]
     user = {"date": day.strftime("%A %d %B %Y"), "edition": EDITIONS[edition]["name"],
-            "overall_weather_from_market_mood": weather(facts),
+            "overall_weather_from_market_mood": weather(facts, day.weekday() >= 5),
             "sections_in_order": [GENERAL_SECTION_NAMES[s] for s in order],
             "facts": {GENERAL_SECTION_NAMES[s]: for_ai(facts).get({"tides": "tide"}.get(s, s)) for s in order}}
     system = GENERAL_SYSTEM.format(edition=EDITIONS[edition]["name"], words=GENERAL_MINUTES * WORDS_PER_MINUTE)
@@ -673,7 +680,7 @@ def plain_general(facts: dict, edition: str, day: datetime) -> str:
             out.append(f"{a['name']} moved {move:+.1f}% {span}.")
     out += [str(x) for x in (facts.get("tide") or [])[:3]]
     for e in (facts.get("events") or [])[:4]:
-        out.append(f"{e['what']}, {e['when_utc']} UTC.")
+        out.append(f"{e['what']}, {e['when_utc']}.")
     out.append("That's the outlook. It summarises the app's readings and is not advice. Fair winds and following seas.")
     return " ".join(out)
 
@@ -932,7 +939,7 @@ def plain_script(facts: dict, b: dict, day: datetime) -> str:
         n = len(f.get("candidates") or []) + int(f.get("more") or 0)
         out.append(f"Your funnel {f['funnel']} has {n} candidate{'s' if n != 1 else ''}.")
     for e in facts.get("events") or []:
-        out.append(f"{e['what']}, {e['when_utc']} UTC.")
+        out.append(f"{e['what']}, {e['when_utc']}.")
     out.append("That's the outlook. It summarises the app's readings and is not advice. Fair winds and following seas.")
     return " ".join(x for x in out if x)
 
