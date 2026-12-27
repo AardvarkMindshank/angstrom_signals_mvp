@@ -218,12 +218,14 @@ def report(db, now: datetime | None = None) -> list[str]:
                 .execute().data or [])
         checked = sum(int(r.get("checked") or 0) for r in runs if r.get("status") == "ok")
         unknown = sum(int((r.get("answers") or {}).get("unknown") or 0) for r in runs if r.get("status") == "ok")
+        notapply = sum(int((r.get("answers") or {}).get("not_applicable") or 0) for r in runs if r.get("status") == "ok")
+        unknown -= notapply
         noteval = sum(int((r.get("answers") or {}).get("not_evaluated") or 0) for r in runs if r.get("status") == "ok")
         failed = sum(1 for r in runs if r.get("status") == "failed")
         share = unknown / checked if checked else 0
         flag = "PROBLEM" if checked and (share > 0.10 or noteval) or failed else "ok"
         out.append(f"FUNNEL STAGES (last 24 h): {flag}, {len(runs)} stage runs, {failed} failed, {checked} answers, "
-                   f"{unknown} Unknown ({share:.0%}), {noteval} not evaluated")
+                   f"{unknown} Unknown ({share:.0%}), {notapply} not applicable, {noteval} not evaluated")
     except Exception as exc:
         out.append(f"FUNNEL STAGES: not read ({type(exc).__name__})")
     # queues waiting for an admin (counts only)
@@ -285,13 +287,15 @@ def feed_lines(db, now: datetime) -> list[str]:
             out.append(f"{name}: not read ({type(exc).__name__})")
     try:                                    # the top coins one by one: a run that stops half way still has a new newest row
         ids = [r["coin_id"] for r in (db.table("crypto_universe").select("coin_id").eq("included", True).order("rank")
-                                      .limit(100).execute().data or [])]
-        rows = (db.table("asset_market").select("asset_key, liq_updated_at").in_("asset_key", [f"Crypto|{i}" for i in ids])
-                .execute().data or [])
+                                      .execute().data or [])]
+        rows = []
+        for k in range(0, len(ids), 100):
+            rows += (db.table("asset_market").select("asset_key, liq_updated_at")
+                     .in_("asset_key", [f"Crypto|{i}" for i in ids[k:k + 100]]).execute().data or [])
         limit = (now - timedelta(hours=3)).isoformat()
         at = {r["asset_key"]: str(r.get("liq_updated_at") or "") for r in rows}
         old = sum(at.get(f"Crypto|{i}", "") < limit for i in ids)
-        out.append(f"DERIVATIVES by coin: {'PROBLEM' if old > 5 or not ids else 'ok'}, {old} of {len(ids)} top coins over 3 hours old")
+        out.append(f"DERIVATIVES by coin: {'PROBLEM' if old > 5 or not ids else 'ok'}, {old} of {len(ids)} coins over 3 hours old")
     except Exception as exc:
         out.append(f"DERIVATIVES by coin: not read ({type(exc).__name__})")
     try:                                    # trades waiting for a reading (tradelog_sync.FEAR_WAIT)

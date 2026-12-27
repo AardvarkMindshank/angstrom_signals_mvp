@@ -3869,7 +3869,7 @@
   "Coins, from Binance and CoinGecko.": "Koin, dari Binance dan CoinGecko.",
   "US shares, from Yahoo.": "Saham AS, dari Yahoo.",
   "Metals, energy, grains and softs: 16 futures markets.": "Logam, energi, biji-bijian, dan softs: 16 pasar berjangka.",
-  "Currency pairs and the US dollar index: 16 markets.": "Pasangan mata uang dan indeks dolar AS: 16 pasar.",
+  "Currency pairs and the US dollar index: {n} markets.": "Pasangan mata uang dan indeks dolar AS: {n} pasar.",
   "Commodities watchlist": "Daftar pantauan komoditas",
   "Forex watchlist": "Daftar pantauan forex",
   "Add a commodity, e.g. Gold": "Tambah komoditas, mis. Emas",

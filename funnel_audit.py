@@ -144,7 +144,7 @@ def market_part(db, market: str) -> dict:
                                                      (r.get("available_detail") or "")[:160])
                     for a in alive:
                         ans, reason, detail = cache.get((key, a), ("unknown", "no answer returned", ""))
-                        ans = ans if ans in ("yes", "no") else "unknown"
+                        ans = ans if ans in ("yes", "no") else "not_applicable" if reason.startswith("Not applicable") else "unknown"
                         tally[ans] += 1
                         if ans == "unknown":
                             why[reason[:300]] += 1
@@ -194,7 +194,8 @@ def sets_part(db, market: str) -> dict:
                     except Exception as exc:
                         got = [{"id": a[1], "answer": "unknown", "reason": f"error: {str(exc)[:120]}"} for a in part]
                     for r in got:
-                        a = r.get("answer") if r.get("answer") in ("yes", "no") else "unknown"
+                        a = (r.get("answer") if r.get("answer") in ("yes", "no")
+                             else "not_applicable" if str(r.get("reason") or "").startswith("Not applicable") else "unknown")
                         tally[a] += 1
                         if a == "unknown":
                             why[(r.get("reason") or "")[:90]] += 1

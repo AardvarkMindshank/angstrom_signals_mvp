@@ -9,7 +9,8 @@ from service import signals as sig
 
 def test_the_list():
     a = cf_markets.assets()
-    assert len(a) == 32 and len(cf_markets.listed("commodity")) == 16 and len(cf_markets.listed("forex")) == 16
+    assert len(a) == 32 and len(cf_markets.listed("commodity")) == 16 and len(cf_markets.listed("forex")) == 15
+    assert "USDTHB=X" not in cf_markets.universe("forex") and cf_markets.market_of("USDTHB=X") == "forex"   # retired
     assert cf_markets.market_of("gc=f") == "commodity" and cf_markets.market_of("EURUSD=X") == "forex"
     assert cf_markets.market_of("AAPL") == "equity"
     raw = json.loads((Path(cf_markets.ROOT) / "web/src/data/cf_assets.json").read_text())
@@ -126,3 +127,38 @@ def test_round_the_clock_candles_are_utc_blocks():
     assert chart_data.round_the_clock("GC=F") and not chart_data.round_the_clock("AAPL")
     assert not got["error"] and got["session"] is None and "UTC blocks" in got["source"]
     assert all(t.hour % 4 == 0 for t in got["candles"].index)    # 00, 04, 08 ... UTC, not the 18:00 New York open
+
+
+def test_the_dollar_index_has_no_rate_gap_and_says_so():
+    """Fixes register H2: not a currency pair, so 'Not applicable', counted apart from Unknown."""
+    import funnel_runner as fr
+
+    doc = {"groups": [], "standalone": [{"ref": {"id": "drivers.rate_gap"}}]}
+    rows = [{"id": "DX-Y.NYB", "answer": "unknown", "reason": "u"}, {"id": "EURUSD=X", "answer": "unknown", "reason": "u"}]
+    out = fr.not_applicable(rows, doc)
+    assert out[0]["reason"].startswith("Not applicable") and out[1]["reason"] == "u"
+    assert fr.not_applicable(rows, {"groups": [], "standalone": []}) == rows
+
+
+def test_a_coin_without_futures_is_not_applicable_and_yesterday_waits_until_three():
+    """Fixes register H1 and its review: said apart from Unknown; the day's file waits for the last hour."""
+    from datetime import datetime, timezone
+
+    import derivatives_job as dj
+    import funnel_runner as fr
+
+    class Table:
+        def __getattr__(self, _name):
+            return lambda *a, **k: self
+
+        def execute(self):
+            return type("R", (), {"data": [{"asset_id": "nofut"}]})
+
+    db = type("D", (), {"table": lambda self, _n: Table()})()
+    doc = {"groups": [], "standalone": [{"ref": {"id": "positioning.liquidation_sweep"}}]}
+    rows = [{"id": "nofut", "answer": "unknown", "reason": "u"}, {"id": "fut", "answer": "unknown", "reason": "u"},
+            {"id": "ok", "answer": "no", "reason": "n"}]
+    out = fr.not_applicable(rows, doc, db)
+    assert [r["reason"] for r in out] == ["Not applicable: this coin has no futures market", "u", "n"]
+    assert str(dj.archive_day(datetime(2026, 12, 28, 2, 59, tzinfo=timezone.utc))) == "2026-12-27"
+    assert str(dj.archive_day(datetime(2026, 12, 28, 3, 0, tzinfo=timezone.utc))) == "2026-12-28"

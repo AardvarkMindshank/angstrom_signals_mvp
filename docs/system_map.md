@@ -143,7 +143,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Still to change | Roll smoothing |
 | Code | futures_recorder.py |
 
-### Open interest, funding, long/short and liquidations for the top 100 coins
+### Open interest, funding, long/short and liquidations for every coin the funnels check (about 174)
 
 | | |
 |---|---|
@@ -152,7 +152,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | From, in order | Coinalyze |
 | Kept in | Database: liquidation levels; daily files on the reports branch |
 | Read by | Liquidation and crowding signals, asset page |
-| Checked by | Job failure; admin_watch.py DERIVATIVES: newest row, and how many of the top 100 coins are late |
+| Checked by | Job failure; admin_watch.py DERIVATIVES: newest row, and how many of the coins are late |
 | Code | liquidation_levels.py, derivatives_job.py |
 
 ### Bitcoin and Ether futures order book, and crowding
@@ -224,11 +224,11 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 |---|---|
 | How often | Every 10 minutes; an asset's own headlines every 12 hours, or 3 hours after an empty search |
 | Why that often | News is only news when it is new |
-| From, in order | Eleven feeds and Google News searches, all used |
+| From, in order | Ten feeds and Google News searches, all used |
 | Kept in | Database: news_stories (30 days) |
 | Read by | Ripples, alerts, breaking news, sentiment, news signal |
 | Checked by | Admin freshness watch |
-| Still to change | Report a feed that keeps refusing (CoinDesk does) |
+| Still to change | Report a feed that keeps refusing |
 | Code | news_wire.py, sentiment.py |
 
 ### Rate decisions, inflation and jobs days, market holidays

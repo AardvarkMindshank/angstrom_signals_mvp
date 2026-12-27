@@ -216,6 +216,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             plain_doc = stage_doc(f, stage)      # settled for this stage's chart and the funnel's direction
             tally = {"yes": 0, "no": 0, "unknown": 0}
             stale = 0
+            not_apply = 0                        # the question can't be asked of this asset (counted apart from Unknown)
             not_eval = 0                         # candles could not be loaded (counted, reported, not stored)
             # Commodities and forex have breaks (grain sessions, the CME daily break, weekends) where a close has no
             # candle; crypto has a candle at every close and equities' closes follow their sessions, so only those two
@@ -232,6 +233,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                     tally[answer] += 1
                     if str(row.get("reason") or "").startswith("Not evaluated"):
                         not_eval += 1
+                    if str(row.get("reason") or "").startswith("Not applicable"):
+                        not_apply += 1
                     at = (newest(cf_markets.engine(market), row["id"], stage["timeframe"], cutoff) if newest
                           else cutoff)
                     if at != cutoff:
@@ -241,7 +244,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                               holds=(plain_doc.get("holds") or {}).get("closes"))
             store.finish(run_id, {"status": "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
                                   "checked": len(coins), "answers": {**tally, "version": version,
-                                                                     "not_evaluated": not_eval}})
+                                                                     "not_evaluated": not_eval,
+                                                                     "not_applicable": not_apply}})
             store.save_coins(f["id"], version, keep())
             log(f"Funnel {f['name']} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
                 + (f", {stale} with no new candle at this close (not counted again)" if stale else "")
@@ -692,7 +696,7 @@ def default_evaluate(supabase):
         if lost:
             why = next(iter(lost.values()))
             failed.update({r["id"]: why for r in rows if r.get("answer") == "unknown" and r["id"] not in failed})
-        return not_evaluated(rows, failed, evaluate)
+        return not_evaluated(not_applicable(rows, doc, supabase), failed, evaluate)
     evaluate.newest = newest_close
     evaluate.waits = waits_for_prices
     evaluate.failed_loads = 0
@@ -790,6 +794,40 @@ def short_candles(kind: str, asset_id: str, timeframe: str):
     if kind == "equity" and timeframe in SAVED_SIZES and SAVED is not None and cf_markets.market_of(asset_id) == "equity":
         saved = {"fetch": SAVED.fetch}
     return live_candles(kind, asset_id, timeframe, FUNNEL_RANGE.get(timeframe), **saved)
+
+
+NEEDS_FUTURES = {"positioning.funding", "positioning.liquidation_levels", "positioning.liquidation_sweep",
+                 "positioning.liquidations", "positioning.long_short", "positioning.oi_price"}
+
+
+def without_futures(supabase, coins: list[str]) -> set[str]:
+    """The coins Coinalyze has no futures market for, as the hourly derivatives job found."""
+    out = set()
+    for i in range(0, len(coins), 100):
+        rows = (supabase.table("asset_market").select("asset_id").eq("liq_levels->>status", "no_market")
+                .in_("asset_key", [f"Crypto|{c}" for c in coins[i:i + 100]]).execute().data or [])
+        out |= {str(r["asset_id"]) for r in rows}
+    return out
+
+
+def not_applicable(rows: list[dict], doc: dict, supabase=None) -> list[dict]:
+    """27 Dec 2026 (fixes register H1, H2): some questions can't be asked of an asset. The Dollar Index is not a pair of
+    currencies, so it has no interest-rate gap; a coin without a futures market has no funding or liquidations. Said as
+    such, not left as an Unknown that looks like a fault."""
+    import market_fit
+
+    ids = set(market_fit.signal_ids(doc))
+    open_ = [str(r.get("id")) for r in rows if r.get("answer") == "unknown"]
+    why = {}
+    if "drivers.rate_gap" in ids:
+        why = {c: "the Dollar Index is not a currency pair, so it has no interest-rate gap" for c in open_ if c.upper() == "DX-Y.NYB"}
+    if ids & NEEDS_FUTURES and open_ and supabase is not None:
+        try:
+            why.update({c: "this coin has no futures market" for c in without_futures(supabase, open_)})
+        except Exception as exc:
+            print(f"Coins without futures not read: {type(exc).__name__}")
+    return [{**r, "reason": f"Not applicable: {why[str(r.get('id'))]}"}
+            if r.get("answer") == "unknown" and str(r.get("id")) in why else r for r in rows]
 
 
 def not_evaluated(rows: list[dict], failed: dict, counter=None) -> list[dict]:

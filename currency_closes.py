@@ -28,8 +28,7 @@ _HELD: dict = {"at": 0.0, "closes": {}}
 KEEP_SECONDS = 6 * 3600
 _LOCK = threading.Lock()
 FED = {"EURUSD=X": "DEXUSEU", "GBPUSD=X": "DEXUSUK", "USDJPY=X": "DEXJPUS", "AUDUSD=X": "DEXUSAL", "USDCAD=X": "DEXCAUS",
-       "USDCHF=X": "DEXSZUS", "NZDUSD=X": "DEXUSNZ", "USDMXN=X": "DEXMXUS", "USDINR=X": "DEXINUS", "USDCNY=X": "DEXCHUS",
-       "USDTHB=X": "DEXTHUS"}
+       "USDCHF=X": "DEXSZUS", "NZDUSD=X": "DEXUSNZ", "USDMXN=X": "DEXMXUS", "USDINR=X": "DEXINUS", "USDCNY=X": "DEXCHUS"}
 
 
 def pairs() -> list[str]:

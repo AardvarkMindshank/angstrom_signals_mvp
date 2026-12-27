@@ -38,7 +38,7 @@ stay as a backup; every job is safe to run twice. George's timer is paused while
 | Every 15 min | `briefing.yml` | Spoken Passage Plans and Outlook editions that are due |
 | :07 and :37 | `set-studies.yml` | Set history studies |
 | 9-14 min after each quarter hour | `funnel.yml` | Funnel stages |
-| Hourly, :01-:07 | `derivatives.yml` | Open interest, funding, liquidations (top 100 coins) |
+| Hourly, :01-:07 | `derivatives.yml` | Open interest, funding, liquidations (every coin the funnels check) |
 | Daily 01:15 UTC | `crypto-universe.yml` | Crypto coin list |
 | Daily 02:20 and 06:20 UTC | `price-health.yml` | Price history checks and repairs |
 | Daily 23:17 UTC | `cf-drivers.yml` | Commodities and forex drivers (CFTC, FRED, oil stocks) |

@@ -1,7 +1,7 @@
 # ⏱️ The hourly derivatives job (derivatives_job.py, 7 Dec 2026): Coinalyze's open interest, funding, long/short and
-# liquidations, the estimated liquidation levels and sweeps, for the watched coins and the top 100 coins. Started by
+# liquidations, the estimated liquidation levels and sweeps, for the watched coins and every coin the funnels check. Started by
 # the 5-minute worker (alerts.yml) just after each hour; paced under Coinalyze's 40 calls a minute, so a run takes about
-# 25 minutes. Once a day it also archives each finished UTC day on the reports branch (data/derivatives/hourly/) and
+# 20 to 45 minutes. Once a day it also archives each finished UTC day on the reports branch (data/derivatives/hourly/) and
 # rewrites data/derivatives/usual.json (each coin's usual hourly liquidations).
 # Run by hand with "backfill" ticked once: Coinalyze's last ~2,000 hours for every coin, into the archive. With "study"
 # ticked: what followed liquidation sweeps over the whole archive (sweep_study.py), saved to data/derivatives/study_<date>/.

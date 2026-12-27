@@ -3869,7 +3869,7 @@
   "Coins, from Binance and CoinGecko.": "コイン：Binance と CoinGecko より。",
   "US shares, from Yahoo.": "米国株：Yahoo より。",
   "Metals, energy, grains and softs: 16 futures markets.": "金属、エネルギー、穀物、ソフト：16 の先物市場。",
-  "Currency pairs and the US dollar index: 16 markets.": "通貨ペアと米ドル指数：16 市場。",
+  "Currency pairs and the US dollar index: {n} markets.": "通貨ペアと米ドル指数：{n} 市場。",
   "Commodities watchlist": "コモディティ ウォッチリスト",
   "Forex watchlist": "FX ウォッチリスト",
   "Add a commodity, e.g. Gold": "コモディティを追加（例：金）",

@@ -1,5 +1,7 @@
 """🛢️💱 Commodities and Forex (9 Dec 2026, Angus: "a decent set of assets so it is a serious tool"): the two markets added
-beside crypto and equities, 16 assets each, listed once in web/src/data/cf_assets.json for the data service and the app.
+beside crypto and equities, listed once in web/src/data/cf_assets.json for the data service and the app: 16 commodities,
+15 currencies. USD/THB was dropped on 27 Dec 2026 (Angus: no source for Thailand's interest rate); it stays in the file as
+"retired", so an old trade or link in it is still read as a currency, but no list, funnel or price update includes it.
 
 Their prices are Yahoo tickers (gold GC=F, EUR/USD EURUSD=X), so they are stored and read exactly like equities: asset
 key "Stock|GC=F", kept in the member's stock watchlist, priced and alerted by the same worker. This module says which
@@ -17,7 +19,7 @@ MARKETS = ("commodity", "forex")
 
 @lru_cache(maxsize=1)
 def assets() -> dict[str, dict]:
-    """ticker -> the asset's entry, in the list's order."""
+    """ticker -> the asset's entry, in the list's order, retired ones too (for recognising an asset; to list, listed())."""
     data = json.loads((ROOT / "web" / "src" / "data" / "cf_assets.json").read_text())
     return {a["ticker"].upper(): a for a in data["assets"]}
 
@@ -33,7 +35,7 @@ def in_market(ticker, market: str) -> bool:
 
 
 def listed(market: str) -> dict[str, dict]:
-    return {t: a for t, a in assets().items() if a["market"] == market}
+    return {t: a for t, a in assets().items() if a["market"] == market and not a.get("retired")}
 
 
 def display_name(ticker) -> str:

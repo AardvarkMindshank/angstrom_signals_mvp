@@ -1,9 +1,10 @@
 """⏱️ The hourly derivatives job (7 Dec 2026, agreed with Angus): Coinalyze's open interest, funding, long/short and
-liquidations, and our estimated liquidation levels and sweeps, for the watched coins AND the top 100 coins every hour
-(the fast funnels' pool), instead of only the watched coins about once an hour inside the 5-minute worker.
+liquidations, and our estimated liquidation levels and sweeps, for the watched coins AND every coin the funnels check
+(the included coins, about 174; the top 100 only until 27 Dec 2026, which left the flush and squeeze funnels without an
+answer for the rest).
 
-Each coin fetches only its newest hours (liquidation_levels.levels_for_coin), so the whole top 100 costs about 9 calls
-a coin, paced under Coinalyze's 40 calls a minute: roughly 25 minutes of a run that sits waiting most of the time.
+Each coin fetches only its newest hours (liquidation_levels.levels_for_coin), about 9 calls a coin, paced under
+Coinalyze's 40 calls a minute: up to about 45 minutes of a run that sits waiting most of the time.
 Started by the 5-minute worker a few minutes after each hour (alerts.yml), one run at a time.
 
   python derivatives_job.py <archive dir> <held days file> <out dir>            the hourly run
@@ -17,12 +18,13 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import derivatives_archive as arc
 import liquidation_levels as ll
 
+EVERY_COIN = 1000              # the whole list of included coins, the same coins the funnels check
 RUN_MINUTES = 50               # a run stops starting coins after this; the next hour carries on
 BACKFILL_HOURS = 2000          # Coinalyze keeps 1,500 to 2,000 hourly points
 
@@ -60,6 +62,11 @@ def stored_records(db, keys: list[str]) -> dict[str, dict]:
     return out
 
 
+def archive_day(now: datetime | None = None):
+    """The day the archive counts as today: it changes at 03:00 UTC, not at midnight."""
+    return ((now or datetime.now(timezone.utc)) - timedelta(hours=3)).date()
+
+
 def hourly(archive: Path, held: set[str], out: Path) -> str:
     from data_fetchers import crypto_ticker
     from market_store import asset_market_key
@@ -69,11 +76,13 @@ def hourly(archive: Path, held: set[str], out: Path) -> str:
     usual_path = archive / "usual.json"
     usual = json.loads(usual_path.read_text(encoding="utf-8")) if usual_path.exists() else {}
     catalog = watched(db)
-    counts = ll.refresh_due(db, catalog, key, crypto_ticker, budget=10**6, top=ll.TOP_COINS, pacer=ll.Pacer(),
+    counts = ll.refresh_due(db, catalog, key, crypto_ticker, budget=10**6, top=EVERY_COIN, pacer=ll.Pacer(),
                             deadline=time.monotonic() + RUN_MINUTES * 60, usual=usual)
-    coins = ll.coins_to_refresh(db, catalog, ll.TOP_COINS)
+    coins = ll.coins_to_refresh(db, catalog, EVERY_COIN)
     records = stored_records(db, [asset_market_key("Crypto", c) for c in coins])
-    saved = arc.save_days(records, held, out, archive=archive)
+    # Yesterday's file waits until 03:00 UTC (architecture review, 27 Dec 2026): every coin is fetched at least every two
+    # hours, so by then none still holds a half-finished 23:00 hour, and a saved day is never rewritten.
+    saved = arc.save_days(records, held, out, archive=archive, today=archive_day())
     return (f"{counts['ok']} coins updated of {counts['due']} due ({counts['no_market']} without futures, "
             f"{counts['error']} errors), {counts['calls']} calls{', stopped: ' + counts['stopped'] if counts['stopped'] else ''}; "
             f"archive: {saved['days_written']} new days, usual for {saved['coins_with_usual']} coins")
@@ -90,7 +99,7 @@ def backfill(archive: Path, held: set[str], out: Path) -> str:
     pacer = ll.Pacer()
     pacer.wait_for(2)
     markets, exchanges = client.get("/future-markets"), client.get("/exchanges")
-    coins = ll.coins_to_refresh(db, watched(db), ll.TOP_COINS)
+    coins = ll.coins_to_refresh(db, watched(db), EVERY_COIN)
     records, failed = {}, 0
     for coin, ticker in coins.items():
         ticker = (ticker or crypto_ticker(coin) or "").upper()

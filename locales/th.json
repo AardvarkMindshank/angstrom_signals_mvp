@@ -3869,7 +3869,7 @@
   "Coins, from Binance and CoinGecko.": "เหรียญ จาก Binance และ CoinGecko",
   "US shares, from Yahoo.": "หุ้นสหรัฐฯ จาก Yahoo",
   "Metals, energy, grains and softs: 16 futures markets.": "โลหะ พลังงาน ธัญพืช และซอฟต์คอมโมดิตี้: 16 ตลาดฟิวเจอร์ส",
-  "Currency pairs and the US dollar index: 16 markets.": "คู่สกุลเงินและดัชนีดอลลาร์สหรัฐ: 16 ตลาด",
+  "Currency pairs and the US dollar index: {n} markets.": "คู่สกุลเงินและดัชนีดอลลาร์สหรัฐ: {n} ตลาด",
   "Commodities watchlist": "วอทช์ลิสต์สินค้าโภคภัณฑ์",
   "Forex watchlist": "วอทช์ลิสต์ Forex",
   "Add a commodity, e.g. Gold": "เพิ่มสินค้าโภคภัณฑ์ เช่น ทองคำ",

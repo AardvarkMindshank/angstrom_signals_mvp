@@ -17,9 +17,9 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-# The outlets' own feeds: (outlet, address, the market it mostly covers)
+# The outlets' own feeds: (outlet, address, the market it mostly covers). CoinDesk's refused every request from about
+# 5 Dec 2026 and was dropped on 27 Dec (Angus); its stories still come through Google News.
 FEEDS = (
-    ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/", "crypto"),
     ("Cointelegraph", "https://cointelegraph.com/rss", "crypto"),
     ("Decrypt", "https://decrypt.co/feed", "crypto"),
     ("The Block", "https://www.theblock.co/rss.xml", "crypto"),

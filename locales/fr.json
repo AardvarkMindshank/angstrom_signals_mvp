@@ -3869,7 +3869,7 @@
   "Coins, from Binance and CoinGecko.": "Cryptos, depuis Binance et CoinGecko.",
   "US shares, from Yahoo.": "Actions américaines, depuis Yahoo.",
   "Metals, energy, grains and softs: 16 futures markets.": "Métaux, énergie, céréales et matières tendres : 16 marchés à terme.",
-  "Currency pairs and the US dollar index: 16 markets.": "Paires de devises et indice du dollar US : 16 marchés.",
+  "Currency pairs and the US dollar index: {n} markets.": "Paires de devises et indice du dollar US : {n} marchés.",
   "Commodities watchlist": "Liste de suivi matières premières",
   "Forex watchlist": "Liste de suivi Forex",
   "Add a commodity, e.g. Gold": "Ajouter une matière première, p. ex. Or",

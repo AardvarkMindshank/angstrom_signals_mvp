@@ -241,7 +241,7 @@
   },
   {
    "id": "derivatives",
-   "what": "Open interest, funding, long/short and liquidations for the top 100 coins",
+   "what": "Open interest, funding, long/short and liquidations for every coin the funnels check (about 174)",
    "hosts": [
     "api.coinalyze.net"
    ],
@@ -255,7 +255,7 @@
    "refresh": "Hourly",
    "why": "Each hour's first-seen time is needed for honest replays",
    "readers": "Liquidation and crowding signals, asset page",
-   "check": "Job failure; admin_watch.py DERIVATIVES: newest row, and how many of the top 100 coins are late",
+   "check": "Job failure; admin_watch.py DERIVATIVES: newest row, and how many of the coins are late",
    "planned": ""
   },
   {
@@ -394,7 +394,6 @@
     "feeds.content.dowjones.io",
     "feeds.finance.yahoo.com",
     "www.cnbc.com",
-    "www.coindesk.com",
     "www.theblock.co"
    ],
    "yahoo": false,
@@ -402,13 +401,13 @@
     "news_wire.py",
     "sentiment.py"
    ],
-   "order": "Eleven feeds and Google News searches, all used",
+   "order": "Ten feeds and Google News searches, all used",
    "store": "Database: news_stories (30 days)",
    "refresh": "Every 10 minutes; an asset's own headlines every 12 hours, or 3 hours after an empty search",
    "why": "News is only news when it is new",
    "readers": "Ripples, alerts, breaking news, sentiment, news signal",
    "check": "Admin freshness watch",
-   "planned": "Report a feed that keeps refusing (CoinDesk does)"
+   "planned": "Report a feed that keeps refusing"
   },
   {
    "id": "calendar",
