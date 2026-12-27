@@ -19,13 +19,23 @@ def bars(ticker, step=1.001, volume=100.0, until="2026-12-28"):
                          "forming": [False] * len(ix)}, index=ix)
 
 
+def settled(ticker):
+    """Yahoo's settlement field: here the same as the last finished daily close."""
+    return float(bars(ticker, until="2026-12-25")["close"].iloc[-1])
+
+
 def load(kind, ticker, interval, span):
+    if interval == "1h":                          # the price at 17:00 New York is the day's own; a later one must not count
+        d = bars(ticker)
+        at = [i + pd.Timedelta(hours=h) for i in d.index for h in (21, 23)]
+        return {"error": None, "candles": pd.DataFrame({"close": [v * k for v in d["close"] for k in (1, 1.05)], "forming": False}, index=at)}
+    assert not ticker.endswith("=X"), "a currency's daily bar is a day late: never used"
     busy = ticker in ("GCG27.CMX", "SIH27.CMX", "BZH27.NYM", "NGG27.NYM", "HGH27.CMX")
     return {"error": None, "candles": bars(ticker, volume=1000.0 if busy else 5.0)}
 
 
 def test_one_date_one_contract_and_a_holiday_week():
-    f = w.figures(load, NOW)
+    f = w.figures(load, NOW, settled)
     assert (f["end"], f["week_from"], f["month_from"], f["days_in_week"]) == ("2026-12-24", "2026-12-18", "2026-11-24", 4)
     by = {r["key"]: r for r in f["rows"]}
     assert by["BZ=F"]["ticker"] == "BZH27.NYM" and by["GC=F"]["ticker"] == "GCG27.CMX"        # never the February Brent
@@ -37,28 +47,28 @@ def test_one_date_one_contract_and_a_holiday_week():
 
 def test_a_new_bar_on_sunday_evening_changes_nothing():
     late = datetime(2026, 12, 27, 23, 30, tzinfo=timezone.utc)                                 # markets open again
-    assert w.figures(load, late) == w.figures(load, NOW)
+    assert w.figures(load, late, settled) == w.figures(load, NOW, settled)
     assert w.last_friday(NOW) == date(2026, 12, 25) and w.last_friday(datetime(2026, 12, 26, 3, tzinfo=timezone.utc)) == date(2026, 12, 18)
 
 
 def test_a_roll_cannot_make_a_move():
     """The continuous ticker jumps when it changes contract: it is never asked for."""
     asked = []
-    w.figures(lambda *a: (asked.append(a[1]), load(*a))[1], NOW)
+    w.figures(lambda *a: (asked.append(a[1]), load(*a))[1], NOW, settled)
     assert not [t for t in asked if t.endswith("=F")]
 
 
 def test_missing_prices_stop_it():
     with pytest.raises(w.NotReady):
-        w.figures(lambda k, t, i, s: {"error": "no answer", "candles": None} if t == "GBPUSD=X" else load(k, t, i, s), NOW)
+        w.figures(lambda k, t, i, s: {"error": "no answer", "candles": None} if t == "GBPUSD=X" else load(k, t, i, s), NOW, settled)
     with pytest.raises(w.NotReady):                                                            # a week-old price is not this week's
-        w.figures(lambda k, t, i, s: {"error": None, "candles": bars(t, until="2026-12-18")}, NOW)
+        w.figures(lambda k, t, i, s: {"error": None, "candles": bars(t, until="2026-12-18")}, NOW, settled)
 
 
 def test_recheck_lets_only_the_same_figures_through():
-    f = w.figures(load, NOW)
-    assert w.recheck(f, load, NOW) == []
-    assert w.recheck(f, load, NOW + timedelta(hours=18)) == []                                 # new bars don't matter: same days
+    f = w.figures(load, NOW, settled)
+    assert w.recheck(f, load, NOW, settled) == []
+    assert w.recheck(f, load, NOW + timedelta(hours=18), settled) == []                                 # new bars don't matter: same days
     assert w.recheck({}, load, NOW)                                                            # nothing kept: stopped
 
     def broken(k, t, i, s):
@@ -68,12 +78,12 @@ def test_recheck_lets_only_the_same_figures_through():
         if t == "NGG27.NYM":
             got["candles"].loc[pd.Timestamp("2026-12-24", tz="UTC"), "close"] *= 1.02
         return got
-    said = " ".join(w.recheck(f, broken, NOW))
+    said = " ".join(w.recheck(f, broken, NOW, lambda c: settled(c) * (1.01 if c == "NGG27.NYM" else 1)))
     assert "Euro: not read" in said and "Natural gas: week" in said
 
 
 def test_the_words_match_the_moves():
-    f = w.figures(load, NOW)
+    f = w.figures(load, NOW, settled)
     for r in f["rows"]:
         r["week"], r["month"] = 0.0, 0.0
     by = {r["key"]: r for r in f["rows"]}
@@ -101,7 +111,7 @@ def test_drivers_say_where_things_stood_with_their_dates():
 
 
 def test_headlines_are_real_news_that_agrees_with_the_week():
-    f = w.figures(load, NOW)                                                                   # everything rose
+    f = w.figures(load, NOW, settled)                                                                   # everything rose
     h = lambda t, s="Reuters", d="Sat, 26 Dec 2026 06:35:00 GMT": {"title": t, "source": s, "published": d}   # noqa: E731
     bad = [h("Gold Falls as Dollar Firms"), h("Gold rises to $5,000 forecast"), h("Will gold rise?"), h("Gold climbs", "Coinblog"),
            h("Gold climbs in quiet trade", d="Mon, 14 Dec 2026 06:35:00 GMT"), h("Silver climbs")]
@@ -140,3 +150,20 @@ def test_the_daily_video_is_drawn_as_before(tmp_path, monkeypatch):
     graph = ran[1][ran[1].index("-filter_complex") + 1]
     assert "fade=t=in:st=0:d=0.25:alpha" not in graph and "[w0]" not in graph and "volume=1.1" in graph
     assert ran[1][ran[1].index("-map") + 1] == "[v0]"
+
+
+def test_oil_is_told_at_its_settlement_not_its_last_trade():
+    """24 Dec 2026: Yahoo's last daily bar for US oil was the last trade (80.63); it settled at 80.93, which turned a week's
+    rise of 0.3% into a fall of 0.1%."""
+    closes = {"2026-12-23": 81.29, "2026-12-24": 80.63}
+    assert w.settle("CLG27.NYM", closes, lambda c: 80.93)["2026-12-24"] == 80.93
+    for bad in (None, 81.29, 95.0):                      # none, still the day before's, nonsense
+        with pytest.raises(w.NotReady):
+            w.settle("CLG27.NYM", closes, lambda c: bad)
+
+
+def test_a_currency_day_ends_at_five_in_new_york():
+    """Yahoo's daily bar for a currency is a day late: 24 Dec 2026 read euro down 0.5% on a week it rose."""
+    ix = pd.to_datetime(["2026-12-23 21:00", "2026-12-23 23:00", "2026-12-24 20:00", "2026-12-24 21:00", "2026-12-24 22:00", "2026-12-25 08:00"], utc=True)
+    got = w._currency_closes("EURUSD=X", lambda *a: {"error": None, "candles": pd.DataFrame({"close": [1.0, 9, 2, 3, 9, 9], "forming": False}, index=ix)}, NOW)
+    assert got == {"2026-12-23": 1.0, "2026-12-24": 3.0}

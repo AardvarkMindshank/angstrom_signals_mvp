@@ -104,6 +104,18 @@ def _closes(frame, tickers: list[str]) -> dict:
     return out
 
 
+def last_settlement(contract: str) -> float | None:
+    """The official settlement of the contract's last finished session. Yahoo's newest daily bar for oil and gas is only the
+    last trade until the next session opens; its "previous close" is the settlement (27 Dec 2026: US oil and Brent matched
+    the published settlements to the cent). None when Yahoo has none."""
+    import yfinance as yf
+    try:
+        v = yf.Ticker(contract).info.get("previousClose")
+        return float(v) if v else None
+    except Exception:
+        return None
+
+
 def _open_interest(contract: str):
     import yfinance as yf
     try:

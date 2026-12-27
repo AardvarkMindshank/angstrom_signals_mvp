@@ -9,6 +9,11 @@ What the figures mean (trader review, 27 Dec 2026):
   before (Friday to Friday; a holiday week is said to be one). The month runs from the same day a month earlier.
 - A commodity is ONE futures contract throughout (named on screen), never Yahoo's continuous front month: when that switches
   to the next contract, the price jumps without anyone having gained or lost it.
+- A commodity's close is the exchange's settlement, the figure the news quotes. Yahoo's last daily bar for oil and gas is only
+  the last trade until the next session opens (24 Dec 2026: US oil "down 0.1%" on the week, settled up 0.3%), so the last day
+  comes from its settlement field (futures_recorder.last_settlement).
+- A currency's close is its price at 17:00 in New York, from the hourly prices. Yahoo's daily bar for a currency ends as its
+  day begins, so "24 December" is the evening of the 23rd (measured 27 Dec 2026, fixes register V8).
 - What is told is kept with the video (shore-<day>.json): each market's ticker, dates and closes. recheck() loads those same
   dates again before anything is posted; a figure that is missing, unread or different stops it.
 
@@ -58,18 +63,47 @@ def _closes(ticker: str, load, now: datetime) -> tuple[dict[str, float], float]:
     """({day: close}, volume of the last five) of finished days, Monday to Friday, before today in New York."""
     import chart_data
 
+    if ticker.endswith("=X"):
+        return _currency_closes(ticker, load, now), 0.0
     got = load("equity", ticker, "1D", "3M")
     if got.get("error"):
         raise NotReady(f"{ticker}: {got['error']}")
     c = chart_data.confirmed(got["candles"]).dropna(subset=["close"])
     out = {}
     for at, value in c["close"].items():
-        # Yahoo stamps a currency's day at London midnight, which is 23:00 UTC the evening before in summer
-        day = (at + timedelta(hours=4)).date() if getattr(at, "hour", 0) >= 20 else at.date()
+        day = at.date()
         if day.weekday() < 5 and day <= last_friday(now):
             out[day.isoformat()] = float(value)
     volume = float(c["volume"].tail(5).fillna(0).sum()) if "volume" in c else 0.0
     return out, volume
+
+
+def _currency_closes(ticker: str, load, now: datetime) -> dict[str, float]:
+    """{day: the price at 17:00 in New York}, the currency market's own end of day, from the hourly prices."""
+    import chart_data
+
+    got = load("equity", ticker, "1h", "3M")
+    if got.get("error"):
+        raise NotReady(f"{ticker}: {got['error']}")
+    c = chart_data.confirmed(got["candles"]).dropna(subset=["close"])
+    out = {}
+    for at, value in zip(c.index.tz_convert("America/New_York"), c["close"]):
+        if 13 <= at.hour < 17 and at.weekday() < 5 and at.date() <= last_friday(now):     # the last hour that ended by 17:00
+            out[at.date().isoformat()] = float(value)
+    return out
+
+
+def settle(ticker: str, closes: dict[str, float], settlement=None) -> dict[str, float]:
+    """The closes with the last day's official settlement in place of the last trade."""
+    import futures_recorder
+
+    days = sorted(closes)
+    got = (settlement or futures_recorder.last_settlement)(ticker)
+    if len(days) < 2 or not got or abs(got / closes[days[-1]] - 1) > 0.02:
+        raise NotReady(f"{ticker}: no settlement for {days[-1] if days else 'any day'}")
+    if abs(got / closes[days[-2]] - 1) < 1e-6 and abs(closes[days[-1]] / closes[days[-2]] - 1) > 1e-6:
+        raise NotReady(f"{ticker}: Yahoo still shows the settlement of {days[-2]}")
+    return {**closes, days[-1]: float(got)}
 
 
 def last_friday(now: datetime) -> date:
@@ -80,7 +114,7 @@ def last_friday(now: datetime) -> date:
     return d - timedelta(days=(d.weekday() - 4) % 7)
 
 
-def contract_for(key: str, away: int, load, now: datetime) -> tuple[str, date, dict]:
+def contract_for(key: str, away: int, load, now: datetime, settlement=None) -> tuple[str, date, dict]:
     """(contract ticker, delivery month, its closes): the most traded contract that doesn't expire for a while."""
     import futures_recorder
 
@@ -96,8 +130,8 @@ def contract_for(key: str, away: int, load, now: datetime) -> tuple[str, date, d
             found.append((volume, -len(found), t, month, closes))
     if not found:
         raise NotReady(f"{key}: no futures contract with prices")
-    _v, _i, t, month, closes = max(found)
-    return t, month, closes
+    _v, _i, t, month, closes = max(found, key=lambda x: x[:2])
+    return t, month, settle(t, closes, settlement)
 
 
 def _month_back(d: date) -> date:
@@ -114,7 +148,7 @@ def _pct(a: float, b: float) -> float:
     return round((a / b - 1) * 100, 1) + 0.0            # + 0.0: never "-0.0"
 
 
-def figures(load=None, now: datetime | None = None) -> dict:
+def figures(load=None, now: datetime | None = None, settlement=None) -> dict:
     """Every price and change the video tells, with the tickers, dates and closes they come from."""
     now = now or datetime.now(timezone.utc)
     if load is None:
@@ -124,7 +158,7 @@ def figures(load=None, now: datetime | None = None) -> dict:
         load = chart_data.load_candles
     rows = []
     for key, name, spoken, unit, unit_said, decimals, away in COMMODITIES:
-        ticker, month, closes = contract_for(key, away, load, now)
+        ticker, month, closes = contract_for(key, away, load, now, settlement)
         rows.append({"key": key, "ticker": ticker, "group": "cargo", "name": name, "spoken": spoken, "decimals": decimals,
                      "unit_said": unit_said, "sub": f"{month:%b %Y}, $ {unit}", "contract": f"{month:%B %Y}", "all": closes})
     for key, name, sub, decimals in CURRENCIES:
@@ -162,7 +196,7 @@ def price_words(r: dict) -> str:
 
 def against_our_record(db, fig: dict) -> list[str]:
     """Where a futures close differs from the one our own recorder saved that evening (public.futures_contracts), and how many
-    could be compared. The recorder started in mid-December 2026, so the month's first close is compared from mid-January."""
+    could be compared: it catches a wrong contract or day (both come from Yahoo, so not a wrong price). The recorder started in mid-December 2026, so the month's first close is compared from mid-January."""
     out, compared = [], 0
     for r in fig["rows"]:
         if r["group"] != "cargo":
@@ -179,7 +213,7 @@ def against_our_record(db, fig: dict) -> list[str]:
     return out
 
 
-def recheck(told: dict, load=None, now: datetime | None = None) -> list[str]:
+def recheck(told: dict, load=None, now: datetime | None = None, settlement=None) -> list[str]:
     """The figures told, loaded again for the same tickers and days. Anything missing, unread or different is a problem: an
     empty list is the only answer that lets the video be posted."""
     now = now or datetime.now(timezone.utc)
@@ -195,6 +229,8 @@ def recheck(told: dict, load=None, now: datetime | None = None) -> list[str]:
     for r in rows:
         try:
             closes, _v = _closes(r["ticker"], load, now)
+            if r["group"] == "cargo" and max(closes) == told["end"]:
+                closes = settle(r["ticker"], closes, settlement)
             end, week, month = (closes[told[k]] for k in ("end", "week_from", "month_from"))
         except Exception as exc:  # noqa: BLE001  an unread price must stop the post, never pass
             out.append(f"{r['name']}: not read ({type(exc).__name__})")
@@ -353,9 +389,9 @@ def headlines(reports: dict, fig: dict, want: int = 2) -> list[dict]:
                     up, down = bool(dv._UP.search(title)), bool(dv._DOWN.search(title))
                     if not re.search(NAMES[r["key"]], title, re.I) or NOT_NEWS.search(title) or len(title) > 95 or up == down or up != (move > 0):
                         continue
-                    picks.append((rank, title, source))
+                    picks.append((0 if re.search(r"\bweek", title, re.I) else 1, rank, title, source))
             if picks:
-                _r, title, source = min(picks)
+                _w, _r, title, source = min(picks)
                 out.append({"title": title, "source": source, "about": r["name"], "week": r["week"]})
                 break
     return out[:want]
@@ -507,7 +543,7 @@ def build(db, library: Path, out: Path, models: Path, now: datetime | None = Non
 
         driver_file = json.loads(db.storage.from_(briefing.BUCKET).download("drivers/cf_drivers.json"))
     if reports is None:
-        reports = stored_reports(db, now)
+        reports = news(db, now)
     facts, picks, events = drivers(driver_file, now), headlines(reports, fig), coming(now)
     crew = dv.PRESENTERS[who := presenter(day, dv.crew_chances(db) if db else dict(dv.CHANCES), who)]
     said = f"{day:%A} {_said(day.date().isoformat())}"
@@ -574,6 +610,24 @@ def coin_frames(segs: list[dict], layout: str, work: Path) -> list[dict]:
             for k, at in want]
 
 
+SEARCHES = {"GC=F": "gold price", "SI=F": "silver price", "BZ=F": "oil prices", "NG=F": "natural gas prices", "HG=F": "copper price",
+            "DX-Y.NYB": "US dollar", "EURUSD=X": "euro dollar", "GBPUSD=X": "sterling", "USDJPY=X": "yen", "AUDUSD=X": "Australian dollar"}
+
+
+def news(db, now: datetime) -> dict:
+    """{key: {"headlines": [...]}}: the app's stored headlines for each market, and the week's from the same news search the app
+    uses (sentiment._fetch_raw): the stored ones are only the eight newest. A search that fails leaves the stored ones."""
+    import sentiment
+
+    out = stored_reports(db, now)
+    for key, query in SEARCHES.items():
+        try:
+            out[key] = {"headlines": [*((out.get(key) or {}).get("headlines") or []), *sentiment._fetch_raw(query)]}
+        except Exception as exc:  # noqa: BLE001  the news section is quotes: fewer to choose from, said in the log
+            print(f"No news search for {key}: {type(exc).__name__}")
+    return out
+
+
 def stored_reports(db, now: datetime) -> dict:
     """{key: the app's stored news reading}, only those read in the last 36 hours."""
     keys = [k for k in [*NAMES, "CL=F"]]
@@ -601,7 +655,7 @@ def main() -> int:
         print(fig["end"], fig["week_from"], fig["month_from"], fig["days_in_week"])
         import briefing
         data = json.loads(db.storage.from_(briefing.BUCKET).download("drivers/cf_drivers.json"))
-        for words in (headline(fig), cargo_words(fig), money_words(fig), news_words(headlines(stored_reports(db, now), fig)),
+        for words in (headline(fig), cargo_words(fig), money_words(fig), news_words(headlines(news(db, now), fig)),
                       drivers_words(drivers(data, now)), week_words(coming(now))):
             print("-", words)
         return 0
