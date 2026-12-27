@@ -1,0 +1,498 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 🎬 The daily forecast video's graphics (daily_video.py): setup(spec) once, then render(t) for any moment, so
+     every frame is exact. The captain clips are laid over the framed box afterwards by ffmpeg. -->
+<style>
+  :root { --teal:#e0b04f; --amber:#f5a524; --up:#34d399; --down:#f87171; --ink:#f8fafc; --soft:#c9b49a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { overflow:hidden; background:#170c07; font-family:"Inter Display","Inter",sans-serif; color:var(--ink); }
+  #stage { position:absolute; left:0; top:0; overflow:hidden; }
+  #screens { position:absolute; inset:0; overflow:hidden; perspective:1800px; }
+  #screens img { position:absolute; left:50%; top:50%; border-radius:26px; will-change:transform,opacity;
+                 box-shadow:0 40px 120px rgba(0,0,0,.6); filter:saturate(.8) blur(1.5px); }
+  #bg { position:absolute; inset:-200px; }
+  #grid { position:absolute; inset:0; opacity:.08; background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),
+          linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px); background-size:80px 80px; }
+  svg#waves { position:absolute; left:0; bottom:0; width:100%; height:150px; opacity:.8; }
+  .seg { position:absolute; inset:0; will-change:transform,opacity; }
+  .it { will-change:transform,opacity; }
+  #top { position:absolute; left:56px; top:40px; display:flex; gap:14px; align-items:center; font-weight:700; font-size:26px; color:#f1e6d8; }
+  #top .pill { padding:8px 18px; border-radius:999px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.2); }
+  #foot { position:absolute; right:40px; bottom:24px; font-size:20px; color:rgba(255,255,255,.55); }
+  .frame { position:absolute; border-radius:38px; box-shadow:0 0 0 3px rgba(224,176,79,.55), 0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(224,176,79,.25); background:#2a160c; }
+  .cap { position:absolute; display:flex; flex-direction:column; justify-content:center; }
+  .kicker { font-weight:900; text-transform:uppercase; letter-spacing:-2px; line-height:.95;
+            background:linear-gradient(90deg,#fff 0%,#f6e3b4 55%,#e0b04f 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .sub { font-weight:500; color:#f1e6d8; line-height:1.25; }
+  .card { background:rgba(30,16,10,.78); border:1px solid rgba(255,255,255,.16); border-radius:28px; box-shadow:0 24px 60px rgba(0,0,0,.4); }
+  .tile { padding:26px 30px; }
+  .tile .n { font-size:26px; color:var(--soft); font-weight:600; }
+  .tile .v { font-size:48px; font-weight:800; margin-top:6px; }
+  .chg { font-weight:800; }
+  .chg.up { color:var(--up); } .chg.down { color:var(--down); }
+  .row { display:flex; align-items:center; gap:24px; padding:18px 28px; }
+  .row .name { font-weight:700; font-size:34px; width:220px; }
+  .row .price { font-size:32px; color:#e2e8f0; width:240px; text-align:right; }
+  .row .chg { font-size:32px; width:150px; text-align:right; }
+  .grid { display:grid; gap:24px; }
+  /* 🖼️ The cover card (the first second, and every platform's thumbnail) */
+  #cover { position:absolute; inset:0; display:none; }
+  #cover .face { position:absolute; border-radius:38px; overflow:hidden; background:#2a160c;
+                 box-shadow:0 0 0 4px rgba(224,176,79,.7), 0 30px 80px rgba(0,0,0,.55), 0 0 80px rgba(224,176,79,.3); }
+  #cover .face img { width:100%; height:100%; object-fit:cover; display:block; }
+  #cover .who { position:absolute; text-align:center; }
+  #cover .who span { display:inline-block; border-radius:999px; background:rgba(245,165,36,.95); color:#1a1205; font-weight:800; }
+  #cover .words { position:absolute; display:flex; flex-direction:column; justify-content:center; }
+  #cover .logo { position:absolute; object-fit:contain; }
+</style></head>
+<body><div id="stage"><div id="bg"></div><div id="grid"></div>
+<svg id="quay" viewBox="0 0 1920 380" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;width:100%;height:380px">
+  <defs><linearGradient id="q1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b04f" stop-opacity=".42"/><stop offset="1" stop-color="#3a1f10" stop-opacity=".05"/></linearGradient>
+  <radialGradient id="lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".95"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+  <g fill="url(#q1)">
+    <rect x="980" y="150" width="14" height="230"/><rect x="980" y="150" width="330" height="12"/><rect x="1280" y="150" width="10" height="70"/><rect x="1262" y="218" width="46" height="30"/>
+    <polygon points="987,150 1060,80 1068,86 995,158"/><rect x="1050" y="70" width="22" height="22"/>
+    <rect x="1340" y="240" width="120" height="140"/><rect x="1470" y="270" width="96" height="110"/><rect x="1352" y="190" width="96" height="50"/>
+    <rect x="1600" y="300" width="70" height="80"/><rect x="1680" y="285" width="80" height="95"/>
+    <rect x="1785" y="320" width="22" height="60" rx="8"/><rect x="1777" y="314" width="38" height="12" rx="6"/>
+    <rect x="160" y="290" width="160" height="90"/><rect x="330" y="310" width="110" height="70"/><rect x="190" y="250" width="100" height="40"/>
+    <rect x="520" y="330" width="20" height="50" rx="8"/><rect x="512" y="324" width="36" height="12" rx="6"/>
+    <rect x="700" y="170" width="8" height="210"/><rect x="694" y="160" width="20" height="18" rx="3"/>
+    <rect x="1900" y="170" width="8" height="210"/>
+  </g>
+  <circle cx="704" cy="170" r="46" fill="url(#lamp)"/><circle cx="1904" cy="178" r="46" fill="url(#lamp)"/>
+</svg>
+<svg id="waves" viewBox="0 0 1920 380" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b04f" stop-opacity=".45"/><stop offset="1" stop-color="#402311" stop-opacity="0"/></linearGradient>
+    <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b04f" stop-opacity=".38"/><stop offset="1" stop-color="#402311" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path id="p2" fill="url(#w2)"/><path id="p1" fill="url(#w1)"/>
+</svg>
+<div id="screens"></div>
+<div id="segs"></div>
+<div id="top"><span class="pill" id="topdate"></span><span id="topw"></span></div>
+<div id="cover"></div>
+<div id="foot">Readings describe markets. Not financial advice.</div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const outC = (x) => 1 - Math.pow(1 - x, 3);
+const inC = (x) => x * x * x;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let S = null, W = 1920, H = 1080, P = false;     // spec, size, portrait?
+
+const MOODS = { sunny: ["#482713", "#7a4320", "rgba(250,204,21,.25)"], fair: ["#391f0f", "#67381b", "rgba(224,176,79,.22)"],
+  changeable: ["#2d180c", "#4e2a15", "rgba(148,163,184,.22)"], rough: ["#24130a", "#381e0f", "rgba(100,116,139,.25)"],
+  stormy: ["#140a06", "#25140a", "rgba(239,68,68,.18)"] };
+
+// A change that rounds to nothing is "0.0%", neither green nor red (24 Nov 2026: Bitcoin's flat day showed "+0.0%").
+const flat = (v, d = 1) => v == null || Math.abs(v) < 0.5 * Math.pow(10, -d);
+function pct(v, d = 1) { return v == null ? "–" : flat(v, d) ? (0).toFixed(d) + "%" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d) + "%"; }
+// Green for good news, red for bad: for a metric where up is bad (the fear index), a rise is red.
+function cls(v, inverse) { return v == null || flat(v) ? "" : (v >= 0) !== !!inverse ? "up" : "down"; }
+function money(v) {
+  if (typeof v === "string") return v;
+  if (v == null) return "";
+  if (v >= 1000) return "$" + Math.round(v).toLocaleString("en-US");
+  if (v >= 1) return "$" + v.toFixed(2);
+  return "$" + v.toFixed(4);
+}
+function spark(vals, w, h, colour) {
+  if (!vals || vals.length < 2) return "";
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - (v - lo) / span * h).toFixed(1)}`).join(" ");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${colour}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+let GID = 0;
+// The news mood as the app shows it (feedback 23 Nov 2026): -100..+100, 0 = mixed, with the app's words.
+function gauge(mood, size) {
+  const gid = "g" + (++GID);
+  if (!mood || mood.value == null) return "";
+  const v = mood.value;
+  const a = Math.PI * (1 - clamp((v + 100) / 200)), r = size * 0.42, cx = size / 2, cy = size * 0.55;
+  const x = cx + r * Math.cos(a), y = cy - r * Math.sin(a);
+  const w = String(mood.words || ""), word = w.charAt(0).toUpperCase() + w.slice(1);
+  const shown = (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+  return `<svg width="${size}" height="${size * 0.72}" viewBox="0 0 ${size} ${size * 0.72}">
+    <defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="#f87171"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
+    <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="url(#${gid})" stroke-width="${size * 0.07}" stroke-linecap="round"/>
+    <line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="${size * 0.025}" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${size * 0.035}" fill="#fff"/>
+    <text x="${cx}" y="${cy + size * 0.13}" text-anchor="middle" font-size="${size * (word.length > 10 ? 0.085 : 0.1)}" font-weight="800" fill="#fff">${shown} · ${esc(word)}</text></svg>`;
+}
+
+// ---- each segment's content (absolute positions differ by shape)
+function capCaption(seg) {
+  const d = S.data;
+  // 20 Dec 2026: the weather screen says why: the news mood, the Tide (turning while a change waits) and the sea used.
+  const tideWord = (d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Slack tide")
+    + (d.tide.pending && d.tide.state !== "slack" ? ", easing" : "");
+  const newsWord = d.news_words ? `News ${esc(d.news_words)}<br>` : "";
+  const seaWord = `${d.tide.crypto_sea ? "Crypto sea" : "Sea"} ${esc(d.tide.weather_sea || d.tide.sea)}`;
+  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Shore<br>leave", d.date], weather: [esc(d.weather_word), `${newsWord}${tideWord}<br>${seaWord}`],
+    sign_story: ["The story<br>of the day", esc(d.story?.title || "")],
+    sign_tides: ["The tide &amp;<br>currents", "The big picture"], sign_equities: ["Equity<br>markets", "The news · S&amp;P 500 · Nasdaq"],
+    sign_crypto: ["The crypto<br>seas", "The news · the top coins"], sign_horizon: ["On the<br>horizon", "What's coming up"],
+    signoff: ["Fair winds", "and following seas"], tag: ["Shh…", "Don't tell the cat"],
+    reveal: ["Oops…", "Nobody saw that"] };
+  const [k, s] = seg.caption || titles[seg.kind] || ["", ""];
+  const icon = seg.kind === "weather" ? `<div class="it" style="font-size:${P ? 120 : 130}px;line-height:1.1">${d.weather_icon}</div>` : "";
+  return icon + `<div class="it kicker" style="font-size:${P ? 112 : 120}px">${k}</div><div class="it sub" style="font-size:${P ? 54 : 46}px;margin-top:22px">${s}</div>`;
+}
+
+// Sizes: z(wide, tall). The tall (phone) layout stacks everything full width with big type (feedback 20 Nov 2026):
+// nothing under about 40px on a 1080-wide frame.
+const z = (land, port) => (P ? port : land);
+// A change and the period it covers, each coloured by its own sign (feedback 23 Nov 2026).
+function per(v, label, size, inverse) {
+  return `<span class="chg ${cls(v, inverse)}" style="font-size:${size}px">${pct(v)}</span><span style="font-size:${Math.round(size * 0.62)}px;color:var(--soft);font-weight:600;margin-left:8px">${label}</span>`;
+}
+function chgText(c) { return c.pts ? (c.change >= 0 ? "+" : "−") + Math.abs(c.change ?? 0).toFixed(1) + " pts" : pct(c.change); }
+function val(c) { return (c.dollars ? "$" : "") + num(c.value); }
+function num(v) { return v == null ? "" : v >= 100 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2); }
+
+const COIN_GRID = "display:grid;grid-template-columns:1.25fr 1.35fr 1fr 1fr 2.6fr;align-items:center;column-gap:34px";
+// A line that fills its column (the coins' week).
+function lineFill(vals, colour) {
+  if (!vals || vals.length < 2) return "";
+  const w = 600, h = 80, lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const pts = vals.map((v, i) => `${(6 + i * (w - 12) / (vals.length - 1)).toFixed(1)},${(h - 8 - (v - lo) / span * (h - 16)).toFixed(1)}`);
+  const last = pts[pts.length - 1].split(",");
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block">
+    <polyline points="${pts.join(" ")}" fill="none" stroke="${colour}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="7" fill="${colour}"/></svg>`;
+}
+// "Mon" -> "on Monday" for the day's move.
+function dayName(label) {
+  const full = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday" }[label];
+  return full ? "on " + full : String(label || "");
+}
+// The week's daily closes as a chart: a soft area, a white line, a dot per close with its weekday below, and the last
+// step (the latest session's move) in green or red.
+function weekChart(vals, days, w, h, last) {
+  if (!vals || vals.length < 2) return "";
+  const pad = 34, top = 16, bottom = h - 52, lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const X = (i) => pad + i * (w - 2 * pad) / (vals.length - 1), Y = (v) => bottom - (v - lo) / span * (bottom - top);
+  const pts = vals.map((v, i) => [X(i), Y(v)]);
+  const line = pts.slice(0, -1).map((p) => p.join(",")).join(" ");
+  const colour = flat(last) ? "#cbd5e1" : last >= 0 ? "#34d399" : "#f87171";
+  const [a, b] = [pts[pts.length - 2], pts[pts.length - 1]];
+  const area = `${pts[0][0]},${bottom} ` + pts.map((p) => p.join(",")).join(" ") + ` ${b[0]},${bottom}`;
+  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 11 : 7}" fill="${i === pts.length - 1 ? colour : "#e2e8f0"}"/>`).join("");
+  const labels = (days || []).map((dd, i) => `<text x="${X(i)}" y="${h - 12}" text-anchor="middle" font-size="26" font-weight="${i === vals.length - 1 ? 800 : 600}" fill="${i === vals.length - 1 ? colour : "#c9b49a"}">${esc(dd)}</text>`).join("");
+  return `<svg width="100%" viewBox="0 0 ${w} ${h}" style="display:block">
+    <line x1="${pad}" y1="${bottom}" x2="${w - pad}" y2="${bottom}" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+    <polygon points="${area}" fill="rgba(148,163,184,.12)"/>
+    <polyline points="${line}" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${colour}" stroke-width="8" stroke-linecap="round"/>
+    ${dots}${labels}</svg>`;
+}
+
+// A section title with its icon beside it (an emoji inside the gradient text would turn into a white block).
+function heading(icon, words, below = 0) {
+  return `<div class="it" style="display:flex;align-items:center;gap:${z(26, 24)}px;margin-bottom:${below}px">
+    <span style="font-size:${z(78, 88)}px;line-height:1">${icon}</span><span class="kicker" style="font-size:${z(84, 92)}px">${words}</span></div>`;
+}
+
+function narrContent(seg) {
+  const d = S.data;
+  if (seg.kind === "intro") {
+    return `<div style="text-align:center"><img class="it zoom" src="${d.brand.logo}" style="height:${z(700, 820)}px;max-width:100%;object-fit:contain"></div>`;
+  }
+  const up = (v) => ((v ?? 0) >= 0 ? "#34d399" : "#f87171");
+  if (seg.kind === "date") {
+    return `<div class="it" style="font-size:${z(120, 150)}px">${d.weather_icon}</div>
+      <div class="it kicker" style="font-size:${z(104, 112)}px;margin-top:10px">${esc(d.date)}</div>
+      <div class="it sub" style="font-size:${z(58, 70)}px;margin-top:34px;font-weight:700;color:#fff">${esc(d.headline)}</div>`;
+  }
+  if (seg.kind === "story" && d.lead) {
+    // ⭐ The bigger of the two Market sentiment cards' stories of the day, as the app shows it (24 Nov 2026).
+    const L = d.lead;
+    const moves = (L.moves || []).map((m) => `${esc(m.name)} <span class="chg ${cls(m.change_1d)}">${pct(m.change_1d)}</span>`).join("  ·  ");
+    return `<div class="it" style="font-size:${z(40, 50)}px;color:var(--amber);font-weight:800;letter-spacing:2px">⭐ THE STORY OF THE DAY</div>
+      <div class="it card" style="padding:${z("40px 48px", "44px 46px")};margin-top:28px;border-left:14px solid var(--teal)">
+        <div style="font-size:${z(70, 74)}px;font-weight:900;line-height:1.08">“${esc(L.title)}”</div>
+        ${L.source ? `<div style="font-size:${z(32, 40)}px;color:var(--soft);margin-top:16px">${esc(L.source)}</div>` : ""}
+        <div class="sub" style="font-size:${z(40, 46)}px;margin-top:22px">${esc(L.why || "")}</div>
+        ${moves ? `<div style="font-size:${z(42, 48)}px;font-weight:700;margin-top:24px">${moves}</div>` : ""}</div>`;
+  }
+  if (seg.kind === "story") {
+    const a = d.story?.asset;
+    let card = "";
+    if (a && a.spark && a.spark.length > 1) {
+      card = `<div class="it card" style="padding:${z("30px 40px", "36px 40px")};margin-top:34px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px">
+          <div><div style="font-size:${z(48, 60)}px;font-weight:800">${esc(a.name)}</div>
+          ${a.price ? `<div style="font-size:${z(40, 48)}px;color:#e2e8f0">${money(a.price)}</div>` : ""}</div>
+          <div style="text-align:right;line-height:1.15"><div>${per(a.change_1d, a.day_label || "1 day", z(64, 80))}</div>
+          <div style="margin-top:6px">${per(a.change_7d, "1 week", z(40, 50))}</div></div></div>
+        <div style="margin-top:20px">${spark(a.spark, z(1500, 900), z(280, 400), up(a.change_7d))}</div>
+        <div style="font-size:${z(26, 34)}px;color:var(--soft);margin-top:6px">The week</div></div>`;
+    } else if (a) {
+      card = `<div class="it card" style="padding:40px;margin-top:34px;text-align:center">
+        <div style="font-size:${z(52, 64)}px;font-weight:800">${esc(a.name)}</div>
+        <div style="font-size:${z(110, 140)}px;font-weight:900;margin-top:10px">${val(a)}</div>
+        <div class="chg ${cls(a.change_7d, a.inverse)}" style="font-size:${z(52, 64)}px">${chgText({ change: a.change_7d, pts: a.pts })} <span style="color:var(--soft);font-weight:600">· 1 week</span></div></div>`;
+    }
+    return `<div class="it" style="font-size:${z(40, 50)}px;color:var(--amber);font-weight:800;letter-spacing:2px">⭐ THE STORY OF THE DAY</div>
+      <div class="it kicker" style="font-size:${z(96, 104)}px;margin-top:14px">${esc(d.story?.title || "")}</div>${card}`;
+  }
+  if (seg.kind === "stock_mood" || seg.kind === "crypto_mood") {
+    // 📈 A Market sentiment card as the app shows it: the score and words in the app's colours, the strip of every
+    // scored article and reading, and the first sentence of its summary (24 Nov 2026). Crypto opens with its own
+    // story when it is not the story of the day.
+    const key = seg.kind === "stock_mood" ? "stock" : "crypto";
+    const c = d.cards?.[key];
+    const head = heading(key === "stock" ? "📈" : "🪙", key === "stock" ? "Stock-market sentiment" : "Crypto sentiment");
+    if (!c) return head + `<div class="it sub" style="font-size:40px;margin-top:30px">No reading today.</div>`;
+    const own = c.lead && !c.lead.quiet && c.lead.title && !(d.lead && d.lead.market === key)
+      ? `<div class="it card" style="padding:${z("22px 32px", "28px 34px")};margin-top:24px;border-left:10px solid var(--teal)">
+          <div style="font-size:${z(28, 34)}px;color:var(--amber);font-weight:800">⭐ ITS STORY OF THE DAY</div>
+          <div style="font-size:${z(46, 52)}px;font-weight:800;line-height:1.12;margin-top:8px">“${esc(c.lead.title)}”</div>
+          ${c.lead.source ? `<div style="font-size:${z(28, 34)}px;color:var(--soft);margin-top:8px">${esc(c.lead.source)}</div>` : ""}</div>` : "";
+    const sign = c.score > 0 ? "+" : c.score < 0 ? "−" : "";
+    const words = String(c.words || ""); const Words = words.charAt(0).toUpperCase() + words.slice(1);
+    return head + own + `
+      <div class="it" style="display:flex;align-items:center;gap:30px;margin-top:${z(30, 36)}px">
+        <div style="background:${c.bg};color:${c.colour};font-weight:900;font-size:${z(84, 96)}px;padding:6px 30px;border-radius:20px;white-space:nowrap">${c.arrow} ${sign}${Math.abs(c.score)}</div>
+        <div style="font-size:${z(54, 60)}px;font-weight:800">${esc(Words)} coverage</div></div>
+      <div class="it card" style="padding:${z("18px 30px", "20px 26px")};margin-top:26px"><div style="zoom:${z(3.4, 3.3)}">${P ? c.strip_port : c.strip}</div></div>
+      ${c.summary ? `<div class="it sub" style="font-size:${z(36, 44)}px;margin-top:26px">${esc(c.summary)}</div>` : ""}`;
+  }
+  if (seg.kind === "tides") {
+    const arrow = d.tide.state === "out" ? "↘" : d.tide.state === "in" ? "↗" : "↔";
+    // The Tides page's own words (tides.TIDE_WORDS) and colours (style guide, 20 Dec 2026): coming in green, going out
+    // red, slack amber; while the readings point to a change not yet confirmed, the arrow is amber and a line says so.
+    const word = d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : d.tide.state === "slack" ? "Slack tide" : "The Tide";
+    const turning = d.tide.pending && d.tide.pending !== d.tide.state;
+    const tone = turning || !["in", "out"].includes(d.tide.state) ? "var(--amber)" : d.tide.state === "out" ? "var(--down)" : "var(--up)";
+    const to = { in: "tide coming in", out: "tide going out", slack: "slack tide" }[d.tide.pending] || "";
+    const head = `<div class="it card" style="padding:${z("34px 40px", "40px 44px")};display:flex;align-items:center;gap:34px">
+        <div style="font-size:${z(120, 150)}px;line-height:1;color:${tone};flex:0 0 ${z(170, 200)}px;text-align:center">${arrow}</div>
+        <div><div class="kicker" style="font-size:${z(78, 92)}px">${word}</div>
+        <div class="sub" style="font-size:${z(36, 46)}px;margin-top:12px">${d.tide.days ? `For ${d.tide.days} trading days · ` : ""}<span style="white-space:nowrap">Sea ${esc(d.tide.sea)}</span></div>
+        ${turning ? `<div class="sub" style="font-size:${z(30, 38)}px;margin-top:10px;color:var(--amber)">Turning: readings point to ${to}, confirmed after 5 closes</div>` : ""}</div></div>`;
+    if (P) {
+      const rows = d.currents.map((c) => `<div class="it card" style="padding:28px 40px;display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:48px;font-weight:700;color:#f1e6d8">${esc(c.name)}</div>
+          <div style="text-align:right"><div style="font-size:72px;font-weight:800;line-height:1">${val(c)}</div>
+          <div class="chg ${cls(c.change, c.inverse)}" style="font-size:44px;margin-top:6px">${chgText(c)} <span style="color:var(--soft);font-weight:600">· 1 week</span></div></div></div>`).join("");
+      return head + `<div class="grid" style="margin-top:34px;gap:22px">${rows}</div>`;
+    }
+    const tiles = d.currents.map((c) => `<div class="it card tile"><div class="n" style="font-size:30px">${esc(c.name)}</div>
+      <div class="v" style="font-size:56px">${val(c)}</div>
+      <div class="chg ${cls(c.change, c.inverse)}" style="font-size:34px;margin-top:4px">${chgText(c)} <span style="color:var(--soft);font-weight:600">· 1 week</span></div></div>`).join("");
+    return head + `<div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:28px">${tiles}</div>`;
+  }
+  if (seg.kind === "equities") {
+    // 📊 Two side-by-side cards (stacked on the phone), each led by the day's move, with a full-width chart of the
+    // week's daily closes: one dot per session, its weekday underneath, and the last session's move drawn in its own
+    // colour (Angus, 24 Nov 2026: lay the page out better).
+    const W_ = z(760, 860), H_ = z(330, 300);
+    const cards = d.stocks.map((s) => `<div class="it card" style="padding:${z("34px 40px 26px", "34px 40px 24px")};display:flex;flex-direction:column">
+      <div style="font-size:${z(46, 52)}px;font-weight:800">${esc(s.name)}</div>
+      <div style="display:flex;align-items:baseline;gap:22px;margin-top:6px;flex-wrap:wrap">
+        <span class="chg ${cls(s.change_1d)}" style="font-size:${z(112, 112)}px;line-height:1">${pct(s.change_1d)}</span>
+        <span style="font-size:${z(44, 46)}px;color:#f1e6d8;font-weight:700">${esc(dayName(s.day_label))}</span></div>
+      <div style="margin-top:12px">${per(s.change_7d, "over the week", z(40, 44))}</div>
+      <div style="margin-top:${z(26, 22)}px">${weekChart(s.spark, s.days, W_, H_, s.change_1d)}</div></div>`).join("");
+    return heading("📊", "The main markets", z(34, 30)) + `
+      <div class="grid" style="grid-template-columns:${z("1fr 1fr", "1fr")};gap:${z(34, 30)}px">${cards}</div>`;
+  }
+  if (seg.kind === "crypto") {
+    const rows = (seg.rows || d.coins).map((c) => P
+      ? `<div class="it card" style="display:flex;align-items:center;gap:22px;padding:20px 34px">
+          <div style="flex:1"><div style="font-size:50px;font-weight:800;line-height:1.1">${esc(c.name)}</div>
+          <div style="font-size:40px;color:#e2e8f0;margin-top:2px">${money(c.price)}</div></div>
+          <div style="text-align:right;line-height:1.2"><div>${per(c.change_1d, "1 week", 44)}</div><div>${per(c.change_7d, "1 month", 44)}</div></div>
+          ${spark(c.spark, 190, 80, up(c.change_7d))}</div>`
+      : `<div class="it card" style="${COIN_GRID};padding:16px 36px">
+          <div style="font-size:44px;font-weight:800">${esc(c.name)}</div>
+          <div style="font-size:42px;color:#e2e8f0;font-variant-numeric:tabular-nums">${money(c.price)}</div>
+          <div class="chg ${cls(c.change_1d)}" style="font-size:44px;text-align:right">${pct(c.change_1d)}</div>
+          <div class="chg ${cls(c.change_7d)}" style="font-size:44px;text-align:right">${pct(c.change_7d)}</div>
+          <div>${lineFill(c.spark, up(c.change_7d))}</div></div>`).join("");
+    // Column titles (wide layout), so each figure says which period it covers. The columns share the whole width
+    // (Angus, 24 Nov 2026: the table sat squashed to the left).
+    const head = P ? "" : `<div class="it" style="${COIN_GRID};padding:0 36px;font-size:28px;color:var(--soft);font-weight:700">
+          <div></div><div>Price</div><div style="text-align:right">1 week</div><div style="text-align:right">1 month</div>
+          <div style="text-align:center">Daily closes, 1 month</div></div>`;
+    return heading(seg.icon || "🪙", seg.title || "The top coins", 26) + `
+      <div class="grid" style="gap:${z(14, 18)}px">${head}${rows}</div>`;
+  }
+  if (seg.kind === "since") {
+    // 🧾 Since yesterday: a scheduled event that has just happened, with the headline that gave its result (10 Dec 2026).
+    const cards = (d.since || []).map((e) =>
+      `<div class="it card" style="padding:${z("30px 36px", "40px 44px")};border-left:14px solid var(--amber)"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">✅ ${esc(e.when)} UTC</div>
+       <div style="font-size:${z(60, 80)}px;font-weight:800;margin-top:12px;line-height:1.05">${esc(e.what)}</div>
+       <div class="sub" style="font-size:${z(40, 50)}px;margin-top:16px;color:#fff">“${esc(e.headline)}”</div></div>`).join("");
+    return `<div class="it kicker" style="font-size:${z(96, 116)}px;margin-bottom:36px">Since yesterday</div><div class="grid" style="gap:28px">${cards}</div>`;
+  }
+  if (seg.kind === "horizon") {
+    const cards = (d.events.length ? d.events : [{ what: "A quiet week", when: "", why: "No big scheduled releases." }]).map((e) =>
+      `<div class="it card" style="padding:${z("30px 36px", "40px 44px")}"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">📅 ${esc(e.when)}${e.when ? " UTC" : ""}</div>
+       <div style="font-size:${z(60, 84)}px;font-weight:800;margin-top:12px;line-height:1.05">${esc(e.what)}</div>
+       <div class="sub" style="font-size:${z(36, 46)}px;margin-top:16px">${esc(e.why || "")}</div></div>`).join("");
+    return `<div class="it kicker" style="font-size:${z(96, 120)}px;margin-bottom:36px">On the horizon</div><div class="grid" style="gap:28px">${cards}</div>`;
+  }
+  if (seg.kind === "close") {
+    if (d.brand.show && d.brand.logo) {
+      return `<div style="text-align:center"><img class="it zoom" src="${d.brand.logo}" style="height:${z(500, 640)}px;max-width:100%;object-fit:contain">
+        <div class="it sub" style="font-size:${z(44, 56)}px;margin-top:${z(30, 50)}px;color:#fff;font-weight:700">Your ${d.weekend ? "Weekend" : "Morning"} Outlook · ${esc(d.date)}</div>
+        <div class="it sub" style="font-size:${z(36, 46)}px;margin-top:${z(14, 20)}px">Listen to or read the full ${d.weekend ? "Weekend" : "Morning"} Outlook</div>
+        ${d.brand.cta ? `<div class="it" style="display:inline-block;margin-top:${z(30, 44)}px;padding:${z("16px 40px", "20px 44px")};border-radius:999px;background:var(--teal);color:#170c07;font-weight:800;font-size:${z(44, 54)}px">${esc(d.brand.cta)}</div>` : ""}
+        <div class="it sub" style="font-size:${z(30, 40)}px;margin-top:${z(26, 40)}px;color:#cbd5e1">${esc(d.brand.domain)} · © ${d.brand.year} ${esc(d.brand.company)}<br>Readings describe markets. Not financial advice.</div></div>`;
+    }
+    return `<div style="text-align:center"><div class="it" style="font-size:${z(110, 150)}px">⚓</div>
+      <div class="it kicker" style="font-size:${z(96, 116)}px;margin-top:16px">Your ${d.weekend ? "Weekend" : "Morning"}<br>Outlook</div>
+      <div class="it sub" style="font-size:${z(48, 60)}px;margin-top:26px">${esc(d.date)}</div>
+      <div class="it sub" style="font-size:${z(32, 42)}px;margin-top:50px;color:#cbd5e1">Readings describe markets.<br>Not financial advice.</div></div>`;
+  }
+  return "";
+}
+
+// 🖥️ The matching app screen behind each section: angled and drifting slowly. Taken from the live app just before
+// the video (video/daily_screens.js), so the numbers behind match the ones in front; a stored copy when a capture
+// fails. 20% (24 Nov 2026: 13% was too faint to recognise the app).
+const SCREEN_OF = { welcome: "dashboard", date: "dashboard", since: "calendar", weather: "dashboard", sign_tides: "tides", tides: "tides",
+  sign_story: "stock_card", story: "stock_card", sign_equities: "stock_card", stock_mood: "stock_card",
+  equities: "snapshot", sign_crypto: "crypto_card", crypto_mood: "crypto_card", crypto: "btc_chart",
+  sign_horizon: "calendar", horizon: "calendar", signoff: "dashboard", tag: "dashboard", reveal: "dashboard",
+  blooper: "tides" };          // no app screen behind the closing logo card
+const SCREEN_DIM = 0.20;
+let SPANS = [];
+function buildScreens(segments) {
+  SPANS = [];
+  for (const seg of segments) {
+    let key = SCREEN_OF[seg.kind];
+    if ((seg.kind === "story" || seg.kind === "sign_story") && S.data.lead?.market === "crypto") key = "crypto_card";
+    const last = SPANS[SPANS.length - 1];
+    if (last && last.key === key) last.end = seg.end; else SPANS.push({ key, start: seg.start, end: seg.end });
+  }
+  SPANS.forEach((sp, i) => {
+    const img = document.createElement("img");
+    img.src = "screens/" + sp.key + ".jpg";
+    img.style.width = (P ? 1500 : 2100) + "px";
+    sp.el = img; sp.dir = i % 2 ? -1 : 1;
+    $("screens").appendChild(img);
+  });
+}
+function renderScreens(t) {
+  for (const sp of SPANS) {
+    const fin = clamp((t - sp.start + 0.5) / 0.9), fout = clamp((sp.end + 0.5 - t) / 0.9);
+    const o = SCREEN_DIM * Math.min(fin, fout);
+    sp.el.style.opacity = String(o);
+    if (o <= 0) { sp.el.style.display = "none"; continue; }
+    sp.el.style.display = "block";
+    const k = clamp((t - sp.start) / Math.max(sp.end - sp.start, 1));
+    const dx = sp.dir * (-80 + 160 * k), dy = -20 + 40 * k;
+    sp.el.style.transform = `translate(-50%,-50%) translate(${dx}px,${dy}px) rotateY(${sp.dir * -16}deg) rotateX(9deg) rotateZ(${sp.dir * -4}deg) scale(${1.05 + 0.06 * k})`;
+  }
+}
+
+window.setup = function (spec) {
+  S = spec; P = spec.layout === "port";
+  [W, H] = P ? [1080, 1920] : [1920, 1080];
+  document.body.style.width = W + "px"; document.body.style.height = H + "px";
+  const st = $("stage"); st.style.width = W + "px"; st.style.height = H + "px";
+  const m = MOODS[spec.data.weather] || MOODS.changeable;
+  $("bg").style.background = `radial-gradient(1100px 800px at 30% 15%, ${m[2]}, transparent 60%), radial-gradient(1000px 900px at 85% 90%, rgba(224,176,79,.3), transparent 60%), linear-gradient(160deg, ${m[0]} 0%, ${m[1]} 100%)`;
+  $("topdate").textContent = spec.data.date;
+  if (P) { $("top").style.fontSize = "36px"; $("top").style.left = "44px"; $("foot").style.fontSize = "30px"; $("foot").style.right = "44px"; $("foot").style.bottom = "34px"; }
+  else { $("foot").style.fontSize = "24px"; }
+  $("topw").textContent = spec.data.weather_icon + " " + spec.data.weather_word;
+  const [bx, by, bw, bh] = spec.box;
+  const holder = $("segs");
+  for (const seg of spec.segments) {
+    const el = document.createElement("div");
+    el.className = "seg"; el.dataset.kind = seg.kind;
+    if (seg.who === "cap") {
+      const cap = P ? `left:90px;right:90px;top:${by + bh + 120}px;height:${H - by - bh - 220}px;text-align:center;align-items:center`
+                    : `left:${bx + bw + 110}px;right:90px;top:${by}px;height:${bh}px`;
+      const who = seg.title || spec.data.presenter?.title || "";
+      const badge = who ? `<div class="it" style="position:absolute;left:${bx}px;width:${bw}px;top:${by + bh + 18}px;text-align:center;z-index:2">
+          <span style="display:inline-block;padding:${P ? "12px 30px" : "10px 26px"};border-radius:999px;background:rgba(245,165,36,.92);color:#1a1205;font-weight:800;font-size:${P ? 40 : 32}px">⚓ ${esc(who)}</span></div>` : "";
+      el.innerHTML = `<div class="frame it" style="left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px"></div>${badge}<div class="cap" style="${cap}">${capCaption(seg)}</div>`;
+    } else {
+      const box = P ? "left:70px;right:70px;top:190px;bottom:170px" : "left:110px;right:110px;top:150px;bottom:120px";
+      el.innerHTML = `<div style="position:absolute;${box};display:flex;flex-direction:column;justify-content:center">${narrContent(seg)}</div>`;
+    }
+    seg.el = el; seg.items = Array.from(el.querySelectorAll(".it"));
+    holder.appendChild(el);
+  }
+  buildScreens(spec.segments);
+  buildCover(spec);
+  window.render(0);
+};
+
+// 🖼️ The cover card: the presenter in the frame, the edition, date and headline beside (below on the tall video), the
+// logo in the corner. Shown from the first frame until data.cover.end, then it fades into the opening.
+function buildCover(spec) {
+  const d = spec.data, c = d.cover || {};
+  if (!c.end) return;
+  const [bx, by, bw, bh] = spec.box;
+  const edition = d.weekend ? "Weekend<br>Outlook" : "Morning<br>Outlook";
+  const face = c.face ? `<div class="face" style="left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px"><img src="${c.face}"></div>
+    ${c.who ? `<div class="who" style="left:${bx}px;width:${bw}px;top:${by + bh + 20}px"><span style="padding:${P ? "12px 30px" : "10px 26px"};font-size:${P ? 40 : 32}px">⚓ ${esc(c.who)}</span></div>` : ""}` : "";
+  const words = P ? `left:70px;right:70px;top:${by + bh + 120}px;bottom:120px;text-align:center;align-items:center;justify-content:flex-start`
+                  : `left:${bx + bw + 110}px;right:100px;top:${by}px;height:${bh}px`;
+  const logo = d.brand && d.brand.show && d.brand.logo
+    ? `<img class="logo" src="${d.brand.logo}" style="${P ? "left:50%;transform:translateX(-50%);top:46px;height:120px" : "right:60px;top:40px;height:110px"}">` : "";
+  $("cover").innerHTML = `${logo}${face}<div class="words" style="${words}">
+      ${P ? "" : `<div style="font-size:100px;line-height:1">${d.weather_icon || ""}</div>`}
+      <div class="kicker" style="font-size:${P ? 104 : 132}px;margin-top:${P ? 0 : 18}px">${P ? edition.replace("<br>", " ") : edition}</div>
+      <div class="sub" style="font-size:${P ? 50 : 50}px;margin-top:${P ? 22 : 24}px;color:#fff;font-weight:700">${P ? (d.weather_icon || "") + " " : ""}${esc(d.date)}</div>
+      ${d.headline && d.headline !== "Your Morning Outlook" ? `<div class="sub" style="font-size:${P ? 46 : 46}px;margin-top:${P ? 22 : 26}px;color:var(--amber);font-weight:800;line-height:1.15">${esc(d.headline)}</div>` : ""}
+    </div>`;
+}
+
+function wave(id, t, amp, len, speed, base, phase) {
+  let d = `M0 380 L0 ${base}`;
+  for (let x = 0; x <= 1920; x += 24) {
+    const y = base + amp * Math.sin((x / len) * Math.PI * 2 + t * speed + phase) + amp * 0.35 * Math.sin((x / (len * 0.45)) * Math.PI * 2 - t * speed * 1.3);
+    d += ` L${x} ${y.toFixed(1)}`;
+  }
+  $(id).setAttribute("d", d + " L1920 380 Z");
+}
+
+window.render = function (t) {
+  if (!S) return;
+  const rough = { sunny: 0.5, fair: 0.7, changeable: 1, rough: 1.4, stormy: 1.9 }[S.data.weather] || 1;
+  wave("p2", t, 30 * rough, 700, 1.1 * rough, 220, 0.4);
+  wave("p1", t, 40 * rough, 560, 1.5 * rough, 270, 2.1);
+  $("grid").style.transform = `translate(${-(t * 12) % 80}px, ${-(t * 5) % 80}px)`;
+  renderScreens(t);
+  let anyNarr = false;
+  for (const seg of S.segments) {
+    const on = t >= seg.start - 0.4 && t <= seg.end + 0.4;
+    seg.el.style.display = on ? "block" : "none";
+    if (!on) continue;
+    const inP = outC(clamp((t - seg.start + 0.15) / 0.55));
+    const outQ = seg.kind === "close" ? 0 : inC(clamp((t - (seg.end - 0.3)) / 0.45));
+    seg.el.style.opacity = String(1 - outQ);
+    seg.el.style.transform = `translateX(${-120 * outQ}px)`;
+    seg.items.forEach((it, i) => {
+      const p = outC(clamp((t - seg.start - 0.07 * i + 0.1) / 0.5));
+      it.style.opacity = String(p);
+      it.style.transform = it.classList.contains("zoom") ? `scale(${0.82 + 0.18 * p})`
+        : it.classList.contains("frame") ? `scale(${0.9 + 0.1 * p})` : `translateY(${50 * (1 - p)}px)`;
+    });
+    if (seg.who === "narr" && seg.kind !== "close" && seg.kind !== "intro" && t >= seg.start && t <= seg.end) anyNarr = true;
+  }
+  $("foot").style.opacity = anyNarr ? "1" : "0";
+  const last = S.segments[S.segments.length - 1];
+  const first = S.segments[0];
+  const opening = first.kind === "intro" && t < first.end;
+  const coverEnd = (S.data.cover && S.data.cover.end) || 0;
+  $("top").style.opacity = t < last.start && !opening && t >= coverEnd ? "1" : "0";
+  const cv = $("cover");
+  if (coverEnd && t < coverEnd + 0.01) {
+    cv.style.display = "block";
+    const f = clamp((coverEnd - t) / 0.35);          // fades over its last 0.35 s
+    cv.style.opacity = String(f);
+    cv.style.transform = `scale(${1 + 0.04 * (1 - f)})`;
+  } else cv.style.display = "none";
+};
+</script></body></html>

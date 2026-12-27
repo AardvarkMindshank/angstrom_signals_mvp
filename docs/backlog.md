@@ -2,6 +2,16 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## AGREED, half built: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
+Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 Dec, but the work stopped on 24 Dec for the data fixes.
+- **Done:** the eight crew members' quayside clips (video/avatar_lab/shore_library.json; reports branch run 51276787901), the lamp flicker and
+  calm freeze frames (video/shore/*.py), the mahogany-and-brass design (video/shore/design/, sample numbers).
+- **To build:** the job that makes it: real week and month figures for gold, silver, Brent, natural gas, copper and the main currencies;
+  sections welcome, week, cargo, money, drivers, news, sign-off; crossfades only where nobody is talking; posting on Sundays.
+- **Rules from 27 Dec (register V1-V7):** code writes every sentence made of figures; the figures are checked before it can be posted;
+  the first one is shown to Angus before it goes out.
+- Presenter chances: the same Admin sliders as the daily video.
+
 ## AGREED (design first): how George tries to make money (Angus, 25 Dec 2026: "document some additional extensions to our engine to allow for my ideas")
 Full design, evidence and sources: the Claude Doc "How George tries to make money"
 (https://claude.ai/artifact/B3hYXVwKgyt722MyBUkELc). Trader- and quant-reviewed 25 Dec; both rejected the first draft and their
