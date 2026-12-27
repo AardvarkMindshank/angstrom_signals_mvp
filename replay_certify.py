@@ -79,6 +79,10 @@ def certify(args) -> int:
     if args.write:
         RECORD.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
         print(f"updated {RECORD}")
+    lost = _lost(committed, record)
+    if lost:                  # 28 Dec 2026: the run was green while breakouts had stopped being certified, and it went live
+        print(f"No longer certified, so the app would refuse them: {', '.join(lost)}.")
+        return 1
     if args.check:
         if _compared(committed) != _compared(record):
             for line in _differences(committed, record):
@@ -88,6 +92,22 @@ def certify(args) -> int:
             return 1
         print("Committed certification record matches this run.")
     return 0
+
+
+def _lost(before: dict, after: dict) -> list[str]:
+    """What the committed record certifies and the new one does not ("breakout.channel@1 1D"). A signal's new version counts
+    for its old one; a signal taken out of the library doesn't."""
+    def newest(record):
+        out = {}
+        for key, tfs in (record.get("signals") or {}).items():
+            name, _, version = key.partition("@")
+            if name not in out or int(version or 0) > out[name][0]:
+                out[name] = (int(version or 0), key, tfs or {})
+        return out
+    was, now = newest(before), newest(after)
+    return [f"{now[name][1]} {tf}" for name, (_v, _key, tfs) in sorted(was.items()) if name in now
+            for tf, entry in sorted(tfs.items()) if entry.get("algorithm") == "certified"
+            and (now[name][2].get(tf) or {}).get("algorithm") != "certified"]
 
 
 INFORMATIONAL = ("slice_reason",)   # explanations for people: which field failed first can differ by machine

@@ -53,3 +53,19 @@ def test_a_failed_check_says_what_differs():
            "signals": {"s@1": {"1h": {"algorithm": "certified", "cutoffs": 9}}, "t@1": {"1D": {"algorithm": "certified"}}}}
     said = "\n".join(rc._differences(old, new))
     assert "not in the committed record: b" in said and "s@1 1h" in said and "cutoffs" in said and "t@1 1D: None" in said
+
+
+def test_a_signal_that_stops_being_certified_fails_the_run():
+    """28 Dec 2026: breakouts came back "not certified" in a new record, the run was green, and the app refused them."""
+    yes, no = {"algorithm": "certified"}, {"algorithm": "not_certified"}
+    before = {"signals": {"breakout.channel@1": {"1D": yes, "4h": yes}, "momentum.twelve_month@1": {"1D": yes}, "old.one@1": {"1D": yes}, "x.y@1": {"1D": no}}}
+    after = {"signals": {"breakout.channel@1": {"1D": no, "4h": yes}, "momentum.twelve_month@2": {"1D": yes}, "x.y@1": {"1D": no}}}
+    assert rc._lost(before, after) == ["breakout.channel@1 1D"]
+    assert rc._lost(before, before) == [] and rc._lost({}, after) == []
+
+
+def test_the_committed_record_certifies_every_daily_breakout():
+    import json
+
+    signals = json.loads(rc.RECORD.read_text())["signals"]
+    assert {tf: e["algorithm"] for tf, e in signals["breakout.channel@1"].items() if tf in ("1D", "1W")} == {"1D": "certified", "1W": "certified"}
