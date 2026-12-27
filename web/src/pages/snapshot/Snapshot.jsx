@@ -98,7 +98,9 @@ export function Video({ account, day: chosen, size }) {
   const [tab, setTab] = useState(() => ((account && account.settings) || {}).video_tab === "shore" ? "shore" : "daily");
   const pick = (k) => { setTab(k); if (!chosen) saveSettings({ video_tab: k }).catch(() => {}); };
   useEffect(() => {
-    fresh("video/shore.json").then((r) => (r.ok ? r.json() : null)).then((s) => setShores(s || {})).catch(() => setShores({}));
+    // the daily video never waits more than 2 seconds for it; a late answer still brings the tabs
+    const late = setTimeout(() => setShores((s) => s || {}), 2000);
+    fresh("video/shore.json").then((r) => (r.ok ? r.json() : null)).then((s) => setShores(s || {})).catch(() => setShores({})).finally(() => clearTimeout(late));
     fresh("video/youtube.json").then((r) => (r.ok ? r.json() : {})).then((y) => setTubes(y || {})).catch(() => {});
   }, []);
   useEffect(() => { fresh("video/videos.json").then((r) => (r.ok ? r.json() : {})).then(setMeta).catch(() => setMeta({})); }, []);
@@ -117,8 +119,10 @@ export function Video({ account, day: chosen, size }) {
     try { localStorage.setItem("mn_dv_seen", day); } catch (e) { /* private window */ }
     saveSettings({ daily_video_seen: day }).catch(() => {});
   }, [day]);
-  const sundays = Object.keys(shores || {}).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort();
-  const shore = shores ? (shores[chosen || sundays[sundays.length - 1]] || null) : null;
+  const isDay = (d) => /^\d{4}-\d\d-\d\d$/.test(d || "") && !isNaN(new Date(d));
+  const whole = (s, d) => s && s.day === d && isDay(s.day) && isDay(s.end);
+  const sundays = Object.keys(shores || {}).filter((d) => whole(shores[d], d)).sort();
+  const sunday = chosen || sundays[sundays.length - 1], shore = sundays.includes(sunday) ? shores[sunday] : null;
   const popup = pop && urls && <VideoPop urls={urls} onClose={() => setPop(false)} />;
   if (shore && tab === "shore") return <ShoreLeave key={shore.day} shore={shore} size={size} tabs={<VideoTabs tab={tab} pick={pick} />} popup={popup} />;
   const tip = T("Today's markets in about two minutes, presented by the crew. It plays when you first open the app each day; switch that off in ⚙️ Settings. A summary of the app's readings, not advice.");

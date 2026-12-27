@@ -246,9 +246,9 @@
   // (video/shore.json, 27 Dec 2026): it stays there all week, with its date and the day its prices are from.
   var play = document.getElementById("tv-play"), slot = play.parentNode, tall = window.matchMedia("(max-width: 640px)").matches;
   var show = function (v) {
-    var id = tall ? v.tall : v.wide, thumb = document.getElementById("tv-thumb"), link = document.getElementById("tv-link");
     var old = slot.querySelector("iframe");
-    if (old) old.replaceWith(play);
+    if (old) old.replaceWith(play);              // first: while a video plays, the picture isn't on the page to be found
+    var id = tall ? v.tall : v.wide, thumb = document.getElementById("tv-thumb"), link = document.getElementById("tv-link");
     thumb.hidden = false;
     thumb.onerror = function () { thumb.hidden = true; };
     thumb.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
@@ -265,7 +265,8 @@
       play.replaceWith(f);
     };
   };
-  Promise.all([get("video/youtube.json"), get("video/shore.json").catch(function () { return null; })]).then(function (got) {
+  Promise.all([get("video/youtube.json"), Promise.race([
+    get("video/shore.json").catch(function () { return null; }), new Promise(function (done) { setTimeout(done, 2000); })])]).then(function (got) {
     var index = got[0], sundays = got[1] || {};
     var days = Object.keys(index || {}).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
     var day = days[days.length - 1], v = day && index[day];

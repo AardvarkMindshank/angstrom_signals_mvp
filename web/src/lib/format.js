@@ -41,7 +41,13 @@ export const usd = (v) => (v == null ? "—" : (v < 0 ? "−$" : "$") + fmt(Math
   Math.abs(v) >= 1000 ? { maximumFractionDigits: 0 } : Math.abs(v) >= 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumSignificantDigits: 4 }).format(Math.abs(v)));
 export const compact = (v) => (v == null ? "—" : "$" + fmt("cp", { notation: "compact", maximumFractionDigits: 1 }).format(v));
 export const signed = (v) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf0().format(Math.abs(Math.round(v))));
-export const weekday = (iso) => (iso ? dt("wd", { weekday: "short", day: "numeric", month: "short" }).format(new Date(iso)) : "—");
+// A date alone ("2026-12-27") is that calendar day everywhere, so it is read and shown in UTC (27 Dec 2026: in New York
+// it said the day before); a moment is shown on the member's own day.
+export const weekday = (iso) => {
+  if (!iso) return "—";
+  const o = { weekday: "short", day: "numeric", month: "short" };
+  return (/^\d{4}-\d\d-\d\d$/.test(iso) ? dt("wdu", { ...o, timeZone: "UTC" }) : dt("wd", o)).format(new Date(iso));
+};
 
 // A moment that can change (a check, a close, when something began): always a time, in the member's own time zone,
 // with the day of the week (5 Dec 2026: a date alone, read in UTC, made Friday's US close look like "Dec 4" in Bangkok).
