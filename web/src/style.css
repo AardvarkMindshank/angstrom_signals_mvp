@@ -580,7 +580,7 @@ body.docked .top { gap: 12px; }
 .dvtabs { width: fit-content; margin-bottom: 8px; }
 .mhead:has(+ .dvtabs) .m { flex-basis: 100%; }        /* always on its own line, so switching tabs moves nothing */
 .dvfoot { position: relative; }
-.dvtabs button.on { background: var(--ang-surface); background: color-mix(in srgb, var(--ang-text) 12%, var(--ang-raised)); }   /* seen in night mode too */
+.night .dvtabs button.on { background: color-mix(in srgb, var(--ang-text) 12%, var(--ang-raised)); }   /* the raised colour is the track's own in night mode */
 .dvtabs button:not(.on) { color: var(--ang-soft); }
 .ontube { position: absolute; right: 0; top: -4px; padding: 12px 0; font-size: 13px; line-height: 20px; color: var(--ang-soft); }
 .dv:has(.dvgrip) + .dvfoot .ontube { right: 16px; }      /* clear of the corner grip */
