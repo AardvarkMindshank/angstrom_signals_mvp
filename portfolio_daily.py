@@ -20,6 +20,8 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 
+import price_basis
+
 REDO_DAYS = 10
 MAX_DAYS = 3 * 366                # the price store keeps about three years
 TRIP_COLS = "asset_key,platform,symbol,asset_class,direction,opened_at,closed_at,entry_price,invested_usd,leverage,copied,reward"
@@ -129,17 +131,34 @@ def _closes(inputs, keys) -> dict[str, dict[str, float]]:
     return out
 
 
+def _old_basis(supabase, user_id: str, newest: dict) -> bool:
+    """No day saved since the switch to prices as traded. Asked of the newest save, not the newest day: a member with
+    nothing open any more keeps old last days that are never written again."""
+    if not price_basis.saved_before(newest.get("computed_at")):
+        return False
+    last = (supabase.table("portfolio_daily").select("computed_at").eq("user_id", user_id).order("computed_at", desc=True)
+            .limit(1).execute().data or [])
+    return not last or price_basis.saved_before(last[0].get("computed_at"))
+
+
 def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
     """Work out the member's finished days again (all of them the first time, then the last REDO_DAYS) and save
     them. Returns rows written; 0 until the SQL is run."""
     try:
-        got = (supabase.table("portfolio_daily").select("day").eq("user_id", user_id).order("day", desc=True)
+        got = (supabase.table("portfolio_daily").select("day,computed_at").eq("user_id", user_id).order("day", desc=True)
                .limit(1).execute().data or [])
     except Exception:
         return 0
     positions = _positions(supabase, user_id)
     if not positions:
         return 0
+    redo = False
+    if got and _old_basis(supabase, user_id, got[0]):
+        # Earlier days were valued on dividend-lowered share prices: every day again, once, when all its prices are in.
+        if price_basis.waiting(supabase, {p["asset_key"] for p in positions if p.get("asset_key")}, now):
+            print("Portfolio days: one member waits for shares' new prices")
+            return 0
+        got, redo = [], True
     yesterday = (now.astimezone(timezone.utc).date() - timedelta(days=1)).isoformat()
     earliest = min(_day(p.get("opened_at")) or yesterday for p in positions)
     earliest = max(earliest, (now.date() - timedelta(days=MAX_DAYS)).isoformat())
@@ -149,6 +168,8 @@ def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
     rows = days_for(positions, _closes(inputs, keys), first, yesterday)
     stamp = now.isoformat()
     for i in range(0, len(rows), 300):
-        supabase.table("portfolio_daily").upsert([{**r, "user_id": user_id, "computed_at": stamp} for r in rows[i:i + 300]],
+        # In the one full redo only the last part carries the new time: if a part fails, _old_basis still says it isn't done.
+        at = stamp if not redo or i + 300 >= len(rows) else (price_basis.SINCE - timedelta(seconds=1)).isoformat()
+        supabase.table("portfolio_daily").upsert([{**r, "user_id": user_id, "computed_at": at} for r in rows[i:i + 300]],
                                                  on_conflict="user_id,day").execute()
     return len(rows)

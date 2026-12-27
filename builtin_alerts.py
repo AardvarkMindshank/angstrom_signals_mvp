@@ -29,6 +29,7 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 import alerts as al
+import price_basis
 import signal_groups as sg
 
 READINGS = {"trend": "starter:trend", "stretch": "starter:stretch", "flow": "starter:flow"}
@@ -381,7 +382,7 @@ def run_account(db, owner, scans: list[dict], watchlist: tuple[dict, dict], read
                     "opened": [f"{r['kind']}:{r['id']}:{k}" for r, k, _ in hits], "released": [],
                     "set_version": scan.get("set_version"),
                     "record": {"source": "stored daily bars", "builtin": builtin, "quiet": quiet, "mode": "borders",
-                               "crossings": mine}})
+                               "crossings": mine, "basis": price_basis.BASIS}})
                 db.touch(scan["id"], now)
                 out["ran"] += 1
             except Exception as exc:
@@ -420,8 +421,11 @@ class Store:
         None (the first such run, which notes the zones quietly)."""
         rows = (self.db.table("prism_scan_runs").select("results, record").eq("scan_id", scan_id)
                 .eq("market", market).eq("status", "ok").order("cutoff", desc=True).limit(1).execute().data or [])
-        if not rows or (rows[0].get("record") or {}).get("mode") != "borders":
+        record = (rows[0].get("record") or {}) if rows else {}
+        if record.get("mode") != "borders":
             return None
+        if market == "equity" and record.get("basis") != price_basis.BASIS:
+            return None             # zones read on the old share prices: note them afresh, or the switch would alert
         return {f"{r.get('kind')}:{r.get('id')}": r for r in rows[0].get("results") or []}
 
     def retire(self, owner, reading: str, asset_ids: list[str]) -> None:

@@ -139,6 +139,18 @@ function Earnings({ row, who }) {
 // 💵 Dividends (6 Dec 2026, Angus): the next ex-dividend date matters to a trader: the price usually opens lower by about
 // the dividend that morning (a stop just under the price can be hit by it), and a long position held over it gets the
 // dividend while a short one pays it. The payment date is when the cash arrives; the price doesn't react to it.
+// 💵 Readings use prices as traded, so a payout reads as a fall (25 Dec 2026, trader-reviewed thresholds): a note for
+// assets paying 4% or more a year, and for about 50 trading days after a single dividend worth 2% or more.
+export function DividendNote({ div, price }) {
+  if (!div || !div.pays || !price) return null;
+  const last = div.last_amount ? (div.last_amount / price) * 100 : 0, year = div.year_total ? (div.year_total / price) * 100 : 0;
+  const since = div.last_ex ? -daysTo(div.last_ex) : null;
+  const big = last >= 2 && since != null && since >= 0 && since <= 72;
+  if (!big && year < 4) return null;
+  return <p className="sub" style={{ margin: 0 }}>{big ? T("The price dropped by about {p}% on {d} because a dividend was paid out, not because of selling.", { p: last.toFixed(1), d: dayMonthYear(div.last_ex) }) + " " : ""}
+    {year >= 4 ? T("Paid about {p}% in dividends over the last 12 months. Each payment lowers the price, so Trend and relative strength can look weaker than the return holders got.", { p: year.toFixed(1) }) : ""}</p>;
+}
+
 export const daysTo = (d) => (d ? Math.round((new Date(d + "T12:00:00Z") - Date.now()) / 864e5) : null);
 function Dividends({ row, price }) {
   const [div, setDiv] = useState(undefined);

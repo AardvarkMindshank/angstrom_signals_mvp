@@ -17,6 +17,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 import briefing
+import price_basis
 
 SPOKEN_WORDS = 380                      # about 2.5 minutes
 MAX_ASSETS = briefing.MAX_ASSETS
@@ -105,6 +106,8 @@ def facts(supabase, user_id: str, row: dict, now: datetime | None = None, load=N
         as_of = str(((((r.get("readings") or {}).get("fields") or {}).get("signals") or {}).get("as_of")) or "")
         days = daily.get(key) or []
         before = next((d for d in days if as_of and str(d.get("day") or "") < as_of), None)
+        if before and price_basis.across(key, before["day"]):      # the prices changed that day, not the market
+            before = None
         if before and now_read:
             changed = {k: now_read[k] - round(float(before[k])) for k in ("trend", "stretch", "flow")
                        if before.get(k) is not None and k in now_read}

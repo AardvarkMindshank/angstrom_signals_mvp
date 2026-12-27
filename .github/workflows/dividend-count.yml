@@ -1,0 +1,21 @@
+# One-off (25 Dec 2026): how many shares' readings change on prices as traded (.github/scripts/dividend_count.py). Counts only.
+name: dividend-count
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/dividend-count]
+permissions: { contents: read }
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt
+      - shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -W ignore .github/scripts/dividend_count.py 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY"

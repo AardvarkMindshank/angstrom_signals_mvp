@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
+import price_basis
 from data_fetchers import crypto_ticker, fetch_crypto_data, fetch_stock_data, period_for_days
 from market_store import (
     asset_market_key,
@@ -242,6 +243,8 @@ def unchanged(stored: dict | None, payload: dict, now: datetime) -> bool:
     if not stored or now.minute < 5:
         return False
     saved = stored.get("prices_updated_at")
+    if price_basis.old(stored.get("asset_key"), saved):      # older days are on the old share prices; the closes can't tell
+        return False
     if not saved or stored.get("closes_updated_at") != saved:
         return False
     stored_closes = recent_closes(stored.get("closes") or [])

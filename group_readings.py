@@ -26,7 +26,7 @@ import pandas as pd
 
 import signals_v2 as v2
 
-VERSION = "groups-1"
+VERSION = "groups-2"                       # 2: share readings on prices as traded (price_basis.py, 27 Dec 2026)
 CLUSTERS = v2.CLUSTERS                     # names, icons, horizons and questions are unchanged
 STARTERS = {"trend": "starter:trend", "stretch": "starter:stretch", "flow": "starter:flow"}
 

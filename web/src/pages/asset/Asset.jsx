@@ -12,7 +12,7 @@ import { announce } from "../../lib/screen.js";
 import { useDelayed, UndoButton } from "../../components/Confirm.jsx";
 import Readings from "./Readings.jsx";
 import News from "./News.jsx";
-import Derivatives from "./Derivatives.jsx";
+import Derivatives, { DividendNote } from "./Derivatives.jsx";
 import Conditions from "./Conditions.jsx";
 import Activity from "./Activity.jsx";
 import Community from "./Community.jsx";
@@ -47,8 +47,10 @@ export default function Asset({ assetKey, tab, account }) {
     setRow(undefined); setHist([]); setIns(null); setDiv(null);
     // 🛢️💱 Commodities and Forex have no company insights or dividends to look up.
     if (!cfOf(assetKey)) insightsOf(assetKey).then((x) => live && setIns(x));
-    if (assetKey.startsWith("Stock|") && !cfOf(assetKey)) dividendOf(assetKey).then((x) => live && setDiv(x));
-    asset(assetKey).then((r) => live && setRow(r)).catch(() => live && setRow(null));
+    // The dividend comes with the page (or a second later at most), so its note never pushes the tabs down.
+    const paid = assetKey.startsWith("Stock|") && !cfOf(assetKey) ? dividendOf(assetKey).then((x) => { if (live) setDiv(x); }) : null;
+    asset(assetKey).then((r) => (paid ? Promise.race([paid, new Promise((ok) => setTimeout(ok, 1000))]).then(() => r) : r))
+      .then((r) => live && setRow(r)).catch(() => live && setRow(null));
     universe().then((u) => live && setMeta(u.find((a) => a.key === assetKey) || null)).catch(() => {});
     // The four-month line: the daily record (readings_daily, kept since 1 Dec 2026), and before it began, each day
     // worked out from the prices up to that day (the data service's replay), so the line always covers four months.
@@ -175,13 +177,15 @@ export default function Asset({ assetKey, tab, account }) {
         {!crypto && row.next_earnings ? " · " + T("next earnings {d}", { d: dayMonthYear(row.next_earnings) }) : ""}
       </p>
 
+      {!crypto && !cf && <DividendNote div={div} price={f.latest_price ?? last.c} />}
+
       <nav className="tabs" aria-label={T("Asset sections")}>
         {tabs.map(([k, l]) => <a key={k} className={shownTab === k ? "on" : ""} aria-current={shownTab === k ? "page" : undefined} title={TAB_TIP[k]} {...linkProps(k, assetHref(assetKey, k).slice(1), goTab)}>{l}{k === "community" && fresh > 0 && <b className="ucount general" title={T("{n} new since you last looked", { n: fresh })}>{fresh > 99 ? "99+" : fresh}</b>}</a>)}
         <Busy on={tabPending} />
       </nav>
       <div className={tabPending ? "switching" : ""}>
         {on === "chart" && <Chart row={row} meta={meta} crypto={crypto} who={who} assetKey={assetKey} account={account} splits={ins && ins.splits} title={crypto ? name : `${name} (${symbol})`} />}
-        {on === "readings" && <Readings f={f} hist={hist} assetKey={assetKey} name={name} />}
+        {on === "readings" && <Readings f={f} hist={hist} paysDividends={!!(div && div.pays)} assetKey={assetKey} name={name} />}
         {on === "news" && <News rep={rep} score={m} at={row.sentiment_updated_at} subject={assetKey} bars={row.prices} ripplesQ={symbol} />}
         {(on === "derivatives" || on === "earnings") && <Derivatives row={row} crypto={crypto} who={who} price={f.latest_price ?? last.c} symbol={symbol} ins={ins} div={div} />}
         {on === "conditions" && <Conditions sea={sea} crypto={crypto} row={row} />}

@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 import backtest as bt
+import price_basis
 
 VERSION = 2  # 2: signals v2 Trend reading. 1 was the retired 0-100 score.
 TREND_HIGH = 50.0   # "high" and "low" Trend readings for the bucket counts (same as the default alert line)
@@ -102,11 +103,13 @@ def build_evidence(
     details = bt.score_details(frame, detail_fn=detail_fn, warmup=warmup)
     if details.empty or details["score"].notna().sum() < 250:
         return None
-    closes = frame["close"]
+    # The Trend is read from prices as traded, as the app shows it; what followed counts dividends, as an owner earned.
+    closes = frame["adj_close"] if "adj_close" in frame.columns else frame["close"]
     total = details["score"]
 
     record = {
         "version": VERSION,
+        "basis": price_basis.BASIS,
         "subject": "Trend reading",
         "signals_version": signals_v2.VERSION,
         "signals_fingerprint": signals_v2.FINGERPRINT,
@@ -517,7 +520,7 @@ def fetch_long_history(kind: str, asset_id: str):
 
     if kind == "Crypto":
         return fetch_crypto_data(asset_id, FETCH_DAYS)
-    return fetch_stock_data(asset_id, period="5y")
+    return fetch_stock_data(asset_id, period="5y", dividends=True)
 
 
 def refresh_due_evidence(supabase, catalog: dict, batch: int = EVIDENCE_BATCH) -> None:
@@ -530,7 +533,7 @@ def refresh_due_evidence(supabase, catalog: dict, batch: int = EVIDENCE_BATCH) -
     try:
         stored = {}
         for row in (
-            supabase.table("asset_evidence").select("asset_key, computed_at, version:payload->version")
+            supabase.table("asset_evidence").select("asset_key, computed_at, version:payload->version, basis:payload->>basis")
             .in_("asset_key", list(keys)).execute().data or []
         ):
             version = row.get("version", (row.get("payload") or {}).get("version"))
@@ -538,6 +541,9 @@ def refresh_due_evidence(supabase, catalog: dict, batch: int = EVIDENCE_BATCH) -
                 current = int(version) == VERSION
             except (TypeError, ValueError):
                 current = False
+            basis = row.get("basis", (row.get("payload") or {}).get("basis"))
+            if price_basis.is_share(row["asset_key"]) and basis != price_basis.BASIS:
+                current = False                       # worked out on the old share prices (still shown meanwhile)
             # A record from an older methodology is due at once.
             stored[row["asset_key"]] = _stamp(row.get("computed_at")) if current else None
     except Exception as exc:
@@ -557,11 +563,11 @@ def refresh_due_evidence(supabase, catalog: dict, batch: int = EVIDENCE_BATCH) -
             print(f"Evidence: {label} history fetched.", flush=True)
             if err or frame is None or len(frame) < MIN_BARS:
                 print(f"Evidence skipped for {label}: not enough history.")
-                record = {"version": VERSION, "too_short": True, "bars": 0 if frame is None else int(len(frame))}
+                record = {"version": VERSION, "basis": price_basis.BASIS, "too_short": True, "bars": 0 if frame is None else int(len(frame))}
             else:
                 record = build_evidence(frame, kind=kind)
                 if record is None:
-                    record = {"version": VERSION, "too_short": True, "bars": int(len(frame))}
+                    record = {"version": VERSION, "basis": price_basis.BASIS, "too_short": True, "bars": int(len(frame))}
                 else:
                     record["ai_text"] = ai_summary(record, label)
                     block = _funding_block(kind, asset_id, frame)

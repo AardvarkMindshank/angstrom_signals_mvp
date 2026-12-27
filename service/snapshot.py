@@ -178,6 +178,7 @@ def visit_snapshot(rows: list[dict]) -> dict:
 def what_changed(rows: list[dict], baseline: dict | None, settings: dict) -> dict:
     """As app._what_changed_html: crossings of the Trend borders you alert on, then the three largest other moves."""
     import alerts as al
+    import group_readings
 
     if not isinstance(baseline, dict) or not baseline:
         return {"seen": False, "crossings": [], "moves": []}
@@ -187,6 +188,8 @@ def what_changed(rows: list[dict], baseline: dict | None, settings: dict) -> dic
         prev = baseline.get(_visit_key(r["type"], r["key"]))
         if not isinstance(prev, dict) or r["trend"] is None or _num(prev.get("trend")) is None:
             continue
+        if r["type"] == "Stock" and prev.get("signals_version") != group_readings.VERSION:
+            continue               # read on another kind of price (price_basis.py): not a change in the market
         now_s, was = round(r["trend"], 1), round(float(prev["trend"]), 1)
         factors = {str(k): _num(v) or 0.0 for k, v in (r.get("trend_parts") or {}).items()}
         before = prev.get("factors") if isinstance(prev.get("factors"), dict) else {}

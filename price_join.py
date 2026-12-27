@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import price_basis
+
 COLUMNS = ["open", "high", "low", "close", "volume"]
 RECENT_DAYS = 10          # calendar days the new way downloads
 OPEN_BARS = 2             # the newest bars, which may still be moving: taken from the download, never compared
@@ -85,6 +87,9 @@ def load(path) -> dict[str, pd.DataFrame]:
     """{asset key: history}. Anything wrong with the file reads as no history, said out loud."""
     try:
         data = json.loads(Path(path).read_text())
+        if data.get("basis") != price_basis.BASIS:
+            print("Saved price history is on the old share prices: starting again")
+            return {}
         out = {}
         for key, rows in data["assets"].items():
             frame = pd.DataFrame(rows["v"], columns=COLUMNS, index=pd.to_datetime(rows["d"]))
@@ -106,7 +111,7 @@ def save(path, frames: dict[str, pd.DataFrame]) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
-    part.write_text(json.dumps({"assets": assets}))
+    part.write_text(json.dumps({"basis": price_basis.BASIS, "assets": assets}))
     part.replace(path)
 
 
@@ -152,7 +157,8 @@ def recent_from_provider(key: tuple) -> pd.DataFrame | None:
     if kind != "Stock" or str(ticker).endswith("=F"):
         return None
     source = df._yahoo().Ticker(ticker)
-    raw = source.history(start=(pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=RECENT_DAYS)).strftime("%Y-%m-%d"))
+    raw = source.history(start=(pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=RECENT_DAYS)).strftime("%Y-%m-%d"),
+                         auto_adjust=False)
     if raw is None or raw.empty:
         return None
     raw = df.fill_late_session(ticker, raw, getattr(source, "history_metadata", None))

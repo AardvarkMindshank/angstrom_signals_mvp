@@ -305,7 +305,7 @@ def stock(ticker: str, today: date | None = None) -> dict | None:
                     "as_of": datetime.fromtimestamp(int(short_date), timezone.utc).date().isoformat() if str(short_date or "").isdigit() else None}
     closes = []
     try:
-        hist = t.history(period="3y", interval="1d", auto_adjust=True)
+        hist = t.history(period="3y", interval="1d", auto_adjust=False)      # as traded, like the chart
         closes = [(str(i)[:10], float(c)) for i, c in hist["Close"].items() if c == c]
     except Exception:
         pass

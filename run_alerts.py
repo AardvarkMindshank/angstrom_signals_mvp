@@ -486,6 +486,12 @@ def run_background_checks() -> None:
             price_catalog.update({("Stock", t): a["name"] for t, a in cf_markets.assets().items() if ("Stock", t) not in price_catalog})
     except Exception as exc:
         print(f"Commodities and Forex skipped for prices: {str(exc)[:160]}")
+    try:      # shares still on the prices from before 27 Dec 2026: each downloaded once more, watched or not
+        import price_basis
+
+        price_catalog.update({k: v for k, v in price_basis.still_old(supabase).items() if k not in price_catalog})
+    except Exception as exc:
+        print(f"Shares on the old prices not looked up: {type(exc).__name__}: {str(exc)[:160]}")
     frames = refresh_price_catalog(supabase, price_catalog, max_days)
     import price_join          # data review step 5 (24 Dec 2026): watches only, comparing the new way with this one
 

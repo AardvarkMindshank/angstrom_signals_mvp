@@ -22,14 +22,14 @@
     "shared_refresh.py"
    ],
    "order": "Coins: Binance, Yahoo (same-coin check), CoinGecko. Everything else: Yahoo",
-   "store": "Database: asset_market (last 500 days)",
+   "store": "Database: asset_market (last 500 days). Shares as traded: splits applied, dividends not (price_basis.py)",
    "refresh": "Every 5 minutes",
    "why": "They change all day and drive alerts",
-   "readers": "Signals, tables, alerts, trade ticket, Groups and Sets",
-   "check": "price_health.py twice a day; Admin freshness watch every 15 minutes",
-   "planned": "Step 5: download only the last 10 days (price_join.py, being compared with the current way until 27 Dec 2026)",
+   "readers": "Signals, tables, alerts, trade ticket, Groups and Sets; saved answers made from them: readings_daily, portfolio_daily",
+   "check": "price_health.py twice a day; Admin freshness watch every 15 minutes; admin_watch.py SHARE PRICE BASIS",
+   "planned": "Step 5: download only the last 10 days (price_join.py), after three New York sessions without a difference, from 28 Dec 2026",
    "strays": {
-    "price_join.py": "step 5's comparison, until 27 Dec 2026",
+    "price_join.py": "step 5's comparison, until three clean New York sessions from 28 Dec 2026",
     "price_health.py": "the probe that shows what Yahoo returns beside what is stored"
    }
   },
@@ -46,9 +46,9 @@
    "order": "Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most",
    "store": "Private storage bucket: prices/daily (10 years, one file per market, and a list of each asset's newest day)",
    "refresh": "Weekday nights after New York closes, with the share list; tried again every two hours until complete",
-   "why": "A finished day never changes, except for splits, dividends and corrections",
+   "why": "A finished day's prices as traded never change, except for splits and corrections; only the dividend-adjusted close kept beside them does",
    "readers": "Funnels' daily and weekly share stages, which wait for the night's file",
-   "check": "admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current",
+   "check": "admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current; SHARE PRICE BASIS reads it",
    "planned": "A paid source before members are charged"
   },
   {
@@ -310,7 +310,7 @@
     "service/insight_coins.py",
     "evidence.py"
    ],
-   "order": "Yahoo; report dates: Finnhub as backup; coins: CoinGecko",
+   "order": "Yahoo; report dates: Finnhub as backup; coins: CoinGecko. Prices around earnings reports are as traded; the evidence cards' returns count dividends",
    "store": "Database: asset_insights, insight_readings, asset_market",
    "refresh": "Once a day per share; share market values hourly while New York trades; coins twice an hour",
    "why": "Slow-moving facts. Shares only: futures and currencies have none",

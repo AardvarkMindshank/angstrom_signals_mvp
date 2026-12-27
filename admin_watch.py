@@ -12,6 +12,49 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 
+def share_basis_line(db, frames: dict | None = None, sample: int = 25) -> str:
+    """Stored share prices must be as traded, never lowered for dividends (R5, price_basis.py): nothing on a page would
+    show it. Dividend payers' stored closes about a year back are compared with the nightly file's two closes."""
+    import price_basis as pb
+    import price_store
+
+    if frames is None:
+        frames, _ = price_store.load(db, "equity")
+    payers = {}
+    for name, f in frames.items():
+        part = (f["adj_close"] / f["close"]).iloc[-250:]
+        if len(part) >= 200 and part.iloc[0] < 0.99:
+            payers[f"Stock|{name}"] = f
+    rows = []
+    keys = sorted(payers)
+    for i in range(0, len(keys), 100):
+        rows += db.table("asset_market").select("asset_key, prices_updated_at").in_("asset_key", keys[i:i + 100]).execute().data or []
+    fresh = [r["asset_key"] for r in rows if not pb.saved_before(r.get("prices_updated_at"))][:sample]
+    traded = lowered = 0
+    for row in (db.table("asset_market").select("asset_key, prices").in_("asset_key", fresh).execute().data or []) if fresh else []:
+        f = payers[row["asset_key"]]
+        held = {str(b.get("t"))[:10]: float(b["c"]) for b in row.get("prices") or [] if b.get("c")}
+        days = [d for d in (str(x)[:10] for x in f.index[-250:]) if d in held]
+        if len(days) < 100:
+            continue
+        saved = f.set_axis([str(x)[:10] for x in f.index])
+        first, last = days[0], days[-1]
+        scale = held[last] / float(saved.at[last, "close"])                # a split since the file was made
+        gap = lambda c: abs(held[first] / scale - float(saved.at[first, c]))
+        if gap("close") <= gap("adj_close"):
+            traded += 1
+        else:
+            lowered += 1
+    old = (db.table("asset_market").select("asset_key").eq("kind", "Stock").lt("prices_updated_at", pb.SINCE.isoformat())
+           .limit(1000).execute().data or [])
+    old = sum(pb.is_share(r["asset_key"]) for r in old)
+    cards = db.table("asset_evidence").select("asset_key, basis:payload->>basis").like("asset_key", "Stock|%").limit(2000).execute().data or []
+    due = sum(pb.is_share(r["asset_key"]) and r.get("basis") != pb.BASIS for r in cards)
+    state = "PROBLEM" if lowered or not traded else "ok"
+    return (f"SHARE PRICE BASIS: {state}, {traded} of {traded + lowered} dividend payers as traded, {lowered} lowered; "
+            f"{old} shares and {due} evidence cards still from before the switch")
+
+
 def _count(db, table: str, column: str, values: list[str]) -> int | str:
     try:
         return db.table(table).select("id", count="exact").in_(column, values).limit(1).execute().count or 0
@@ -151,6 +194,10 @@ def report(db, now: datetime | None = None) -> list[str]:
                    f"{have} of {len(info['newest'])} up to {day}")
     except Exception as exc:
         out.append(f"SAVED SHARE PRICES: not read ({type(exc).__name__})")
+    try:
+        out.append(share_basis_line(db))
+    except Exception as exc:
+        out.append(f"SHARE PRICE BASIS: PROBLEM, not read ({type(exc).__name__})")
     # the frozen research prices (private_files.py): all there, and the lists unchanged since the copy
     try:
         import json

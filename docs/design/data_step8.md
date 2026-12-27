@@ -38,3 +38,14 @@
 ## Proof
 Same-coin check run over every listed coin before switching: which would lose their fallback and why. Certification: one run, by
 certify.yml on work/certify, after all reviews.
+
+## Dividends: the switch to prices as traded (Angus: yes, 25 Dec 2026)
+- **Count first** (.github/scripts/dividend_count.py, run 51730008412, 25 Dec, New York's 24 Dec close; an operational check on readings,
+  no returns): 105 shares. Old readings rebuilt match the saved ones 16 of 16; shares with no dividend changed 0 of 24; new readings match
+  the chart 105 of 105; no Trend moved two bands; Trend labels changed on 11 (10.5%: go, with the note). The first run showed no change at all,
+  which could not be true, and led to W22.
+- **Release:** Sunday 27 Dec about 05:00 UTC, New York shut. By 05:45 /health must show the released commit and one worker pass on it must
+  have finished; otherwise move price_basis.SINCE later. After any rollback set a new SINCE.
+- **After 06:00 UTC:** admin-watch's SHARE PRICE BASIS says ok and its two counts fall; look at one high payer and one ordinary share.
+- **Step 5** (price_join) counts its three clean New York sessions from 28 Dec, so it takes over on 31 Dec at the earliest.
+- Not decided here: Tides' two ratios (HYG/IEF, SPY/TLT), where counting dividends may be the better basis.

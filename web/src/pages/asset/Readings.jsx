@@ -29,7 +29,7 @@ const BEHIND = () => ({
 
 // Trend, Stretch and Flow: where each stands, how it got there over the last months, and what is behind it.
 // Now (where they stand), Last 30 days (the readings day by day beside the price) and Evidence (the long-run test).
-export default function Readings({ f, hist, assetKey, name }) {
+export default function Readings({ f, hist, assetKey, name, paysDividends }) {
   const [view, setView] = useState("now");
   const VIEWS = [["now", T("Now")], ["days", T("Last 30 days")], ["evidence", T("Evidence")]];
   const pick = (
@@ -38,10 +38,14 @@ export default function Readings({ f, hist, assetKey, name }) {
     </div>
   );
   if (view !== "now") return <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>{pick}{view === "days" ? <Matrix assetKey={assetKey} /> : <Evidence assetKey={assetKey} name={name} />}</div>;
-  return <ReadingsNow f={f} hist={hist} pick={pick} />;
+  return <ReadingsNow f={f} hist={hist} pick={pick} paysDividends={paysDividends} />;
 }
 
-function ReadingsNow({ f, hist, pick }) {
+// The days whose saved share readings were worked out on dividend-lowered prices: the daily record began on 1 Dec, and
+// earlier days are worked out from today's stored prices (price_basis.py).
+const OLD_DAYS = ["2026-12-01", "2026-12-24"];
+
+function ReadingsNow({ f, hist, pick, paysDividends }) {
   const sig = f.signals || {};
   const cl = sig.clusters || {};
   const r = sig.readings || {};
@@ -102,7 +106,8 @@ function ReadingsNow({ f, hist, pick }) {
       {pick}
       <section className="card">
         <h2>{T("Where the readings stand")}</h2>
-        <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}</p>
+        <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}
+          {paysDividends && hist.some((h) => h.day >= OLD_DAYS[0] && h.day <= OLD_DAYS[1]) ? " " + T("1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.") : ""}</p>
         {reg && <div className={"rstate " + regTone}><span className="m">{T("Regime")}</span> <b>{regName}</b>{regPlain && <span className="m"> · {regPlain}</span>}</div>}
         <div className="rgrid">
           {rows.map(([k, name]) => {
