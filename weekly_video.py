@@ -1,15 +1,13 @@
 """Probe (throwaway branch), 27 Dec 2026: which moment is Yahoo's daily currency close? Aggregate differences only, in 1/100 of 1%."""
+import warnings; warnings.filterwarnings("ignore")
 import io, sys, numpy as np, pandas as pd, requests, yfinance as yf, cf_markets
 sys.argv
-pairs=[k for k in (getattr(cf_markets,"FOREX",None) or {})] or None
-import inspect
-if not pairs:
-    import re; pairs=sorted(set(re.findall(r'"([A-Z]{6}=X)"',open("cf_markets.py").read())))
+pairs=list(cf_markets.listed("forex"))
 print("pairs",len(pairs),pairs)
 bp=lambda a,b: abs(a/b-1)*1e4
 fred={"EURUSD=X":("DEXUSEU",1),"GBPUSD=X":("DEXUSUK",1),"USDJPY=X":("DEXJPUS",1),"AUDUSD=X":("DEXUSAL",1),"USDCAD=X":("DEXCAUS",1),"USDCHF=X":("DEXSZUS",1),"NZDUSD=X":("DEXUSNZ",1),"USDMXN=X":("DEXMXUS",1),"USDINR=X":("DEXINUS",1),"USDCNY=X":("DEXCHUS",1)}
 def med(x): x=[v for v in x if np.isfinite(v)]; return (round(float(np.median(x)),1),len(x)) if x else None
-for t in [*pairs,"DX-Y.NYB","GC=F","CL=F"]:
+for t in pairs:
     try:
         d=yf.Ticker(t).history(period="730d",interval="1d",auto_adjust=False); h=yf.Ticker(t).history(period="729d",interval="1h",auto_adjust=False)
         h.index=h.index.tz_convert("UTC"); hc=h["Close"]; hs=h.index.values
