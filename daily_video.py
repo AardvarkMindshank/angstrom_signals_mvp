@@ -304,6 +304,105 @@ _COIN_UP = r"rose|risen|rises?|gain(?:s|ed)?|climb(?:s|ed)?|added|advanced?|rall
 _COIN_DOWN = r"fell|fallen|falls?|declin(?:e|es|ed)|drop(?:s|ped)?|slip(?:s|ped)|slid|lost|eased|down|lower|losses|retreat(?:s|ed)?"
 
 
+def _went(x: float) -> str:
+    return "was flat" if abs(x) < 0.05 else f"{'rose' if x > 0 else 'fell'} {abs(x):.1f} percent"
+
+
+def _joined(parts: list[str]) -> str:
+    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
+def _about(price: float) -> str:
+    """A price to three figures, for the ear: 49268 -> "49,300"."""
+    from math import floor, log10
+
+    p = float(price)
+    return f"{round(p, 2 - floor(log10(abs(p)))):,.0f}" if abs(p) >= 100 else f"{p:,.2f}"
+
+
+TIDE_SAID = {"in": "The Tide is coming in, the risk-on side", "out": "The Tide is going out, the defensive side",
+             "slack": "The Tide is slack, leaning neither way"}
+
+
+def tide_words(facts: dict) -> str:
+    """The Tide's section from the readings on screen: which way, for how long, the sea, and the week's moves in the dollar,
+    gold, oil and the fear index. Written by this code (27 Dec 2026: the AI said the dollar rose in a week it fell)."""
+    cond = facts.get("conditions") or {}
+    if cond.get("tide") not in TIDE_SAID:
+        return ""
+    days = re.search(r"for (\d+) trading days", " ".join(facts.get("tide") or [])[:400])
+    out = [TIDE_SAID[cond["tide"]] + (f", and has been for {days[1]} trading days." if days else ".")]
+    if cond.get("tide_pending") and cond["tide_pending"] != cond["tide"]:
+        out.append(f"The latest readings point to a change, to {'slack' if cond['tide_pending'] == 'slack' else 'a tide going ' + cond['tide_pending']}.")
+    if cond.get("sea"):
+        out.append(f"The sea is {({'storm': 'stormy'}).get(cond['sea'], cond['sea'])}.")
+    moves = []
+    for m in facts.get("key_markets") or []:
+        if "session_day" in m or m.get("change_7d") is None:
+            continue
+        x, points = float(m["change_7d"]), m.get("unit_of_changes") == "points"
+        name = next((said for key, said in (("dollar", "the dollar"), ("gold", "gold"), ("oil", "oil"), ("fear", "the fear index"),
+                                            ("vix", "the fear index")) if key in str(m.get("name")).lower()), None)
+        if name:
+            moves.append(f"{name} {'was flat' if abs(x) < 0.05 else ('rose ' if x > 0 else 'fell ') + f'{abs(x):.1f} ' + ('points' if points else 'percent')}")
+    if moves:
+        out.append("Over the week, " + _joined(moves) + ".")
+    return " ".join(out)
+
+
+def horizon_words(events: list[dict]) -> str:
+    ev = (events or [])[:HORIZON_SHOWN]
+    return " ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']}." for i, e in enumerate(ev))
+
+
+def written_by_code(facts: dict, sections: dict, story: dict | None, weekend: bool) -> dict:
+    """Every section made of figures or dates, straight from the facts. The AI writes only about the news: the headline and
+    story when there is one, what the headlines are about, and events that have just happened."""
+    own = {"tides": tide_words(facts), "equities": equity_words(facts.get("key_markets")), "crypto": crypto_words(facts.get("cryptos")),
+           "horizon": horizon_words(facts.get("events"))}
+    out = {k: v for k, v in own.items() if k in sections and v}
+    btc = next((c for c in facts.get("cryptos") or [] if c.get("name") == "Bitcoin"), {})
+    if not story:                                       # a quiet day: said plainly, from the figures
+        plain = _template({**facts, "key_markets": [] if weekend else facts.get("key_markets")}, sections)["story"]
+        if plain["asset"]:
+            out["story"] = {**plain, "text": f"{QUIET_WHY} {plain['text']}"}
+        if btc.get("latest_price"):
+            out["headline"] = f"Bitcoin Near {_about(btc['latest_price'])} Dollars"
+    return out
+
+
+def crypto_words(coins: list[dict]) -> str:
+    """The coins' section, written by this code from the figures on screen, never by the AI (27 Dec 2026: it told XRP as up
+    on a day it fell, and put one coin's words on another). "" when Bitcoin's move couldn't be read."""
+    have = [c for c in coins or [] if c.get("change_1d") is not None]
+    if not have or have[0].get("name") != "Bitcoin":
+        return ""
+    btc, out = have[0], []
+    price = f", to about {_about(btc['latest_price'])} dollars" if btc.get("latest_price") else ""
+    out.append(f"Bitcoin {_went(btc['change_1d'])} {briefing.move_span(btc)}{price}.")
+    if btc.get("change_7d") is not None:
+        out.append(f"Over the week it {_went(btc['change_7d'])}.")
+    rest = have[1:]
+    if rest and rest[0]["name"] == "Ether" and rest[0].get("change_7d") is not None:
+        eth, rest = rest[0], rest[1:]
+        out.append(f"Ether {_went(eth['change_1d'])} on the day, and over the week it {_went(eth['change_7d'])}.")
+    if rest:
+        out.append("On the day, " + _joined([f"{c['name']} {_went(c['change_1d'])}" for c in rest]) + ".")
+    return " ".join(out)
+
+
+def equity_words(markets: list[dict]) -> str:
+    """The share indices' section, written by this code from the figures on screen, for the same reason."""
+    out = []
+    for m in markets or []:
+        if "session_day" not in m or m.get("change_1d") is None:
+            continue
+        name = str(m["name"]).split(" (")[0]
+        out.append(f"The {name} {_went(m['change_1d'])} {briefing.move_span(m)}"
+                   + (f", and over the week it {_went(m['change_7d'])}" if m.get("change_7d") is not None else "") + ".")
+    return " ".join(out)
+
+
 def contradictions(out: dict, facts: dict) -> dict[str, list[str]]:
     """{section: what it gets wrong} for coins and share indices, against the video's own figures (27 Dec 2026): a move
     told with another market's number or the wrong way round, or a sentence that says one moved the way it didn't."""
@@ -312,7 +411,8 @@ def contradictions(out: dict, facts: dict) -> dict[str, list[str]]:
     bad: dict[str, list[str]] = {}
     for key, value in out.items():
         text = " ".join(str(value.get(k) or "") for k in ("title", "text")) if isinstance(value, dict) else str(value)
-        for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+        # clause by clause, so "Solana slipped while XRP edged higher" is checked for each
+        for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\s*[,;]\s+|\s+(?:while|but|whereas|as)\s+", text):
             for name, m in marks.items():
                 if not re.search(rf"\b{re.escape(name)}\b", sentence):
                     continue
@@ -419,10 +519,10 @@ def _template(facts: dict, sections: dict = SECTIONS, views: dict | None = None,
     coins = facts.get("cryptos") or []
     tide = (facts.get("tide") or ["The Tide is steady."])[0]
     spy = km.get("S&P 500 (the SPY fund)", {})
-    eq = (f"The S&P 500 moved {spy['change_1d']:+.1f} percent {briefing.move_span(spy)}." if spy.get("change_1d") is not None
+    eq = equity_words(facts.get("key_markets")) or (f"The S&P 500 moved {spy['change_1d']:+.1f} percent {briefing.move_span(spy)}." if spy.get("change_1d") is not None
           else "The S&P 500's move couldn't be read this morning.")
     btc = coins[0] if coins else {}
-    cr = (f"Bitcoin moved {btc['change_1d']:+.1f} percent {briefing.move_span(btc)}." if btc.get("change_1d") is not None
+    cr = crypto_words(coins) or (f"Bitcoin moved {btc['change_1d']:+.1f} percent {briefing.move_span(btc)}." if btc.get("change_1d") is not None
           else "Bitcoin's move couldn't be read this morning.")
     ev = facts.get("events") or []
     hz = (" ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']}." for i, e in enumerate(ev[:HORIZON_SHOWN]))
@@ -432,8 +532,8 @@ def _template(facts: dict, sections: dict = SECTIONS, views: dict | None = None,
     else:
         movers = [a for a in (facts.get("key_markets") or []) + coins if a.get("change_1d") is not None]
         big = max(movers, key=lambda a: abs(a["change_1d"]), default=None)
-        story_out = ({"title": f"{big['name']} on the move", "asset": big["name"],
-                      "text": f"{big['name']} moved {big['change_1d']:+.1f} percent {briefing.move_span(big)}."} if big
+        story_out = ({"title": f"{str(big['name']).split(' (')[0]} on the move", "asset": big["name"],
+                      "text": f"The biggest mover was {str(big['name']).split(' (')[0]}, which {_went(big['change_1d'])} {briefing.move_span(big)}."} if big
                      else {"title": "A steady day", "asset": "", "text": "No single market stood out."})
 
     def mood_line(key, label):
@@ -672,12 +772,14 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
             out = {k: briefing.clean(got[k]) for k in plain}
             out["story"] = {"title": briefing.clean(str(story_got.get("title") or "")) or "The story of the day",
                             "text": briefing.clean(str(story_got["text"])), "asset": str(story_got.get("asset") or "")}
+            own = written_by_code(facts, sections, story, weekend)
+            out = {k: v for k, v in out.items() if k not in own}          # only the AI's own words need checking
             wrong = today_words(out)
             numbers = script_numbers_problems(out, known)
             turned = direction_problems(out.get("tides") or "", data.get("key_markets") or [])
             against = contradictions(out, facts)
             if not wrong and not numbers and not turned and not against:
-                return out, provider
+                return {**out, **own}, provider
             ask = []
             if against:
                 ask.append("These don't match the facts: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in against.items())
@@ -708,9 +810,8 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
             for k in set(numbers) | set(wrong):
                 out[k] = plain[k] if k != "headline" else story_headline(story)
             print(f"Video script by AI, with the template for: {sorted(set(numbers) | set(wrong))}")
-            return out, f"{provider} (partly template)"
-    out = _template(facts, sections, views, story)
-    out["headline"] = story_headline(story)
+            return {**out, **own}, f"{provider} (partly template)"
+    out = {**_template(facts, sections, views, story), "headline": story_headline(story), **written_by_code(facts, sections, story, weekend)}
     return out, "template"
 
 

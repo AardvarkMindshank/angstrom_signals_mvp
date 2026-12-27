@@ -331,7 +331,7 @@ def test_a_number_not_in_the_apps_data_is_sent_back_then_that_section_is_the_tem
 
     base = {"headline": "Up", "story": {"title": "t", "text": "Stocks rose 4.7 percent on Monday.", "asset": ""},
             "tides": "x", "stock_mood": "Plus 22.", "equities": "e", "crypto_mood": "m", "crypto": "c", "horizon": "z"}
-    wrong = {**base, "equities": "The Nasdaq rose 9.9 percent on Monday."}
+    wrong = {**base, "stock_mood": "Plus 22, with the Nasdaq up 9.9 percent."}
     facts = {"key_markets": [{"name": "S&P 500 (the SPY fund)", "value": None, "change_1d": 4.71,
                               "session_day": "2026-11-23"}], "cryptos": []}
     views = {"stock": dv.mood_view(_report(61)), "crypto": None}
@@ -340,9 +340,10 @@ def test_a_number_not_in_the_apps_data_is_sent_back_then_that_section_is_the_tem
     try:
         replies = [json.dumps(wrong), json.dumps(base)]
         got, who = dv.write_sections(None, facts, chat=lambda *a, **k: replies.pop(0), views=views)
-        assert who == "grok" and got["equities"] == "e" and not replies
+        assert who == "grok" and not replies
+        assert got["equities"] == "The S&P 500 rose 4.7 percent on Monday."      # the figures' sentences are the code's (27 Dec 2026)
         got, who = dv.write_sections(None, facts, chat=lambda *a, **k: json.dumps(wrong), views=views)
-        assert who == "grok (partly template)" and got["headline"] == "Up" and got["equities"] != wrong["equities"]
+        assert who == "grok (partly template)" and got["stock_mood"] != wrong["stock_mood"]
     finally:
         ai_providers.available, ai_providers.app_choice = old
 

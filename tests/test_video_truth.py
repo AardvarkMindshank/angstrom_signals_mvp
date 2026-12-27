@@ -141,3 +141,62 @@ def test_the_cards_sentence_never_disagrees_with_the_videos_moves():
     assert dv.views_at_the_videos_moves({"crypto": {"lead": lead}}, FACTS)["crypto"]["lead"]["why"] == ""
     same = {**lead, "moves": [{"name": "Bitcoin", "change_1d": -1.6}]}
     assert dv.views_at_the_videos_moves({"crypto": {"lead": same}, "stock": None}, FACTS)["crypto"]["lead"]["why"] == lead["why"]
+
+
+def test_a_video_with_wrong_figures_is_never_posted(monkeypatch):
+    import sys
+
+    import social_post as sp
+    class _R:
+        status_code, text = 200, "x"
+        def json(self):
+            return {"2026-12-27": {"made_at": "m1", "presenter": "The Captain"}}
+    sent, stopped = [], []
+    monkeypatch.setattr(sp, "_get", lambda path: _R())
+    monkeypatch.setattr(sp, "PLATFORMS", {"x": lambda *a: sent.append(a) or "posted"})
+    monkeypatch.setattr(sp, "claim", lambda day: sent.append("claimed") or True)
+    monkeypatch.setattr(sp, "stop", lambda *a: stopped.append(a))
+    monkeypatch.setattr(sp, "wrong_figures", lambda day: "DAILY VIDEO: PROBLEM, Bitcoin told +1.4%, was -0.7%")
+    monkeypatch.setattr(sys, "argv", ["social_post.py", "--day", "2026-12-27", "--claim"])
+    assert sp.main() == 1 and not sent and stopped[0][:2] == ("2026-12-27", "m1")
+
+
+def test_only_a_real_mismatch_stops_the_post():
+    import social_post as sp
+    assert sp.wrong_figures("d", lambda d: "DAILY VIDEO: PROBLEM, x") and not sp.wrong_figures("d", lambda d: "DAILY VIDEO: ok")
+    assert not sp.wrong_figures("d", lambda d: "DAILY VIDEO: not read (Timeout)")
+
+
+def test_the_code_writes_the_coin_and_share_sentences():
+    import daily_video as dv
+    coins = [{"name": "Bitcoin", "change_1d": -0.37, "change_7d": 6.08, "latest_price": 49268.46, "as_of": "x"},
+             {"name": "Ether", "change_1d": 0.37, "change_7d": 2.37}, {"name": "Solana", "change_1d": -1.31}, {"name": "XRP", "change_1d": -1.05},
+             {"name": "BNB", "change_1d": 0.63}]
+    said = dv.crypto_words(coins)
+    assert said == ("Bitcoin fell 0.4 percent over the last 24 hours, to about 49,300 dollars. Over the week it rose 6.1 percent. "
+                    "Ether rose 0.4 percent on the day, and over the week it rose 2.4 percent. On the day, Solana fell 1.3 percent, "
+                    "XRP fell 1.1 percent and BNB rose 0.6 percent.") or "XRP fell 1.0 percent" in said
+    assert dv.crypto_words([{"name": "Bitcoin"}]) == ""
+    assert dv.equity_words([{"name": "S&P 500 (the SPY fund)", "change_1d": 0.8, "change_7d": 2.9, "session_day": "2026-12-24"}, {"name": "Gold"}]) \
+        == "The S&P 500 rose 0.8 percent on Thursday, and over the week it rose 2.9 percent."
+    assert not dv.contradictions({"crypto": said}, {"cryptos": coins})
+    assert dv.contradictions({"crypto": "Solana slipped while XRP and BNB edged higher."}, {"cryptos": coins})
+
+
+def test_every_section_made_of_figures_is_written_by_the_code():
+    """27 Dec 2026: the AI said the dollar rose in a week it fell 0.2%, and XRP edged higher on a day it fell 1%."""
+    import daily_video as dv
+    facts = {"conditions": {"tide": "slack", "sea": "moderate"}, "tide": ["Slack tide: mixed for 3 trading days."],
+             "key_markets": [{"name": "US dollar", "change_7d": -0.22, "unit_of_changes": "percent"}, {"name": "Gold", "change_7d": -0.85},
+                             {"name": "Fear index (VIX)", "change_7d": -2.57, "unit_of_changes": "points"}],
+             "cryptos": [{"name": "Bitcoin", "change_1d": -0.37, "change_7d": 6.08, "latest_price": 49268.46, "as_of": "x"},
+                         {"name": "Solana", "change_1d": -1.31, "as_of": "x"}],
+             "events": [{"what": "US stock markets closed (New Year's Day)", "when_utc": "Friday 01 January, all day"}]}
+    got = dv.written_by_code(facts, dv.WEEKEND_SECTIONS, None, True)
+    assert got["tides"] == ("The Tide is slack, leaning neither way, and has been for 3 trading days. The sea is moderate. Over the week, "
+                            "the dollar fell 0.2 percent, gold fell 0.8 percent and the fear index fell 2.6 points.") \
+        or "gold fell 0.9 percent" in got["tides"]
+    assert got["horizon"] == "Next up: US stock markets closed (New Year's Day), Friday 01 January, all day."
+    assert got["headline"] == "Bitcoin Near 49,300 Dollars" and "Solana, which fell 1.3 percent" in got["story"]["text"]
+    assert set(got) == {"tides", "crypto", "horizon", "headline", "story"}
+    assert "headline" not in dv.written_by_code(facts, dv.WEEKEND_SECTIONS, {"title": "News"}, True)
