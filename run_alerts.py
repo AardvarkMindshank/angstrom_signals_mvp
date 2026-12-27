@@ -483,8 +483,7 @@ def run_background_checks() -> None:
         import cf_markets   # and asset pages are never empty. Watched ones every pass like any asset; the rest on the
         from datetime import datetime as _dt, timezone as _tz   # first pass of each hour, to keep the writes small.
         if _dt.now(_tz.utc).minute < 6:
-            price_catalog.update({("Stock", t): a["name"] for t, a in cf_markets.assets().items()
-                                  if not a.get("retired") and ("Stock", t) not in price_catalog})
+            price_catalog.update({("Stock", t): a["name"] for t, a in cf_markets.assets().items() if ("Stock", t) not in price_catalog})
     except Exception as exc:
         print(f"Commodities and Forex skipped for prices: {str(exc)[:160]}")
     try:      # shares still on the prices from before 27 Dec 2026: each downloaded once more, watched or not

@@ -1,6 +1,6 @@
 import { flagOf, countryName } from "../../components/MemberCard.jsx";
 import SplitPick, { splitTips } from "../../components/SplitPick.jsx";
-import { CF, MARKETS, marketLabel, marketOfKey, cfOf } from "../../lib/markets.js";
+import { MARKETS, marketLabel, marketOfKey, cfOf } from "../../lib/markets.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { TwoStepSettings } from "../../components/TwoStep.jsx";
 import Icon, { Lead, plain, Tile } from "../../components/Icon.jsx";
@@ -296,7 +296,7 @@ function Markets({ s, set, prefs, setPrefs, flash }) {
   const on = (m) => s[MARKET_KEYS[m]] !== false;
   const count = MARKETS.filter(on).length;
   const helps = { crypto: T("Coins, from Binance and CoinGecko."), equity: T("US shares, from Yahoo."),
-    commodity: T("Metals, energy, grains and softs: 16 futures markets."), forex: T("Currency pairs and the US dollar index: {n} markets.", { n: CF.filter((x) => x.market === "forex").length }) };
+    commodity: T("Metals, energy, grains and softs: 16 futures markets."), forex: T("Currency pairs and the US dollar index: 16 markets.") };
   const only = (m) => Object.fromEntries(Object.entries(prefs.equity || {}).filter(([id]) => marketOfKey(keyFor("equity", id)) === m));
   const setOnly = (m) => (l) => setPrefs((p) => ({ ...p, equity: { ...Object.fromEntries(Object.entries(p.equity || {}).filter(([id]) => marketOfKey(keyFor("equity", id)) !== m)), ...l } }));
   return (

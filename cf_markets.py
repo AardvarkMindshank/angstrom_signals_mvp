@@ -1,7 +1,5 @@
 """🛢️💱 Commodities and Forex (9 Dec 2026, Angus: "a decent set of assets so it is a serious tool"): the two markets added
-beside crypto and equities, listed once in web/src/data/cf_assets.json for the data service and the app: 16 commodities,
-15 currencies. USD/THB was dropped on 27 Dec 2026 (Angus: no source for Thailand's interest rate); it stays in the file as
-"retired", so an old trade or link in it is still read as a currency, but no list, funnel or price update includes it.
+beside crypto and equities, 16 assets each, listed once in web/src/data/cf_assets.json for the data service and the app.
 
 Their prices are Yahoo tickers (gold GC=F, EUR/USD EURUSD=X), so they are stored and read exactly like equities: asset
 key "Stock|GC=F", kept in the member's stock watchlist, priced and alerted by the same worker. This module says which
@@ -19,7 +17,7 @@ MARKETS = ("commodity", "forex")
 
 @lru_cache(maxsize=1)
 def assets() -> dict[str, dict]:
-    """ticker -> the asset's entry, in the list's order, retired ones too (for recognising an asset; to list, listed())."""
+    """ticker -> the asset's entry, in the list's order."""
     data = json.loads((ROOT / "web" / "src" / "data" / "cf_assets.json").read_text())
     return {a["ticker"].upper(): a for a in data["assets"]}
 
@@ -35,7 +33,7 @@ def in_market(ticker, market: str) -> bool:
 
 
 def listed(market: str) -> dict[str, dict]:
-    return {t: a for t, a in assets().items() if a["market"] == market and not a.get("retired")}
+    return {t: a for t, a in assets().items() if a["market"] == market}
 
 
 def display_name(ticker) -> str:
@@ -49,12 +47,17 @@ def engine(market: str | None) -> str:
     return "equity" if market in MARKETS else (market or "crypto")
 
 
+# In the app but not in the funnels (27 Dec 2026, Angus): there is no source for Thailand's interest rate, so the forex
+# funnels' rate-gap stage could never be answered for it.
+NOT_IN_FUNNELS = {"USDTHB=X"}
+
+
 def universe(market: str) -> dict[str, dict]:
-    """A funnel's universe for Commodities or Forex: the whole list, ranked in its order (no volume figures: currency
-    volume is not reported, and a futures contract's volume isn't comparable across contracts)."""
+    """A funnel's universe for Commodities or Forex: the whole list but NOT_IN_FUNNELS, ranked in its order (no volume
+    figures: currency volume is not reported, and a futures contract's volume isn't comparable across contracts)."""
     return {t: {"ticker": t, "symbol": a["symbol"], "name": a["name"], "rank": n + 1, "included": True,
                 "group": a["group"]}
-            for n, (t, a) in enumerate(listed(market).items())}
+            for n, (t, a) in enumerate(listed(market).items()) if t not in NOT_IN_FUNNELS}
 
 
 def shut(at) -> bool:

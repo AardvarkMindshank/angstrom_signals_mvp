@@ -1,12 +1,12 @@
-// 🛢️💱 Commodities and Forex (9 Dec 2026): the two markets beside crypto and equities, listed once in
+// 🛢️💱 Commodities and Forex (9 Dec 2026): the two markets beside crypto and equities, 16 assets each, listed once in
 // data/cf_assets.json (the data service reads the same file, cf_markets.py). Their prices are Yahoo tickers stored like
 // equities (asset key "Stock|GC=F"), so this file is how the app tells them apart: which market an asset is in, its
 // own name and icon, how its price is quoted, and which trading sessions are open.
 import LIST from "../data/cf_assets.json";
 import { T } from "./i18n.js";
 
-export const CF = LIST.assets.filter((a) => !a.retired);      // retired: recognised below, never listed
-const BY = Object.fromEntries(LIST.assets.map((a) => [a.ticker.toUpperCase(), a]));
+export const CF = LIST.assets;
+const BY = Object.fromEntries(CF.map((a) => [a.ticker.toUpperCase(), a]));
 
 export const MARKETS = ["crypto", "equity", "commodity", "forex"];
 

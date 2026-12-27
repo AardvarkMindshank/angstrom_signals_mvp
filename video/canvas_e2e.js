@@ -291,7 +291,7 @@ const errors = [];
     const want = { "GC=F": ["Who is betting which way", "How it usually moves by month", "Moving with other markets"],
       "CL=F": ["Who is betting which way", "US crude oil in storage", "How it usually moves by month"],
       "NG=F": ["US natural gas in storage"], "USDJPY=X": ["Who is betting which way", "The rate gap", "Moving with other markets"],
-      "EURUSD=X": ["The rate gap"], "ZW=F": ["Who is betting which way"] };
+      "EURUSD=X": ["The rate gap"], "ZW=F": ["Who is betting which way"], "USDTHB=X": ["Moving with other markets"] };
     for (const [size, opts] of [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]]) {
       const page = await make(opts, "day");
       for (const [ticker, cards] of Object.entries(want)) {

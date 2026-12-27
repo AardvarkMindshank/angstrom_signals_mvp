@@ -289,7 +289,6 @@
   },
   {
    "ticker": "USDTHB=X",
-   "retired": true,
    "market": "forex",
    "name": "USD/THB",
    "symbol": "USD/THB",

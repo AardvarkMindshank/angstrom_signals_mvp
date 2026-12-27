@@ -9,8 +9,7 @@ from service import signals as sig
 
 def test_the_list():
     a = cf_markets.assets()
-    assert len(a) == 32 and len(cf_markets.listed("commodity")) == 16 and len(cf_markets.listed("forex")) == 15
-    assert "USDTHB=X" not in cf_markets.universe("forex") and cf_markets.market_of("USDTHB=X") == "forex"   # retired
+    assert len(a) == 32 and len(cf_markets.listed("commodity")) == 16 and len(cf_markets.listed("forex")) == 16
     assert cf_markets.market_of("gc=f") == "commodity" and cf_markets.market_of("EURUSD=X") == "forex"
     assert cf_markets.market_of("AAPL") == "equity"
     raw = json.loads((Path(cf_markets.ROOT) / "web/src/data/cf_assets.json").read_text())
@@ -72,7 +71,7 @@ def test_cf_universes_and_engine():
 
     uni = cf_markets.universe("commodity")
     assert len(uni) == 16 and uni["GC=F"]["rank"] == 1 and uni["GC=F"]["included"]
-    assert set(cf_markets.universe("forex")) == set(cf_markets.listed("forex"))
+    assert set(cf_markets.universe("forex")) == set(cf_markets.listed("forex")) - {"USDTHB=X"}      # no Thai rate
     assert cf_markets.engine("forex") == "equity" and cf_markets.engine("crypto") == "crypto"
     assert cf_markets.shut(pd.Timestamp("2026-12-12 12:00", tz="UTC"))
     assert not cf_markets.shut(pd.Timestamp("2026-12-14 12:00", tz="UTC"))
