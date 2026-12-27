@@ -405,6 +405,10 @@ def _reference_worker(job: dict) -> list[dict]:
     from signal_library.context import DataContext as WorkerContext
     from signal_library.core import SignalRef as WorkerRef
 
+    if job.get("contracts") is not None:       # the made-up contract record: this process starts without it (28 Dec 2026)
+        import futures_rolls
+
+        futures_rolls.FIXED = job["contracts"]
     indicators = _indicators(job["indicators"])
     refs = [WorkerRef(r["id"], r["version"], r["timeframe"], tuple(sorted(r["params"].items()))) for r in job["refs"]]
     out = []
@@ -869,7 +873,9 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
             step["tides"] = cut_sentiment_rows_reference(dataset.tides, t)
             step["tide_events"] = [list(e) for e in dataset.tide_events or []]
         steps.append(step)
-    job = {"indicators": _INDICATORS["path"], "imports": list(imports), "kind": dataset.kind, "asset_id": dataset.asset_id,
+    import futures_rolls
+
+    job = {"indicators": _INDICATORS["path"], "imports": list(imports), "contracts": futures_rolls.FIXED, "kind": dataset.kind, "asset_id": dataset.asset_id,
            "refs": [r.as_dict() for r in refs], "steps": steps,
            "sessions": {tf: h.session for tf, h in dataset.histories.items()},
            "missing": {tf: dataset.candles(dataset.kind, dataset.asset_id, tf).get("error")
