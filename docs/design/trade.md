@@ -338,7 +338,7 @@ way at eToro, about 0.1% on Binance spot).
 
 Which funnels feed it, in what order, and the check on open positions: funnels_and_positions.md (28 Dec 2026), which wins over anything here.
 
-- **New ideas:** the strongest few from tested funnels, each with potential against risk; click for the plan.
+- **New ideas:** the strongest few from the provided funnels, each with potential against risk; click for the plan.
 - **Your positions:** sorted by what's worth a look, each with one suggested step from the check-up (take profit?
   trim? add? hold) phrased as a question; rotations (out of the most stretched, into a candidate, same total risk)
   with "how the money moves" shown.
@@ -361,8 +361,7 @@ call). Scored ideas count from 1 Jan 2027 (docs/workstreams/research.md).
 2. IBKR's paper account, then IBKR real (after the security review's conditions in section 7).
 3. A crypto exchange confirmed for the holder's country.
 4. The shared idea pipeline (funnels → candidates → plan → logged and scored), then Flotilla's lanes, Autopilot,
-   FFS (on the eToro demo first). George's ideas use only tested funnels; the provided Sets are tested after the
-   settings-model release.
+   FFS (on the eToro demo first). George's ideas use only the provided funnels.
 
 ## Per market
 
