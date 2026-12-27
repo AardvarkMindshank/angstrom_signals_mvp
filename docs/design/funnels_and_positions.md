@@ -35,7 +35,7 @@ Forex: the pair's own trend plus a rate gap of at least 1 point. Every entry als
 | Crypto breakout | New high, volatility not in top fifth; swing exit; 3-5 days | New low, same volatility rule; swing exit, 1x; 3-5 days |
 | Crypto dip | Dip above the 200-day, then 4-hour turn up; swing exit; 3-5 days | Paper: mirror |
 | Commodities trend | Uptrend, new high, speculators not crowded; 3 weekly ranges, trailing; 2-4 weeks | Mirror |
-| Forex trend (paper) | Uptrend, rate gap in favour, volatility not in top fifth; swing stop, fixed take-profits (levels to be agreed); 3-5 days | Mirror |
+| Forex trend (paper) | Uptrend, new high (short: new low; added 28 Dec 01:44), rate gap in favour, volatility not in top fifth; swing stop, fixed take-profits (levels to be agreed); 3-5 days | Mirror |
 
 Below is the rejected text.
 
