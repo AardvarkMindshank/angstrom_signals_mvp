@@ -90,7 +90,7 @@ def test_the_words_match_the_moves():
     by["NG=F"].update(week=-6.1, month=3.2, close=3.41)
     by["USDJPY=X"].update(week=0.6, close=161.9)
     said = w.cargo_words(f)
-    assert said.startswith("US natural gas fell 6.1 percent over the week, to 3.41 dollars. Since the twenty-fourth of November, it is up 3.2 percent.")
+    assert said.startswith("US natural gas fell 6.1 percent over the week, to 3.410 dollars. Since the twenty-fourth of November, it is up 3.2 percent.")
     assert "Gold was little changed, at" in said and "0.0 percent" not in said + w.money_words(f)
     assert "Against the yen, the US dollar rose 0.6 percent. One dollar buys about 162 yen." in w.money_words(f)
     assert "The euro was little changed, at 1.07 US dollars" in w.money_words(f).replace(f"{by['EURUSD=X']['close']:.2f}", "1.07")
@@ -190,3 +190,19 @@ def test_nothing_is_posted_or_claimed_unless_every_figure_is_read_and_the_same(m
     assert sp.main() == 0 and did[0] == ("claim", "shore-2026-12-27") and "Copper up 1.2%" in did[1][1]
     caps = sp.shore_captions(info)
     assert len(caps["x"]) <= 270 and "not financial advice" in caps["telegram"].lower()
+
+
+def test_a_video_too_long_for_x_goes_as_words_with_the_youtube_link(monkeypatch):
+    import social_post as sp
+
+    info = {"day": "2026-12-27", "headline": "Copper up 1.2%", "seconds": 168, "made_at": NOW.isoformat(), "figures": {}}
+    said = []
+    monkeypatch.setattr(sp, "_get", lambda path: type("R", (), {"json": lambda self: info, "status_code": 200, "text": ""})())
+    monkeypatch.setattr(w, "recheck", lambda told: [])
+    monkeypatch.setattr(sp, "PLATFORMS", {"youtube": lambda *a: "posted: video abcdefghijk (public), Short lmnopqrstuv (public)",
+                                          "x": lambda *a: said.append("video") or "posted (1)"})
+    monkeypatch.setattr(sp, "post_x_text", lambda text: said.append(text) or "posted (1)")
+    monkeypatch.setattr(sp, "record_posts", lambda *a, **k: None)
+    monkeypatch.setattr(sp, "load_posts", dict)
+    monkeypatch.setattr(sp.sys, "argv", ["social_post.py", "--day", "shore-2026-12-27"])
+    assert sp.main() == 0 and len(said) == 1 and "https://youtu.be/abcdefghijk" in said[0]

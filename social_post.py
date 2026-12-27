@@ -419,6 +419,7 @@ def delete_post(platform: str, pid: str) -> str:
     return "not a platform with posts"
 
 
+X_VIDEO_SECONDS = 139                      # the longest video X takes from our account
 POST_AT_HOUR = 8                           # 08:00 Bangkok (Angus, 23 Nov 2026): the video is made earlier, posted then
 POST_ZONE = "Asia/Bangkok"
 POST_FROM = "2026-11-24"                   # the first day posted this way (Monday 23 Nov was handled by hand)
@@ -571,7 +572,11 @@ def main() -> int:
         if name == "email" and day.startswith("special-"):    # its pack is in the "published" email (17 Dec 2026)
             continue
         try:
-            result = post(day, caps, links)
+            if name == "x" and shore and float(shore.get("seconds") or 0) > X_VIDEO_SECONDS:
+                tube = (done.get("youtube") or [None])[0]      # too long for X: the words, with the video on YouTube
+                result = post_x_text(caps["x"].replace(SITE, f"https://youtu.be/{tube}") if tube else caps["x"])
+            else:
+                result = post(day, caps, links)
             print(f"{name}: {result}", flush=True)
             done[name] = post_ids(name, result)
         except Exception as exc:

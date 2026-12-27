@@ -43,7 +43,7 @@ ZONE = "Asia/Bangkok"
 COMMODITIES = [
     ("GC=F", "Gold", "gold", "an ounce", "an ounce", 0, 25), ("SI=F", "Silver", "silver", "an ounce", "an ounce", 2, 25),
     ("BZ=F", "Brent oil", "Brent oil", "a barrel", "a barrel", 2, 45),
-    ("NG=F", "Natural gas", "US natural gas", "a million BTU", "", 2, 25),
+    ("NG=F", "Natural gas", "US natural gas", "a million BTU", "", 3, 25),
     ("HG=F", "Copper", "copper", "a pound", "a pound", 2, 25)]
 # key, name on screen, the line under it, decimals
 CURRENCIES = [("DX-Y.NYB", "Dollar index", "against six currencies", 2), ("EURUSD=X", "Euro", "in US dollars", 4),
