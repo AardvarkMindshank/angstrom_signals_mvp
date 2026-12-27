@@ -200,3 +200,32 @@ def test_every_section_made_of_figures_is_written_by_the_code():
     assert got["headline"] == "Bitcoin Near 49,300 Dollars" and "Solana, which fell 1.3 percent" in got["story"]["text"]
     assert set(got) == {"tides", "crypto", "horizon", "headline", "story"}
     assert "headline" not in dv.written_by_code(facts, dv.WEEKEND_SECTIONS, {"title": "News"}, True)
+
+
+def test_the_week_starts_on_the_same_day_after_a_holiday():
+    """28 Dec 2026: with Christmas shut, "over the week" ran from Thursday 17 December for shares and from Friday 18 for
+    gold and the dollar in one video. Both now run from the last close a week before the latest weekday."""
+    from datetime import datetime, timezone
+
+    import briefing
+
+    days = ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"]
+    sunday = datetime(2026, 12, 27, 21, 42, tzinfo=timezone.utc)
+    assert days[briefing._week_start(days, sunday)] == "2026-12-18"
+    thursday = datetime(2026, 12, 24, 21, 42, tzinfo=timezone.utc)
+    assert days[briefing._week_start(days, thursday)] == "2026-12-17"          # an ordinary evening: 5 sessions back
+    assert days[briefing._week_start(days, datetime(2027, 1, 20, tzinfo=timezone.utc))] == "2026-12-17"      # late data
+    assert briefing._week_start(["", "", ""], sunday) is None
+
+
+def test_the_forecast_tells_the_index_not_its_fund(monkeypatch):
+    import briefing
+
+    asked = []
+    monkeypatch.setattr(briefing, "gather", lambda *a, **k: {"watchlist": []})
+    monkeypatch.setattr(briefing, "_candle_moves", lambda kind, aid, *a, **k: asked.append(aid) or {})
+    try:
+        briefing.general_facts(None, load=lambda *a: None)
+    except Exception:
+        pass                    # only which prices were asked for matters here
+    assert "^GSPC" in asked and "^NDX" in asked and "SPY" not in asked

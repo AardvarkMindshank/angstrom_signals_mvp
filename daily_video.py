@@ -146,7 +146,7 @@ WEATHER_WORDS = {"sunny": ("☀️", "Fair and sunny"), "fair": ("🌤️", "Fai
                  "rough": ("🌧️", "Rough seas"), "stormy": ("⛈️", "Stormy seas")}
 DOLLAR_CURRENTS = ("Gold", "Oil")                # prices in dollars: shown with a $
 INVERSE_WORDS = ("fear", "vix", "volatility")    # metrics where up is bad: their rises show red, falls green
-SPARK = {"SPY": ("equity", "SPY"), "QQQ": ("equity", "QQQ"), "Bitcoin": ("crypto", "bitcoin"),
+SPARK = {"SPY": ("equity", briefing.INDEX_OF["SPY"]), "QQQ": ("equity", briefing.INDEX_OF["QQQ"]), "Bitcoin": ("crypto", "bitcoin"),
          "Ether": ("crypto", "ethereum"), "Solana": ("crypto", "solana"), "XRP": ("crypto", "ripple"),
          "BNB": ("crypto", "binancecoin")}
 # 🧭 The Morning Outlook (24 Nov 2026, agreed with Angus from the mock-up): every section comes from what the app

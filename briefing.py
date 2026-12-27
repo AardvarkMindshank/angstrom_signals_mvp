@@ -388,6 +388,7 @@ def _pct(a, b):
         return None
 
 
+US_CLOSED_UTC = 21              # the US session of a day is over by 21:00 UTC, winter or summer
 US_CLOSE_HOUR = 16  # New York
 
 
@@ -438,6 +439,29 @@ def _day_ticker(asset_id: str) -> dict | None:
     return tick
 
 
+# The index each fund stands for (28 Dec 2026): the forecast says "the S&P 500", so its moves are the index's own, as on
+# the Snapshot. The SPY fund rose 0.8% on 24 December where the index rose 0.7%, and a fund's price also drops on the day
+# it pays its dividend, so its week said 2.9% where the index's said 3.3%.
+INDEX_OF = {"SPY": "^GSPC", "QQQ": "^NDX"}
+
+
+def _week_start(days: list[str], now: datetime | None = None) -> int | None:
+    """Where a share market's week begins: its last close at least 7 days before the latest weekday, open or not. After
+    a holiday, 5 sessions back is a day earlier than the week the Tides show for gold, oil and the dollar (28 Dec 2026:
+    in one video "over the week" ran from Friday 18 December for them and from Thursday 17 for shares)."""
+    try:
+        last = datetime.fromisoformat(days[-1]).date()
+        end = ((now or datetime.now(timezone.utc)) - timedelta(hours=US_CLOSED_UTC)).date()   # the day whose session is over
+        while end.weekday() >= 5:
+            end -= timedelta(days=1)
+        # Only a holiday puts the latest weekday ahead of the last close; a longer gap is late data, so count from it.
+        end = end if 0 < (end - last).days <= 3 else last
+        start = (end - timedelta(days=7)).isoformat()
+        return max(i for i, d in enumerate(days[:-1]) if d and d <= start)
+    except (ValueError, IndexError, TypeError):
+        return None
+
+
 def pd_day(at) -> str:
     try:
         return at.date().isoformat()
@@ -483,6 +507,9 @@ def _candle_moves(kind: str, asset_id: str, load=None, now: datetime | None = No
     if len(closes) < 8:
         return {}
     week = -8 if kind == "crypto" else -6
+    if kind == "equity":
+        start = _week_start(days, now)
+        week = week if start is None else start - len(closes)
     return {"latest_price": round(float(closes[-1]), 4) if abs(closes[-1]) >= 0.01 else keep(float(closes[-1]), 6),
             "change_1d": change_24h if change_24h is not None else _pct(closes[-1], closes[-2]),
             "change_7d": _pct(closes[-1], closes[week]), "last_day": last_day,
@@ -579,7 +606,7 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
             item.pop("kind", None)
             moves = {}
             if item.get("change_1d") is None or item.get("latest_price") is None:
-                moves = _candle_moves(kind, asset_id, load, now)
+                moves = _candle_moves(kind, INDEX_OF.get(asset_id, asset_id), load, now)
                 item.update({k: v for k, v in moves.items() if v is not None and k != "last_day"})
             else:
                 # Both moves come from the chart's daily candles, the same figures as the chart and the period the
@@ -587,7 +614,7 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
                 # Monday's, the day the Nasdaq rose about 7%), and its 7-day change counts 7 trading days where the
                 # forecast's week is 5. Coins: the stored reading is a rolling 24 hours, while the script says "the
                 # day to midnight UTC" (24 Nov 2026: Bitcoin -1.0% told for a UTC Monday the chart shows at 0.0%).
-                moves = _candle_moves(kind, asset_id, load, now)
+                moves = _candle_moves(kind, INDEX_OF.get(asset_id, asset_id), load, now)
                 for k in ("change_1d", "change_7d", "latest_price"):       # the price beside its moves (10 Dec: BNB's was old)
                     if moves.get(k) is not None:
                         item[k] = moves[k]
