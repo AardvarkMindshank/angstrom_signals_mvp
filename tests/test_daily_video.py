@@ -4,6 +4,15 @@ import random
 from datetime import datetime
 
 import daily_video as dv
+import pytest
+import briefing
+
+
+@pytest.fixture(autouse=True)
+def _no_live_prices(monkeypatch):
+    """These tests give their own candles: never ask the exchange (27 Dec 2026: on GitHub they got the real Bitcoin price)."""
+    monkeypatch.setattr(briefing, "_day_ticker", lambda asset_id: None)
+
 
 CAPS = ("welcome", "weather", "sign_story", "sign_tides", "sign_equities", "sign_crypto", "sign_horizon", "signoff")
 

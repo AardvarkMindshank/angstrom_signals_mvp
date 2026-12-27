@@ -5,6 +5,14 @@ from datetime import datetime, timezone
 import pandas as pd
 
 import briefing
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _no_live_prices(monkeypatch):
+    """These tests give their own candles: never ask the exchange (27 Dec 2026: on GitHub they got the real Bitcoin price)."""
+    monkeypatch.setattr(briefing, "_day_ticker", lambda asset_id: None)
+
 
 
 def _load(closes):

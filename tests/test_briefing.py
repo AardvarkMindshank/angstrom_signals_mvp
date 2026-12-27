@@ -3,6 +3,14 @@ from pathlib import Path
 
 import briefing
 import briefing_audio
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _no_live_prices(monkeypatch):
+    """These tests give their own candles: never ask the exchange (27 Dec 2026: on GitHub they got the real Bitcoin price)."""
+    monkeypatch.setattr(briefing, "_day_ticker", lambda asset_id: None)
+
 
 
 def test_settings_defaults_and_cleaning():
