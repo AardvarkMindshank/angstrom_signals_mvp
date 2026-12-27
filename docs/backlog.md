@@ -25,8 +25,15 @@ Redrawn the same evening: https://claude.ai/artifact/GBbj9UAZSw7edhzDr48o37 (sou
 - **New funnel step "Keep the strongest"** (inside the funnel, not after it): ranks what is left at one close; shares: 12 months' gain without the
   latest month against its usual swing; joins in the top 20, stays to 40, at most 4 a sector. For Shares market leaders and Shares 52-week high first.
   Ranks depend on the pool, so they can't use the per-asset answer store.
+- **Plan = the Trade page's own module (Angus, 27 Dec, 22:33):** an opened idea shows the real TicketChart on lib/ticket.js plan(), filled in with George's
+  ladder and draggable there; Execute opens one short check (orders, exit, loss), then Confirm sends. No separate set-up page; "Open the full ticket" stays for the rest.
+- **How the ranking works (proposed, waiting for Angus):** a new kind of funnel step, not a Set. Optional, added like any stage; one per funnel, after the Sets. Shares:
+  gain over 12 months without the latest ÷ usual daily move, 20 join, stay to 40, 4 a sector, monthly. Crypto trend follower: 3 months, 5 join, stay to 10, weekly
+  (thin evidence). Greyed with the reason on day, breakout, flush/squeeze, forex, commodities. One you hold that drops out is "worth a look", never sold by itself.
+- **Faults in the live Trade chart found by the UI review (27 Dec), to fix there too:** on a phone the page can scroll and cancel a drag (non-passive touchstart fixes it, tested in
+  the mock-up); order 2 can be dragged past order 1; the price labels are only about 15px tall and close together.
 - **Rules it follows:** Position ideas have no target, only a trailing exit; day ideas half at 1.5R and half at 3R; an idea that doesn't fit the cash or
-  the 6% limit can't be ticked, with the reason.
+  the 5% total risk limit (trade.md section 5) can't be ticked, with the reason.
 - Hold, Trend, Panic buying, Overreaction and Coin unlocks are off this page; any of them comes back only as signals, then Sets, then a funnel.
 
 ## AGREED (design first): how George tries to make money (Angus, 25 Dec 2026: "document some additional extensions to our engine to allow for my ideas")

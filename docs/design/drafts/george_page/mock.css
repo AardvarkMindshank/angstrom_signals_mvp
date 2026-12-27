@@ -113,3 +113,18 @@
 .g-from { white-space: nowrap; } .g-from > span { overflow: hidden; text-overflow: ellipsis; } .g-big > .m { white-space: nowrap; }
 
 .g-rr .w.open { background: linear-gradient(90deg, var(--good), transparent); }
+.g-by { font-size: 13px; } .g-picks { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; } .g-pick { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; } .g-pick .seg { width: fit-content; }
+.g-figs { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 14px 0; } .g-figs div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; } .g-figs b { font-size: 16px; }
+.g-exec { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; border-radius: 14px; background: var(--ang-surface); font-size: 14px; line-height: 1.5; } .g-exec.bar { padding: 0; background: none; } .g-exec > :first-child { flex: 1 1 260px; } .g-exec.ok { justify-content: flex-start; } .g-exec.ok > :first-child { flex: none; color: var(--good); } .g-exec ol { margin: 6px 0; padding-left: 20px; } .g-exec .g-why { margin: 0; } .g-exec .ghost { background: var(--ang-surface); }
+.g-drop .tk-chart { background: var(--ang-surface); border-radius: 14px; padding: 12px 10px 10px; } .g-dgrid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+button.g-fs { border: 0; font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; min-height: 48px; }
+.g-rank { align-self: stretch; margin-top: 8px; } .g-rk { display: grid; grid-template-columns: minmax(0, 1fr) 62px 52px 40px; gap: 1px 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--ang-border); font-size: 13px; } .g-rk > :nth-child(n + 2):nth-child(-n + 4) { text-align: right; font-variant-numeric: tabular-nums; } .g-rk.h { border: 0; font-size: 12px; color: var(--ang-muted); align-items: end; } .g-rk i { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--ang-track); } .g-rk u { display: block; height: 100%; border-radius: 3px; background: var(--c); } .g-rk em { grid-column: 1 / -1; font-style: normal; font-size: 12.5px; color: var(--ang-muted); } .g-rk.skip > :not(em) { opacity: .45; }
+@media (max-width: 900px) { .g-dgrid { grid-template-columns: minmax(0, 1fr); } } @media (max-width: 720px) { .g-pick, .g-pick .seg { width: 100%; } .g-pick .seg { display: flex; } .g-pick .seg button { flex: 1; min-height: 44px; } .g-drop { margin-inline: -8px; } }
+.g-dots { color: var(--ang-muted); line-height: 1; padding: 2px 0 8px; }
+.g-dh .linkish { min-height: 44px; }
+.g-dh .g-by { min-height: 44px; display: inline-flex; align-items: center; } .g-dh .linkish { font-size: 13px; }
+.g-drop .tk-chart { padding: 8px 0 4px; } .night .gk .seg button.on { background: var(--ang-track); }
+.g-exec.bar { min-height: 66px; } .g-exec.ok { min-height: 66px; box-sizing: border-box; padding-block: 8px; }
+.g-dh .g-by { color: var(--t-blue); } .g-dh .g-by:disabled { color: var(--ang-muted); cursor: default; opacity: 1; text-decoration: none; }
+.g-conf { font-size: 15px; line-height: 1.55; } .g-conf h2 { margin: 0; } .g-conf ol { margin: 6px 0; padding-left: 20px; } .g-conf .g-btns { justify-content: flex-end; } .g-conf .g-btns button { min-height: 44px; }
+@media (max-width: 720px) { .g-exec.bar > :first-child { min-height: 63px; flex: 1 1 100%; } .g-dh .g-by { width: 100%; text-align: left; justify-content: flex-start; } }
