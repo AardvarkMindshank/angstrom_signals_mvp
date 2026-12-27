@@ -281,6 +281,12 @@ h2 .li, .prose h2 .li { width: 0.9em; height: 0.9em; }
 .tv-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 999px; background: rgba(255,255,255,.95); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .tv-btn svg { width: 30px; height: 30px; fill: var(--ink); margin-left: 3px; }
 .tv-frame:hover .tv-btn { background: #fff; }
+.tv-tabs { display: flex; width: fit-content; background: rgba(255,255,255,.1); border-radius: 999px; padding: 3px; }
+.tv-tabs[hidden] { display: none; }
+.tv-tabs button { font: 600 0.92rem var(--sans); padding: 8px 18px; min-height: 44px; border-radius: 999px; border: 0; background: transparent; color: #c9d4e8; cursor: pointer; }
+.tv-tabs button[aria-selected="true"] { background: var(--white); color: var(--ink); }
+#tv-from { color: #b9c6dd; font-size: 0.92rem; }
+@media (max-width: 640px) { #tv-title { min-height: 2.7em; } #tv-from { min-height: 3.4em; } }   /* both tabs the same height */
 .today .tv figcaption { display: flex; flex-direction: column; gap: 2px; }
 .today .tv figcaption b { font-size: 1.08rem; line-height: 1.35; }
 .today .tv figcaption a, .today-foot a { color: #9cc0ff; }

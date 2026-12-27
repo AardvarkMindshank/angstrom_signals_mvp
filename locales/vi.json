@@ -6103,5 +6103,12 @@
   "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "Chỉ số và mức giá dùng giá giao dịch thực, giống biểu đồ: điều chỉnh theo chia tách cổ phiếu, không theo cổ tức. Các thử nghiệm Set trên giá cổ phiếu quá khứ dùng giá đã điều chỉnh cổ tức.",
   "The price dropped by about {p}% on {d} because a dividend was paid out, not because of selling.": "Giá giảm khoảng {p}% vào {d} vì cổ tức được chi trả, không phải do bán ra.",
   "Paid about {p}% in dividends over the last 12 months. Each payment lowers the price, so Trend and relative strength can look weaker than the return holders got.": "Đã trả khoảng {p}% cổ tức trong 12 tháng qua. Mỗi lần trả làm giá giảm, nên Trend và sức mạnh tương đối có thể trông yếu hơn lợi nhuận người nắm giữ nhận được.",
-  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "Từ 1 đến 24/12/2026 đường này dùng giá đã điều chỉnh cổ tức; các ngày khác dùng giá giao dịch thực."
+  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "Từ 1 đến 24/12/2026 đường này dùng giá đã điều chỉnh cổ tức; các ngày khác dùng giá giao dịch thực.",
+  "Watch on YouTube": "Xem trên YouTube",
+  "Videos": "Video",
+  "Shore Leave": "Shore Leave",
+  "Today's markets, every morning": "Thị trường hôm nay, mỗi sáng",
+  "Commodities and currencies, every Sunday": "Hàng hóa và tiền tệ, mỗi Chủ nhật",
+  "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "Tuần qua của hàng hóa và tiền tệ, do thủy thủ đoàn trình bày vào Chủ nhật. Bản tóm tắt giá và tin chính, không phải lời khuyên.",
+  "{day} · prices from {end} · {length}": "{day} · giá ngày {end} · {length}"
 }

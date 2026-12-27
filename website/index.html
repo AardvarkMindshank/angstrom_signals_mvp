@@ -53,11 +53,15 @@
     </div>
     <div class="today-grid">
       <figure class="tv" id="today-video" hidden>
+        <div class="tv-tabs" id="tv-tabs" role="tablist" aria-label="Videos" hidden>
+          <button type="button" role="tab" data-v="daily" aria-selected="true">Daily video</button>
+          <button type="button" role="tab" data-v="shore" aria-selected="false">Shore Leave</button>
+        </div>
         <button type="button" class="tv-frame" id="tv-play" aria-label="Play today's video">
           <img id="tv-thumb" alt="" loading="lazy">
           <span class="tv-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
         </button>
-        <figcaption><b id="tv-title"></b><span><a id="tv-link" target="_blank" rel="noopener">Watch on YouTube</a></span></figcaption>
+        <figcaption><b id="tv-title"></b><span id="tv-from"></span><span><a id="tv-link" target="_blank" rel="noopener">Watch on YouTube</a></span></figcaption>
       </figure>
       <article class="outlook" id="today-outlook" hidden aria-label="Morning Outlook">
         <div class="ol-head">
@@ -238,29 +242,50 @@
   };
 
   // The video: the wide one on a computer, the tall Short on a phone. Only a picture until pressed (nothing from
-  // YouTube loads before that).
-  get("video/youtube.json").then(function (index) {
+  // YouTube loads before that). Two tabs once there is a Shore Leave, the Sunday video on commodities and currencies
+  // (video/shore.json, 27 Dec 2026): it stays there all week, with its date and the day its prices are from.
+  var play = document.getElementById("tv-play"), slot = play.parentNode, tall = window.matchMedia("(max-width: 640px)").matches;
+  var show = function (v) {
+    var id = tall ? v.tall : v.wide, thumb = document.getElementById("tv-thumb"), link = document.getElementById("tv-link");
+    var old = slot.querySelector("iframe");
+    if (old) old.replaceWith(play);
+    thumb.hidden = false;
+    thumb.onerror = function () { thumb.hidden = true; };
+    thumb.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+    document.getElementById("tv-title").textContent = v.title;
+    document.getElementById("tv-from").textContent = v.from || "";
+    link.href = tall ? "https://www.youtube.com/shorts/" + id : "https://www.youtube.com/watch?v=" + id;
+    play.setAttribute("aria-label", "Play: " + v.title);
+    play.onclick = function () {
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+      f.title = v.title;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      play.replaceWith(f);
+    };
+  };
+  Promise.all([get("video/youtube.json"), get("video/shore.json").catch(function () { return null; })]).then(function (got) {
+    var index = got[0], sundays = got[1] || {};
     var days = Object.keys(index || {}).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
     var day = days[days.length - 1], v = day && index[day];
     if (!v || !idOk(v.wide) || !idOk(v.tall)) return;
-    var tall = window.matchMedia("(max-width: 640px)").matches, id = tall ? v.tall : v.wide;
-    var fig = document.getElementById("today-video");
+    var fig = document.getElementById("today-video"), tabs = document.getElementById("tv-tabs"), buttons = tabs.querySelectorAll("button");
     fig.classList.toggle("tall", tall);
-    var thumb = document.getElementById("tv-thumb");
-    thumb.onerror = function () { thumb.hidden = true; };
-    thumb.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
-    var title = String(v.title || "").replace(/^Morning Outlook [^:]*:\s*/, "");
-    document.getElementById("tv-title").textContent = title || "Today's video";
-    var link = document.getElementById("tv-link");
-    link.href = tall ? "https://www.youtube.com/shorts/" + id : "https://www.youtube.com/watch?v=" + id;
-    document.getElementById("tv-play").onclick = function () {
-      var f = document.createElement("iframe");
-      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
-      f.title = "Today's MarketNavi video";
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      this.replaceWith(f);
-    };
+    var videos = { daily: { wide: v.wide, tall: v.tall, title: String(v.title || "").replace(/^[A-Z][a-z]+ Outlook [^:]*:\s*/, "") || "Today's video", from: dayName(day) + " · the day's markets" } };
+    var date = /^\d{4}-\d{2}-\d{2}$/, s = sundays[Object.keys(sundays).filter(function (d) { return date.test(d); }).sort().pop()], y = s && s.youtube;
+    if (y && idOk(y.wide) && idOk(y.tall) && date.test(s.day || "") && date.test(s.end || "")) {
+      videos.shore = { wide: y.wide, tall: y.tall, title: String(s.headline || "Commodities and currencies"),
+        from: dayName(s.day) + " · prices from " + dayName(s.end) };
+      tabs.hidden = false;
+    }
+    buttons.forEach(function (b) {
+      b.onclick = function () {
+        buttons.forEach(function (o) { o.setAttribute("aria-selected", String(o === b)); });
+        show(videos[b.dataset.v]);
+      };
+    });
+    show(videos.daily);
     document.getElementById("today-h").textContent = dayName(day);
     fig.hidden = false; box.hidden = false;
     fresh(v.at);

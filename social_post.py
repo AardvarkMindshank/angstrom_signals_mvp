@@ -267,6 +267,29 @@ def record_youtube(days: dict) -> None:
         raise RuntimeError(f"storage refused the index (HTTP {r.status_code})")
 
 
+SHORE_KEEP = 8          # the videos themselves are kept about eight weeks
+
+
+def record_shore(day: str, info: dict, wide: str, tall: str) -> None:
+    """🏮 A posted Shore Leave, added to the list the app and the website read for their second video tab
+    (video/shore.json: {Sunday: its details}; the newest is shown, an older one on its own day in the Logbook)."""
+    if not all(re.fullmatch(r"[A-Za-z0-9_-]{11}", v or "") for v in (wide, tall)):
+        raise ValueError("not two YouTube ids")
+    told = {"day": info["day"], "made_at": info["made_at"], "seconds": info.get("seconds"), "presenter": info.get("presenter"),
+            "headline": info.get("headline"), "end": info["figures"]["end"], "youtube": {"wide": wide, "tall": tall}}
+    was = _get("video/shore.json")
+    if was.status_code not in (200, 400, 404):                       # unread is not empty: never write over it
+        raise RuntimeError(f"the Shore Leave list was not read (HTTP {was.status_code})")
+    held = was.json() if was.status_code == 200 else {}              # 400 or 404: the first one
+    told = dict(sorted({**held, info["day"]: told}.items())[-SHORE_KEEP:])
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
+    r = requests.post(f"{_base().rstrip('/')}/storage/v1/object/{briefing.BUCKET}/video/shore.json",
+                      headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json",
+                               "Cache-Control": "max-age=60", "x-upsert": "true"}, data=json.dumps(told).encode(), timeout=30)
+    if r.status_code not in (200, 201):
+        raise RuntimeError(f"storage refused the file (HTTP {r.status_code})")
+
+
 def _x_auth(method: str, url: str, query: dict | None = None) -> str:
     """An OAuth 1.0a header for the MarketNavi account (JSON and file bodies are not part of the signature)."""
     import base64
@@ -519,6 +542,12 @@ def main() -> int:
             d, _, ids = part.strip().partition("=")
             w, _, t = ids.partition(",")
             pairs[d.strip()] = {"wide": w.strip(), "tall": t.strip()}
+        for d in [d for d in pairs if d.startswith("shore-")]:
+            ids = pairs.pop(d)
+            record_shore(d, _get(f"video/{d}.json").json(), ids["wide"], ids["tall"])
+            print(f"Recorded {d} for the app and the website.")
+        if not pairs:
+            return 0
         record_youtube(pairs)
         print(f"Recorded {len(pairs)} days.")
         return 0
@@ -581,6 +610,12 @@ def main() -> int:
             done[name] = post_ids(name, result)
         except Exception as exc:
             print(f"{name}: failed ({type(exc).__name__}: {str(exc)[:240]})", flush=True)
+    if shore and len(done.get("youtube") or []) == 2:
+        try:
+            record_shore(day, shore, *done["youtube"])
+            print("app and website: Shore Leave is the newest in the second video tab", flush=True)
+        except Exception as exc:
+            print(f"app and website: Shore Leave NOT put in ({type(exc).__name__})", flush=True)
     if not day.startswith("special-"):
         try:
             index = load_posts()

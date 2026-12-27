@@ -6103,5 +6103,12 @@
   "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "Pembacaan dan level memakai harga perdagangan sebenarnya, sama seperti grafik: disesuaikan untuk pemecahan saham, bukan dividen. Pengujian Set pada harga saham lampau memakai harga yang disesuaikan dividen.",
   "The price dropped by about {p}% on {d} because a dividend was paid out, not because of selling.": "Harga turun sekitar {p}% pada {d} karena dividen dibayarkan, bukan karena aksi jual.",
   "Paid about {p}% in dividends over the last 12 months. Each payment lowers the price, so Trend and relative strength can look weaker than the return holders got.": "Membayar dividen sekitar {p}% selama 12 bulan terakhir. Setiap pembayaran menurunkan harga, jadi Trend dan kekuatan relatif bisa tampak lebih lemah daripada imbal hasil pemegang saham.",
-  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "1 sampai 24 Des 2026 pada garis ini memakai harga yang disesuaikan dividen; hari lainnya memakai harga perdagangan sebenarnya."
+  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "1 sampai 24 Des 2026 pada garis ini memakai harga yang disesuaikan dividen; hari lainnya memakai harga perdagangan sebenarnya.",
+  "Watch on YouTube": "Tonton di YouTube",
+  "Videos": "Video",
+  "Shore Leave": "Shore Leave",
+  "Today's markets, every morning": "Pasar hari ini, setiap pagi",
+  "Commodities and currencies, every Sunday": "Komoditas dan mata uang, setiap Minggu",
+  "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "Sepekan komoditas dan mata uang, dibawakan oleh awak kapal setiap Minggu. Ringkasan harga dan berita utama, bukan saran.",
+  "{day} · prices from {end} · {length}": "{day} · harga per {end} · {length}"
 }

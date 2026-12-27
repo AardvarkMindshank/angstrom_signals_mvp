@@ -91,6 +91,16 @@ export function Video({ account, day: chosen, size }) {
   const [meta, setMeta] = useState(undefined);
   const [text, setText] = useState(null);
   const [pop, setPop] = useState(false);
+  // 🏮 Shore Leave, the Sunday video on commodities and currencies (27 Dec 2026): a second tab in the same box, there all
+  // week until the next one. The tab picked is kept for the member. tubes: each day's YouTube ids.
+  const [shores, setShores] = useState(undefined);        // {Sunday: its Shore Leave}; undefined until known
+  const [tubes, setTubes] = useState({});
+  const [tab, setTab] = useState(() => ((account && account.settings) || {}).video_tab === "shore" ? "shore" : "daily");
+  const pick = (k) => { setTab(k); if (!chosen) saveSettings({ video_tab: k }).catch(() => {}); };
+  useEffect(() => {
+    fresh("video/shore.json").then((r) => (r.ok ? r.json() : null)).then((s) => setShores(s || {})).catch(() => setShores({}));
+    fresh("video/youtube.json").then((r) => (r.ok ? r.json() : {})).then((y) => setTubes(y || {})).catch(() => {});
+  }, []);
   useEffect(() => { fresh("video/videos.json").then((r) => (r.ok ? r.json() : {})).then(setMeta).catch(() => setMeta({})); }, []);
   const top = meta ? (chosen ? (meta[chosen] && typeof meta[chosen] === "object" ? [chosen, meta[chosen]] : null) : newest(meta)) : null;
   const day = top ? top[0] : "", m = top ? top[1] : {};
@@ -107,11 +117,16 @@ export function Video({ account, day: chosen, size }) {
     try { localStorage.setItem("mn_dv_seen", day); } catch (e) { /* private window */ }
     saveSettings({ daily_video_seen: day }).catch(() => {});
   }, [day]);
+  const sundays = Object.keys(shores || {}).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort();
+  const shore = shores ? (shores[chosen || sundays[sundays.length - 1]] || null) : null;
+  const popup = pop && urls && <VideoPop urls={urls} onClose={() => setPop(false)} />;
+  if (shore && tab === "shore") return <ShoreLeave key={shore.day} shore={shore} size={size} tabs={<VideoTabs tab={tab} pick={pick} />} popup={popup} />;
   const tip = T("Today's markets in about two minutes, presented by the crew. It plays when you first open the app each day; switch that off in ⚙️ Settings. A summary of the app's readings, not advice.");
   return (
     <section className="media">
-      <div className="mhead" title={tip}><b><Icon n="clapperboard" /> {T("Daily video")}</b>{day && <span className="m">{T("{day} · {who} · {length}", { day: weekday(day), who: T(String(m.presenter || "")), length: clock(m.seconds) })}</span>}</div>
-      {meta === undefined ? <div className="empty" style={{ aspectRatio: "16/9" }}>{T("Loading…")}</div>
+      <div className="mhead" title={tip}><b><Icon n="clapperboard" /> {T("Daily video")}</b>{day && <span className="m">{T("{day} · {who} · {length}", { day: weekday(day), who: T(String(m.presenter || "")), length: clock(m.seconds) })}</span>}{!day && meta === undefined && <span className="m">&nbsp;</span>}</div>
+      {(shore || (shores === undefined && !chosen)) && <VideoTabs tab={tab} pick={pick} waiting={!shore} />}
+      {meta === undefined || shores === undefined ? <><div className="empty dvwait">{T("Loading…")}</div><div className="dvfoot" style={{ visibility: "hidden" }}><ReadIt text="" load={() => {}} /></div></>
         : !urls ? <p className="sub">{chosen ? T("None for this day.") : T("The first video is on its way.")}</p> : (
           <>
             <div className="dv">
@@ -119,10 +134,56 @@ export function Video({ account, day: chosen, size }) {
               <video className="port" controls playsInline preload="none" poster={urls.pp}><source src={urls.port} type="video/mp4" /></video>
               {size && <Grip size={size} />}
             </div>
-            <ReadIt text={text} load={() => fresh(`video/${day}.txt`).then((r) => (r.ok ? r.text() : "")).then(setText).catch(() => setText(""))} />
+            <div className="dvfoot">
+              <ReadIt text={text} load={() => fresh(`video/${day}.txt`).then((r) => (r.ok ? r.text() : "")).then(setText).catch(() => setText(""))} />
+              <OnYouTube ids={tubes[day]} />
+            </div>
           </>
         )}
-      {pop && urls && <VideoPop urls={urls} onClose={() => setPop(false)} />}
+      {popup}
+    </section>
+  );
+}
+
+// waiting: the row keeps its place, unseen, until it is known whether there is a Shore Leave, so nothing jumps.
+function VideoTabs({ tab, pick, waiting }) {
+  return (
+    <div className="seg dvtabs" style={waiting ? { visibility: "hidden" } : undefined} role="tablist" aria-label={T("Videos")}>
+      {[["daily", T("Daily video"), T("Today's markets, every morning")], ["shore", T("Shore Leave"), T("Commodities and currencies, every Sunday")]].map(([k, l, about]) => (
+        <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} title={about} onClick={() => pick(k)}>{l}</button>))}
+    </div>
+  );
+}
+
+// The video on YouTube: the tall Short on a phone, the wide one elsewhere.
+function OnYouTube({ ids }) {
+  const ok = (v) => /^[A-Za-z0-9_-]{11}$/.test(v || "");
+  if (!ids || !ok(ids.wide) || !ok(ids.tall)) return null;
+  const phone = window.matchMedia("(max-width: 640px)").matches;
+  return <a className="linkish ontube" target="_blank" rel="noopener noreferrer"
+    href={phone ? `https://www.youtube.com/shorts/${ids.tall}` : `https://www.youtube.com/watch?v=${ids.wide}`}>{T("Watch on YouTube")}</a>;
+}
+
+function ShoreLeave({ shore: s, size, tabs, popup }) {
+  const [text, setText] = useState(null);
+  const file = (end) => versioned(`video/shore-${s.day}_${end}`, s.made_at);
+  const tip = T("The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.");
+  return (
+    <section className="media">
+      <div className="mhead" title={tip}><b><Icon n="clapperboard" /> {T("Shore Leave")}</b><span className="m">{T("{day} · prices from {end} · {length}",
+        { day: weekday(s.day), end: weekday(s.end), length: clock(s.seconds) })}</span></div>
+      {tabs}
+      <div className="dv">
+        <video className="land" controls playsInline preload="none" poster={file("land.jpg")}><source src={file("land.mp4")} type="video/mp4" /></video>
+        <video className="port" controls playsInline preload="none" poster={file("port.jpg")}><source src={file("port.mp4")} type="video/mp4" /></video>
+        {size && <Grip size={size} />}
+      </div>
+      <div className="dvfoot">
+        <ReadIt text={text} load={() => fresh(`video/shore-${s.day}.json`).then((r) => (r.ok ? r.json() : {}))
+          .then((j) => setText(Object.entries(j.texts || {}).filter(([k]) => k !== "intro" && k !== "close").map(([, v]) => v).join("\n\n"))).catch(() => setText(""))} />
+        <OnYouTube ids={s.youtube} />
+      </div>
+      {popup}
     </section>
   );
 }
