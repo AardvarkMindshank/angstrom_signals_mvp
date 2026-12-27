@@ -418,6 +418,9 @@ def due(now: datetime | None = None) -> str:
         return ""
     if day not in meta or _get(f"video/{day}.posted").status_code == 200:
         return ""
+    stopped = _get(f"video/{day}.stopped")            # wrong figures (wrong_figures); a re-made one is free to go
+    if stopped.status_code == 200 and stopped.text.strip() == str(meta[day].get("made_at")):
+        return ""
     if held(day):
         return ""
     return day
@@ -438,6 +441,40 @@ def held(day: str) -> bool:
         return bool(((rows[0] or {}).get("value") or {}).get(day)) if rows else False
     except Exception:
         return False
+
+
+def wrong_figures(day: str, check=None) -> str:
+    """🛑 The last stop before the world sees it (27 Dec 2026, Angus: "when will you deliver a workflow that reliably
+    delivers something correct?"): the video's own 24-hour moves held against the exchange. "" when they match (or the
+    exchange can't be asked); otherwise what is wrong, and the video isn't posted."""
+    try:
+        if check is None:
+            from datetime import timezone
+
+            from supabase import create_client
+
+            import admin_watch
+
+            db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+            line = admin_watch.video_line(db, datetime.now(timezone.utc), day=day)
+        else:
+            line = check(day)
+    except Exception as exc:
+        line = f"not read ({type(exc).__name__})"
+    print(line, flush=True)
+    return line if "PROBLEM" in line else ""
+
+
+def stop(day: str, made_at, why: str) -> None:
+    """Leave the video unposted until it is made again, and tell the owner once."""
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
+    requests.post(f"{_base().rstrip('/')}/storage/v1/object/{briefing.BUCKET}/video/{day}.stopped",
+                  headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "text/plain", "Cache-Control": "max-age=60",
+                           "x-upsert": "true"}, data=str(made_at).encode(), timeout=30)
+    import freshness
+
+    freshness.tell("Today's video was not posted", [f"Its figures don't match the market. {why}", "It stays unposted until it is made again."],
+                   tone="info")
 
 
 def claim(day: str) -> bool:
@@ -471,6 +508,14 @@ def main() -> int:
     only = set(a[a.index("--only") + 1].split(",")) if "--only" in a else set(PLATFORMS)
     if "--special" in a:                     # 📢 a published bulletin's special video (special_video.py)
         day = f"special-{int(a[a.index('--special') + 1])}"
+    if day is None and "--special" not in a:
+        day = max(_get("video/videos.json").json())
+    if day and not str(day).startswith("special-") and "--anyway" not in a:
+        why = wrong_figures(day)
+        if why:
+            stop(day, _get("video/videos.json").json().get(day, {}).get("made_at"), why)
+            print(f"{day}: NOT posted.")
+            return 1
     if "--claim" in a:
         if not day or not claim(day):
             print(f"{day or 'No day'}: already posted (or no day given); nothing sent.")

@@ -261,14 +261,14 @@ def feed_lines(db, now: datetime) -> list[str]:
     return out
 
 
-def video_line(db, now: datetime, candles=None) -> str:
+def video_line(db, now: datetime, candles=None, day: str | None = None) -> str:
     """Did the newest daily video tell the right 24-hour moves? (27 Dec 2026: for two weeks it told the day before's.)
     Its own figures, kept with it, against Binance's hourly prices for the same 24 hours."""
     import json
 
     try:
         meta = json.loads(db.storage.from_("briefings").download("video/videos.json"))
-        day = max(meta)
+        day = day or max(meta)
         told = meta[day].get("crypto_24h")
         age = (now - datetime.fromisoformat(meta[day]["made_at"])).total_seconds() / 3600
         if age > 30:
