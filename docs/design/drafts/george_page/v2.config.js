@@ -1,0 +1,2 @@
+import { defineConfig } from "vite"; import react from "@vitejs/plugin-react"; import path from "path";
+export default defineConfig({ root: path.resolve(__dirname), base: "./", publicDir: false, plugins: [react()], build: { outDir: "/home/claude/gk2", emptyOutDir: true, assetsInlineLimit: 1e8, cssCodeSplit: false, modulePreload: false, rollupOptions: { output: { inlineDynamicImports: true } } } });
