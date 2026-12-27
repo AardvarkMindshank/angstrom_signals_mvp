@@ -132,10 +132,21 @@ def fetch_cot(codes: list[str], since: date, get=None) -> dict[str, list[dict]]:
     return out
 
 
+def one_a_week(rows: list[dict]) -> list[dict]:
+    """The newest report and one for each week before it. Since 16 Dec 2026 the CFTC publishes twice a week (Monday's and
+    Wednesday's positions), so counting reports is no longer counting weeks (27 Dec 2026: "4 weeks in a row" was 2)."""
+    rows = sorted(rows, key=lambda r: r["date"])
+    kept = rows[-1:]
+    for r in reversed(rows[:-1]):
+        if (date.fromisoformat(kept[-1]["date"]) - date.fromisoformat(r["date"])).days >= 6:
+            kept.append(r)
+    return kept[::-1]
+
+
 def positioning(rows: list[dict], sign: int = 1) -> dict | None:
     """The Positioning card and reading from a contract's weekly rows: net (long minus short) against its own last three
     years, as a percentile and a reading from -100 (most short) to +100 (most long)."""
-    rows = sorted(rows, key=lambda r: r["date"])[-COT_WEEKS:]
+    rows = one_a_week(rows)[-COT_WEEKS:]
     if len(rows) < 26:
         return None
     if sign < 0:
@@ -180,26 +191,40 @@ def rate_gap(base: list[tuple[str, float]], quote: list[tuple[str, float]]) -> d
             "months": [{"date": d, "gap": g} for d, g in gaps[-24:]]}
 
 
+def on_the_day(rows: list[tuple[date, float]], day: date) -> float | None:
+    """The weekly series' value on that day, between the reports either side of it."""
+    before = [x for x in rows if x[0] <= day]
+    after = [x for x in rows if x[0] >= day]
+    if not before or not after or (after[0][0] - before[-1][0]).days > 10:
+        return None
+    (a, x), (b, y) = before[-1], after[0]
+    return x if a == b else x + (y - x) * (day - a).days / (b - a).days
+
+
+def _same_day(day: date, year: int) -> date:
+    return date(year, 2, 28) if (day.month, day.day) == (2, 29) else day.replace(year=year)
+
+
 def stocks_vs_normal(obs: list[tuple[str, float]], kind: str) -> dict | None:
-    """Weekly stocks against the five years before for the same week of the year: the latest level, its weekly change,
+    """Weekly stocks against the average of the five years before on the same date, read between the weekly reports as the EIA
+    does (27 Dec 2026: week 51 fell up to six days later in other years, so gas read 9.1% above normal, not 6.6%): the latest level, its weekly change,
     the percent above or below normal, this year's line and the 5-year range by week. Reading: 10% above normal = -100
     (ample supply weighs on price), 10% below = +100."""
     if len(obs) < 300:
         return None
     rows = [(datetime.fromisoformat(d).date(), v) for d, v in obs]
     last_day, last = rows[-1]
-    week = last_day.isocalendar()[1]
     years = range(last_day.year - 5, last_day.year)
-    past = [v for d, v in rows if d.year in years and abs(d.isocalendar()[1] - week) <= 0]
+    five = lambda day: [v for y in years if (v := on_the_day(rows, _same_day(day, y))) is not None]     # noqa: E731
+    past = five(last_day)
     if len(past) < 3:
         return None
     normal = sum(past) / len(past)
     vs = 100 * (last - normal) / normal
-    by_week: dict[int, list[float]] = {}
-    for d, v in rows:
-        if d.year in years:
-            by_week.setdefault(d.isocalendar()[1], []).append(v)
-    band = [{"week": w, "low": min(v), "high": max(v), "avg": sum(v) / len(v)} for w, v in sorted(by_week.items()) if v]
+    first = last_day - timedelta(weeks=last_day.isocalendar()[1] - 1)          # this year's own report days, week by week
+    band = [{"week": w, "low": min(v), "high": max(v), "avg": sum(v) / len(v)}
+            for w in range(1, 54) if (day := first + timedelta(weeks=w - 1)).isocalendar()[:2] == (last_day.isocalendar()[0], w)
+            and (v := five(day))]
     this_year = [{"week": d.isocalendar()[1], "value": v} for d, v in rows if d.year == last_day.year]
     return {"as_of": last_day.isoformat(), "kind": kind, "level": last, "change_week": last - rows[-2][1],
             "vs_normal_pct": round(vs, 1), "reading": round(clamp(-10 * vs)), "band": band, "this_year": this_year}

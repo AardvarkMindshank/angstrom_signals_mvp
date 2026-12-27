@@ -437,6 +437,10 @@ def coming(now: datetime) -> list[dict]:
         what = e["name"] if e["kind"] == "holiday" else f"US {e['name'][0].lower() + e['name'][1:]}" if not e["name"].startswith(("US", "Fed", "FOMC")) else e["name"]
         why = "US shares don't trade that day." if e["kind"] == "holiday" else e["why"]
         (soon if (day - now.date()).days <= 8 else after).append(item(day, what, why))
+    for decided in central_banks.fed_dates():                 # the Fed publishes its minutes three weeks after each decision
+        day = decided + timedelta(days=21)
+        if 0 <= (day - now.date()).days <= 8:
+            soon.append(item(day, f"Minutes of the Fed's {decided:%B} meeting", "What the Fed's rate-setters said when they last met."))
     for bank in BANKS:
         try:
             got = central_banks.next_decision(bank, now.date())
@@ -459,7 +463,7 @@ def week_words(events: list[dict]) -> str:
     for e in events:
         what = re.sub(r"\s*\((.*?)\)", r" for \1", e["what"])
         out.append(f"The next big date after that is the {what}, {e['said']}." if e["later"] and out else
-                   f"The next big date is the {what}, {e['said']}." if e["later"] else f"{_cap(e['said'])}: {what}.")
+                   f"The next big date is the {what}, {e['said']}." if e["later"] else f"{_cap(e['said'])}: {'the ' + what[0].lower() + what[1:] if what.startswith('Minutes') else what}.")
     return " ".join(out)
 
 
