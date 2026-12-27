@@ -336,7 +336,7 @@ way at eToro, about 0.1% on Binance spot).
 
 ## 8. George's lanes (Flotilla onwards)
 
-Which funnels feed it, in what order, and the check on open positions: funnels_and_positions.md (28 Dec 2026), which wins over anything here.
+The rules here stand. funnels_and_positions.md (28 Dec 2026) was rejected and overrides nothing.
 
 - **New ideas:** the strongest few from the provided funnels, each with potential against risk; click for the plan.
 - **Your positions:** sorted by what's worth a look, each with one suggested step from the check-up (take profit?
