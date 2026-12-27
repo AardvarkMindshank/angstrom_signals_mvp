@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       write: { description: "Make a new record instead of checking the committed one", type: boolean, default: false }
-permissions: { contents: read, id-token: write }
+permissions: { contents: read, id-token: write, actions: read }
 concurrency: { group: "certify-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   replay:
@@ -14,7 +14,7 @@ jobs:
     # data (rows from 2024-10-30 on are removed as each file is read). Required: the committed record
     # signal_library/certification.json must match this run.
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       - uses: ./.github/actions/private-files        # before anything is installed
@@ -44,6 +44,41 @@ jobs:
         if: inputs.write
         run: |
           echo "RECORD-BEGIN"; gzip -nc signal_library/certification.json | base64 -w 400; echo "RECORD-END"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
+        with:
+          name: replay
+          path: |
+            out/
+            signal_library/certification.json
+          if-no-files-found: ignore
+
+  replay-checks:
+    # Its own job (28 Dec 2026): when these ran after the suite, the time limit ended the job and the log with the new
+    # record in it was lost. They read the record the suite has just made.
+    needs: replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: ./.github/actions/private-files        # before anything is installed
+        with: { into: store, paths: "data/prices data/prices_1h" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12.15"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+          mkdir -p out
+          mv store/data/prices prices
+          mv store/data/prices_1h prices_1h
+      - name: The record the suite made
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh run download ${{ github.run_id }} -n replay -D made
+          cp made/signal_library/certification.json signal_library/certification.json
       - name: Replay benchmark
         if: always()
         run: |
@@ -64,10 +99,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
         with:
-          name: replay
-          path: |
-            out/
-            signal_library/certification.json
+          name: replay-checks
+          path: out/
           if-no-files-found: ignore
 
   overlap:
