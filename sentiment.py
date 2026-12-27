@@ -319,7 +319,8 @@ def latest_moves(spec: dict) -> list[dict]:
         except Exception:
             moves = {}
         if moves.get("change_1d") is not None:
-            out.append({"name": name, "change_1d": moves["change_1d"], "day": moves.get("last_day")})
+            out.append({"name": name, "change_1d": moves["change_1d"], "day": moves.get("last_day"),
+                        "covers": "the last 24 hours" if moves.get("as_of") else None})
     return out
 
 
@@ -333,7 +334,8 @@ def lead_story(spec: dict, headlines: list[dict], moves: list[dict] | None = Non
     langs = languages()
     lines = "\n".join(f"{i}. {row.get('title')} ({row.get('source') or 'unknown'}, carried by "
                       f"{1 + int(row.get('also_reported') or 0)} outlets)" for i, row in enumerate(headlines, 1))
-    moved = "; ".join(f"{m['name']} {m['change_1d']:+.2f}% on {m['day']}" for m in moves) or "not available"
+    moved = "; ".join(f"{m['name']} {m['change_1d']:+.2f}% " + (f"over {m['covers']}" if m.get("covers") else f"on {m['day']}")
+                      for m in moves) or "not available"
     tr = (', "tr": {' + ", ".join(f'"{code}": "the why sentence in {code}"' for code in langs) + "}"
           if langs else "")
     ask = (f"These are the most widely reported {spec['label'].lower()} headlines, and the market's latest moves "

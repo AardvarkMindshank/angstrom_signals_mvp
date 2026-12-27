@@ -75,7 +75,14 @@ def missing_closes(facts: dict, now: datetime | None = None) -> list[str]:
 
 
 def problems(db, facts: dict | None = None, now: datetime | None = None) -> list[str]:
-    return stale_inputs(db, now) + (missing_closes(facts, now) if facts else [])
+    return stale_inputs(db, now) + (missing_closes(facts, now) + day_old_coins(facts) if facts else [])
+
+
+def day_old_coins(facts: dict) -> list[str]:
+    """Coins told by their last full day because the last 24 hours couldn't be read (27 Dec 2026: it went unseen for two
+    weeks)."""
+    old = [c["name"] for c in facts.get("cryptos") or [] if c.get("change_1d") is not None and not c.get("as_of")]
+    return [f"{', '.join(old)}: the last full day is told, not the last 24 hours"] if old else []
 
 
 def gather(db, now: datetime | None = None, sentiment_hours: float = 1.0) -> None:

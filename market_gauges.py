@@ -222,10 +222,49 @@ def coingecko_global() -> dict:
     return data
 
 
+# CoinGecko's own ids for the big coins, and the dollar coins (which don't move), by the symbols its shares are given in.
+BIG_COINS = {"btc": "bitcoin", "eth": "ethereum", "bnb": "binancecoin", "sol": "solana", "xrp": "ripple"}
+DOLLAR_COINS = ("usdt", "usdc")
+CAP_TOLERANCE = 2.0                                  # points
+
+
+def market_cap_change(data: dict, day_change=None) -> float | None:
+    """The crypto market's 24-hour change, only when it agrees with the big coins' own (27 Dec 2026: CoinGecko said -4.6%
+    while Bitcoin and Ether were flat and the rest about -1%, which pulled the news score down and reached the video). The
+    big coins and the dollar coins are most of the market, so the whole can't be far from them. Can't be checked: left out."""
+    change = data.get("market_cap_change_percentage_24h_usd")
+    if change is None:
+        return None
+    if day_change is None:
+        import binance_data as bn
+
+        def day_change(coin_id):
+            tick = bn.day_ticker(bn.checked_pair(coin_id))
+            return (tick["last"] / tick["open"] - 1) * 100 if tick else None
+    shares = data.get("market_cap_percentage") or {}
+    covered = sum(float(shares.get(s) or 0) for s in DOLLAR_COINS)
+    moved = 0.0
+    for symbol, coin_id in BIG_COINS.items():
+        try:
+            share, r = float(shares.get(symbol) or 0), day_change(coin_id)
+        except Exception:
+            r = None
+        if r is not None and share:
+            covered, moved = covered + share, moved + share * r
+    if covered < 60:
+        print(f"Crypto market cap change left out: only {covered:.0f}% of the market could be checked", flush=True)
+        return None
+    expected = moved / covered
+    if abs(float(change) - expected) > CAP_TOLERANCE:
+        print(f"Crypto market cap change left out: CoinGecko says {float(change):+.1f}%, the big coins {expected:+.1f}%", flush=True)
+        return None
+    return float(change)
+
+
 def _coingecko():
     data = coingecko_global()
     dominance = (data.get("market_cap_percentage") or {}).get("btc")
-    change = data.get("market_cap_change_percentage_24h_usd")
+    change = market_cap_change(data)
     if dominance is None and change is None:
         return None
     return {"btc": dominance, "change": change}

@@ -101,7 +101,7 @@ def test_weather_counts_the_tide_and_the_sea():
     today = {"markets": [{"score_0_to_100": 54}, {"score_0_to_100": 55}], "conditions": {"tide": "out", "sea": "rough"}}
     assert briefing.weather(today) == "changeable"
     assert briefing.weather({"markets": [{"score_0_to_100": 46}, {"score_0_to_100": 44}],
-                             "conditions": {"tide": "out", "sea": "rough"}}) == "stormy"      # mildly bearish news
+                             "conditions": {"tide": "out", "sea": "rough"}}) == "rough"       # mildly bearish news: never lightning
     assert briefing.weather({"markets": [{"score_0_to_100": 61}], "conditions": {"tide": "in", "sea": "calm"}}) == "sunny"
     assert briefing.weather({"markets": [{"score_0_to_100": 38}], "conditions": {"tide": "in", "sea": "calm"}}) == "rough"
     assert briefing.weather({"markets": [{"score_0_to_100": 50}], "conditions": {"tide": "slack", "sea": "moderate"}}) \
@@ -124,10 +124,21 @@ def test_weekend_weather_is_crypto_only():
     facts = {"markets": [{"market": "stock market", "score_0_to_100": 30}, {"market": "crypto", "score_0_to_100": 54}],
              "conditions": {"tide": "slack", "sea": "rough", "btc_vol_score": 30}}
     r = briefing.weather_reasons(facts, weekend=True)
-    assert r == {"weather": "sunny", "news": "mildly bullish", "tide": "slack", "sea": "calm", "crypto_sea": True}
-    facts["conditions"]["btc_vol_score"] = 99.6     # Bitcoin alone in storm: one step, no floor (20 Dec 2026)
-    assert briefing.weather(facts, weekend=True) == "changeable"
-    assert briefing.weather(facts) == "stormy"   # weekdays: both markets (42, mildly bearish) and the rough sea
+    assert r == {"weather": "fair", "news": "mildly bullish", "tide": "slack", "sea": "calm", "crypto_sea": True}
+    facts["conditions"]["btc_vol_score"] = 99.6     # Bitcoin alone in storm moves nothing (27 Dec 2026) ...
+    assert briefing.weather(facts, weekend=True) == "fair"
+    facts["markets"][1]["score_0_to_100"] = 70      # ... but rules out sunny
+    assert briefing.weather(facts, weekend=True) == "fair"
+    facts["markets"][1]["score_0_to_100"] = 54
+    assert briefing.weather(facts) == "rough"    # weekdays: both markets (42, mildly bearish) and the rough sea
+
+
+def test_the_weekend_of_26_and_27_december():
+    """Angus, 27 Dec 2026: stormy on a day of ETF inflows, with crypto news at -7 and Bitcoin's swings at an extreme."""
+    def told(score):
+        return briefing.weather({"markets": [{"market": "crypto", "score_0_to_100": score}],
+                                 "conditions": {"tide": "slack", "sea": "moderate", "btc_vol_score": 99.9}}, weekend=True)
+    assert told(34.06) == "stormy" and told(46.56) == "rough" and told(48.5) == "changeable"
 
 
 

@@ -423,12 +423,19 @@ def _late_session(kind: str, asset_id: str, load, last_day: str, now: datetime |
 
 
 def _day_ticker(asset_id: str) -> dict | None:
+    """A coin's last 24 hours. 27 Dec 2026: the pair comes from the one checked look-up every reader uses. It came from
+    pair_for with no ticker, which only knows a coin once the coin list has been loaded, and the video, the Outlook and
+    the stories never load it: since 11 Dec they told the last full UTC day instead, without a word."""
     try:
         import binance_data as bn
 
-        return bn.day_ticker(bn.pair_for("crypto", asset_id, None))
-    except Exception:
+        tick = bn.day_ticker(bn.checked_pair(asset_id))
+    except Exception as exc:
+        print(f"24-hour price of {asset_id}: failed ({type(exc).__name__}); its last full day is told", flush=True)
         return None
+    if tick is None:
+        print(f"24-hour price of {asset_id}: none; its last full day is told", flush=True)
+    return tick
 
 
 def pd_day(at) -> str:
@@ -508,6 +515,8 @@ def move_span(a: dict) -> str:
         return "on " + datetime.fromisoformat(a["session_day"]).strftime("%A")
     if a.get("kind") == "stock" or "fund" in str(a.get("name", "")):
         return "in the last trading session"
+    if str(a.get("one_day_change_covers") or "").startswith("the 24 hours to midnight"):
+        return "over the last full day"
     return "over the last 24 hours"
 
 
@@ -576,6 +585,7 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
                 for k in ("change_1d", "change_7d"):
                     if moves.get(k) is not None:
                         item[k] = moves[k]
+            item["as_of"] = moves.get("as_of")            # when a coin's 24 hours end; None: its last full day is told
             if kind == "equity":
                 item["session_day"] = moves.get("last_day")
             item["one_day_change_covers"] = one_day_covers(kind, moves.get("last_day"), now, moves.get("as_of"))
@@ -826,11 +836,11 @@ def weather_reasons(facts: dict, weekend: bool = False) -> dict:
     """What sets the morning's weather (20 Dec 2026, trader review; ten stormy videos in a row on mildly bullish news):
     - the news mood, in the app's own words (news_mood): bullish sunny, mildly bullish fair, mixed changeable, mildly
       bearish rough, bearish stormy. The average of the markets covered; at the weekend only crypto's;
-    - the backdrop moves it one step at most: Tide out or a rough or stormy sea worse, Tide in or a calm sea better,
-      added and capped at one step either way (they are slow readings with their own section);
-    - a sea in storm across markets (real stress: it needs the VIX high too) means no better than rough; Bitcoin alone
-      in storm only counts as the one step. So lightning only ever comes from the news;
-    - at the weekend the sea is Bitcoin's volatility alone (the VIX is Friday's)."""
+    - the backdrop (the Tide, and on weekdays the sea) moves it one step at most, but never to either end: stormy needs
+      bearish news, sunny needs bullish news (27 Dec 2026: -7 on a day of ETF inflows was told as stormy);
+    - on weekdays a sea in storm across markets (real stress: it needs the VIX high too) means no better than rough;
+    - at the weekend the sea shown is Bitcoin's volatility alone (the VIX is Friday's). It adds no step, whichever way
+      prices moved, because it can stay extreme for weeks; in storm it only rules out sunny."""
     markets = [m for m in facts.get("markets") or [] if m.get("score_0_to_100") is not None]
     crypto_only = weekend and any(m.get("market") == "crypto" for m in markets)
     if crypto_only:
@@ -847,10 +857,16 @@ def weather_reasons(facts: dict, weekend: bool = False) -> dict:
 
         sea = next(n for top, n, _ in tides.SEA_BANDS if cond["btc_vol_score"] < top)
         crypto_sea = True
-    step = {"in": -1, "out": 1}.get(cond.get("tide"), 0) + {"calm": -1, "rough": 1, "storm": 1}.get(sea, 0)
+    step = {"in": -1, "out": 1}.get(cond.get("tide"), 0)
+    if not crypto_sea:
+        step += {"calm": -1, "rough": 1, "storm": 1}.get(sea, 0)
     level = MOOD_WEATHER.get(words or "mixed", 2) + max(-1, min(1, step))
-    if sea == "storm" and not crypto_sea:      # a storm across markets; Bitcoin alone is often there (trader review)
-        level = max(level, 3)
+    if words != "bearish":
+        level = min(level, 3)
+    if words != "bullish":
+        level = max(level, 1)
+    if sea == "storm":                         # a storm across markets; Bitcoin alone is often there (trader review)
+        level = max(level, 1 if crypto_sea else 3)
     return {"weather": WEATHERS[max(0, min(4, level))], "news": words, "tide": cond.get("tide"), "sea": sea,
             "crypto_sea": crypto_sea}
 

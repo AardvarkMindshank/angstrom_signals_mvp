@@ -300,7 +300,7 @@ ASK = {
              "point to the new reading, never that it is still firmly going out",
     "story": "\"story\": {\"title\": at most 6 words, \"text\": about %d words, \"asset\": \"\" or a market name} for "
              "the story of the day. When story_of_the_day is given, tell it: what happened (from its headline and "
-             "why) and the moves given with it, naming their day; asset \"\". If overall_weather is rough or stormy "
+             "why) and the moves given with it, naming their day (or, when a move has \"covers\", that period); asset \"\". If overall_weather is rough or stormy "
              "and the story is good news, call it a bright spell in heavy weather (and the other way round on fair "
              "days). When story_of_the_day is null, the single standout mover in the facts, with asset its name "
              "exactly as given",
@@ -564,6 +564,9 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
         data["overall_weather"] = why["weather"]
         data["what_sets_the_weather"] = {"news_mood_words": why["news"], "tide": why["tide"],
                                          "sea_state": why["sea"], "sea_is_bitcoin_only": why["crypto_sea"]}
+        if why["crypto_sea"]:        # shown, but it moved nothing (briefing.weather_reasons, 27 Dec 2026)
+            data["what_sets_the_weather"]["note"] = ("The weather comes from the news mood and the Tide. Bitcoin's own swings "
+                                                     "are told as the crypto sea; they did not set the weather.")
         data["story_of_the_day"] = ({k: story.get(k) for k in ("market", "title", "source", "why", "moves")}
                                     if story else None)
         for kind, key in MOOD_KINDS.items():
@@ -1160,6 +1163,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)
     print(f"Stage: script written by {writer} in {time.time() - t0:.0f} s", flush=True)
     spec = graphics_data(facts, sections, day, views=views, story_lead=lead, reports=reports)
+    spec["told_24h"] = told_24h(facts)
     if weather in WEATHER_WORDS:                       # a test at another weather (the effects, the music, the lines)
         spec["weather"] = weather
         spec["weather_icon"], spec["weather_word"] = WEATHER_WORDS[weather]
@@ -1237,7 +1241,14 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
           f"weather {spec['weather']}")
     return {"files": made, "day": day.date().isoformat(), "seconds": round(segs[-1]["end"], 1),
             "presenter": (spec.get("guest") or {}).get("title") or crew["title"], "weather": spec["weather"],
-            "notes": notes}
+            "notes": notes, "crypto_24h": told_24h(facts)}
+
+
+def told_24h(facts: dict) -> dict:
+    """What the video told of Bitcoin's and Ether's last 24 hours, and to when: {name: [change %, time or None]}. Kept with
+    the video so the daily check can hold it against the market (admin_watch.video_line; 27 Dec 2026)."""
+    return {c["name"]: [c.get("change_1d"), c.get("as_of")] for c in facts.get("cryptos") or []
+            if c.get("name") in ("Bitcoin", "Ether")}
 
 
 def gate_notes(db, facts: dict, edition: str, now: datetime) -> list[str]:
@@ -1349,7 +1360,7 @@ def publish(db, made: dict, work: Path) -> None:
                               "\n\n".join(str(v) for v in texts.values() if v).encode(), "text/plain")
     meta = videos_meta(db)
     meta[day] = {"made_at": datetime.now(timezone.utc).isoformat(), "seconds": made["seconds"],
-                 "presenter": made["presenter"], "weather": made["weather"]}
+                 "presenter": made["presenter"], "weather": made["weather"], "crypto_24h": made.get("crypto_24h") or {}}
     keep = sorted(meta, reverse=True)[:KEEP_VIDEOS]
     old = [d for d in meta if d not in keep]
     meta = {d: meta[d] for d in keep}
@@ -1383,7 +1394,7 @@ def main() -> int:
         spec = script.get("spec") or {}
         made = {"files": files, "day": day, "seconds": round(script["segments"][-1]["end"], 1),
                 "presenter": ((spec.get("guest") or {}).get("title") or (spec.get("presenter") or {}).get("title")
-                              or "The Captain"), "weather": spec.get("weather")}
+                              or "The Captain"), "weather": spec.get("weather"), "crypto_24h": spec.get("told_24h") or {}}
         publish(db, made, src)
         return 0
     out = Path(get("--out", "out/daily_video"))
