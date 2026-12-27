@@ -15,18 +15,19 @@ Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 D
   social-post.yml day shore-<date> with claim, posts it.
 
 ## MOCK-UP WITH ANGUS: George's page and the ranking step in funnels (27 Dec 2026)
-Angus, 27 Dec: George must use funnels, and narrowing to the best belongs inside the funnel, not after it. He asked to see the ideas on top, the
-Sankey in the middle and his positions below. Mock-up: https://claude.ai/artifact/GBbj9UAZSw7edhzDr48o37 (source docs/design/drafts/george_page).
-Trader- and UI-reviewed. Nothing is built until he agrees.
-- **New funnel step "Keep the strongest":** ranks what reaches it at one close (shares: 12 months' gain without the latest month, divided by usual
-  swing); joins in the top 20, stays to 40, at most 4 a sector, monthly. Ranks depend on the pool, so they can't use the per-asset answer store.
-  For Shares market leaders, 52-week high and pullback, and Crypto trend follower (3-month gain, top 5 / stay to 10, weekly). Not for day, breakout, flush or forex.
-- **Market check** is a switch above the funnel (off: no new buys; held shares follow their own exits). **Earnings** means "don't buy yet", not "leave".
-- **Strategies on the page:** Hold, Trend (broad markets only), Panic buying; on paper: Strongest shares (new), Overreaction (own funnel, 3 at most,
-  one a sector; Angus's calls are made on its candidates); Coin unlocks is a warning.
-- **To settle before building:** separate paper money per strategy; the Bitcoin panic step's condition; one holding limit on all the money
-  (20%, broad funds and core exempt); the reserve for panic buying shown; Shares market leaders on the page needs each strategy's result against its benchmark.
-- Stays on the Trade page: Bareboat, Start a trade, saved plans. Entry, exit and target prices stay in the ticket.
+**Start any George page work from the agreed design:** "AI Analyst mock-up" (GeorgeSimple, https://claude.ai/artifact/A15CNKHUzceQXiF1iKfvAh) and
+"How the money moves" below. On 27 Dec Claude drew a page from the 25 Dec money plan instead (a row per strategy, paper accounts mixed in); Angus
+rejected it. His rules, 27 Dec: the funnels surface the opportunities into ONE top row (no row per funnel); positions that need action are the row
+below; the Sankey in the middle; ideas come only from our funnels, built from our Sets; no paper or demo account on this page.
+Redrawn the same evening: https://claude.ai/artifact/GBbj9UAZSw7edhzDr48o37 (source docs/design/drafts/george_page), with Angus.
+- **Ideas:** candidates of the provided funnels, each naming its funnel and rank; opened: the plan, and the funnel's Sets with how many passed.
+- **Positions:** judged by the Sets that got them in ("1 of 3 still pass"); below them one closed thread per platform (24 Dec).
+- **New funnel step "Keep the strongest"** (inside the funnel, not after it): ranks what is left at one close; shares: 12 months' gain without the
+  latest month against its usual swing; joins in the top 20, stays to 40, at most 4 a sector. For Shares market leaders and Shares 52-week high first.
+  Ranks depend on the pool, so they can't use the per-asset answer store.
+- **Rules it follows:** Position ideas have no target, only a trailing exit; day ideas half at 1.5R and half at 3R; an idea that doesn't fit the cash or
+  the 6% limit can't be ticked, with the reason.
+- Hold, Trend, Panic buying, Overreaction and Coin unlocks are off this page; any of them comes back only as signals, then Sets, then a funnel.
 
 ## AGREED (design first): how George tries to make money (Angus, 25 Dec 2026: "document some additional extensions to our engine to allow for my ideas")
 Full design, evidence and sources: the Claude Doc "How George tries to make money"
