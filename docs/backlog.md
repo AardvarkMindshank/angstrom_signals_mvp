@@ -42,6 +42,11 @@ Redrawn the same evening: https://claude.ai/artifact/GBbj9UAZSw7edhzDr48o37 (sou
   the three that flood (Shares market leaders, 52-week high, Crypto trend follower) have no Timing Set. Reason by class: shares company news; crypto weak (funding = safety, held back);
   forex rate gap (held back); commodities stored supply (held back; metals and crops none). Commodities trend can't surface anything: 12-month momentum, the 10-month average
   and breakouts read Unknown on futures until rolls are smoothed.
+- **Angus, 28 Dec 00:56: members build any funnel they like; provided funnels should find DIFFERENT things; George then compares and ranks them, e.g. by risk against the member's
+  appetite.** Proposed back (trader-reviewed, waiting): the five questions are a checklist, not five compulsory steps; each provided funnel hunts one distinct thing. Risk is not Safety:
+  it is worked out in George on the plan, the same way for all (loss in a bad gap past the safety exit / planned loss: Low to 1.25x, Medium to 1.5x, High above; 1.25 is a judgement, check
+  the spread first). Cost, liquidity, overlap and events are gates. Appetite sets the loss per trade (0.5/1/2%) and the highest risk offered. Take turns by kind of bet, never compare
+  funnels' own scores. Funnels with no Timing Set are watchlists. Commodity prices: approved to go live once certified (28 Dec 00:52).
 - **Faults in the live Trade chart found by the UI review (27 Dec), to fix there too:** on a phone the page can scroll and cancel a drag (non-passive touchstart fixes it, tested in
   the mock-up); order 2 can be dragged past order 1; the price labels are only about 15px tall and close together.
 - **Rules it follows:** Position ideas have no target, only a trailing exit; day ideas half at 1.5R and half at 3R; an idea that doesn't fit the cash or
