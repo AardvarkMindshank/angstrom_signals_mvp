@@ -574,12 +574,19 @@ body.docked .top { gap: 12px; }
 .mhead .m { font-size: 12.5px; }
 .media audio { width: 100%; height: 40px; }
 .dv video { display: block; width: 100%; border-radius: 14px; background: #000; }
+.dv .land, .dvwait { aspect-ratio: 16 / 9; }           /* the space is held before the picture arrives */
+.dvwait { box-sizing: border-box; margin: 0; }
 .dv .port { display: none; }
 .dvtabs { width: fit-content; margin-bottom: 8px; }
 .mhead:has(+ .dvtabs) .m { flex-basis: 100%; }        /* always on its own line, so switching tabs moves nothing */
 .dvfoot { position: relative; }
-.ontube { position: absolute; right: 0; top: -6px; padding: 12px 0; font-size: 13px; line-height: 20px; color: var(--ang-soft); }
-@media (max-width: 640px) { .dv .land { display: none; } .dv .port { display: block; max-height: 70vh; width: auto; max-width: 100%; margin: 0 auto; } }
+.dvtabs button.on { background: var(--ang-surface); background: color-mix(in srgb, var(--ang-text) 12%, var(--ang-raised)); }   /* seen in night mode too */
+.dvtabs button:not(.on) { color: var(--ang-soft); }
+.ontube { position: absolute; right: 0; top: -4px; padding: 12px 0; font-size: 13px; line-height: 20px; color: var(--ang-soft); }
+.dv:has(.dvgrip) + .dvfoot .ontube { right: 16px; }      /* clear of the corner grip */
+@media (max-width: 640px) { .ontube { top: -10px; } }
+@media (max-width: 640px) { .dv .land { display: none; } .dv .port { display: block; }
+  .dv .port, .dvwait { aspect-ratio: 9 / 16; width: min(100%, calc(70vh * 9 / 16)); margin: 0 auto; } }
 .readit { margin-top: 6px; }
 .readit .linkish { font-size: 13px; color: var(--ang-soft); }
 .readtext { white-space: pre-wrap; font-size: 14px; line-height: 1.55; color: var(--ang-soft); margin-top: 8px; max-height: 320px; overflow-y: auto; }
@@ -3158,6 +3165,8 @@ button.fsmore { border: 1px dashed var(--ang-border); background: var(--ang-surf
 @media (min-width: 641px) {
   .snaptop:not(.logtop) > .media, .snaptop:not(.logtop) > .snapcol, .snaptop:not(.logtop) .snapcol > .media { display: flex; flex-direction: column; min-height: 0; }
   .snaptop:not(.logtop) .snapcol > .media:has(.readit.open) { flex: 1 1 auto; }
+  .snaptop .dvfoot:has(.readit.open) { flex: 1 1 0; display: flex; flex-direction: column; min-height: 220px; }
+  .snaptop.logtop .dvfoot:has(.readit.open) { min-height: 380px; }
   .snaptop:not(.logtop) .readit.open { flex: 1 1 0; display: flex; flex-direction: column; min-height: 220px; }
   .snaptop:not(.logtop) .readit.open > .linkish { align-self: flex-start; }
   .snaptop:not(.logtop) .readit.open .readtext { flex: 1 1 0; min-height: 0; max-height: none; }
@@ -3173,7 +3182,7 @@ button.fsmore { border: 1px dashed var(--ang-border); background: var(--ang-surf
 @media (min-width: 981px) {
   .snaptop.vidwide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .snaptop.vidwide > :first-child { grid-column: 1 / -1; }
-  .snaptop.vidwide > :first-child .dv, .snaptop.vidwide > :first-child .readit { max-width: var(--vidmax, 100%); }
+  .snaptop.vidwide > :first-child .dv, .snaptop.vidwide > :first-child .readit, .snaptop.vidwide > :first-child .dvfoot { max-width: var(--vidmax, 100%); }
 }
 /* 6 Dec 2026: alone (no leading and lagging that day), trending searches take the card's full width */
 .secsplit > :only-child { grid-column: 1 / -1; }

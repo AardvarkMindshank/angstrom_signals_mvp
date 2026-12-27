@@ -216,9 +216,15 @@ def test_a_posted_shore_leave_goes_to_the_app_and_the_website(monkeypatch):
     sent = {}
     monkeypatch.setattr(sp.requests, "post", lambda url, headers, data, timeout: sent.update(url=url, told=json.loads(data)) or type("R", (), {"status_code": 200})())
     monkeypatch.setattr(sp, "_base", lambda: "https://x.test")
+    was = type("W", (), {"status_code": 200, "json": lambda self: {"2026-12-20": {"day": "2026-12-20"}}})()
+    monkeypatch.setattr(sp, "_get", lambda path: was)
     info = {"day": "2026-12-27", "made_at": NOW.isoformat(), "seconds": 168.9, "presenter": "The First Mate", "headline": "Copper up 1.2%",
             "figures": {"end": "2026-12-24", "rows": []}, "texts": {}}
     sp.record_shore("shore-2026-12-27", info, "abcdefghijk", "lmnopqrstuv")
-    assert sent["url"].endswith("/video/shore.json") and sent["told"]["end"] == "2026-12-24" and sent["told"]["youtube"]["tall"] == "lmnopqrstuv"
+    assert sent["url"].endswith("/video/shore.json") and list(sent["told"]) == ["2026-12-20", "2026-12-27"]
+    assert sent["told"]["2026-12-27"]["end"] == "2026-12-24" and sent["told"]["2026-12-27"]["youtube"]["tall"] == "lmnopqrstuv"
+    was.status_code = 500                                  # unread: the list is never written over
+    with pytest.raises(RuntimeError):
+        sp.record_shore("shore-2026-12-27", info, "abcdefghijk", "lmnopqrstuv")
     with pytest.raises(ValueError):
         sp.record_shore("shore-2026-12-27", info, "", "")

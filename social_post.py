@@ -267,12 +267,21 @@ def record_youtube(days: dict) -> None:
         raise RuntimeError(f"storage refused the index (HTTP {r.status_code})")
 
 
+SHORE_KEEP = 8          # the videos themselves are kept about eight weeks
+
+
 def record_shore(day: str, info: dict, wide: str, tall: str) -> None:
-    """🏮 The newest Shore Leave for the app's and the website's second video tab (video/shore.json), once it is posted."""
+    """🏮 A posted Shore Leave, added to the list the app and the website read for their second video tab
+    (video/shore.json: {Sunday: its details}; the newest is shown, an older one on its own day in the Logbook)."""
     if not all(re.fullmatch(r"[A-Za-z0-9_-]{11}", v or "") for v in (wide, tall)):
         raise ValueError("not two YouTube ids")
     told = {"day": info["day"], "made_at": info["made_at"], "seconds": info.get("seconds"), "presenter": info.get("presenter"),
             "headline": info.get("headline"), "end": info["figures"]["end"], "youtube": {"wide": wide, "tall": tall}}
+    was = _get("video/shore.json")
+    if was.status_code not in (200, 400, 404):                       # unread is not empty: never write over it
+        raise RuntimeError(f"the Shore Leave list was not read (HTTP {was.status_code})")
+    held = was.json() if was.status_code == 200 else {}              # 400 or 404: the first one
+    told = dict(sorted({**held, info["day"]: told}.items())[-SHORE_KEEP:])
     key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
     r = requests.post(f"{_base().rstrip('/')}/storage/v1/object/{briefing.BUCKET}/video/shore.json",
                       headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json",

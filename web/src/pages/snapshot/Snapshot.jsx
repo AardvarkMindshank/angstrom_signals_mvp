@@ -93,12 +93,12 @@ export function Video({ account, day: chosen, size }) {
   const [pop, setPop] = useState(false);
   // 🏮 Shore Leave, the Sunday video on commodities and currencies (27 Dec 2026): a second tab in the same box, there all
   // week until the next one. The tab picked is kept for the member. tubes: each day's YouTube ids.
-  const [shore, setShore] = useState(null);
+  const [shores, setShores] = useState(undefined);        // {Sunday: its Shore Leave}; undefined until known
   const [tubes, setTubes] = useState({});
   const [tab, setTab] = useState(() => ((account && account.settings) || {}).video_tab === "shore" ? "shore" : "daily");
   const pick = (k) => { setTab(k); if (!chosen) saveSettings({ video_tab: k }).catch(() => {}); };
   useEffect(() => {
-    fresh("video/shore.json").then((r) => (r.ok ? r.json() : null)).then((s) => setShore(s && /^\d{4}-\d\d-\d\d$/.test(s.day || "") ? s : null)).catch(() => {});
+    fresh("video/shore.json").then((r) => (r.ok ? r.json() : null)).then((s) => setShores(s || {})).catch(() => setShores({}));
     fresh("video/youtube.json").then((r) => (r.ok ? r.json() : {})).then((y) => setTubes(y || {})).catch(() => {});
   }, []);
   useEffect(() => { fresh("video/videos.json").then((r) => (r.ok ? r.json() : {})).then(setMeta).catch(() => setMeta({})); }, []);
@@ -117,14 +117,16 @@ export function Video({ account, day: chosen, size }) {
     try { localStorage.setItem("mn_dv_seen", day); } catch (e) { /* private window */ }
     saveSettings({ daily_video_seen: day }).catch(() => {});
   }, [day]);
-  const both = !!shore && (!chosen || chosen === shore.day);
-  if (both && tab === "shore") return <ShoreLeave shore={shore} size={size} tabs={<VideoTabs tab={tab} pick={pick} />} />;
+  const sundays = Object.keys(shores || {}).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort();
+  const shore = shores ? (shores[chosen || sundays[sundays.length - 1]] || null) : null;
+  const popup = pop && urls && <VideoPop urls={urls} onClose={() => setPop(false)} />;
+  if (shore && tab === "shore") return <ShoreLeave key={shore.day} shore={shore} size={size} tabs={<VideoTabs tab={tab} pick={pick} />} popup={popup} />;
   const tip = T("Today's markets in about two minutes, presented by the crew. It plays when you first open the app each day; switch that off in ⚙️ Settings. A summary of the app's readings, not advice.");
   return (
     <section className="media">
-      <div className="mhead" title={tip}><b><Icon n="clapperboard" /> {T("Daily video")}</b>{day && <span className="m">{T("{day} · {who} · {length}", { day: weekday(day), who: T(String(m.presenter || "")), length: clock(m.seconds) })}</span>}</div>
-      {both && <VideoTabs tab={tab} pick={pick} />}
-      {meta === undefined ? <div className="empty" style={{ aspectRatio: "16/9" }}>{T("Loading…")}</div>
+      <div className="mhead" title={tip}><b><Icon n="clapperboard" /> {T("Daily video")}</b>{day && <span className="m">{T("{day} · {who} · {length}", { day: weekday(day), who: T(String(m.presenter || "")), length: clock(m.seconds) })}</span>}{!day && meta === undefined && <span className="m">&nbsp;</span>}</div>
+      {(shore || (shores === undefined && !chosen)) && <VideoTabs tab={tab} pick={pick} waiting={!shore} />}
+      {meta === undefined || shores === undefined ? <><div className="empty dvwait">{T("Loading…")}</div><div className="dvfoot" style={{ visibility: "hidden" }}><ReadIt text="" load={() => {}} /></div></>
         : !urls ? <p className="sub">{chosen ? T("None for this day.") : T("The first video is on its way.")}</p> : (
           <>
             <div className="dv">
@@ -138,15 +140,16 @@ export function Video({ account, day: chosen, size }) {
             </div>
           </>
         )}
-      {pop && urls && <VideoPop urls={urls} onClose={() => setPop(false)} />}
+      {popup}
     </section>
   );
 }
 
-function VideoTabs({ tab, pick }) {
+// waiting: the row keeps its place, unseen, until it is known whether there is a Shore Leave, so nothing jumps.
+function VideoTabs({ tab, pick, waiting }) {
   return (
-    <div className="seg dvtabs" role="tablist" aria-label={T("Videos")}>
-      {[["daily", T("Daily"), T("Today's markets, every morning")], ["shore", T("Shore Leave"), T("Commodities and currencies, every Sunday")]].map(([k, l, about]) => (
+    <div className="seg dvtabs" style={waiting ? { visibility: "hidden" } : undefined} role="tablist" aria-label={T("Videos")}>
+      {[["daily", T("Daily video"), T("Today's markets, every morning")], ["shore", T("Shore Leave"), T("Commodities and currencies, every Sunday")]].map(([k, l, about]) => (
         <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} title={about} onClick={() => pick(k)}>{l}</button>))}
     </div>
   );
@@ -161,7 +164,7 @@ function OnYouTube({ ids }) {
     href={phone ? `https://www.youtube.com/shorts/${ids.tall}` : `https://www.youtube.com/watch?v=${ids.wide}`}>{T("Watch on YouTube")}</a>;
 }
 
-function ShoreLeave({ shore: s, size, tabs }) {
+function ShoreLeave({ shore: s, size, tabs, popup }) {
   const [text, setText] = useState(null);
   const file = (end) => versioned(`video/shore-${s.day}_${end}`, s.made_at);
   const tip = T("The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.");
@@ -180,6 +183,7 @@ function ShoreLeave({ shore: s, size, tabs }) {
           .then((j) => setText(Object.entries(j.texts || {}).filter(([k]) => k !== "intro" && k !== "close").map(([, v]) => v).join("\n\n"))).catch(() => setText(""))} />
         <OnYouTube ids={s.youtube} />
       </div>
+      {popup}
     </section>
   );
 }
