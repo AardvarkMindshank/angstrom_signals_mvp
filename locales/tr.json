@@ -6103,5 +6103,12 @@
   "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "Göstergeler ve seviyeler grafikteki gibi işlem gören fiyatları kullanır: hisse bölünmelerine göre düzeltilir, temettülere göre düzeltilmez. Set'lerin geçmiş hisse fiyatlarındaki testlerinde temettüye göre düzeltilmiş fiyatlar kullanıldı.",
   "The price dropped by about {p}% on {d} because a dividend was paid out, not because of selling.": "Fiyat {d} tarihinde satış nedeniyle değil, temettü ödendiği için yaklaşık %{p} düştü.",
   "Paid about {p}% in dividends over the last 12 months. Each payment lowers the price, so Trend and relative strength can look weaker than the return holders got.": "Son 12 ayda yaklaşık %{p} temettü ödedi. Her ödeme fiyatı düşürür; bu yüzden Trend ve göreli güç, elinde tutanların getirisinden daha zayıf görünebilir.",
-  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "Bu çizgide 1-24 Aralık 2026 temettüye göre düzeltilmiş fiyatları, diğer günler işlem gören fiyatları kullanır."
+  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "Bu çizgide 1-24 Aralık 2026 temettüye göre düzeltilmiş fiyatları, diğer günler işlem gören fiyatları kullanır.",
+  "Watch on YouTube": "YouTube'da izle",
+  "Videos": "Videolar",
+  "Shore Leave": "Shore Leave",
+  "Today's markets, every morning": "Bugünün piyasaları, her sabah",
+  "Commodities and currencies, every Sunday": "Emtialar ve dövizler, her pazar",
+  "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "Emtia ve dövizlerde haftanın özeti, pazar günleri mürettebatın sunumuyla. Fiyatların ve manşetlerin özetidir, tavsiye değildir.",
+  "{day} · prices from {end} · {length}": "{day} · fiyatlar: {end} · {length}"
 }

@@ -6103,5 +6103,12 @@
   "Readings and levels use prices as traded, the same as the chart: adjusted for share splits, not for dividends. Tests of Sets on past share prices used dividend-adjusted ones.": "지표와 가격 수준은 차트와 같은 실제 거래 가격을 사용합니다. 주식 분할은 조정하고 배당은 조정하지 않습니다. 과거 주가로 한 Set 테스트에는 배당 조정 가격을 사용했습니다.",
   "The price dropped by about {p}% on {d} because a dividend was paid out, not because of selling.": "{d}에 가격이 약 {p}% 내린 것은 배당이 지급되었기 때문이며 매도 때문이 아닙니다.",
   "Paid about {p}% in dividends over the last 12 months. Each payment lowers the price, so Trend and relative strength can look weaker than the return holders got.": "지난 12개월 동안 약 {p}%의 배당을 지급했습니다. 지급할 때마다 가격이 내려가므로 Trend와 상대 강도는 보유자가 얻은 수익보다 약해 보일 수 있습니다.",
-  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "이 선에서 2026년 12월 1일부터 24일까지는 배당 조정 가격을, 다른 날은 실제 거래 가격을 사용합니다."
+  "1 to 24 Dec 2026 on this line used prices adjusted for dividends; the other days use prices as traded.": "이 선에서 2026년 12월 1일부터 24일까지는 배당 조정 가격을, 다른 날은 실제 거래 가격을 사용합니다.",
+  "Watch on YouTube": "YouTube에서 보기",
+  "Videos": "동영상",
+  "Shore Leave": "Shore Leave",
+  "Today's markets, every morning": "오늘의 시장, 매일 아침",
+  "Commodities and currencies, every Sunday": "원자재와 통화, 매주 일요일",
+  "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "원자재와 통화의 한 주를 일요일마다 선원들이 전해 드립니다. 가격과 헤드라인 요약이며 조언이 아닙니다.",
+  "{day} · prices from {end} · {length}": "{day} · {end} 기준 가격 · {length}"
 }

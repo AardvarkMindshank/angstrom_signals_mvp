@@ -206,3 +206,19 @@ def test_a_video_too_long_for_x_goes_as_words_with_the_youtube_link(monkeypatch)
     monkeypatch.setattr(sp, "load_posts", dict)
     monkeypatch.setattr(sp.sys, "argv", ["social_post.py", "--day", "shore-2026-12-27"])
     assert sp.main() == 0 and len(said) == 1 and "https://youtu.be/abcdefghijk" in said[0]
+
+
+def test_a_posted_shore_leave_goes_to_the_app_and_the_website(monkeypatch):
+    import json
+
+    import social_post as sp
+
+    sent = {}
+    monkeypatch.setattr(sp.requests, "post", lambda url, headers, data, timeout: sent.update(url=url, told=json.loads(data)) or type("R", (), {"status_code": 200})())
+    monkeypatch.setattr(sp, "_base", lambda: "https://x.test")
+    info = {"day": "2026-12-27", "made_at": NOW.isoformat(), "seconds": 168.9, "presenter": "The First Mate", "headline": "Copper up 1.2%",
+            "figures": {"end": "2026-12-24", "rows": []}, "texts": {}}
+    sp.record_shore("shore-2026-12-27", info, "abcdefghijk", "lmnopqrstuv")
+    assert sent["url"].endswith("/video/shore.json") and sent["told"]["end"] == "2026-12-24" and sent["told"]["youtube"]["tall"] == "lmnopqrstuv"
+    with pytest.raises(ValueError):
+        sp.record_shore("shore-2026-12-27", info, "", "")

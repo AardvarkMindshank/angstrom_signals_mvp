@@ -575,6 +575,10 @@ body.docked .top { gap: 12px; }
 .media audio { width: 100%; height: 40px; }
 .dv video { display: block; width: 100%; border-radius: 14px; background: #000; }
 .dv .port { display: none; }
+.dvtabs { width: fit-content; margin-bottom: 8px; }
+.mhead:has(+ .dvtabs) .m { flex-basis: 100%; }        /* always on its own line, so switching tabs moves nothing */
+.dvfoot { position: relative; }
+.ontube { position: absolute; right: 0; top: -6px; padding: 12px 0; font-size: 13px; line-height: 20px; color: var(--ang-soft); }
 @media (max-width: 640px) { .dv .land { display: none; } .dv .port { display: block; max-height: 70vh; width: auto; max-width: 100%; margin: 0 auto; } }
 .readit { margin-top: 6px; }
 .readit .linkish { font-size: 13px; color: var(--ang-soft); }
