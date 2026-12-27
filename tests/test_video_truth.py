@@ -112,3 +112,32 @@ def test_old_gold_is_flagged():
     now = datetime(2026, 12, 24, 22, 0, tzinfo=timezone.utc)
     assert freshness.old_markets({"key_markets": [{"name": "Gold", "last_day": "2026-12-18"}]}, now) == ["Gold: last value 2026-12-18"]
     assert freshness.old_markets({"key_markets": [{"name": "Gold", "last_day": "2026-12-23"}]}, now) == []
+
+
+FACTS = {"cryptos": [{"name": "Bitcoin", "change_1d": -0.71, "change_7d": 5.94}, {"name": "Ether", "change_1d": 0.3, "change_7d": 2.2},
+                     {"name": "Solana", "change_1d": -1.67, "change_7d": 0.1}, {"name": "BNB", "change_1d": 0.45, "change_7d": 3.6}],
+         "key_markets": [{"name": "S&P 500 (the SPY fund)", "change_1d": 0.8, "change_7d": 2.9, "session_day": "2026-12-24"},
+                         {"name": "Gold", "change_7d": -0.8}]}
+
+
+def test_a_script_that_contradicts_its_own_figures_is_sent_back():
+    import daily_video as dv
+    bad = lambda text: dv.contradictions({"story": {"title": "", "text": text}}, FACTS)      # noqa: E731
+    assert bad("No headline explains the modest declines in Bitcoin and Ether prices over the last 24 hours.")
+    assert bad("Bitcoin rose 1.4 percent over the last 24 hours.")
+    assert bad("Ether gained 0.7 percent on the day.")                   # Bitcoin's number
+    assert bad("S&P 500 fell 0.8 percent on Thursday.")
+    for fine in ("Bitcoin fell 0.7 percent in the last 24 hours but rose 5.9 percent over the week. Ether gained 0.3 percent on the day "
+                 "and 2.2 percent for the week. Solana slipped 1.7 percent while BNB edged up 0.5 percent.",
+                 "The S&P 500 rose 0.8 percent in the session of Thursday and 2.9 percent over the week.",
+                 "Sentiment stays mixed, with regulatory threats and pockets of ETF resilience.", "Bitcoin fell 1 percent on the day."):
+        assert not bad(fine), fine
+
+
+def test_the_cards_sentence_never_disagrees_with_the_videos_moves():
+    import daily_video as dv
+    lead = {"why": "Modest declines in Bitcoin and Ether.", "moves": [{"name": "Ether", "change_1d": -0.68}]}
+    assert dv.views_at_the_videos_moves({"crypto": {"lead": {**lead, "quiet": True}}}, FACTS)["crypto"]["lead"]["why"] == dv.QUIET_WHY
+    assert dv.views_at_the_videos_moves({"crypto": {"lead": lead}}, FACTS)["crypto"]["lead"]["why"] == ""
+    same = {**lead, "moves": [{"name": "Bitcoin", "change_1d": -1.6}]}
+    assert dv.views_at_the_videos_moves({"crypto": {"lead": same}, "stock": None}, FACTS)["crypto"]["lead"]["why"] == lead["why"]

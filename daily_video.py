@@ -279,6 +279,59 @@ def top_story(views: dict, weekend: bool = False) -> dict | None:
     return {"market": best, **lead, "title": re.sub(r"^\s*\d{1,2}[.)]\s+", "", str(lead.get("title") or ""))}
 
 
+QUIET_WHY = "No single headline explains the latest moves."
+
+
+def views_at_the_videos_moves(views: dict, facts: dict) -> dict:
+    """The cards' story sentences were written on slightly earlier moves (27 Dec 2026: "modest declines in Bitcoin and
+    Ether" beside Ether +0.3%). A quiet day is said without a direction; a story whose market has since turned the other
+    way keeps its headline and loses its sentence."""
+    now = {**{c["name"]: c.get("change_1d") for c in facts.get("cryptos") or []},
+           **{str(k["name"]).split(" (")[0]: k.get("change_1d") for k in facts.get("key_markets") or []}}
+    out = {}
+    for key, v in (views or {}).items():
+        lead = (v or {}).get("lead")
+        if lead and lead.get("quiet"):
+            v = {**v, "lead": {**lead, "why": QUIET_WHY}}
+        elif lead and any(now.get(m.get("name")) is not None and m.get("change_1d") is not None
+                          and float(m["change_1d"]) * float(now[m["name"]]) < 0 for m in lead.get("moves") or []):
+            v = {**v, "lead": {**lead, "why": ""}}
+        out[key] = v
+    return out
+
+
+_COIN_UP = r"rose|risen|rises?|gain(?:s|ed)?|climb(?:s|ed)?|added|advanced?|rall(?:y|ies|ied)|jump(?:s|ed)|up|higher|lift(?:s|ed)|edged up"
+_COIN_DOWN = r"fell|fallen|falls?|declin(?:e|es|ed)|drop(?:s|ped)?|slip(?:s|ped)|slid|lost|eased|down|lower|losses|retreat(?:s|ed)?"
+
+
+def contradictions(out: dict, facts: dict) -> dict[str, list[str]]:
+    """{section: what it gets wrong} for coins and share indices, against the video's own figures (27 Dec 2026): a move
+    told with another market's number or the wrong way round, or a sentence that says one moved the way it didn't."""
+    marks = {**{c["name"]: c for c in facts.get("cryptos") or []},
+             **{n: k for k in facts.get("key_markets") or [] for n in [str(k["name"]).split(" (")[0]] if "session_day" in k}}
+    bad: dict[str, list[str]] = {}
+    for key, value in out.items():
+        text = " ".join(str(value.get(k) or "") for k in ("title", "text")) if isinstance(value, dict) else str(value)
+        for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+            for name, m in marks.items():
+                if not re.search(rf"\b{re.escape(name)}\b", sentence):
+                    continue
+                moves = [x for x in (m.get("change_1d"), m.get("change_7d")) if x is not None]
+                hit = re.search(rf"\b{re.escape(name)}(?: and [A-Z&\w ]{{2,12}})?(?: was| is)? (?:\w+ )?({_COIN_UP}|{_COIN_DOWN})(?: by)? (?:about |nearly )?(\d+(?:\.\d+)?) (?:percent|%)", sentence)
+                if hit and moves:
+                    sign = 1 if re.fullmatch(_COIN_UP, hit[1]) else -1
+                    if not any(abs(sign * float(hit[2]) - float(x)) <= (0.06 if "." in hit[2] else 0.55) for x in moves):
+                        bad.setdefault(key, []).append(f"{name} {hit[0][len(name):].strip()} (its moves: {', '.join(f'{x:+.1f}%' for x in moves)})")
+                    continue
+                day = m.get("change_1d")
+                up, down = re.search(rf"\b(?:{_COIN_UP})\b", sentence, re.I), re.search(rf"\b(?:{_COIN_DOWN})\b", sentence, re.I)
+                if day is None or bool(up) == bool(down) or re.search(r"\d+(?:\.\d+)? (?:percent|%)|\bweek", sentence):
+                    continue
+                if (up and day <= -0.1) or (down and day >= 0.1):
+                    bad.setdefault(key, []).append(f'"{sentence}" but {name} moved {day:+.1f}%')
+    return bad
+
+
 def with_the_videos_moves(lead: dict | None, facts: dict) -> dict | None:
     """The story's moves are the video's own figures for the same markets, with their period (27 Dec 2026): the card's can
     be up to two hours older, and two "24-hour" figures for one coin can't both be shown."""
@@ -622,9 +675,14 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
             wrong = today_words(out)
             numbers = script_numbers_problems(out, known)
             turned = direction_problems(out.get("tides") or "", data.get("key_markets") or [])
-            if not wrong and not numbers and not turned:
+            against = contradictions(out, facts)
+            if not wrong and not numbers and not turned and not against:
                 return out, provider
             ask = []
+            if against:
+                ask.append("These don't match the facts: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in against.items())
+                           + ". Tell each market's own move, the way it went.")
+                print(f"Video script: contradicts its own figures, asking again: {json.dumps(against)}", flush=True)
             if turned:
                 ask.append("In tides, these currents move the wrong way for their 1-week change, which is what the "
                            "screen shows: " + "; ".join(turned) + ". Describe each current by its change_7d.")
@@ -640,7 +698,7 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
                 print(f"Video script: numbers not in the app's data, asking again: {json.dumps(numbers)}")
             messages = messages + [{"role": "assistant", "content": text},
                                    {"role": "user", "content": " ".join(ask) + " Write it again, JSON only."}]
-            last = (out, numbers, list(wrong) + (["tides"] if turned else []))
+            last = (out, numbers, list(wrong) + (["tides"] if turned else []) + list(against))
         if "last" in locals():
             # Three tries and still a stray number or "today" somewhere: keep every section that passed and use the
             # plain template only for the ones that didn't (26 Nov 2026: one number in the story section had thrown
@@ -1170,6 +1228,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     notes = gate_notes(supabase, facts, edition, now)
     reports = app_moods(supabase)
     views = {key: mood_view(report) for key, report in reports.items()}
+    views = views_at_the_videos_moves(views, facts)
     weekend = day.weekday() >= 5
     plan = sections_for(day, len(facts.get("events") or []))
     facts.setdefault("recent_events", [])
