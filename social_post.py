@@ -101,7 +101,7 @@ def shore_captions(info: dict) -> dict[str, str]:
     day = datetime.fromisoformat(info["day"])
     when, head = day.strftime("%a %d %b"), str(info["headline"]).rstrip(".") + "."
     who = info.get("presenter") or "the crew"
-    minutes = "about two minutes" if float(info.get("seconds") or 120) > 95 else "a minute and a half"
+    minutes = "under three minutes" if float(info.get("seconds") or 170) > 125 else "about two minutes"
     long = (f"🏮 Shore Leave · Commodities & currencies · {when}\n{head}\n\n🎙️ {who} on gold, silver, oil, gas, copper, the dollar, "
             f"euro, pound, yen and Aussie dollar, in {minutes}.\n\n▶️ {SITE}\n{DISCLAIMER}")
     tags = " #gold #oil #forex"

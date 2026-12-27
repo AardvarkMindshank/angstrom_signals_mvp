@@ -411,7 +411,8 @@ def _when(h: dict) -> datetime | None:
 
 
 def news_words(picks: list[dict]) -> str:
-    return "In the headlines. " + " And, ".join(f"From {_source(p['source'])}: {p['title'].rstrip('.')}." for p in picks) if picks else ""
+    said = [f"{_source(p['source'])}: {p['title'].rstrip('.')}." for p in picks]
+    return "In the headlines. From " + " And from ".join(said) if said else ""
 
 
 def _source(s: str) -> str:
