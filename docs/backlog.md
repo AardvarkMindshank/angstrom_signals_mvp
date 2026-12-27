@@ -2,6 +2,25 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## AGREED (design first): how George tries to make money (Angus, 25 Dec 2026: "document some additional extensions to our engine to allow for my ideas")
+Full design, evidence and sources: the Claude Doc "How George tries to make money"
+(https://claude.ai/artifact/B3hYXVwKgyt722MyBUkELc). Trader- and quant-reviewed 25 Dec; both rejected the first draft and their
+corrections are in it. **Angus, 25 Dec 2026:** accepts the split and its worst case (about -35% in a 2008); reading his own
+trades is allowed but is a late side job (mostly copy-trading losses). He rejected "decisions yearly" as too rigid, rightly.
+**Agreed 26 Dec 2026:** the timetable, the forward-window exception and his three rules, written in
+docs/research/george_forward_exception_2026-12-26.md (the rules there win over anything below). After the dividend switch; "Your calls" (with passes recorded) first.
+- **Timetable (quant and trader reviews, 25 Dec):** positions and volatility sizing daily (Trend weekly with a buffer); faults stopped
+  at once; one new paper entrant a month, new versions included, eight live at most (12 a year); pilot checked once, at 30 separate bets and
+  6 months; more money, or a new version replacing an old one, from month 12 then quarterly to year 5, at 3.5 standard
+  errors (new versions on the paired difference as well); Core reviewed yearly, for structural reasons only.
+- **Stops:** agreed falls and any account-wide stop apply to the trading money only, never to Hold, Trend or Panic.
+- Core: Hold, Trend, Panic buying (Angus's idea; policy, not provable). Paper: Overreaction (Angus's idea; no-news falls only), coin
+  unlocks (first as a "don't buy" warning). "Your calls": his "obvious rebound" taps, locked in and scored.
+- AI gathers facts, prosecutes ideas, executes and keeps books; it never decides whether a fall is an overreaction
+  (published tests: its verdicts didn't predict rebounds).
+- Conflicts with docs/design/trade.md to settle when agreed: the 10% fall that drops FFS to Autopilot applies to the trading
+  money only, never to Hold, Trend or the Panic reserve.
+
 ## Share my trades: to confirm (built 21 Dec 2026, trader and security reviews)
 - On the eToro demo (needs Angus's two-step sign-in), close part of a position and record which piece keeps the id and
   which gets a new one, and whether `openDateTime` (open positions) and `openTimestamp` (history) match to the minute.

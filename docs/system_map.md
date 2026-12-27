@@ -86,8 +86,8 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 |---|---|
 | How often | About every 15 minutes |
 | Why that often | A glance at the market now |
-| From, in order | Each gauge has its own list in market_gauges.py. FRED: fred.py (the service, then the public CSV). Fear & Greed: fear_greed.py, also read by the trade log |
-| Kept in | Database: app_settings (market_overview) |
+| From, in order | Each gauge has its own list in market_gauges.py. The crypto market's 24-hour change is shown and scored only when it agrees with the big coins' own on Binance (market_cap_change). FRED: fred.py (the service, then the public CSV). Fear & Greed: fear_greed.py, also read by the trade log |
+| Kept in | Database: market_overview |
 | Read by | Market strip, briefings, video |
 | Checked by | admin_watch.py MARKET OVERVIEW |
 | Code | market_overview.py, market_gauges.py, credit_levels.py, fred.py, fear_greed.py |

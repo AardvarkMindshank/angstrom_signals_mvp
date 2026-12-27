@@ -15,6 +15,8 @@ import group_readings as gr
 import signals_v2 as v2
 from score_colours import reading_tone
 
+from ta_core import keep
+
 BADGES = {
     "unvalidated": ("Not validated", "#6b7280", "#f3f4f6",
                     "Describes the market. Not shown to predict price moves."),
@@ -87,9 +89,9 @@ def row_fields(frame, kind: str, now=None) -> dict:
         value = v2._num(last.get(name)) if name else None
         return None if value is None else round(value, digits)
 
-    close = num("close", 8)
+    close = v2._num(last.get("close"))      # unrounded: a coin worth a fraction of a cent keeps its figures (H4)
     if close is not None:
-        out["latest_price"] = round(close, 4) if close < 1 else round(close, 2)
+        out["latest_price"] = (round(close, 4) if close >= 0.01 else keep(close, 6)) if close < 1 else round(close, 2)
     for name in ("change_1d", "change_7d", "change_30d", "rsi"):
         out[name] = num(name, 1)
     # Crypto's day is the last 24 hours to the latest price (11 Dec 2026; binance_data.day_tickers): "p24" is the price

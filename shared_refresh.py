@@ -327,6 +327,12 @@ def refresh_market_moods(supabase, max_age_hours: float | None = None) -> int:
     the daily video, so both tell that morning's news and match each other; the 12-hour clock restarts from here.
     (2 Dec 2026: only the video refreshed, so the Asia & Europe Outlook, made first, repeated the night before's.)
     Returns how many were rewritten."""
+    try:                    # ETF flows, funding, open interest, liquidations and stablecoins come from the database: without
+        import market_gauges            # this the Outlook's and the video's jobs scored the card without them (27 Dec 2026)
+
+        market_gauges.configure(supabase)
+    except Exception as exc:
+        print(f"Market sentiment: the database readings are left out ({type(exc).__name__})")
     try:
         import ai_providers
         import sentiment as _sentiment

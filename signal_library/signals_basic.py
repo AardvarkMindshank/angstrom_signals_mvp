@@ -13,7 +13,7 @@ import regime as regime_rules
 from .context import confirmed_frame
 from .core import (
     CATEGORY, CONFIRMED, DIRECTION, INSUFFICIENT, MISSING, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES,
-    Param, SignalResult, iso, signal,
+    Param, SignalResult, iso, keep, signal,
 )
 
 YAHOO = "Yahoo Finance candles (via chart_data)"
@@ -173,4 +173,4 @@ def _num(value):
         value = float(value)
     except (TypeError, ValueError):
         return None
-    return None if value != value else round(value, 6)
+    return None if value != value else keep(value, 6)

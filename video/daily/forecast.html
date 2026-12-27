@@ -193,7 +193,7 @@ function narrContent(seg) {
   if (seg.kind === "story" && d.lead) {
     // ⭐ The bigger of the two Market sentiment cards' stories of the day, as the app shows it (24 Nov 2026).
     const L = d.lead;
-    const moves = (L.moves || []).map((m) => `${esc(m.name)} <span class="chg ${cls(m.change_1d)}">${pct(m.change_1d)}</span>`).join("  ·  ");
+    const moves = (L.moves || []).map((m) => `${esc(m.name)} <span class="chg ${cls(m.change_1d)}">${pct(m.change_1d)}</span>${m.label ? ` <span style="color:var(--soft);font-weight:500">${esc(m.label)}</span>` : ""}`).join("  ·  ");
     return `<div class="it" style="font-size:${z(40, 50)}px;color:var(--amber);font-weight:800;letter-spacing:2px">⭐ THE STORY OF THE DAY</div>
       <div class="it card" style="padding:${z("40px 48px", "44px 46px")};margin-top:28px;border-left:14px solid var(--teal)">
         <div style="font-size:${z(70, 74)}px;font-weight:900;line-height:1.08">“${esc(L.title)}”</div>
@@ -308,14 +308,14 @@ function narrContent(seg) {
   if (seg.kind === "since") {
     // 🧾 Since yesterday: a scheduled event that has just happened, with the headline that gave its result (10 Dec 2026).
     const cards = (d.since || []).map((e) =>
-      `<div class="it card" style="padding:${z("30px 36px", "40px 44px")};border-left:14px solid var(--amber)"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">✅ ${esc(e.when)} UTC</div>
+      `<div class="it card" style="padding:${z("30px 36px", "40px 44px")};border-left:14px solid var(--amber)"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">✅ ${esc(e.when)}${/UTC|all day/.test(e.when || "") ? "" : " UTC"}</div>
        <div style="font-size:${z(60, 80)}px;font-weight:800;margin-top:12px;line-height:1.05">${esc(e.what)}</div>
        <div class="sub" style="font-size:${z(40, 50)}px;margin-top:16px;color:#fff">“${esc(e.headline)}”</div></div>`).join("");
     return `<div class="it kicker" style="font-size:${z(96, 116)}px;margin-bottom:36px">Since yesterday</div><div class="grid" style="gap:28px">${cards}</div>`;
   }
   if (seg.kind === "horizon") {
     const cards = (d.events.length ? d.events : [{ what: "A quiet week", when: "", why: "No big scheduled releases." }]).map((e) =>
-      `<div class="it card" style="padding:${z("30px 36px", "40px 44px")}"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">📅 ${esc(e.when)}${e.when ? " UTC" : ""}</div>
+      `<div class="it card" style="padding:${z("30px 36px", "40px 44px")}"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">📅 ${esc(e.when)}</div>
        <div style="font-size:${z(60, 84)}px;font-weight:800;margin-top:12px;line-height:1.05">${esc(e.what)}</div>
        <div class="sub" style="font-size:${z(36, 46)}px;margin-top:16px">${esc(e.why || "")}</div></div>`).join("");
     return `<div class="it kicker" style="font-size:${z(96, 120)}px;margin-bottom:36px">On the horizon</div><div class="grid" style="gap:28px">${cards}</div>`;

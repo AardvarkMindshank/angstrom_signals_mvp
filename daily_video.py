@@ -138,9 +138,9 @@ GAP = 0.25                       # seconds between segments
 # long, so every platform's default thumbnail is a picture worth tapping, not the blank blue opening.
 COVER_SECONDS = 1.2
 FPS = 30
-# Fair weather borrows Cloudy: YouTube blocked the 25 Dec 2026 Short for "2-Springtime" (a Content ID claim by HAAWK), and a
-# Short over a minute with any claim is blocked everywhere. It needs a claim-free track of its own.
-MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "3-Cloudy.mp3", "changeable": "3-Cloudy.mp3",
+# Fair weather (25 Dec 2026): YouTube blocked a Short for "2-Springtime" (a Content ID claim), so this one is our own,
+# "Fair Wind" (video/music/compose/fair_wind.py). Each weather has its own music, never another's.
+MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "2-Fair.mp3", "changeable": "3-Cloudy.mp3",
          "rough": "4-Rainy.mp3", "stormy": "5-Stormy.mp3"}
 WEATHER_WORDS = {"sunny": ("☀️", "Fair and sunny"), "fair": ("🌤️", "Fair"), "changeable": ("⛅", "Changeable"),
                  "rough": ("🌧️", "Rough seas"), "stormy": ("⛈️", "Stormy seas")}
@@ -279,6 +279,76 @@ def top_story(views: dict, weekend: bool = False) -> dict | None:
     return {"market": best, **lead, "title": re.sub(r"^\s*\d{1,2}[.)]\s+", "", str(lead.get("title") or ""))}
 
 
+QUIET_WHY = "No single headline explains the latest moves."
+
+
+def views_at_the_videos_moves(views: dict, facts: dict) -> dict:
+    """The cards' story sentences were written on slightly earlier moves (27 Dec 2026: "modest declines in Bitcoin and
+    Ether" beside Ether +0.3%). A quiet day is said without a direction; a story whose market has since turned the other
+    way keeps its headline and loses its sentence."""
+    now = {**{c["name"]: c.get("change_1d") for c in facts.get("cryptos") or []},
+           **{str(k["name"]).split(" (")[0]: k.get("change_1d") for k in facts.get("key_markets") or []}}
+    out = {}
+    for key, v in (views or {}).items():
+        lead = (v or {}).get("lead")
+        if lead and lead.get("quiet"):
+            v = {**v, "lead": {**lead, "why": QUIET_WHY}}
+        elif lead and any(now.get(m.get("name")) is not None and m.get("change_1d") is not None
+                          and float(m["change_1d"]) * float(now[m["name"]]) < 0 for m in lead.get("moves") or []):
+            v = {**v, "lead": {**lead, "why": ""}}
+        out[key] = v
+    return out
+
+
+_COIN_UP = r"rose|risen|rises?|gain(?:s|ed)?|climb(?:s|ed)?|added|advanced?|rall(?:y|ies|ied)|jump(?:s|ed)|up|higher|lift(?:s|ed)|edged up"
+_COIN_DOWN = r"fell|fallen|falls?|declin(?:e|es|ed)|drop(?:s|ped)?|slip(?:s|ped)|slid|lost|eased|down|lower|losses|retreat(?:s|ed)?"
+
+
+def contradictions(out: dict, facts: dict) -> dict[str, list[str]]:
+    """{section: what it gets wrong} for coins and share indices, against the video's own figures (27 Dec 2026): a move
+    told with another market's number or the wrong way round, or a sentence that says one moved the way it didn't."""
+    marks = {**{c["name"]: c for c in facts.get("cryptos") or []},
+             **{n: k for k in facts.get("key_markets") or [] for n in [str(k["name"]).split(" (")[0]] if "session_day" in k}}
+    bad: dict[str, list[str]] = {}
+    for key, value in out.items():
+        text = " ".join(str(value.get(k) or "") for k in ("title", "text")) if isinstance(value, dict) else str(value)
+        for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+            for name, m in marks.items():
+                if not re.search(rf"\b{re.escape(name)}\b", sentence):
+                    continue
+                moves = [x for x in (m.get("change_1d"), m.get("change_7d")) if x is not None]
+                hit = re.search(rf"\b{re.escape(name)}(?: and [A-Z&\w ]{{2,12}})?(?: was| is)? (?:\w+ )?({_COIN_UP}|{_COIN_DOWN})(?: by)? (?:about |nearly )?(\d+(?:\.\d+)?) (?:percent|%)", sentence)
+                if hit and moves:
+                    sign = 1 if re.fullmatch(_COIN_UP, hit[1]) else -1
+                    if not any(abs(sign * float(hit[2]) - float(x)) <= (0.06 if "." in hit[2] else 0.55) for x in moves):
+                        bad.setdefault(key, []).append(f"{name} {hit[0][len(name):].strip()} (its moves: {', '.join(f'{x:+.1f}%' for x in moves)})")
+                    continue
+                day = m.get("change_1d")
+                up, down = re.search(rf"\b(?:{_COIN_UP})\b", sentence, re.I), re.search(rf"\b(?:{_COIN_DOWN})\b", sentence, re.I)
+                if day is None or bool(up) == bool(down) or re.search(r"\d+(?:\.\d+)? (?:percent|%)|\bweek", sentence):
+                    continue
+                if (up and day <= -0.1) or (down and day >= 0.1):
+                    bad.setdefault(key, []).append(f'"{sentence}" but {name} moved {day:+.1f}%')
+    return bad
+
+
+def with_the_videos_moves(lead: dict | None, facts: dict) -> dict | None:
+    """The story's moves are the video's own figures for the same markets, with their period (27 Dec 2026): the card's can
+    be up to two hours older, and two "24-hour" figures for one coin can't both be shown."""
+    if not lead:
+        return lead
+    ours = {**{c["name"]: c for c in facts.get("cryptos") or []},
+            **{str(k["name"]).split(" (")[0]: k for k in facts.get("key_markets") or []}}
+    out = []
+    for m in lead.get("moves") or []:
+        c = ours.get(m.get("name")) or {}
+        if c.get("change_1d") is None:
+            continue
+        label = "24h" if c.get("as_of") else briefing.session_word(c.get("session_day")) if c.get("session_day") else "last full day"
+        out.append({"name": m["name"], "change_1d": c["change_1d"], "covers": c.get("one_day_change_covers"), "label": label})
+    return {**lead, "moves": out}
+
+
 def strip_svg(report: dict | None, width: int) -> str:
     """The app's sentiment strip (sentiment_spread), coloured for the video's dark sea."""
     from sentiment_spread import spread_html
@@ -300,7 +370,7 @@ ASK = {
              "point to the new reading, never that it is still firmly going out",
     "story": "\"story\": {\"title\": at most 6 words, \"text\": about %d words, \"asset\": \"\" or a market name} for "
              "the story of the day. When story_of_the_day is given, tell it: what happened (from its headline and "
-             "why) and the moves given with it, naming their day; asset \"\". If overall_weather is rough or stormy "
+             "why) and the moves given with it, naming their day (or, when a move has \"covers\", that period); asset \"\". If overall_weather is rough or stormy "
              "and the story is good news, call it a bright spell in heavy weather (and the other way round on fair "
              "days). When story_of_the_day is null, the single standout mover in the facts, with asset its name "
              "exactly as given",
@@ -349,12 +419,13 @@ def _template(facts: dict, sections: dict = SECTIONS, views: dict | None = None,
     coins = facts.get("cryptos") or []
     tide = (facts.get("tide") or ["The Tide is steady."])[0]
     spy = km.get("S&P 500 (the SPY fund)", {})
-    eq = (f"The S&P 500 moved {spy.get('change_1d', 0):+.1f} percent {briefing.move_span(spy)}." if spy
-          else "Equities were mixed.")
+    eq = (f"The S&P 500 moved {spy['change_1d']:+.1f} percent {briefing.move_span(spy)}." if spy.get("change_1d") is not None
+          else "The S&P 500's move couldn't be read this morning.")
     btc = coins[0] if coins else {}
-    cr = f"Bitcoin moved {btc.get('change_1d', 0):+.1f} percent {briefing.move_span(btc)}." if btc else "Crypto was mixed."
+    cr = (f"Bitcoin moved {btc['change_1d']:+.1f} percent {briefing.move_span(btc)}." if btc.get("change_1d") is not None
+          else "Bitcoin's move couldn't be read this morning.")
     ev = facts.get("events") or []
-    hz = (" ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']} UTC." for i, e in enumerate(ev[:HORIZON_SHOWN]))
+    hz = (" ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']}." for i, e in enumerate(ev[:HORIZON_SHOWN]))
           if ev else "A quiet week on the calendar.")
     if story:
         story_out = {"title": "The story of the day", "asset": "", "text": f"{story['title']}. {story.get('why') or ''}".strip()}
@@ -564,6 +635,9 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
         data["overall_weather"] = why["weather"]
         data["what_sets_the_weather"] = {"news_mood_words": why["news"], "tide": why["tide"],
                                          "sea_state": why["sea"], "sea_is_bitcoin_only": why["crypto_sea"]}
+        if why["crypto_sea"]:        # shown, but it moved nothing (briefing.weather_reasons, 27 Dec 2026)
+            data["what_sets_the_weather"]["note"] = ("The weather comes from the news mood and the Tide. Bitcoin's own swings "
+                                                     "are told as the crypto sea; they did not set the weather.")
         data["story_of_the_day"] = ({k: story.get(k) for k in ("market", "title", "source", "why", "moves")}
                                     if story else None)
         for kind, key in MOOD_KINDS.items():
@@ -601,9 +675,14 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
             wrong = today_words(out)
             numbers = script_numbers_problems(out, known)
             turned = direction_problems(out.get("tides") or "", data.get("key_markets") or [])
-            if not wrong and not numbers and not turned:
+            against = contradictions(out, facts)
+            if not wrong and not numbers and not turned and not against:
                 return out, provider
             ask = []
+            if against:
+                ask.append("These don't match the facts: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in against.items())
+                           + ". Tell each market's own move, the way it went.")
+                print(f"Video script: contradicts its own figures, asking again: {json.dumps(against)}", flush=True)
             if turned:
                 ask.append("In tides, these currents move the wrong way for their 1-week change, which is what the "
                            "screen shows: " + "; ".join(turned) + ". Describe each current by its change_7d.")
@@ -619,7 +698,7 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
                 print(f"Video script: numbers not in the app's data, asking again: {json.dumps(numbers)}")
             messages = messages + [{"role": "assistant", "content": text},
                                    {"role": "user", "content": " ".join(ask) + " Write it again, JSON only."}]
-            last = (out, numbers, list(wrong) + (["tides"] if turned else []))
+            last = (out, numbers, list(wrong) + (["tides"] if turned else []) + list(against))
         if "last" in locals():
             # Three tries and still a stray number or "today" somewhere: keep every section that passed and use the
             # plain template only for the ones that didn't (26 Nov 2026: one number in the story section had thrown
@@ -1149,17 +1228,19 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     notes = gate_notes(supabase, facts, edition, now)
     reports = app_moods(supabase)
     views = {key: mood_view(report) for key, report in reports.items()}
+    views = views_at_the_videos_moves(views, facts)
     weekend = day.weekday() >= 5
     plan = sections_for(day, len(facts.get("events") or []))
     facts.setdefault("recent_events", [])
     if facts["recent_events"]:
         plan = {"since": SINCE_LEN * len(facts["recent_events"]), **plan}
     print(f"Since yesterday: {len(facts['recent_events'])} event(s) with headlines", flush=True)
-    lead = top_story(views, weekend)
+    lead = with_the_videos_moves(top_story(views, weekend), facts)
     t0 = time.time()
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)
     print(f"Stage: script written by {writer} in {time.time() - t0:.0f} s", flush=True)
     spec = graphics_data(facts, sections, day, views=views, story_lead=lead, reports=reports)
+    spec["told_24h"] = told_24h(facts)
     if weather in WEATHER_WORDS:                       # a test at another weather (the effects, the music, the lines)
         spec["weather"] = weather
         spec["weather_icon"], spec["weather_word"] = WEATHER_WORDS[weather]
@@ -1237,7 +1318,13 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
           f"weather {spec['weather']}")
     return {"files": made, "day": day.date().isoformat(), "seconds": round(segs[-1]["end"], 1),
             "presenter": (spec.get("guest") or {}).get("title") or crew["title"], "weather": spec["weather"],
-            "notes": notes}
+            "notes": notes, "crypto_24h": told_24h(facts)}
+
+
+def told_24h(facts: dict) -> dict:
+    """What the video told of each coin's last 24 hours, and to when: {name: [change %, time or None]}. Kept with
+    the video so the daily check can hold it against the market (admin_watch.video_line; 27 Dec 2026)."""
+    return {c["name"]: [c.get("change_1d"), c.get("as_of")] for c in facts.get("cryptos") or []}
 
 
 def gate_notes(db, facts: dict, edition: str, now: datetime) -> list[str]:
@@ -1349,7 +1436,7 @@ def publish(db, made: dict, work: Path) -> None:
                               "\n\n".join(str(v) for v in texts.values() if v).encode(), "text/plain")
     meta = videos_meta(db)
     meta[day] = {"made_at": datetime.now(timezone.utc).isoformat(), "seconds": made["seconds"],
-                 "presenter": made["presenter"], "weather": made["weather"]}
+                 "presenter": made["presenter"], "weather": made["weather"], "crypto_24h": made.get("crypto_24h") or {}}
     keep = sorted(meta, reverse=True)[:KEEP_VIDEOS]
     old = [d for d in meta if d not in keep]
     meta = {d: meta[d] for d in keep}
@@ -1383,7 +1470,7 @@ def main() -> int:
         spec = script.get("spec") or {}
         made = {"files": files, "day": day, "seconds": round(script["segments"][-1]["end"], 1),
                 "presenter": ((spec.get("guest") or {}).get("title") or (spec.get("presenter") or {}).get("title")
-                              or "The Captain"), "weather": spec.get("weather")}
+                              or "The Captain"), "weather": spec.get("weather"), "crypto_24h": spec.get("told_24h") or {}}
         publish(db, made, src)
         return 0
     out = Path(get("--out", "out/daily_video"))

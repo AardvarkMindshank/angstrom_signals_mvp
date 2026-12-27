@@ -901,7 +901,7 @@
       "backfilled": false,
       "confirmation": "confirmed",
       "evidence": {
-       "max_width": 0.911915,
+       "max_width": 0.9119149141,
        "other_zones": [
         {
          "broken_at": "2026-10-13T08:00:00+00:00",
@@ -947,7 +947,7 @@
         {
          "broken_at": "2026-03-17T08:00:00+00:00",
          "broken_direction": "up",
-         "distance": 15.24669866,
+         "distance": 15.24669867,
          "distance_atr": 16.719,
          "distance_pct": 13.3664,
          "high": 98.82028948,
@@ -967,7 +967,7 @@
         {
          "broken_at": "2026-06-10T08:00:00+00:00",
          "broken_direction": "up",
-         "distance": 11.3885271,
+         "distance": 11.38852711,
          "distance_atr": 12.489,
          "distance_pct": 9.9841,
          "high": 102.67846104,
@@ -990,10 +990,10 @@
          "distance": 11.91856767,
          "distance_atr": 13.07,
          "distance_pct": 10.4487,
-         "high": 102.14842048,
+         "high": 102.14842047,
          "highs": 2,
          "last_touch": "2026-03-01T08:00:00+00:00",
-         "low": 102.0344311,
+         "low": 102.03443111,
          "lows": 0,
          "mid": 102.09142579,
          "retest_at": null,
@@ -1006,7 +1006,7 @@
         }
        ],
        "swings_considered": 36,
-       "tolerance": 0.4559575,
+       "tolerance": 0.4559574571,
        "ungrouped_swings": [
         {
          "kind": "high",
@@ -1105,14 +1105,14 @@
       "unit": "price",
       "value": {
        "at_price": [],
-       "atr": 0.911915,
+       "atr": 0.9119149141,
        "close": 114.0669881467884,
        "resistance": [],
        "support": [
         {
          "broken_at": "2026-11-02T08:00:00+00:00",
          "broken_direction": "up",
-         "distance": 0.17770887,
+         "distance": 0.1777088668,
          "distance_atr": 0.195,
          "distance_pct": 0.1558,
          "high": 113.88927928,
@@ -1190,7 +1190,7 @@
       "backfilled": false,
       "confirmation": "confirmed",
       "evidence": {
-       "cmf_5_candles_ago": 0.015589,
+       "cmf_5_candles_ago": 0.01558872305,
        "obv_direction_same_window": "up"
       },
       "instance_key": "volume.cmf@1:4h:cd316ccbc6",
@@ -1491,9 +1491,9 @@
       "backfilled": false,
       "confirmation": "confirmed",
       "evidence": {
-       "histogram_change_3": -0.112523,
+       "histogram_change_3": -0.1125228593,
        "histogram_trend": "falling",
-       "macd_histogram": 0.008345,
+       "macd_histogram": 0.00834475431,
        "rsi": 61.701592
       },
       "instance_key": "momentum.direction@1:4h:79412ed507",
@@ -1992,9 +1992,9 @@
         "backfilled": false,
         "confirmation": "confirmed",
         "evidence": {
-         "histogram_change_3": -0.112523,
+         "histogram_change_3": -0.1125228593,
          "histogram_trend": "falling",
-         "macd_histogram": 0.008345,
+         "macd_histogram": 0.00834475431,
          "rsi": 61.701592
         },
         "instance_key": "momentum.direction@1:4h:79412ed507",
@@ -2829,7 +2829,7 @@
         "backfilled": false,
         "confirmation": "confirmed",
         "evidence": {
-         "max_width": 0.911915,
+         "max_width": 0.9119149141,
          "other_zones": [
           {
            "broken_at": "2026-10-13T08:00:00+00:00",
@@ -2875,7 +2875,7 @@
           {
            "broken_at": "2026-03-17T08:00:00+00:00",
            "broken_direction": "up",
-           "distance": 15.24669866,
+           "distance": 15.24669867,
            "distance_atr": 16.719,
            "distance_pct": 13.3664,
            "high": 98.82028948,
@@ -2895,7 +2895,7 @@
           {
            "broken_at": "2026-06-10T08:00:00+00:00",
            "broken_direction": "up",
-           "distance": 11.3885271,
+           "distance": 11.38852711,
            "distance_atr": 12.489,
            "distance_pct": 9.9841,
            "high": 102.67846104,
@@ -2918,10 +2918,10 @@
            "distance": 11.91856767,
            "distance_atr": 13.07,
            "distance_pct": 10.4487,
-           "high": 102.14842048,
+           "high": 102.14842047,
            "highs": 2,
            "last_touch": "2026-03-01T08:00:00+00:00",
-           "low": 102.0344311,
+           "low": 102.03443111,
            "lows": 0,
            "mid": 102.09142579,
            "retest_at": null,
@@ -2934,7 +2934,7 @@
           }
          ],
          "swings_considered": 36,
-         "tolerance": 0.4559575,
+         "tolerance": 0.4559574571,
          "ungrouped_swings": [
           {
            "kind": "high",
@@ -3033,14 +3033,14 @@
         "unit": "price",
         "value": {
          "at_price": [],
-         "atr": 0.911915,
+         "atr": 0.9119149141,
          "close": 114.0669881467884,
          "resistance": [],
          "support": [
           {
            "broken_at": "2026-11-02T08:00:00+00:00",
            "broken_direction": "up",
-           "distance": 0.17770887,
+           "distance": 0.1777088668,
            "distance_atr": 0.195,
            "distance_pct": 0.1558,
            "high": 113.88927928,
@@ -3118,7 +3118,7 @@
         "backfilled": false,
         "confirmation": "confirmed",
         "evidence": {
-         "cmf_5_candles_ago": 0.015589,
+         "cmf_5_candles_ago": 0.01558872305,
          "obv_direction_same_window": "up"
         },
         "instance_key": "volume.cmf@1:4h:cd316ccbc6",
@@ -3279,9 +3279,9 @@
        {
         "momentum": "up",
         "momentum_evidence": {
-         "histogram_change_3": -0.112523,
+         "histogram_change_3": -0.1125228593,
          "histogram_trend": "falling",
-         "macd_histogram": 0.008345,
+         "macd_histogram": 0.00834475431,
          "rsi": 61.701592
         },
         "notes": [],
@@ -3298,9 +3298,9 @@
        {
         "momentum": "up",
         "momentum_evidence": {
-         "histogram_change_3": -0.112523,
+         "histogram_change_3": -0.1125228593,
          "histogram_trend": "falling",
-         "macd_histogram": 0.008345,
+         "macd_histogram": 0.00834475431,
          "rsi": 61.701592
         },
         "notes": [],
@@ -3317,9 +3317,9 @@
        {
         "momentum": "up",
         "momentum_evidence": {
-         "histogram_change_3": -0.112523,
+         "histogram_change_3": -0.1125228593,
          "histogram_trend": "falling",
-         "macd_histogram": 0.008345,
+         "macd_histogram": 0.00834475431,
          "rsi": 61.701592
         },
         "notes": [],
@@ -3336,9 +3336,9 @@
        {
         "momentum": "up",
         "momentum_evidence": {
-         "histogram_change_3": -0.112523,
+         "histogram_change_3": -0.1125228593,
          "histogram_trend": "falling",
-         "macd_histogram": 0.008345,
+         "macd_histogram": 0.00834475431,
          "rsi": 61.701592
         },
         "notes": [],
@@ -3355,9 +3355,9 @@
        {
         "momentum": "up",
         "momentum_evidence": {
-         "histogram_change_3": -0.112523,
+         "histogram_change_3": -0.1125228593,
          "histogram_trend": "falling",
-         "macd_histogram": 0.008345,
+         "macd_histogram": 0.00834475431,
          "rsi": 61.701592
         },
         "notes": [],
@@ -3443,7 +3443,7 @@
      "backfilled": false,
      "confirmation": "confirmed",
      "evidence": {
-      "max_width": 0.911915,
+      "max_width": 0.9119149141,
       "other_zones": [
        {
         "broken_at": "2026-10-30T20:00:00+00:00",
@@ -3489,7 +3489,7 @@
        {
         "broken_at": "2026-09-25T20:00:00+00:00",
         "broken_direction": "up",
-        "distance": 15.24669866,
+        "distance": 15.24669867,
         "distance_atr": 16.719,
         "distance_pct": 13.3664,
         "high": 98.82028948,
@@ -3509,7 +3509,7 @@
        {
         "broken_at": "2026-10-10T00:00:00+00:00",
         "broken_direction": "up",
-        "distance": 11.3885271,
+        "distance": 11.38852711,
         "distance_atr": 12.489,
         "distance_pct": 9.9841,
         "high": 102.67846104,
@@ -3532,10 +3532,10 @@
         "distance": 11.91856767,
         "distance_atr": 13.07,
         "distance_pct": 10.4487,
-        "high": 102.14842048,
+        "high": 102.14842047,
         "highs": 2,
         "last_touch": "2026-09-23T04:00:00+00:00",
-        "low": 102.0344311,
+        "low": 102.03443111,
         "lows": 0,
         "mid": 102.09142579,
         "retest_at": null,
@@ -3548,7 +3548,7 @@
        }
       ],
       "swings_considered": 36,
-      "tolerance": 0.4559575,
+      "tolerance": 0.4559574571,
       "ungrouped_swings": [
        {
         "kind": "high",
@@ -3647,14 +3647,14 @@
      "unit": "price",
      "value": {
       "at_price": [],
-      "atr": 0.911915,
+      "atr": 0.9119149141,
       "close": 114.0669881467884,
       "resistance": [],
       "support": [
        {
         "broken_at": "2026-11-03T04:00:00+00:00",
         "broken_direction": "up",
-        "distance": 0.17770887,
+        "distance": 0.1777088668,
         "distance_atr": 0.195,
         "distance_pct": 0.1558,
         "high": 113.88927928,
@@ -3727,7 +3727,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "max_width": 0.911915,
+    "max_width": 0.9119149141,
     "other_zones": [
      {
       "broken_at": "2026-11-03T02:45:00+00:00",
@@ -3773,7 +3773,7 @@
      {
       "broken_at": "2026-10-31T22:15:00+00:00",
       "broken_direction": "up",
-      "distance": 15.24669866,
+      "distance": 15.24669867,
       "distance_atr": 16.719,
       "distance_pct": 13.3664,
       "high": 98.82028948,
@@ -3793,7 +3793,7 @@
      {
       "broken_at": "2026-11-01T19:30:00+00:00",
       "broken_direction": "up",
-      "distance": 11.3885271,
+      "distance": 11.38852711,
       "distance_atr": 12.489,
       "distance_pct": 9.9841,
       "high": 102.67846104,
@@ -3816,10 +3816,10 @@
       "distance": 11.91856767,
       "distance_atr": 13.07,
       "distance_pct": 10.4487,
-      "high": 102.14842048,
+      "high": 102.14842047,
       "highs": 2,
       "last_touch": "2026-10-31T18:15:00+00:00",
-      "low": 102.0344311,
+      "low": 102.03443111,
       "lows": 0,
       "mid": 102.09142579,
       "retest_at": null,
@@ -3832,7 +3832,7 @@
      }
     ],
     "swings_considered": 36,
-    "tolerance": 0.4559575,
+    "tolerance": 0.4559574571,
     "ungrouped_swings": [
      {
       "kind": "high",
@@ -3931,14 +3931,14 @@
    "unit": "price",
    "value": {
     "at_price": [],
-    "atr": 0.911915,
+    "atr": 0.9119149141,
     "close": 114.0669881467884,
     "resistance": [],
     "support": [
      {
       "broken_at": "2026-11-03T07:45:00+00:00",
       "broken_direction": "up",
-      "distance": 0.17770887,
+      "distance": 0.1777088668,
       "distance_atr": 0.195,
       "distance_pct": 0.1558,
       "high": 113.88927928,
@@ -4005,7 +4005,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "max_width": 0.911915,
+    "max_width": 0.9119149141,
     "other_zones": [
      {
       "broken_at": "2026-10-13T08:00:00+00:00",
@@ -4051,7 +4051,7 @@
      {
       "broken_at": "2026-03-17T08:00:00+00:00",
       "broken_direction": "up",
-      "distance": 15.24669866,
+      "distance": 15.24669867,
       "distance_atr": 16.719,
       "distance_pct": 13.3664,
       "high": 98.82028948,
@@ -4071,7 +4071,7 @@
      {
       "broken_at": "2026-06-10T08:00:00+00:00",
       "broken_direction": "up",
-      "distance": 11.3885271,
+      "distance": 11.38852711,
       "distance_atr": 12.489,
       "distance_pct": 9.9841,
       "high": 102.67846104,
@@ -4094,10 +4094,10 @@
       "distance": 11.91856767,
       "distance_atr": 13.07,
       "distance_pct": 10.4487,
-      "high": 102.14842048,
+      "high": 102.14842047,
       "highs": 2,
       "last_touch": "2026-03-01T08:00:00+00:00",
-      "low": 102.0344311,
+      "low": 102.03443111,
       "lows": 0,
       "mid": 102.09142579,
       "retest_at": null,
@@ -4110,7 +4110,7 @@
      }
     ],
     "swings_considered": 36,
-    "tolerance": 0.4559575,
+    "tolerance": 0.4559574571,
     "ungrouped_swings": [
      {
       "kind": "high",
@@ -4209,14 +4209,14 @@
    "unit": "price",
    "value": {
     "at_price": [],
-    "atr": 0.911915,
+    "atr": 0.9119149141,
     "close": 114.0669881467884,
     "resistance": [],
     "support": [
      {
       "broken_at": "2026-11-02T08:00:00+00:00",
       "broken_direction": "up",
-      "distance": 0.17770887,
+      "distance": 0.1777088668,
       "distance_atr": 0.195,
       "distance_pct": 0.1558,
       "high": 113.88927928,
@@ -4283,7 +4283,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "max_width": 0.911915,
+    "max_width": 0.9119149141,
     "other_zones": [
      {
       "broken_at": "2026-06-09T08:00:00+00:00",
@@ -4329,7 +4329,7 @@
      {
       "broken_at": "2022-05-31T08:00:00+00:00",
       "broken_direction": "up",
-      "distance": 15.24669866,
+      "distance": 15.24669867,
       "distance_atr": 16.719,
       "distance_pct": 13.3664,
       "high": 98.82028948,
@@ -4349,7 +4349,7 @@
      {
       "broken_at": "2024-01-16T08:00:00+00:00",
       "broken_direction": "up",
-      "distance": 11.3885271,
+      "distance": 11.38852711,
       "distance_atr": 12.489,
       "distance_pct": 9.9841,
       "high": 102.67846104,
@@ -4372,10 +4372,10 @@
       "distance": 11.91856767,
       "distance_atr": 13.07,
       "distance_pct": 10.4487,
-      "high": 102.14842048,
+      "high": 102.14842047,
       "highs": 2,
       "last_touch": "2022-02-08T08:00:00+00:00",
-      "low": 102.0344311,
+      "low": 102.03443111,
       "lows": 0,
       "mid": 102.09142579,
       "retest_at": null,
@@ -4388,7 +4388,7 @@
      }
     ],
     "swings_considered": 36,
-    "tolerance": 0.4559575,
+    "tolerance": 0.4559574571,
     "ungrouped_swings": [
      {
       "kind": "high",
@@ -4487,14 +4487,14 @@
    "unit": "price",
    "value": {
     "at_price": [],
-    "atr": 0.911915,
+    "atr": 0.9119149141,
     "close": 114.0669881467884,
     "resistance": [],
     "support": [
      {
       "broken_at": "2026-10-27T08:00:00+00:00",
       "broken_direction": "up",
-      "distance": 0.17770887,
+      "distance": 0.1777088668,
       "distance_atr": 0.195,
       "distance_pct": 0.1558,
       "high": 113.88927928,
@@ -4561,7 +4561,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "max_width": 0.911915,
+    "max_width": 0.9119149141,
     "other_zones": [
      {
       "broken_at": "2026-11-02T11:00:00+00:00",
@@ -4607,7 +4607,7 @@
      {
       "broken_at": "2026-10-24T17:00:00+00:00",
       "broken_direction": "up",
-      "distance": 15.24669866,
+      "distance": 15.24669867,
       "distance_atr": 16.719,
       "distance_pct": 13.3664,
       "high": 98.82028948,
@@ -4627,7 +4627,7 @@
      {
       "broken_at": "2026-10-28T06:00:00+00:00",
       "broken_direction": "up",
-      "distance": 11.3885271,
+      "distance": 11.38852711,
       "distance_atr": 12.489,
       "distance_pct": 9.9841,
       "high": 102.67846104,
@@ -4650,10 +4650,10 @@
       "distance": 11.91856767,
       "distance_atr": 13.07,
       "distance_pct": 10.4487,
-      "high": 102.14842048,
+      "high": 102.14842047,
       "highs": 2,
       "last_touch": "2026-10-24T01:00:00+00:00",
-      "low": 102.0344311,
+      "low": 102.03443111,
       "lows": 0,
       "mid": 102.09142579,
       "retest_at": null,
@@ -4666,7 +4666,7 @@
      }
     ],
     "swings_considered": 36,
-    "tolerance": 0.4559575,
+    "tolerance": 0.4559574571,
     "ungrouped_swings": [
      {
       "kind": "high",
@@ -4765,14 +4765,14 @@
    "unit": "price",
    "value": {
     "at_price": [],
-    "atr": 0.911915,
+    "atr": 0.9119149141,
     "close": 114.0669881467884,
     "resistance": [],
     "support": [
      {
       "broken_at": "2026-11-03T07:00:00+00:00",
       "broken_direction": "up",
-      "distance": 0.17770887,
+      "distance": 0.1777088668,
       "distance_atr": 0.195,
       "distance_pct": 0.1558,
       "high": 113.88927928,
@@ -4839,7 +4839,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "max_width": 0.911915,
+    "max_width": 0.9119149141,
     "other_zones": [
      {
       "broken_at": "2026-10-30T20:00:00+00:00",
@@ -4885,7 +4885,7 @@
      {
       "broken_at": "2026-09-25T20:00:00+00:00",
       "broken_direction": "up",
-      "distance": 15.24669866,
+      "distance": 15.24669867,
       "distance_atr": 16.719,
       "distance_pct": 13.3664,
       "high": 98.82028948,
@@ -4905,7 +4905,7 @@
      {
       "broken_at": "2026-10-10T00:00:00+00:00",
       "broken_direction": "up",
-      "distance": 11.3885271,
+      "distance": 11.38852711,
       "distance_atr": 12.489,
       "distance_pct": 9.9841,
       "high": 102.67846104,
@@ -4928,10 +4928,10 @@
       "distance": 11.91856767,
       "distance_atr": 13.07,
       "distance_pct": 10.4487,
-      "high": 102.14842048,
+      "high": 102.14842047,
       "highs": 2,
       "last_touch": "2026-09-23T04:00:00+00:00",
-      "low": 102.0344311,
+      "low": 102.03443111,
       "lows": 0,
       "mid": 102.09142579,
       "retest_at": null,
@@ -4944,7 +4944,7 @@
      }
     ],
     "swings_considered": 36,
-    "tolerance": 0.4559575,
+    "tolerance": 0.4559574571,
     "ungrouped_swings": [
      {
       "kind": "high",
@@ -5043,14 +5043,14 @@
    "unit": "price",
    "value": {
     "at_price": [],
-    "atr": 0.911915,
+    "atr": 0.9119149141,
     "close": 114.0669881467884,
     "resistance": [],
     "support": [
      {
       "broken_at": "2026-11-03T04:00:00+00:00",
       "broken_direction": "up",
-      "distance": 0.17770887,
+      "distance": 0.1777088668,
       "distance_atr": 0.195,
       "distance_pct": 0.1558,
       "high": 113.88927928,
@@ -5117,9 +5117,9 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "histogram_change_3": -0.112523,
+    "histogram_change_3": -0.1125228593,
     "histogram_trend": "falling",
-    "macd_histogram": 0.008345,
+    "macd_histogram": 0.00834475431,
     "rsi": 61.701592
    },
    "instance_key": "momentum.direction@1:15m:a3fcb5911c",
@@ -5144,9 +5144,9 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "histogram_change_3": -0.112523,
+    "histogram_change_3": -0.1125228593,
     "histogram_trend": "falling",
-    "macd_histogram": 0.008345,
+    "macd_histogram": 0.00834475431,
     "rsi": 61.701592
    },
    "instance_key": "momentum.direction@1:1D:0cbcb1ceff",
@@ -5171,9 +5171,9 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "histogram_change_3": -0.112523,
+    "histogram_change_3": -0.1125228593,
     "histogram_trend": "falling",
-    "macd_histogram": 0.008345,
+    "macd_histogram": 0.00834475431,
     "rsi": 61.701592
    },
    "instance_key": "momentum.direction@1:1W:ea75c06981",
@@ -5198,9 +5198,9 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "histogram_change_3": -0.112523,
+    "histogram_change_3": -0.1125228593,
     "histogram_trend": "falling",
-    "macd_histogram": 0.008345,
+    "macd_histogram": 0.00834475431,
     "rsi": 61.701592
    },
    "instance_key": "momentum.direction@1:1h:896d30a5e5",
@@ -5225,9 +5225,9 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "histogram_change_3": -0.112523,
+    "histogram_change_3": -0.1125228593,
     "histogram_trend": "falling",
-    "macd_histogram": 0.008345,
+    "macd_histogram": 0.00834475431,
     "rsi": 61.701592
    },
    "instance_key": "momentum.direction@1:4h:79412ed507",
@@ -5256,9 +5256,9 @@
      {
       "momentum": "up",
       "momentum_evidence": {
-       "histogram_change_3": -0.112523,
+       "histogram_change_3": -0.1125228593,
        "histogram_trend": "falling",
-       "macd_histogram": 0.008345,
+       "macd_histogram": 0.00834475431,
        "rsi": 61.701592
       },
       "notes": [],
@@ -5275,9 +5275,9 @@
      {
       "momentum": "up",
       "momentum_evidence": {
-       "histogram_change_3": -0.112523,
+       "histogram_change_3": -0.1125228593,
        "histogram_trend": "falling",
-       "macd_histogram": 0.008345,
+       "macd_histogram": 0.00834475431,
        "rsi": 61.701592
       },
       "notes": [],
@@ -5294,9 +5294,9 @@
      {
       "momentum": "up",
       "momentum_evidence": {
-       "histogram_change_3": -0.112523,
+       "histogram_change_3": -0.1125228593,
        "histogram_trend": "falling",
-       "macd_histogram": 0.008345,
+       "macd_histogram": 0.00834475431,
        "rsi": 61.701592
       },
       "notes": [],
@@ -5313,9 +5313,9 @@
      {
       "momentum": "up",
       "momentum_evidence": {
-       "histogram_change_3": -0.112523,
+       "histogram_change_3": -0.1125228593,
        "histogram_trend": "falling",
-       "macd_histogram": 0.008345,
+       "macd_histogram": 0.00834475431,
        "rsi": 61.701592
       },
       "notes": [],
@@ -5332,9 +5332,9 @@
      {
       "momentum": "up",
       "momentum_evidence": {
-       "histogram_change_3": -0.112523,
+       "histogram_change_3": -0.1125228593,
        "histogram_trend": "falling",
-       "macd_histogram": 0.008345,
+       "macd_histogram": 0.00834475431,
        "rsi": 61.701592
       },
       "notes": [],
@@ -5508,9 +5508,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.139054,
-    "expected_move_pct": 0.799456,
-    "move_in_expected_units": 0.173936,
+    "change_pct": 0.1390537283,
+    "expected_move_pct": 0.7994555909,
+    "move_in_expected_units": 0.1739355255,
     "standard_score": 0.17220243856757844
    }
   },
@@ -5544,9 +5544,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.391766,
+    "change_pct": 0.3917663049,
     "expected_move_pct": 2.115161,
-    "move_in_expected_units": 0.185218,
+    "move_in_expected_units": 0.1852182243,
     "standard_score": null
    }
   },
@@ -5578,9 +5578,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.391766,
+    "change_pct": 0.3917663049,
     "expected_move_pct": 2.115161,
-    "move_in_expected_units": 0.185218,
+    "move_in_expected_units": 0.1852182243,
     "standard_score": null
    }
   },
@@ -5612,9 +5612,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.139054,
-    "expected_move_pct": 0.799456,
-    "move_in_expected_units": 0.173936,
+    "change_pct": 0.1390537283,
+    "expected_move_pct": 0.7994555909,
+    "move_in_expected_units": 0.1739355255,
     "standard_score": 0.17220243856757844
    }
   },
@@ -5648,9 +5648,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.391766,
+    "change_pct": 0.3917663049,
     "expected_move_pct": 2.115161,
-    "move_in_expected_units": 0.185218,
+    "move_in_expected_units": 0.1852182243,
     "standard_score": null
    }
   },
@@ -5682,9 +5682,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.139054,
-    "expected_move_pct": 0.799456,
-    "move_in_expected_units": 0.173936,
+    "change_pct": 0.1390537283,
+    "expected_move_pct": 0.7994555909,
+    "move_in_expected_units": 0.1739355255,
     "standard_score": 0.17220243856757844
    }
   },
@@ -5716,9 +5716,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.139054,
-    "expected_move_pct": 0.799456,
-    "move_in_expected_units": 0.173936,
+    "change_pct": 0.1390537283,
+    "expected_move_pct": 0.7994555909,
+    "move_in_expected_units": 0.1739355255,
     "standard_score": 0.17220243856757844
    }
   },
@@ -5752,9 +5752,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.391766,
+    "change_pct": 0.3917663049,
     "expected_move_pct": 2.115161,
-    "move_in_expected_units": 0.185218,
+    "move_in_expected_units": 0.1852182243,
     "standard_score": null
    }
   },
@@ -5788,9 +5788,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.391766,
+    "change_pct": 0.3917663049,
     "expected_move_pct": 2.115161,
-    "move_in_expected_units": 0.185218,
+    "move_in_expected_units": 0.1852182243,
     "standard_score": null
    }
   },
@@ -5822,9 +5822,9 @@
    "subject": "crypto:bitcoin",
    "unit": "% and expected moves",
    "value": {
-    "change_pct": 0.139054,
-    "expected_move_pct": 0.799456,
-    "move_in_expected_units": 0.173936,
+    "change_pct": 0.1390537283,
+    "expected_move_pct": 0.7994555909,
+    "move_in_expected_units": 0.1739355255,
     "standard_score": 0.17220243856757844
    }
   },
@@ -7233,7 +7233,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "cmf_5_candles_ago": 0.015589,
+    "cmf_5_candles_ago": 0.01558872305,
     "obv_direction_same_window": "up"
    },
    "instance_key": "volume.cmf@1:15m:e0ce66a602",
@@ -7260,7 +7260,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "cmf_5_candles_ago": 0.015589,
+    "cmf_5_candles_ago": 0.01558872305,
     "obv_direction_same_window": "up"
    },
    "instance_key": "volume.cmf@1:1D:2768f9970e",
@@ -7287,7 +7287,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "cmf_5_candles_ago": 0.015589,
+    "cmf_5_candles_ago": 0.01558872305,
     "obv_direction_same_window": "up"
    },
    "instance_key": "volume.cmf@1:1W:7d76f957e9",
@@ -7314,7 +7314,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "cmf_5_candles_ago": 0.015589,
+    "cmf_5_candles_ago": 0.01558872305,
     "obv_direction_same_window": "up"
    },
    "instance_key": "volume.cmf@1:1h:3419f67f3e",
@@ -7341,7 +7341,7 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "cmf_5_candles_ago": 0.015589,
+    "cmf_5_candles_ago": 0.01558872305,
     "obv_direction_same_window": "up"
    },
    "instance_key": "volume.cmf@1:4h:cd316ccbc6",

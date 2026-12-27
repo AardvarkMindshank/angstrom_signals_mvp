@@ -138,3 +138,21 @@ def test_the_navigator_falls_back_to_claude_when_another_ai_fails(monkeypatch):
 
     out = advisor.ask([], "hi", "sys", post=post, provider="chatgpt")
     assert out.startswith("Claude here.") and "Claude answered instead" in out
+
+
+def test_claude_gets_room_to_think_is_asked_to_carry_on_and_a_refusal_is_a_failure(monkeypatch):
+    import pytest
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.delenv("ANTHROPIC_MODEL", raising=False)
+    sent, post = _capture({"content": [{"type": "thinking", "thinking": "", "signature": "s"}, {"type": "text", "text": "b"}],
+                           "stop_reason": "end_turn"})
+    assert ap.chat("claude", "sys", [{"role": "user", "content": "a"}, {"role": "assistant", "content": "x"}], 100,
+                   post=post) == ("b", True)
+    assert sent[0][2]["messages"][-1] == {"role": "user", "content": ap.CARRY_ON}
+    assert sent[0][2]["max_tokens"] == 100 + ap.THINKING_ROOM
+    ap.chat("claude", "sys", [{"role": "user", "content": "a"}], 100, post=post, model_name="claude-haiku-5-5")
+    assert sent[1][2]["max_tokens"] == 100
+    _, refuses = _capture({"content": [], "stop_reason": "refusal"})
+    with pytest.raises(RuntimeError):
+        ap.chat("claude", "sys", [{"role": "user", "content": "a"}], 100, post=refuses)

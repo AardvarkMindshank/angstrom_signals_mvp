@@ -147,8 +147,8 @@
     "fred.py",
     "fear_greed.py"
    ],
-   "order": "Each gauge has its own list in market_gauges.py. FRED: fred.py (the service, then the public CSV). Fear & Greed: fear_greed.py, also read by the trade log",
-   "store": "Database: app_settings (market_overview)",
+   "order": "Each gauge has its own list in market_gauges.py. The crypto market's 24-hour change is shown and scored only when it agrees with the big coins' own on Binance (market_cap_change). FRED: fred.py (the service, then the public CSV). Fear & Greed: fear_greed.py, also read by the trade log",
+   "store": "Database: market_overview",
    "refresh": "About every 15 minutes",
    "why": "A glance at the market now",
    "readers": "Market strip, briefings, video",

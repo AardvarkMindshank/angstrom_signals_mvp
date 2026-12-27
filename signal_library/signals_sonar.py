@@ -125,7 +125,7 @@ def sonar_markers(ctx, timeframe, params):
     mk = markers_frame(frame)
     last = mk.iloc[-1]
     close = float(frame["close"].iloc[-1])
-    band = [_r(last[f"ema_{n}"]) for n in RIBBON]
+    band = [_r(last[f"ema_{n}"], 6) for n in RIBBON]   # prices: 6 figures at least (H4)
     if None in band:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["The band is not ready yet."])
     position = "above" if close > max(band) else "below" if close < min(band) else "inside"

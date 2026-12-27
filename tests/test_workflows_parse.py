@@ -71,3 +71,20 @@ def test_the_yahoo_tool_has_one_version_everywhere():
         for line in path.read_text().splitlines():
             if "pip install" in line and re.search(r"\byfinance\b", line) and "-r requirements.txt" not in line:
                 assert f"yfinance=={pinned[1]}" in line, path.name
+
+
+def test_every_weather_has_its_own_music():
+    """25 Dec 2026: fair weather was given changeable weather's track for an hour."""
+    import daily_video
+
+    assert len(set(daily_video.MUSIC.values())) == 5
+
+
+def test_the_test_machine_has_the_data_services_packages():
+    """Weekly review F12, 26 Dec 2026: without them the sign-in, key, private-file and order-ticket tests were quietly
+    skipped on GitHub. On GitHub's Tests run they must be there; elsewhere the requirement file must ask for them."""
+    import importlib.util
+    import os
+    assert "-r service/requirements.txt" in Path("requirements-dev.txt").read_text(encoding="utf-8")
+    if os.environ.get("GITHUB_WORKFLOW") == "Tests":
+        assert importlib.util.find_spec("fastapi") and importlib.util.find_spec("jwt")

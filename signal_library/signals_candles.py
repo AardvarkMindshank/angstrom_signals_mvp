@@ -20,7 +20,7 @@ import pandas as pd
 
 import ta_core
 from .core import OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal, INSUFFICIENT, CONFIRMED
-from .signals_basic import ROLLS, YAHOO, _num, bar_times, closed_candles, is_commodity
+from .signals_basic import ROLLS, YAHOO, _num, keep, bar_times, closed_candles, is_commodity
 
 KINDS = ("EMA", "SMA")
 
@@ -34,7 +34,7 @@ def _ok(ctx, loaded, timeframe, frame, value, evidence, notes=None):
 
 def _r(x, digits=6):
     x = _num(x)
-    return None if x is None else round(x, digits)
+    return None if x is None else keep(x, digits)
 
 
 def average(close: pd.Series, kind: str, length: int) -> pd.Series:
