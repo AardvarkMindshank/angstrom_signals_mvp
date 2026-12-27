@@ -105,6 +105,7 @@
   }
   if (training) { document.getElementById("title").textContent = "Training video" + (q.get("n") ? ": " + q.get("n") : ""); document.title = "Training video pack | MarketNavi"; }
   else if (/^special-\d+$/.test(day)) document.getElementById("title").textContent = "Breaking-news special";
+  else if (/^shore-\d{4}-\d\d-\d\d$/.test(day)) document.getElementById("title").textContent = "Shore Leave, " + new Date(day.slice(6) + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   else if (day) document.getElementById("title").textContent = "Video for " + new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   // One caption per place, each with its own Copy button (tk TikTok, fb Facebook, ig Instagram, th Threads).
   [["tk", "TikTok"], ["fb", "Facebook"], ["ig", "Instagram"], ["th", "Threads"]].forEach(function (c) {

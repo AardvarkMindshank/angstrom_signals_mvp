@@ -103,7 +103,7 @@ def test_drivers_say_where_things_stood_with_their_dates():
         "SI=F": {"positioning": {"net": 11837, "percentile": 1, **at}}, "USDJPY=X": {"positioning": {"net": 90000, "percentile": 97, **at}},
         "GC=F": {"positioning": {"net": 1, "percentile": 3, "as_of": "2026-11-20"}}}}
     got = w.drivers(data, NOW)
-    assert [f["title"] for f in got] == ["US natural gas in storage: 9.1% above usual", "Silver futures: more bets on rises than falls",
+    assert [f["title"] for f in got] == ["US natural gas in storage: about 9% above usual", "Silver futures: more bets on rises than falls",
                                          "Japanese yen futures: more bets on falls than rises"]    # the file's yen is turned back
     assert "lower than in about nine of every ten" in got[1]["text"] and "lower than" in got[2]["text"]   # low isn't the same as net short
     with pytest.raises(w.NotReady):
@@ -167,3 +167,22 @@ def test_a_currency_day_ends_at_five_in_new_york():
     ix = pd.to_datetime(["2026-12-23 21:00", "2026-12-23 23:00", "2026-12-24 20:00", "2026-12-24 21:00", "2026-12-24 22:00", "2026-12-25 08:00"], utc=True)
     got = w._currency_closes("EURUSD=X", lambda *a: {"error": None, "candles": pd.DataFrame({"close": [1.0, 9, 2, 3, 9, 9], "forming": False}, index=ix)}, NOW)
     assert got == {"2026-12-23": 1.0, "2026-12-24": 3.0}
+
+
+def test_nothing_is_posted_or_claimed_unless_every_figure_is_read_and_the_same(monkeypatch):
+    import social_post as sp
+
+    info = {"day": "2026-12-27", "headline": "Copper up 1.2%, the week's biggest commodity move", "presenter": "The Captain", "seconds": 110,
+            "made_at": NOW.isoformat(), "figures": {"rows": []}}
+    did = []
+    monkeypatch.setattr(sp, "_get", lambda path: type("R", (), {"json": lambda self: info, "status_code": 200, "text": ""})())
+    monkeypatch.setattr(sp, "claim", lambda day: did.append(("claim", day)) or True)
+    monkeypatch.setattr(sp, "PLATFORMS", {"x": lambda day, caps, links: did.append((day, caps["x"])) or "posted (1)"})
+    monkeypatch.setattr(sp, "record_posts", lambda *a, **k: None)
+    monkeypatch.setattr(sp, "load_posts", dict)
+    monkeypatch.setattr(sp.sys, "argv", ["social_post.py", "--day", "shore-2026-12-27", "--claim"])
+    assert sp.main() == 1 and did == []                                 # no figures kept: stopped before the claim
+    monkeypatch.setattr(w, "recheck", lambda told: [])
+    assert sp.main() == 0 and did[0] == ("claim", "shore-2026-12-27") and "Copper up 1.2%" in did[1][1]
+    caps = sp.shore_captions(info)
+    assert len(caps["x"]) <= 270 and "not financial advice" in caps["telegram"].lower()

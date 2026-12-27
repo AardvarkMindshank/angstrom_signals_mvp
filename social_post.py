@@ -96,6 +96,29 @@ def special_captions(info: dict) -> dict[str, str]:
     }
 
 
+def shore_captions(info: dict) -> dict[str, str]:
+    """🏮 Shore Leave's captions (weekly_video.py): the week's biggest move, and what the video covers."""
+    day = datetime.fromisoformat(info["day"])
+    when, head = day.strftime("%a %d %b"), str(info["headline"]).rstrip(".") + "."
+    who = info.get("presenter") or "the crew"
+    minutes = "about two minutes" if float(info.get("seconds") or 120) > 95 else "a minute and a half"
+    long = (f"🏮 Shore Leave · Commodities & currencies · {when}\n{head}\n\n🎙️ {who} on gold, silver, oil, gas, copper, the dollar, "
+            f"euro, pound, yen and Aussie dollar, in {minutes}.\n\n▶️ {SITE}\n{DISCLAIMER}")
+    tags = " #gold #oil #forex"
+    return {
+        "telegram": long,
+        "facebook": long + "\n\n" + TAGS["base"] + tags,
+        "instagram": long.replace(f"▶️ {SITE}", "▶️ Link in bio") + "\n\n" + TAGS["base"] + tags,
+        "threads": f"🏮 Shore Leave, {when}: {head} Commodities and currencies with {who}. {SITE}"[:480],
+        "x": f"🏮 Shore Leave · Commodities & currencies · {when}\n{head}\n\n{SITE} #gold #forex"[:270],
+        "youtube_title": f"Shore Leave {when}: {head.rstrip('.')}"[:95],
+        "youtube": long + "\n\n" + TAGS["base"] + tags,
+        "tiktok": f"🏮 Shore Leave, {when}: {head} Commodities and currencies with {who}. {DISCLAIMER}\n{TAGS['tiktok']}{tags}",
+        "_heading": f"Shore Leave is ready: {day.strftime('%A %d %B')}",
+        "_subject": f"Shore Leave {day.strftime('%A %d %B')}: posting pack",
+    }
+
+
 # ------------------------------------------------------------------------------------------------ platforms
 
 def post_telegram(day: str, caps: dict, links: dict) -> str:
@@ -139,7 +162,7 @@ def post_email(day: str, caps: dict, links: dict) -> str:
         return "skipped (no address)"
     import beta_worker
     from email_brand import render_email
-    special = day.startswith("special-")
+    special = day.startswith(("special-", "shore-"))
     when = "" if special else datetime.fromisoformat(day).strftime("%A %d %B")
     page, plain = render_email(
         caps["_heading"] if special else f"Today's video is ready: {when}",
@@ -149,7 +172,7 @@ def post_email(day: str, caps: dict, links: dict) -> str:
         button=("Open the video pack", pack_link(day, caps, links)), tone="info",
         footnote=f"Direct downloads: tall {download_link(links['tall'], f'MarketNavi-{day}-tall.mp4')} · "
                  f"wide {download_link(links['wide'], f'MarketNavi-{day}-wide.mp4')}",
-        preheader="The daily video, both sizes, with the TikTok, Facebook, Instagram and Threads captions.")
+        preheader="The video, both sizes, with the TikTok, Facebook, Instagram and Threads captions.")
     subject = caps["_subject"] if special else f"Daily video {when}: posting pack"
     return "sent" if beta_worker._send_resend(to, subject, page, plain) else "failed"
 
@@ -209,7 +232,7 @@ def post_youtube(day: str, caps: dict, links: dict) -> str:
     tags = ["market outlook", "crypto", "stocks", "bitcoin", "trading", "MarketNavi"]
     wide = _youtube_upload(token, links["wide"], caps["youtube_title"], caps["youtube"], tags)
     tall = _youtube_upload(token, links["tall"], (caps["youtube_title"][:88] + " #Shorts"), caps["youtube"], tags)
-    if not day.startswith("special-"):
+    if not day.startswith(("special-", "shore-")):
         try:
             record_youtube({day: {"wide": wide.split()[0], "tall": tall.split()[0], "title": caps["youtube_title"]}})
         except Exception as exc:          # the posts are out; only the website's copy of the ids is missing
@@ -359,7 +382,7 @@ def record_posts(day: str, done: dict[str, list[str]], index: dict | None = None
     """Replace the day's recorded posts with these (platform: ids)."""
     index = load_posts() if index is None else index
     index[day] = [{"platform": p, "ids": ids, "at": datetime.now().astimezone().isoformat()} for p, ids in done.items() if ids]
-    _put_json(POSTS_INDEX, dict(sorted(index.items())[-POSTS_KEEP:]))
+    _put_json(POSTS_INDEX, dict(sorted(index.items(), key=lambda kv: kv[0].removeprefix("shore-"))[-POSTS_KEEP:]))
 
 
 def earlier_posts(day: str, extra: str = "") -> dict[str, list[str]]:
@@ -510,7 +533,18 @@ def main() -> int:
         day = f"special-{int(a[a.index('--special') + 1])}"
     if day is None and "--special" not in a:
         day = max(_get("video/videos.json").json())
-    if day and not str(day).startswith("special-") and "--anyway" not in a:
+    shore = None
+    if str(day or "").startswith("shore-"):  # 🏮 the weekly video (weekly_video.py): everything it needs is read first
+        import weekly_video
+
+        shore = _get(f"video/{day}.json").json()
+        caps, links = shore_captions(shore), urls(day, shore.get("made_at"))
+        wrong = weekly_video.recheck(shore["figures"])      # unread, missing or different: none of them may pass
+        print("Figures: " + ("; ".join(wrong) or "every one the same as the market's"), flush=True)
+        if wrong:
+            print(f"{day}: NOT posted.")
+            return 1
+    elif day and not str(day).startswith("special-") and "--anyway" not in a:
         why = wrong_figures(day)
         if why:
             stop(day, _get("video/videos.json").json().get(day, {}).get("made_at"), why)
@@ -520,7 +554,9 @@ def main() -> int:
         if not day or not claim(day):
             print(f"{day or 'No day'}: already posted (or no day given); nothing sent.")
             return 0
-    if day and day.startswith("special-"):
+    if shore:
+        pass
+    elif day and day.startswith("special-"):
         entry = _get(f"video/{day}.json").json()
         caps, links = special_captions(entry), urls(day, entry.get("made_at"))
     else:

@@ -327,10 +327,10 @@ def drivers(data: dict, now: datetime) -> list[dict]:
     out = []
     for key, what in (("NG=F", "natural gas"), ("CL=F", "crude oil")):
         s = (data["assets"].get(key) or {}).get("stocks")
-        if s and fresh(s) and abs(s["vs_normal_pct"]) >= 5:
+        if s and fresh(s) and abs(round(s["vs_normal_pct"])) >= 5:
             side = "above" if s["vs_normal_pct"] > 0 else "below"
-            out.append({"title": f"US {what} in storage: {abs(s['vs_normal_pct']):.1f}% {side} usual",
-                        "text": f"US {what} in storage was {abs(s['vs_normal_pct']):.1f} percent {side} its five-year average "
+            out.append({"title": f"US {what} in storage: about {abs(s['vs_normal_pct']):.0f}% {side} usual",
+                        "text": f"US {what} in storage was about {abs(s['vs_normal_pct']):.0f} percent {side} its five-year average "
                                 f"for the time of year, in the week to {_said(s['as_of'])}.",
                         "note": f"Against the five-year average for the time of year. Week to {_day(s['as_of'])}. Source: US EIA"})
     held = []
@@ -644,12 +644,34 @@ def stored_reports(db, now: datetime) -> dict:
     return out
 
 
+def publish(db, folder: Path) -> str:
+    """A finished video Angus has approved, put where the posts are made from (briefings bucket, video/shore-<day>…), exactly as
+    he saw it. Never in videos.json: the app and the daily video don't know it."""
+    import run_briefings
+
+    told = json.loads((folder / "shore.json").read_text())
+    wrong = recheck(told["figures"])
+    if wrong:
+        raise NotReady("; ".join(wrong))
+    name = f"shore-{told['day']}"
+    for layout in dv.LAYOUTS:
+        small = dv.compress(folder / f"shore_{told['day']}_{layout}.mp4", folder / f"{name}_{layout}.mp4", layout)
+        run_briefings._upload(db, f"{dv.VIDEO_FOLDER}/{small.name}", small.read_bytes(), "video/mp4")
+        run_briefings._upload(db, f"{dv.VIDEO_FOLDER}/{small.stem}.jpg", small.with_suffix(".jpg").read_bytes(), "image/jpeg")
+    run_briefings._upload(db, f"{dv.VIDEO_FOLDER}/{name}.json", json.dumps(told, ensure_ascii=False).encode(), "application/json")
+    print(f"Ready to post: {name}")
+    return name
+
+
 def main() -> int:
     a = sys.argv
     get = lambda flag, default=None: a[a.index(flag) + 1] if flag in a else default     # noqa: E731
     import run_briefings
 
     db, _url = run_briefings._client()
+    if "--publish" in a:
+        publish(db, Path(get("--publish")))
+        return 0
     if "--figures" in a:                               # the figures and words only, a minute's work
         now = datetime.now(timezone.utc)
         fig = figures(now=now)
