@@ -1,42 +1,31 @@
-# Can GitHub's machines reach a market-data source? Run by hand (Actions → data-probe → Run workflow).
 name: data-probe
-on:
-  workflow_dispatch:
-permissions:
-  contents: read
-
+on: { workflow_dispatch: }
+permissions: { contents: read }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Binance public market data
-        run: |
-          for url in \
-            "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=12h&limit=2" \
-            "https://data-api.binance.vision/api/v3/exchangeInfo?permissions=SPOT" \
-            "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=12h&limit=2" \
-            "https://api.binance.us/api/v3/klines?symbol=BTCUSDT&interval=12h&limit=2" \
-            "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=5&page=1" \
-            "https://fapi.binance.com/fapi/v1/klines?symbol=HYPEUSDT&interval=1h&limit=2" \
-            "https://fapi.binance.com/fapi/v1/exchangeInfo" \
-            "https://www.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=1H&limit=2" \
-            "https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=60&limit=2" \
-            "https://api.kraken.com/0/public/OHLC?pair=XMRUSD&interval=60" \
-            "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=3600" \
-            "https://api.coingecko.com/api/v3/coins/categories/list"; do
-            code=$(curl -s -o body.txt -w "%{http_code}" -m 20 "$url" || echo "000")
-            echo "$code  $url  $(head -c 160 body.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
-          done
-          curl -s -m 10 https://ipinfo.io/json | tee -a "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
-        with:
-          python-version: "3.11"
-      - name: Binance vs Yahoo daily closes
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - env: { SUPABASE_URL: "${{ secrets.SUPABASE_URL }}", SUPABASE_SERVICE_ROLE_KEY: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" }
         run: |
-          pip install -q pandas requests yfinance==1.9.0
-          python binance_compare.py | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Coin-list rebuild, step 0 (archive keeps delisted pairs?)
-        run: |
-          python .github/scripts/coin_archive_check.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python - <<'P'
+          import briefing, tides, os
+          from supabase import create_client
+          db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+          for a in ("SPY", "^GSPC", "QQQ", "^NDX"):
+              m = briefing._candle_moves("equity", a)
+              print("MOVE", a, m.get("change_1d"), m.get("change_7d"), m.get("week_days"))
+          s = tides.latest(db) or {}
+          for k in briefing.TIDES_MARKETS:
+              c = s["currents"][k]
+              print("CURRENT", k, c.get("change_7"), c.get("as_of"), c.get("ticker") or c.get("source"))
+          import yfinance as yf
+          for t in ("DX-Y.NYB", "GC=F", "CL=F", "^VIX"):
+              h = yf.Ticker(t).history(period="1mo")["Close"].dropna()
+              b = h[h.index.strftime("%Y-%m-%d") <= "2026-12-18"]
+              print("FRESH", t, "18 Dec to last %", round((h.iloc[-1] / b.iloc[-1] - 1) * 100, 2), [d.strftime("%d") for d in h.index[-7:]], "by day %", [round(x * 100, 2) for x in h.pct_change().iloc[-6:]])
+          P
