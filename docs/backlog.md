@@ -36,6 +36,12 @@ Redrawn the same evening: https://claude.ai/artifact/GBbj9UAZSw7edhzDr48o37 (sou
   facts, not the drift score. (2) Ranking only orders what passes (based on MSCI's momentum recipe, 6 and 12 months); no top-20 cut, no 20/40 buffer; at most 4 open positions a
   sector. (3) Collect Yahoo's earnings-estimate revisions daily (history can't be recovered later). Needs: insight readings for all 220, not only watched shares; count how many
   pass before fixing thresholds. Gap to consensus: not for leaders; maybe another funnel, within a sector. george.py counts Room to target +20 as support: revisit with this.
+- **Still under discussion (Angus, 27 Dec 23:02): build nothing yet.** His rules: nothing hard-coded; everything from signals, Groups and Sets; too many candidates means the funnel
+  lacks Sets, not that it needs a cut-off. Proposed back to him (trader-reviewed): strength is an ordinary Set on the existing momentum.twelve_month field move_in_volatility
+  (long >= +1, short <= -1; the mock-up's "Keep the strongest" step goes); no Set that runs only when too many pass; each funnel answers Market, Strength, Reason, Timing, Safety;
+  the three that flood (Shares market leaders, 52-week high, Crypto trend follower) have no Timing Set. Reason by class: shares company news; crypto weak (funding = safety, held back);
+  forex rate gap (held back); commodities stored supply (held back; metals and crops none). Commodities trend can't surface anything: 12-month momentum, the 10-month average
+  and breakouts read Unknown on futures until rolls are smoothed.
 - **Faults in the live Trade chart found by the UI review (27 Dec), to fix there too:** on a phone the page can scroll and cancel a drag (non-passive touchstart fixes it, tested in
   the mock-up); order 2 can be dragged past order 1; the price labels are only about 15px tall and close together.
 - **Rules it follows:** Position ideas have no target, only a trailing exit; day ideas half at 1.5R and half at 3R; an idea that doesn't fit the cash or
