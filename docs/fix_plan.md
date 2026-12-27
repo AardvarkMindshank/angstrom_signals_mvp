@@ -5,7 +5,7 @@ page and tools), after Angus: "none of your funnels return any candidates whatso
 fundamentals because it's broken" and "have the trader review everything beyond George. George is designed to
 automate what we already have."
 
-Every item: design reviewed by trader-reviewer (and quant-reviewer for anything that claims an edge) before building;
+Every item: design reviewed by head-trader (and quant-reviewer for anything that claims an edge) before building;
 mock-up first for anything visible; qa-tester (desktop and phone) before Angus is told it's done.
 
 ## 1. Wrong or misleading now (fix first)

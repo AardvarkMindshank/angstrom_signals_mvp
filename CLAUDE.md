@@ -8,9 +8,10 @@ Before saying or designing anything about trades, stops, positions, funnels or G
 docs/research/george_forward_exception_2026-12-26.md and the AGREED entries in docs/backlog.md. Agreed means both sides debated it; change it only
 with new evidence, and say so. Angus's ideas are suggestions to challenge, not orders.
 
-Never send Angus anything about trading that trader-reviewer has not signed (GO) in the exact version sent; after any change, ask again.
+Trading questions go to head-trader FIRST, with Angus's exact words and no draft to approve; Claude then checks the answer against those words.
+Never send Angus anything about trading that head-trader does not stand behind in the exact version sent.
 
-Non-negotiables: research designs are reviewed by quant-reviewer and trader-reviewer before running and results before reporting (George's trading rules too); app
+Non-negotiables: research designs are reviewed by quant-reviewer and head-trader before running and results before reporting (George's trading rules too); app
 changes are checked by qa-tester (and ui-reviewer for anything visible) before Angus is told they are done.
 
 Architecture: architecture-reviewer reviews any new job, data source or data path before it is built, against

@@ -7,7 +7,7 @@ The standard: work as a senior quantitative researcher at a systematic fund woul
 the quant. He should never have to correct the framing, the definitions or the method. If he has to, the study failed
 review.
 
-## Before any study: the brief (must be written, then reviewed by the quant-reviewer and trader-reviewer agents)
+## Before any study: the brief (must be written, then reviewed by the quant-reviewer and head-trader agents)
 
 0. Angus's own words, quoted verbatim, kept separate from Claude's interpretation. Reviewers judge the question and the
    interpretation first, and stop at NO-GO if either is wrong (11 Dec 2026: a stop study tested 'buy the same asset
