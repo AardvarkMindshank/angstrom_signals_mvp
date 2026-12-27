@@ -2,7 +2,7 @@
 import os, sys, requests
 sys.path.insert(0, os.getcwd())
 import social_post as sp
-r = requests.get("https://www.googleapis.com/youtube/v3/videos", params={"part": "status,contentDetails", "id": "jnrRB1m7qrE"},
+r = requests.get("https://www.googleapis.com/youtube/v3/videos", params={"part": "status,contentDetails", "id": "h_7P88dJdv4,7bPzwpS-3IQ"},
                  headers={"Authorization": f"Bearer {sp._youtube_token()}"}, timeout=30)
 r.raise_for_status()
 items = r.json().get("items", [])
