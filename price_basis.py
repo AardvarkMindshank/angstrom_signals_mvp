@@ -5,8 +5,11 @@ share prices were also lowered for every later dividend, by a library default no
 (evidence cards' returns) still counts dividends, from Yahoo's adjusted close.
 
 Anything saved for a share before SINCE is on the old prices and is worked out again, never joined to new ones. SINCE is
-set about an hour after the release, so the old code can't leave anything behind that looks new. Coins, futures and
-currencies pay no dividends, so theirs is unchanged.
+set about an hour after the release, so the old code can't leave anything behind that looks new. Coins and futures pay
+no dividends, so theirs is unchanged.
+
+Currency pairs changed on their own, later the same day: every daily close had been the evening before's
+(data_fetchers.currency_days; fixes register V8). CURRENCY_SINCE is their switch, and works the same way.
 """
 from __future__ import annotations
 
@@ -15,6 +18,8 @@ from datetime import datetime, timedelta, timezone
 SINCE = datetime(2026, 12, 27, 6, 0, tzinfo=timezone.utc)
 BASIS = "traded"                       # the marker on records that can carry one
 LAST_OLD_DAY = "2026-12-27"            # no saved share reading up to this day is compared with a later one
+CURRENCY_SINCE = datetime(2026, 12, 27, 10, 45, tzinfo=timezone.utc)
+CURRENCY_BASIS = "own-day"             # the marker on currency records that can carry one
 
 
 def is_share(asset_key: str) -> bool:
@@ -27,17 +32,32 @@ def is_share(asset_key: str) -> bool:
     return cf_markets.market_of(name) == "equity"
 
 
-def saved_before(stamp) -> bool:
+def is_currency(asset_key: str) -> bool:
+    """A currency pair ("Stock|EURUSD=X", "equity:EURUSD=X"); not the dollar index, which was right all along."""
+    return str(asset_key or "").upper().endswith("=X")
+
+
+def since(asset_key: str) -> datetime | None:
+    """When this asset's stored prices changed, or None when they never did."""
+    return CURRENCY_SINCE if is_currency(asset_key) else SINCE if is_share(asset_key) else None
+
+
+def basis(market: str) -> str:
+    return CURRENCY_BASIS if market == "forex" else BASIS
+
+
+def saved_before(stamp, switch: datetime | None = None) -> bool:
     """Was this saved before the switch? No time at all counts as before."""
     try:
         at = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
     except ValueError:
         return True
-    return (at if at.tzinfo else at.replace(tzinfo=timezone.utc)) < SINCE
+    return (at if at.tzinfo else at.replace(tzinfo=timezone.utc)) < (switch or SINCE)
 
 
 def old(asset_key: str, stamp) -> bool:
-    return is_share(asset_key) and saved_before(stamp)
+    switch = since(asset_key)
+    return switch is not None and saved_before(stamp, switch)
 
 
 CATCH_UP = timedelta(days=3)           # how long after SINCE the worker looks for shares still to be downloaded again
@@ -55,18 +75,18 @@ def still_old(supabase, now: datetime | None = None, limit: int = 40) -> dict:
 
 
 def waiting(supabase, asset_keys, now: datetime | None = None) -> bool:
-    """Is any of these shares' stored prices still from before the switch (and may still be replaced)?"""
+    """Is any of these shares' or currencies' stored prices still from before its switch (and may still be replaced)?"""
     now = now or datetime.now(timezone.utc)
-    keys = [k for k in asset_keys if is_share(k)]
-    if not keys or now >= SINCE + CATCH_UP:
+    keys = [k for k in asset_keys if since(k) and now < since(k) + CATCH_UP]
+    if not keys:
         return False
     rows = []
     for i in range(0, len(keys), 100):
         rows += (supabase.table("asset_market").select("asset_key, prices_updated_at").in_("asset_key", keys[i:i + 100])
                  .not_.is_("prices_updated_at", "null").execute().data or [])
-    return any(saved_before(r.get("prices_updated_at")) for r in rows)
+    return any(old(r["asset_key"], r.get("prices_updated_at")) for r in rows)
 
 
 def across(asset_key: str, day_before) -> bool:
     """Comparing a share's reading now with the one saved for this day would compare the two kinds of price."""
-    return is_share(asset_key) and str(day_before or "")[:10] <= LAST_OLD_DAY
+    return since(asset_key) is not None and str(day_before or "")[:10] <= LAST_OLD_DAY

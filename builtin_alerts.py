@@ -382,7 +382,7 @@ def run_account(db, owner, scans: list[dict], watchlist: tuple[dict, dict], read
                     "opened": [f"{r['kind']}:{r['id']}:{k}" for r, k, _ in hits], "released": [],
                     "set_version": scan.get("set_version"),
                     "record": {"source": "stored daily bars", "builtin": builtin, "quiet": quiet, "mode": "borders",
-                               "crossings": mine, "basis": price_basis.BASIS}})
+                               "crossings": mine, "basis": price_basis.basis(market)}})
                 db.touch(scan["id"], now)
                 out["ran"] += 1
             except Exception as exc:
@@ -424,8 +424,8 @@ class Store:
         record = (rows[0].get("record") or {}) if rows else {}
         if record.get("mode") != "borders":
             return None
-        if market == "equity" and record.get("basis") != price_basis.BASIS:
-            return None             # zones read on the old share prices: note them afresh, or the switch would alert
+        if market in ("equity", "forex") and record.get("basis") != price_basis.basis(market):
+            return None             # zones read on the old prices: note them afresh, or the switch would alert
         return {f"{r.get('kind')}:{r.get('id')}": r for r in rows[0].get("results") or []}
 
     def retire(self, owner, reading: str, asset_ids: list[str]) -> None:

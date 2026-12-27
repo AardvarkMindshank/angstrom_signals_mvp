@@ -47,6 +47,8 @@ def _bar(frame) -> dict | None:
 
 def evaluate(alert: dict, bar: dict, shares: bool) -> tuple[dict, str | None]:
     """(the fields to save on the alert, the message if it fires now, else None). No side effects: easy to test."""
+    if alert.get("bar_day") and str(bar["day"]) < str(alert["bar_day"])[:10]:
+        return {}, None                                    # an older candle than the last one checked is never news
     upd: dict = {"bar_day": bar["day"], "bar_high": bar["high"], "bar_low": bar["low"]}
     new_day = alert.get("bar_day") != bar["day"]
     first = alert.get("bar_day") is None                   # just set (or just changed): start from now, never the past

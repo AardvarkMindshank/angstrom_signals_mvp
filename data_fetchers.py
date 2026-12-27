@@ -322,6 +322,8 @@ def fill_late_session(symbol: str, raw: pd.DataFrame, meta: dict | None) -> pd.D
     name = str(symbol or "").upper()
     if name.endswith("=F") and raw is not None and len(raw) and "Close" in raw.columns:
         return _rebuild_short_future(name, raw)
+    if name.endswith("=X") and raw is not None and len(raw) and "Close" in raw.columns:
+        return currency_days(name, raw, meta or {})
     if raw is None or raw.empty or "=" in name or name.endswith("-USD"):      # round-the-clock markets: no session
         return raw
     if "Close" not in raw.columns or getattr(raw.index, "tz", None) is None:
@@ -331,6 +333,67 @@ def fill_late_session(symbol: str, raw: pd.DataFrame, meta: dict | None) -> pd.D
     except Exception as exc:
         print(f"Late session of {name} not filled: {type(exc).__name__}: {str(exc)[:160]}")
         return raw
+
+
+# 27 Dec 2026: Yahoo's daily row of a currency has the day's true open, high and low, but its close is the price as the day
+# BEGINS (open and close are the same number), so every close was a day late: "24 December" was the evening of the 23rd.
+# Measured on all 15 pairs over two years against Yahoo's own hourly prices, the Federal Reserve's noon rates (since 2010)
+# and Binance's euro. The dollar index and futures are right. The fault shows in the rows themselves, so a row is only
+# changed where the rows around it have it: older years that are right, or rows Yahoo corrects one day, are left alone.
+def currency_days(symbol: str, raw: pd.DataFrame, meta: dict) -> pd.DataFrame:
+    """Yahoo's daily rows of a currency pair with each day's own closing price: the next row's opening price, which is the
+    same moment (midnight in London). A Friday takes its saved last price (currency_closes.py); one not saved yet takes
+    Monday's open, kept within Friday's own high and low. The yuan's rows are mostly one price all day: there the high and
+    low are widened to hold the close. The newest day takes Yahoo's quote of that same day, or its last hourly price.
+    Weekend rows are only the last price again, so they are used for that and left out."""
+    prices = ["Open", "High", "Low", "Close"]
+    rows = raw[raw[prices].notna().all(axis=1)].sort_index()
+    if len(rows) < 2:
+        return raw
+    body, span = (rows["Close"] - rows["Open"]).abs(), rows["High"] - rows["Low"]
+    typical = lambda s: s.rolling(41, center=True, min_periods=1).median()        # noqa: E731
+    late = typical(body) <= 0.12 * typical(span)                                  # a real day's body is about half its range
+    following = rows["Open"].shift(-1)
+    close = rows["Close"].where(~late | following.isna(), following)
+    import currency_closes
+
+    # A row whose next one isn't the next weekday (a blank row between, or the newest) has no opening price to borrow.
+    ahead = pd.Series([(b.date() - a.date()).days for a, b in zip(rows.index, rows.index[1:])] + [None], index=rows.index, dtype=float)
+    weekend = rows.index.dayofweek == 4
+    lonely = late & (ahead.isna() | (ahead > pd.Series([3 if f else 1 for f in weekend], index=rows.index)))
+    saved = currency_closes.fridays(symbol)
+    known = pd.Series([saved.get(d.date().isoformat(), float("nan")) for d in rows.index], index=rows.index, dtype=float).where(late)
+    close = known.fillna(close)
+    zone, weekday = rows.index.tz or "UTC", (rows.index.dayofweek < 5).copy()
+    today = pd.Timestamp.now(tz=zone).date()
+    at, price = meta.get("regularMarketTime"), pd.to_numeric(meta.get("regularMarketPrice"), errors="coerce")
+    if at is not None:
+        at = pd.Timestamp(at, unit="s", tz="UTC") if isinstance(at, (int, float)) else pd.Timestamp(at)
+        at = (at.tz_localize("UTC") if at.tzinfo is None else at).tz_convert(zone).date()
+    for n in [k for k, wanted in enumerate((lonely & known.isna()).tolist()) if wanted][-3:]:
+        day, newest = rows.index[n].date(), n == len(rows) - 1
+        if not weekday[n] or not newest and (today - day).days > 7:                 # an older one keeps the next open
+            continue
+        if at == day and pd.notna(price) and price > 0:                             # Yahoo's quote, of that very day only
+            close.iloc[n] = float(price)
+            continue
+        last = currency_closes.day_end(symbol, day, zone) if day < today else None
+        if last:
+            close.iloc[n] = last
+        elif newest and day < today:
+            print(f"{symbol}: no closing price for {day}, so that day is left out")
+            weekday[n] = False
+    out = rows.copy()
+    out["Close"] = close.astype(float)
+    changed = (late & (out["Close"] != rows["Close"])).to_numpy()
+    friday = (rows.index.dayofweek == 4) & following.notna().to_numpy() & (span > 0).to_numpy() & known.isna().to_numpy()
+    held = changed & friday
+    out.loc[held, "Close"] = out.loc[held, "Close"].clip(out.loc[held, "Low"], out.loc[held, "High"])
+    out.loc[changed, "High"] = out.loc[changed, ["High", "Close"]].max(axis=1)
+    out.loc[changed, "Low"] = out.loc[changed, ["Low", "Close"]].min(axis=1)
+    if "Adj Close" in out.columns:
+        out["Adj Close"] = out["Close"]
+    return out[weekday]
 
 
 def _fill_blank_day(symbol: str, raw: pd.DataFrame, meta: dict) -> pd.DataFrame:

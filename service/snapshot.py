@@ -164,6 +164,7 @@ def _visit_key(kind, aid) -> str:
 def visit_snapshot(rows: list[dict]) -> dict:
     """As app._score_snapshot: Trend and its parts per asset, kept for the next visit."""
     import group_readings
+    import price_basis
 
     snap = {}
     for r in rows:
@@ -171,7 +172,8 @@ def visit_snapshot(rows: list[dict]) -> dict:
             continue
         factors = {str(k): round(float(v), 1) for k, v in (r.get("trend_parts") or {}).items() if _num(v) is not None}
         snap[_visit_key(r["type"], r["key"])] = {"trend": round(r["trend"], 1), "factors": factors,
-                                                 "signals_version": group_readings.VERSION}
+                                                 "signals_version": group_readings.VERSION,
+                                                 **({"basis": price_basis.CURRENCY_BASIS} if price_basis.is_currency(r["key"]) else {})}
     return snap
 
 
@@ -179,6 +181,7 @@ def what_changed(rows: list[dict], baseline: dict | None, settings: dict) -> dic
     """As app._what_changed_html: crossings of the Trend borders you alert on, then the three largest other moves."""
     import alerts as al
     import group_readings
+    import price_basis
 
     if not isinstance(baseline, dict) or not baseline:
         return {"seen": False, "crossings": [], "moves": []}
@@ -190,6 +193,8 @@ def what_changed(rows: list[dict], baseline: dict | None, settings: dict) -> dic
             continue
         if r["type"] == "Stock" and prev.get("signals_version") != group_readings.VERSION:
             continue               # read on another kind of price (price_basis.py): not a change in the market
+        if price_basis.is_currency(r["key"]) and prev.get("basis") != price_basis.CURRENCY_BASIS:
+            continue               # read on closes a day late
         now_s, was = round(r["trend"], 1), round(float(prev["trend"]), 1)
         factors = {str(k): _num(v) or 0.0 for k, v in (r.get("trend_parts") or {}).items()}
         before = prev.get("factors") if isinstance(prev.get("factors"), dict) else {}

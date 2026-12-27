@@ -366,6 +366,12 @@ def main() -> int:
     db.storage.from_(BUCKET).upload(PATH, json.dumps(data).encode(), opts)
     n = sum(len(v) for a in history["assets"].values() for v in a.values())
     print(f"Published {PATH}: {len(data['assets'])} assets; history {n} values")
+    import currency_closes                                   # after the drivers are out, so a slow Yahoo can't hold them up
+
+    problems = currency_closes.nightly(db, key)
+    if problems:
+        data["problems"] = [*(data.get("problems") or []), *problems]
+        db.storage.from_(BUCKET).upload(PATH, json.dumps(data).encode(), opts)
     return 0
 
 
