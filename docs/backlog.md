@@ -30,6 +30,12 @@ Redrawn the same evening: https://claude.ai/artifact/GBbj9UAZSw7edhzDr48o37 (sou
 - **How the ranking works (proposed, waiting for Angus):** a new kind of funnel step, not a Set. Optional, added like any stage; one per funnel, after the Sets. Shares:
   gain over 12 months without the latest ÷ usual daily move, 20 join, stay to 40, 4 a sector, monthly. Crypto trend follower: 3 months, 5 join, stay to 10, weekly
   (thin evidence). Greyed with the reason on day, breakout, flush/squeeze, forex, commodities. One you hold that drops out is "worth a look", never sold by itself.
+- **Angus, 27 Dec 22:51: rejects the ranking as a filter ("arbitrary and unproven"); wants more Sets instead ("gap to consensus or suchlike").** Revised proposal, trader-reviewed,
+  waiting for his yes: (1) a new Set "Company news supports it" in Shares market leaders and 52-week high: at least one of analysts turning more positive (score +20, two firms or
+  more) or last report well received (beat, and a first-day rise at least one usual daily move above the S&P 500, within 60 days), and neither clearly negative; use raw report
+  facts, not the drift score. (2) Ranking only orders what passes (based on MSCI's momentum recipe, 6 and 12 months); no top-20 cut, no 20/40 buffer; at most 4 open positions a
+  sector. (3) Collect Yahoo's earnings-estimate revisions daily (history can't be recovered later). Needs: insight readings for all 220, not only watched shares; count how many
+  pass before fixing thresholds. Gap to consensus: not for leaders; maybe another funnel, within a sector. george.py counts Room to target +20 as support: revisit with this.
 - **Faults in the live Trade chart found by the UI review (27 Dec), to fix there too:** on a phone the page can scroll and cancel a drag (non-passive touchstart fixes it, tested in
   the mock-up); order 2 can be dragged past order 1; the price labels are only about 15px tall and close together.
 - **Rules it follows:** Position ideas have no target, only a trailing exit; day ideas half at 1.5R and half at 3R; an idea that doesn't fit the cash or
