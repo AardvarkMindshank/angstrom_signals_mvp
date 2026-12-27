@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -25,6 +26,7 @@ import pandas as pd
 BUCKET, PATH = "prices", "currency/fridays.json"
 _HELD: dict = {"at": 0.0, "closes": {}}
 KEEP_SECONDS = 6 * 3600
+_LOCK = threading.Lock()
 FED = {"EURUSD=X": "DEXUSEU", "GBPUSD=X": "DEXUSUK", "USDJPY=X": "DEXJPUS", "AUDUSD=X": "DEXUSAL", "USDCAD=X": "DEXCAUS",
        "USDCHF=X": "DEXSZUS", "NZDUSD=X": "DEXUSNZ", "USDMXN=X": "DEXMXUS", "USDINR=X": "DEXINUS", "USDCNY=X": "DEXCHUS",
        "USDTHB=X": "DEXTHUS"}
@@ -52,21 +54,26 @@ def fridays_of(hourly: pd.DataFrame, now: datetime | None = None) -> dict[str, f
 
 
 def fridays(symbol: str) -> dict[str, float]:
-    """The pair's saved Friday closes; {} when they can't be read (said in the log)."""
-    if time.time() - _HELD["at"] > KEEP_SECONDS:
-        url, key = os.environ.get("SUPABASE_URL", ""), os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
-        _HELD["at"] = time.time() if not url or not key else time.time() - KEEP_SECONDS + 300      # a failure: again in 5 minutes
-        if url and key:
-            try:
-                import requests
+    """The pair's saved Friday closes; {} when they can't be read (said in the log). Threads that ask at the same moment
+    wait for the one read, so none works with Monday's opens meanwhile (architecture review, 27 Dec 2026)."""
+    with _LOCK:
+        if time.time() - _HELD["at"] > KEEP_SECONDS:
+            url, key = os.environ.get("SUPABASE_URL", ""), os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+            if not url or not key:
+                print("Friday currency closes: no storage sign-in here, so Mondays' opens stand in")
+                _HELD["at"] = time.time()
+            else:
+                try:
+                    import requests
 
-                r = requests.get(f"{url.rstrip('/')}/storage/v1/object/{BUCKET}/{PATH}", timeout=10,
-                                 headers={"Authorization": f"Bearer {key}", "apikey": key})
-                r.raise_for_status()
-                _HELD.update(at=time.time(), closes=r.json()["closes"])
-            except Exception as exc:
-                print(f"Friday currency closes not read: {type(exc).__name__}")
-    return _HELD["closes"].get(str(symbol).upper()) or {}
+                    r = requests.get(f"{url.rstrip('/')}/storage/v1/object/{BUCKET}/{PATH}", timeout=10,
+                                     headers={"Authorization": f"Bearer {key}", "apikey": key})
+                    r.raise_for_status()
+                    _HELD.update(at=time.time(), closes=r.json()["closes"])
+                except Exception as exc:
+                    print(f"Friday currency closes not read: {type(exc).__name__}")
+                    _HELD["at"] = time.time() - KEEP_SECONDS + 300                 # what was held stays; again in 5 minutes
+        return _HELD["closes"].get(str(symbol).upper()) or {}
 
 
 _ENDS: dict = {}          # (pair, day) -> its last price, so a running app asks once

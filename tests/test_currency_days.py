@@ -10,6 +10,7 @@ import data_fetchers as df
 def nothing_saved(monkeypatch):
     import currency_closes
 
+    monkeypatch.setattr(currency_closes, "real_fridays", currency_closes.fridays, raising=False)
     monkeypatch.setattr(currency_closes, "fridays", lambda symbol: {})
     monkeypatch.setattr(currency_closes, "day_end", lambda symbol, day, zone: None)
 
@@ -203,3 +204,26 @@ def test_a_visit_saved_on_late_closes_raises_no_crossing():
     old = {"Stock:EURUSD=X": {**base["Stock:EURUSD=X"], "trend": -60.0}}
     old["Stock:EURUSD=X"].pop("basis")
     assert sn.what_changed([row], old, {})["crossings"] == [] and sn.what_changed([row], old, {})["moves"] == []
+
+
+def test_charts_loading_at_the_same_moment_all_get_the_saved_fridays(monkeypatch):
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    import requests
+
+    import currency_closes as cc
+
+    asked = []
+
+    def slow(url, **k):
+        asked.append(url)
+        time.sleep(0.2)
+        return type("R", (), {"raise_for_status": lambda self: None, "json": lambda self: {"closes": {"EURUSD=X": {"2026-12-18": 1.07}}}})()
+    monkeypatch.setattr(requests, "get", slow)
+    monkeypatch.setattr(cc, "_HELD", {"at": 0.0, "closes": {}})
+    monkeypatch.setenv("SUPABASE_URL", "https://x.test")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "test")
+    with ThreadPoolExecutor(4) as pool:
+        got = list(pool.map(cc.real_fridays, ["EURUSD=X"] * 4))
+    assert got == [{"2026-12-18": 1.07}] * 4 and len(asked) == 1

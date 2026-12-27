@@ -359,9 +359,6 @@ def main() -> int:
     from supabase import create_client
 
     db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
-    import currency_closes
-
-    data.setdefault("problems", []).extend(currency_closes.nightly(db, key))
     history = load_history(lambda: db.storage.from_(BUCKET).download(HISTORY_PATH))
     history = merge_history(history, data)
     opts = {"content-type": "application/json", "upsert": "true", "cache-control": "600"}
@@ -369,6 +366,12 @@ def main() -> int:
     db.storage.from_(BUCKET).upload(PATH, json.dumps(data).encode(), opts)
     n = sum(len(v) for a in history["assets"].values() for v in a.values())
     print(f"Published {PATH}: {len(data['assets'])} assets; history {n} values")
+    import currency_closes                                   # after the drivers are out, so a slow Yahoo can't hold them up
+
+    problems = currency_closes.nightly(db, key)
+    if problems:
+        data["problems"] = [*(data.get("problems") or []), *problems]
+        db.storage.from_(BUCKET).upload(PATH, json.dumps(data).encode(), opts)
     return 0
 
 
