@@ -41,6 +41,8 @@ Status: open · in progress (who) · done · recurred · expected (by design, wi
 
 Daily check 26 Dec: no failed runs in 24 hours; admin check all ok; H1 (flush 7 of 12 and 54 of 121 Unknown), H2 (2 of 6), H3 (CoinDesk 429), H5 unchanged and still waiting on Angus's answers of 25 Dec. Crypto trend follower ▼ stage 2 Unknown for 14 of 171 (8%, under the 10% bar): coins with too little history for the long-term trend (ltt: partial).
 
+Daily check 27 Dec: Tests failed four times 03:05-04:30 UTC during the development session's video work (V1) and passed from 04:39; no other failed runs in 24 hours. Admin check all ok, nothing waiting in Admin. CoinGecko's market total refused (429) on 1 of 70 sampled passes, shown in Admin and fine on the next pass (transient). Funnels: H1 (flush 8 of 13, squeeze 51 of 120 Unknown), H2 (2 of 6), H3 (CoinDesk 429) unchanged, still waiting on Angus's answers of 25 Dec. Crypto trend follower ▼ stage 2 Unknown 14 of 170 (8%, short histories); shares' earnings stage 5 of 232.
+
 ## From the full data review, 24 Dec 2026 (every source, its use and its waste)
 
 Angus approved all eight steps and the daily check on every feed; Yahoo share prices kept privately during the free
