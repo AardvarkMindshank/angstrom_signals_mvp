@@ -665,9 +665,15 @@
    "late_after_hours": null
   },
   {
+   "file": "weekly-video.yml",
+   "when": "Sundays from 15:00 Bangkok, until posted",
+   "makes": "Shore Leave, the weekly commodities and currencies video, and its posts",
+   "late_after_hours": 174
+  },
+  {
    "file": "social-post.yml",
-   "when": "Daily 08:00 Bangkok",
-   "makes": "Posts the video",
+   "when": "Daily 08:00 Bangkok; Sundays once Shore Leave is made",
+   "makes": "Posts the videos",
    "late_after_hours": 30
   },
   {

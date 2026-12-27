@@ -114,8 +114,8 @@ def last_friday(now: datetime) -> date:
     return d - timedelta(days=(d.weekday() - 4) % 7)
 
 
-def contract_for(key: str, away: int, load, now: datetime, settlement=None) -> tuple[str, date, dict]:
-    """(contract ticker, delivery month, its closes): the most traded contract that doesn't expire for a while."""
+def contract_for(key: str, away: int, load, now: datetime, settlement=None) -> tuple[str, date, dict, dict]:
+    """(contract ticker, delivery month, its closes, the same before the settlement took the last trade's place): the most traded contract that doesn't expire for a while."""
     import futures_recorder
 
     end = last_friday(now)
@@ -131,7 +131,7 @@ def contract_for(key: str, away: int, load, now: datetime, settlement=None) -> t
     if not found:
         raise NotReady(f"{key}: no futures contract with prices")
     _v, _i, t, month, closes = max(found, key=lambda x: x[:2])
-    return t, month, settle(t, closes, settlement)
+    return t, month, settle(t, closes, settlement), closes
 
 
 def _month_back(d: date) -> date:
@@ -158,9 +158,9 @@ def figures(load=None, now: datetime | None = None, settlement=None) -> dict:
         load = chart_data.load_candles
     rows = []
     for key, name, spoken, unit, unit_said, decimals, away in COMMODITIES:
-        ticker, month, closes = contract_for(key, away, load, now, settlement)
+        ticker, month, closes, traded = contract_for(key, away, load, now, settlement)
         rows.append({"key": key, "ticker": ticker, "group": "cargo", "name": name, "spoken": spoken, "decimals": decimals,
-                     "unit_said": unit_said, "sub": f"{month:%b %Y}, $ {unit}", "contract": f"{month:%B %Y}", "all": closes})
+                     "unit_said": unit_said, "sub": f"{month:%b %Y}, $ {unit}", "contract": f"{month:%B %Y}", "all": closes, "traded": traded})
     for key, name, sub, decimals in CURRENCIES:
         rows.append({"key": key, "ticker": key, "group": "money", "name": name, "spoken": name.lower(), "decimals": decimals,
                      "sub": sub, "all": _closes(key, load, now)[0]})
@@ -184,6 +184,8 @@ def figures(load=None, now: datetime | None = None, settlement=None) -> dict:
         closes = r.pop("all")
         r["close"], r["close_week"], r["close_month"] = closes[end.isoformat()], closes[week_from], closes[month_from]
         r["week"], r["month"] = _pct(r["close"], r["close_week"]), _pct(r["close"], r["close_month"])
+        if "traded" in r:
+            r["traded"] = r["traded"].get(end.isoformat())
         r["price"] = price_words(r)
         r["spark"] = [round(closes[d], 6) for d in days]
     return {"end": end.isoformat(), "week_from": week_from, "month_from": month_from,
@@ -196,7 +198,9 @@ def price_words(r: dict) -> str:
 
 def against_our_record(db, fig: dict) -> list[str]:
     """Where a futures close differs from the one our own recorder saved that evening (public.futures_contracts), and how many
-    could be compared: it catches a wrong contract or day (both come from Yahoo, so not a wrong price). The recorder started in mid-December 2026, so the month's first close is compared from mid-January."""
+    could be compared: it catches a wrong contract or day (both come from Yahoo, so not a wrong price). The recorder started in mid-December 2026, so the month's first close is compared from mid-January.
+    The last day is compared by its last trade, which is what the recorder keeps: the settlement told in the video can rightly be
+    further from it (architecture review, 27 Dec 2026)."""
     out, compared = [], 0
     for r in fig["rows"]:
         if r["group"] != "cargo":
@@ -204,7 +208,7 @@ def against_our_record(db, fig: dict) -> list[str]:
         got = db.table("futures_contracts").select("trade_date,close").eq("contract", r["ticker"]).in_(
             "trade_date", [fig["end"], fig["week_from"], fig["month_from"]]).execute().data or []
         ours = {str(x["trade_date"])[:10]: float(x["close"]) for x in got}
-        for day, told in ((fig["end"], r["close"]), (fig["week_from"], r["close_week"]), (fig["month_from"], r["close_month"])):
+        for day, told in ((fig["end"], r.get("traded") or r["close"]), (fig["week_from"], r["close_week"]), (fig["month_from"], r["close_month"])):
             if day in ours:
                 compared += 1
                 if abs(told / ours[day] - 1) > CHECK_TOLERANCE:
@@ -691,15 +695,31 @@ def stored_reports(db, now: datetime) -> dict:
     return out
 
 
-def publish(db, folder: Path) -> str:
-    """A finished video Angus has approved, put where the posts are made from (briefings bucket, video/shore-<day>…), exactly as
-    he saw it. Never in videos.json: the app and the daily video don't know it."""
+def already_out(day: str, end: str) -> str:
+    """Why this week's video must not be put out again; "" when it hasn't been. A run started late or by hand on another day
+    must not send the same week twice, or swap the files behind one already posted."""
+    import social_post as sp
+
+    marker, index = sp._get(f"video/shore-{day}.posted").status_code, sp._get("video/shore.json")
+    if marker not in (400, 404) or index.status_code not in (200, 400, 404):
+        return f"shore-{day} is already posted, or it can't be told (HTTP {marker}, {index.status_code})"
+    out = index.json() if index.status_code == 200 else {}
+    same = [d for d, told in out.items() if told.get("end") == end]
+    return f"the week to {end} went out as shore-{same[0]}" if same else ""
+
+
+def publish(db, folder: Path, new: bool = False) -> str:
+    """A finished video, put where the posts are made from (briefings bucket, video/shore-<day>…). Never in videos.json: the
+    daily video doesn't know it. The app and the website get it once it is on YouTube (social_post.record_shore)."""
     import run_briefings
 
     told = json.loads((folder / "shore.json").read_text())
     wrong = recheck(told["figures"])
     if wrong:
         raise NotReady("; ".join(wrong))
+    why = already_out(told["day"], told["figures"]["end"]) if new else ""
+    if why:
+        raise NotReady(why)
     name = f"shore-{told['day']}"
     for layout in dv.LAYOUTS:
         small = dv.compress(folder / f"shore_{told['day']}_{layout}.mp4", folder / f"{name}_{layout}.mp4", layout)
@@ -707,7 +727,28 @@ def publish(db, folder: Path) -> str:
         run_briefings._upload(db, f"{dv.VIDEO_FOLDER}/{small.stem}.jpg", small.with_suffix(".jpg").read_bytes(), "image/jpeg")
     run_briefings._upload(db, f"{dv.VIDEO_FOLDER}/{name}.json", json.dumps(told, ensure_ascii=False).encode(), "application/json")
     print(f"Ready to post: {name}")
+    try:
+        tidy(db, date.fromisoformat(told["day"]))
+    except Exception as exc:
+        print(f"Old Shore Leave files not removed: {type(exc).__name__}")
     return name
+
+
+def tidy(db, today: date, weeks: int = 8) -> list[str]:
+    """Remove the videos, pictures and words of Shore Leaves more than `weeks` weeks old that the app no longer lists.
+    The small "posted" markers stay, so an old one can never be posted again."""
+    import briefing
+
+    store, old = db.storage.from_(briefing.BUCKET), []
+    listed = json.loads(store.download(f"{dv.VIDEO_FOLDER}/shore.json"))
+    for f in store.list(dv.VIDEO_FOLDER, {"limit": 1000, "search": "shore-"}):
+        m = re.fullmatch(r"shore-(\d{4}-\d\d-\d\d)(?:_[a-z]+\.(?:mp4|jpg)|\.json)", f["name"])
+        if m and m[1] not in listed and date.fromisoformat(m[1]) < today - timedelta(weeks=weeks):
+            old.append(f"{dv.VIDEO_FOLDER}/{f['name']}")
+    if old:
+        store.remove(old)
+        print(f"Removed {len(old)} files of old Shore Leaves")
+    return old
 
 
 def main() -> int:
@@ -717,7 +758,7 @@ def main() -> int:
 
     db, _url = run_briefings._client()
     if "--publish" in a:
-        publish(db, Path(get("--publish")))
+        publish(db, Path(get("--publish")), new="--new" in a)
         return 0
     if "--figures" in a:                               # the figures and words only, a minute's work
         now = datetime.now(timezone.utc)

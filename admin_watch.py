@@ -351,6 +351,22 @@ def video_line(db, now: datetime, candles=None, day: str | None = None) -> str:
         return f"DAILY VIDEO: not read ({type(exc).__name__})"
 
 
+def shore_line(db, now: datetime) -> str:
+    """🏮 Is last Sunday's Shore Leave out? It is made from 08:00 UTC on Sundays and tried again until 14:00."""
+    import json
+
+    try:
+        newest = max(json.loads(db.storage.from_("briefings").download("video/shore.json")))
+        by = now - timedelta(hours=14)
+        want = (by - timedelta(days=(by.weekday() + 1) % 7)).date().isoformat()
+        posts = json.loads(db.storage.from_("briefings").download("video/posts.json")).get(f"shore-{newest}") or []
+        gone = {"telegram", "youtube", "x"} - {p.get("platform") for p in posts if p.get("ids")}
+        wrong = [f"missing for {want}"] * (newest < want) + [f"not on {', '.join(sorted(gone))}"] * bool(gone)
+        return f"SHORE LEAVE: {'PROBLEM, ' + '; '.join(wrong) if wrong else 'ok'}, newest {newest}"
+    except Exception as exc:
+        return f"SHORE LEAVE: not read ({type(exc).__name__})"
+
+
 def main() -> None:
     from supabase import create_client
 
@@ -358,6 +374,7 @@ def main() -> None:
     for line in report(db):
         print(line, flush=True)
     print(video_line(db, datetime.now(timezone.utc)), flush=True)
+    print(shore_line(db, datetime.now(timezone.utc)), flush=True)
 
 
 if __name__ == "__main__":

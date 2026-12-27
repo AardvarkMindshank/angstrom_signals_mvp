@@ -179,6 +179,7 @@ def test_nothing_is_posted_or_claimed_unless_every_figure_is_read_and_the_same(m
     info = {"day": "2026-12-27", "headline": "Copper up 1.2%, the biggest mover of our five commodities", "presenter": "The Captain", "seconds": 110,
             "made_at": NOW.isoformat(), "figures": {"rows": []}}
     did = []
+    monkeypatch.setattr(sp, "fetch_video", lambda url: b"v")
     monkeypatch.setattr(sp, "_get", lambda path: type("R", (), {"json": lambda self: info, "status_code": 200, "text": ""})())
     monkeypatch.setattr(sp, "claim", lambda day: did.append(("claim", day)) or True)
     monkeypatch.setattr(sp, "PLATFORMS", {"x": lambda day, caps, links: did.append((day, caps["x"])) or "posted (1)"})
@@ -197,6 +198,7 @@ def test_a_video_too_long_for_x_goes_as_words_with_the_youtube_link(monkeypatch)
 
     info = {"day": "2026-12-27", "headline": "Copper up 1.2%", "seconds": 168, "made_at": NOW.isoformat(), "figures": {}}
     said = []
+    monkeypatch.setattr(sp, "fetch_video", lambda url: b"v")
     monkeypatch.setattr(sp, "_get", lambda path: type("R", (), {"json": lambda self: info, "status_code": 200, "text": ""})())
     monkeypatch.setattr(w, "recheck", lambda told: [])
     monkeypatch.setattr(sp, "PLATFORMS", {"youtube": lambda *a: "posted: video abcdefghijk (public), Short lmnopqrstuv (public)",
@@ -228,3 +230,65 @@ def test_a_posted_shore_leave_goes_to_the_app_and_the_website(monkeypatch):
         sp.record_shore("shore-2026-12-27", info, "abcdefghijk", "lmnopqrstuv")
     with pytest.raises(ValueError):
         sp.record_shore("shore-2026-12-27", info, "", "")
+
+
+def test_shore_leave_is_due_on_sundays_until_it_is_posted(monkeypatch):
+    import social_post as sp
+
+    marker = type("R", (), {"status_code": 400})()
+    monkeypatch.setattr(sp, "_get", lambda path: marker)
+    at = lambda d, h: datetime(2027, 1, d, h, 5, tzinfo=timezone.utc)                       # noqa: E731
+    assert sp.shore_due(at(3, 8)) == "2027-01-03" and sp.shore_due(at(3, 13)) == "2027-01-03"
+    assert sp.shore_due(at(3, 7)) == sp.shore_due(at(3, 14)) == sp.shore_due(at(4, 9)) == sp.shore_due(at(2, 9)) == ""
+    for posted in (200, 500):                                   # already out, or it can't be told
+        marker.status_code = posted
+        assert sp.shore_due(at(3, 9)) == ""
+
+
+def test_old_shore_leaves_are_removed_but_never_their_posted_marks():
+    names = ["shore-2026-12-13_land.mp4", "shore-2026-12-27_land.mp4", "shore-2026-12-27.json", "shore-2026-12-27.posted", "shore-2027-02-28_port.jpg", "shore.json"]
+    gone = []
+    store = type("S", (), {"list": lambda self, *a: [{"name": n} for n in names], "remove": lambda self, x: gone.extend(x),
+                          "download": lambda self, p: b'{"2026-12-13": {}}'})()
+    db = type("D", (), {"storage": type("T", (), {"from_": lambda self, b: store})()})()
+    w.tidy(db, date(2027, 2, 21))
+    assert not gone                                             # eight weeks to the day: kept
+    w.tidy(db, date(2027, 2, 28))
+    assert gone == ["video/shore-2026-12-27_land.mp4", "video/shore-2026-12-27.json"]
+
+
+def test_the_admin_check_misses_a_shore_leave_that_never_came():
+    import json
+
+    import admin_watch as aw
+
+    db = type("D", (), {"storage": type("T", (), {"from_": lambda s, b: type("S", (), {"download": lambda s2, p: json.dumps(held[p])})()})()})()
+    posts = [{"platform": p, "ids": ["1"]} for p in ("telegram", "youtube", "x")]
+    held = {"video/shore.json": {"2026-12-27": {}}, "video/posts.json": {"shore-2026-12-27": posts}}
+    at = lambda d, h: datetime(2027, 1, d, h, tzinfo=timezone.utc)                          # noqa: E731
+    assert "ok" in aw.shore_line(db, at(2, 12)) and "ok" in aw.shore_line(db, at(3, 13))    # still being made
+    assert "PROBLEM, missing for 2027-01-03" in aw.shore_line(db, at(3, 15)) and "PROBLEM" in aw.shore_line(db, at(4, 6))
+    posts.pop()                                                 # posted, but X refused it
+    assert "PROBLEM, not on x" in aw.shore_line(db, at(2, 12))
+
+
+def test_a_settlement_far_from_the_last_trade_does_not_stop_the_video_but_a_wrong_day_does():
+    rows = [{"trade_date": "2027-01-08", "close": 3.00}, {"trade_date": "2027-01-01", "close": 2.90}]
+    q = type("Q", (), {"__getattr__": lambda s, n: lambda *a: s, "execute": lambda s: type("R", (), {"data": rows})()})()
+    db = type("D", (), {"table": lambda s, n: q})()
+    fig = {"end": "2027-01-08", "week_from": "2027-01-01", "month_from": "2026-12-08", "rows": [
+        {"group": "cargo", "name": "Natural gas", "ticker": "NGG27.NYM", "close": 3.03, "traded": 3.001, "close_week": 2.9, "close_month": 2.8}]}
+    assert w.against_our_record(db, fig) == []
+    fig["rows"][0]["traded"] = 3.05
+    assert len(w.against_our_record(db, fig)) == 1
+
+
+def test_the_same_week_never_goes_out_twice(monkeypatch):
+    import social_post as sp
+
+    held = {"video/shore.json": (200, {"2026-12-27": {"end": "2026-12-24"}})}
+    monkeypatch.setattr(sp, "_get", lambda p: type("R", (), {"status_code": held.get(p, (400, 0))[0], "json": lambda s: held[p][1]})())
+    assert w.already_out("2027-01-03", "2026-12-31") == ""
+    assert "went out as" in w.already_out("2026-12-28", "2026-12-24")                      # a Monday run of the same week
+    held["video/shore-2027-01-03.posted"] = (200, 0)
+    assert "already posted" in w.already_out("2027-01-03", "2026-12-31")

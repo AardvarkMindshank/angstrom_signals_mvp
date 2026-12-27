@@ -42,6 +42,7 @@ stay as a backup; every job is safe to run twice. George's timer is paused while
 | Daily 01:15 UTC | `crypto-universe.yml` | Crypto coin list |
 | Daily 02:20 and 06:20 UTC | `price-health.yml` | Price history checks and repairs |
 | Daily 23:17 UTC | `cf-drivers.yml` | Commodities and forex drivers (CFTC, FRED, oil stocks) |
+| Sundays from 08:00 UTC, until posted | `weekly-video.yml` | Shore Leave: made, checked and posted |
 | 18th of the month, 04:37 UTC | `insiders.yml` | Insider purchases (SEC) |
 | Tue and Fri 13:07 UTC | `training-post.yml` | Next training video to the socials |
 | Weekdays 22:41 UTC | `equity-universe.yml` | S&P 500 share list; also records each share's next report date as Yahoo shows it that day (`earnings_dates_seen`) |

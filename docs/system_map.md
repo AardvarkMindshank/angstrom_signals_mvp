@@ -286,7 +286,8 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | insiders.yml | 18th of the month | Directors' purchases | 800 h |
 | daily-video.yml | Daily after the Asia edition | Daily video | 30 h |
 | special-video.yml | When there is breaking news | Breaking-news video | - |
-| social-post.yml | Daily 08:00 Bangkok | Posts the video | 30 h |
+| weekly-video.yml | Sundays from 15:00 Bangkok, until posted | Shore Leave, the weekly commodities and currencies video, and its posts | 174 h |
+| social-post.yml | Daily 08:00 Bangkok; Sundays once Shore Leave is made | Posts the videos | 30 h |
 | training-post.yml | Tuesdays and Fridays | Posts a training video | 130 h |
 | spread-sampler.yml | Every 3 hours until 29 Dec 2026 | Spread samples for research | - |
 

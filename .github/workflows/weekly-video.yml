@@ -1,6 +1,7 @@
 # 🏮 "Shore Leave" (weekly_video.py): the weekly commodities and currencies video, for Sundays (agreed with Angus 23-24 Dec
-# 2026). Run by hand: it saves the video on the reports branch for Angus to see and posts nothing. "figures" prints the
-# prices and the words only, in a couple of minutes.
+# 2026). Sundays from 15:00 in Bangkok the 5-minute worker (alerts.yml) starts it with "post": made, checked against the
+# market and posted by itself (Angus, 27 Dec 2026). Run by hand without "post" it only saves the video on the reports
+# branch; "figures" prints the prices and the words only, in a couple of minutes.
 name: weekly-video
 on:
   workflow_dispatch:
@@ -10,6 +11,10 @@ on:
         default: ""
       figures:
         description: "Only print the figures and the words"
+        type: boolean
+        default: false
+      post:
+        description: "Post it once it is made and its figures match the market (the Sunday run)"
         type: boolean
         default: false
       publish:
@@ -23,6 +28,8 @@ jobs:
   video:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    outputs:
+      day: ${{ steps.place.outputs.day }}
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -89,8 +96,35 @@ jobs:
         env:                                     # typed inputs reach the command only as variables, never as code
           PRESENTER: ${{ inputs.presenter }}
         run: NODE_PATH="$PWD/node_modules" python -u weekly_video.py --library lib --out out/shore --presenter "$PRESENTER"
-      - name: Keep it for Angus to see
-        if: ${{ !inputs.figures && inputs.publish == '' }}
+      - name: Put it where the posts are made from
+        if: ${{ inputs.post && !inputs.figures && inputs.publish == '' }}
+        id: place
         run: |
-          mkdir -p out/keep && cp out/shore/*.mp4 out/shore/shore.json out/keep/
-          bash .github/scripts/save_to_reports.sh "weekly_video/$(date -u +%Y-%m-%d_%H%M)" out/keep
+          python weekly_video.py --publish out/shore --new
+          echo "day=$(python -c 'import json; print(json.load(open("out/shore/shore.json"))["day"])')" >> "$GITHUB_OUTPUT"
+      # The videos themselves only when nobody posts them (to look at first): the branch is large already
+      - name: Keep it on the reports branch
+        if: ${{ !inputs.figures && inputs.publish == '' }}
+        env:
+          POST: ${{ inputs.post }}
+        run: |
+          mkdir -p out/keep && cp out/shore/shore.json out/keep/
+          [ "$POST" = "true" ] || cp out/shore/shore_*.mp4 out/keep/
+          bash .github/scripts/save_to_reports.sh "weekly_video/$(date -u +%Y-%m-%d_%H%M)" out/keep || [ "$POST" = "true" ]
+  # Its own job with no code and no other keys. social-post.yml checks the figures once more and claims the day first, so it
+  # is never posted twice.
+  post:
+    needs: video
+    if: needs.video.outputs.day != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Post it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ needs.video.outputs.day }}
+        run: |
+          [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "Not a day"; exit 1; }
+          gh workflow run social-post.yml -R "$GITHUB_REPOSITORY" --ref main -f day="shore-$DAY" -f claim=true

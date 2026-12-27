@@ -910,7 +910,7 @@ export function CrewChances() {
   return (
     <section className="admsec crewch">
       <h3>Who presents the videos</h3>
-      <p className="m">Each daily video's presenter is a draw with these chances, and the weekly Shore Leave will use the same ones once it's running. Moving one rescales the others so they always add up to 100%. Special days keep their own rules: the Admiral is likelier on inflation and jobs-report days, and the guests have their days. A crew member whose clips aren't made yet is skipped, and the Captain stands in if nobody chosen has clips.</p>
+      <p className="m">Each daily video's presenter is a draw with these chances, and the weekly Shore Leave uses the same ones. Moving one rescales the others so they always add up to 100%. Special days keep their own rules: the Admiral is likelier on inflation and jobs-report days, and the guests have their days. A crew member whose clips aren't made yet is skipped, and the Captain stands in if nobody chosen has clips.</p>
       <div className="crewbar" aria-hidden="true">
         {CHANCE_ORDER.filter((k) => w[k] > 0).map((k) => (
           <span key={k} style={{ width: `${w[k]}%`, background: CHANCE_HUES[k] }} title={`${CREW_NAMES[k]} ${w[k]}%`}>

@@ -35,6 +35,15 @@ def _get(path: str) -> requests.Response:
                         headers={"Cache-Control": "no-cache"}, timeout=30)
 
 
+def fetch_video(url: str) -> bytes:
+    """A video from our storage; an error page must never go out as one (architecture review, 27 Dec 2026)."""
+    r = requests.get(url, timeout=120)
+    r.raise_for_status()
+    if len(r.content) < 200_000:
+        raise RuntimeError(f"not a video ({len(r.content)} bytes)")
+    return r.content
+
+
 def latest(day: str | None = None) -> tuple[str, dict, str]:
     """(day, its videos.json entry, its words) for the given day, or the newest video."""
     meta = _get("video/videos.json").json()
@@ -207,7 +216,7 @@ def _youtube_upload(token: str, video_url: str, title: str, description: str, ta
                     data: bytes | None = None) -> str:
     """data: the video itself, when the caller already has it (the training videos, 16 Dec 2026); else fetched from
     video_url (the daily videos, from our storage)."""
-    data = data if data is not None else requests.get(video_url, timeout=120).content
+    data = data if data is not None else fetch_video(video_url)
     meta = {"snippet": {"title": title, "description": description, "tags": tags, "categoryId": "27"},   # Education
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "embeddable": True}}
     start = requests.post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
@@ -314,7 +323,7 @@ def post_x(day: str, caps: dict, links: dict, data: bytes | None = None) -> str:
     import time
     if not all(os.getenv(k, "").strip() for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET")):
         return "skipped (not connected)"
-    data = data if data is not None else requests.get(links["wide"], timeout=120).content
+    data = data if data is not None else fetch_video(links["wide"])
     api = "https://api.x.com/2/media/upload"
     r = requests.post(f"{api}/initialize", timeout=60, headers={"Authorization": _x_auth("POST", f"{api}/initialize")},
                       json={"media_type": "video/mp4", "total_bytes": len(data), "media_category": "tweet_video"})
@@ -473,6 +482,25 @@ def due(now: datetime | None = None) -> str:
     return day
 
 
+SHORE_HOURS = (8, 13)        # Sundays, UTC: made from 15:00 in Bangkok, tried again until 21:00
+
+
+def shore_due(now: datetime | None = None) -> str:
+    """🏮 This Sunday (YYYY-MM-DD) when its Shore Leave should be made and posted now: Sundays from 15:00 in Bangkok, until it is
+    posted (27 Dec 2026, Angus: "Just post automatically"). "" otherwise, also when it can't be told whether it was posted.
+    The 5-minute worker (alerts.yml) asks this."""
+    from datetime import timezone
+
+    at = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    if at.weekday() != 6 or not SHORE_HOURS[0] <= at.hour <= SHORE_HOURS[1]:
+        return ""
+    day = at.date().isoformat()
+    try:
+        return day if _get(f"video/shore-{day}.posted").status_code in (400, 404) else ""
+    except Exception:
+        return ""
+
+
 def held(day: str) -> bool:
     """True when the owner pressed Hold on this day's video (Admin → Bulletins → Today's video; app_settings row
     "video_hold": {"<day>": true}). Backend audit, 2 Dec 2026: he gets an email to check it before the post."""
@@ -554,6 +582,9 @@ def main() -> int:
     if "--check-youtube" in a:
         print(check_youtube())
         return 0
+    if "--shore-due" in a:
+        print(shore_due() or "0")
+        return 0
     if "--due" in a:
         print(due() or "0")
         return 0
@@ -574,6 +605,8 @@ def main() -> int:
         if wrong:
             print(f"{day}: NOT posted.")
             return 1
+        for end in ("wide", "tall"):                        # before the day is claimed, so a storage fault can be tried again
+            fetch_video(links[end])
     elif day and not str(day).startswith("special-") and "--anyway" not in a:
         why = wrong_figures(day)
         if why:
@@ -595,6 +628,7 @@ def main() -> int:
     replace = "--replace" in a and not day.startswith("special-")
     old = earlier_posts(day, a[a.index("--old") + 1] if "--old" in a else "") if replace else {}
     done: dict[str, list[str]] = {}
+    failed = []
     for name, post in PLATFORMS.items():
         if name not in only:
             continue
@@ -610,6 +644,7 @@ def main() -> int:
             done[name] = post_ids(name, result)
         except Exception as exc:
             print(f"{name}: failed ({type(exc).__name__}: {str(exc)[:240]})", flush=True)
+            failed.append(name)
     if shore and len(done.get("youtube") or []) == 2:
         try:
             record_shore(day, shore, *done["youtube"])
@@ -635,7 +670,7 @@ def main() -> int:
                 print(f"{platform}: earlier post {pid} {delete_post(platform, pid)}", flush=True)
             except Exception as exc:
                 print(f"{platform}: earlier post {pid} not deleted ({type(exc).__name__})", flush=True)
-    return 0
+    return 1 if failed else 0           # a red run, so the daily check sees a post that never went out
 
 
 if __name__ == "__main__":

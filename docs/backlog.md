@@ -2,23 +2,17 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
-## AGREED, first one approved and posted 27 Dec, weekly start still to build: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
+## DONE 27 Dec: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
 Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 Dec, but the work stopped on 24 Dec for the data fixes.
 - **Done:** the eight crew members' quayside clips (video/avatar_lab/shore_library.json; reports branch run 51276787901), the lamp flicker and
   calm freeze frames (video/shore/*.py), the mahogany-and-brass design (video/shore/design/, sample numbers).
 - **Done 27 Dec:** the first video posted (YouTube, Telegram, X); its own tab beside the daily video in the app and on the website (video/shore.json).
-- **Still to do:** start it by itself each Sunday (alerts.yml, with the job on ops/data_map.json), a line for it in admin_watch, files older than
-  about eight weeks removed.
+- **Done 27 Dec:** starts by itself every Sunday from 15:00 Bangkok and posts once its figures match the market (Angus: "Just post automatically"); files over eight weeks old removed; a SHORE LEAVE line in the admin check.
 - **Also:** the fast funnels' help text says "the top 100 coins" (funnel_editor.py, help_topics.py); true only before 19 Dec.
-- **To build:** the job that makes it: real week and month figures for gold, silver, Brent, natural gas, copper and the main currencies;
-  sections welcome, week, cargo, money, drivers, news, sign-off; crossfades only where nobody is talking; posting on Sundays.
-- **Rules from 27 Dec (register V1-V7):** code writes every sentence made of figures; the figures are checked before it can be posted;
-  the first one is shown to Angus before it goes out.
+- **Rules from 27 Dec (register V1-V7):** code writes every sentence made of figures; the figures are checked before it can be posted.
 - Presenter chances: the same Admin sliders as the daily video.
-- **Built 27 Dec:** weekly_video.py, weekly-video.yml (by hand; posts nothing), video/shore/; posting: weekly-video.yml "publish" with the
-  approved folder, then social-post.yml day shore-<date> with claim. First one: reports branch weekly_video/2026-12-27_0713.
-- **After Angus approves the first:** start it on Sundays from alerts.yml (with the job in ops/data_map.json), a SHORE LEAVE line in
-  admin_watch.py (missing or unposted after Sunday), old files removed after about eight weeks.
+- **By hand:** weekly-video.yml without "post" only saves the video on the reports branch to look at; "publish" with that folder, then
+  social-post.yml day shore-<date> with claim, posts it.
 
 ## AGREED (design first): how George tries to make money (Angus, 25 Dec 2026: "document some additional extensions to our engine to allow for my ideas")
 Full design, evidence and sources: the Claude Doc "How George tries to make money"
