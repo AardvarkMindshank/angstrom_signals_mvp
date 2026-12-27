@@ -4,6 +4,10 @@ Start here: docs/workstreams/README.md. Work is split into six workstreams (rese
 marketing, business), each with a charter in docs/workstreams/ and an independent reviewer agent in .claude/agents/.
 Agreed but unbuilt work: docs/backlog.md. Weekly George review items and their status: docs/review_tracker.md.
 
+Before saying or designing anything about trades, stops, positions, funnels or George, open what is already agreed: docs/design/trade.md,
+docs/research/george_forward_exception_2026-12-26.md and the AGREED entries in docs/backlog.md. Agreed means both sides debated it; change it only
+with new evidence, and say so. Angus's ideas are suggestions to challenge, not orders.
+
 Non-negotiables: research designs are reviewed by quant-reviewer and trader-reviewer before running and results before reporting (George's trading rules too); app
 changes are checked by qa-tester (and ui-reviewer for anything visible) before Angus is told they are done.
 

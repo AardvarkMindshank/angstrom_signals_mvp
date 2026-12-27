@@ -4,12 +4,15 @@ The one page on this. Every reviewer checks this text; anything that says otherw
 defined signal sets, that will surface good buy opportunities. And I want a robust way of surfacing actions needed on existing positions." 01:07: is a Set's plain yes or no part of the problem?
 **Status: REJECTED by Angus, 28 Dec 2026, 01:16 and 01:19.** Kept only until the next version replaces it. Do not build from it.
 
-## 0. What Angus has already decided (the next version is judged against this list first, before anything else)
+## 0. What has been agreed, and what is only an idea
+**Corrected 28 Dec 2026, 01:31.** This list is not a set of orders. Agreed positions rules live in docs/design/trade.md (section on exits, and the ladder life-cycle) and
+docs/research/george_forward_exception_2026-12-26.md; they win over this page. Read both before writing or saying anything about positions, stops or falls. Ideas of Angus's are to be challenged with reasons.
 - **Longs and shorts, on every asset** (Dec). Each funnel shows both sides in every table and message, not in a footnote. In a falling market the shorts are the ideas.
 - **Day trades are never closed because the day ended** (19 Dec, again 28 Dec). The ticket asks: close it, or turn it into a swing. He usually lets a winner run on a trailing exit.
-- **Positions are watched all day,** not once after the close (28 Dec). Prices arrive every 5 minutes. Only a reading that needs a finished candle waits for that candle, and then for its own (1-hour, 4-hour, daily).
+- **Stops sit on the trading platform and execute there** (agreed 19 Dec, trade.md). The app never tracks a price to a stop; it only asks whether the position should change: at once when an order
+  fills, otherwise after the close (the week for long-term). An earlier line here, "positions are watched all day", was wrong.
 - **Positions lane:** take profit, trim, add, hold, and rotations, out of one holding into a better idea, with the money flow shown (Dec design). Core holdings are never suggested for sale.
-- **How he makes money** (25 Dec): buying falls that look temporary in big, well-known companies; buying when there is "blood on the street" and getting out when there is euphoria. The funnels must find these.
+- **How he says he makes money** (25 Dec; his idea, not a rule: agreed 26 Dec that Overreaction is paper only and Panic buying is its own staged pot): buying falls that look temporary in big, well-known companies; buying when there is "blood on the street" and getting out when there is euphoria. 
   A rule that sells every fall works against it.
 - **Funnels find different things** (28 Dec); narrowing happens inside the funnel, with Sets; strength is a Set, not a formula added afterwards (27 Dec). Members build whatever they like.
 - **Keeping every trade small limits gains** (25 Dec); accepts about a 35% worst case.
