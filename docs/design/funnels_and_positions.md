@@ -1,64 +1,87 @@
 # The provided funnels, and what to do with open positions (28 Dec 2026)
 
-One page, the only one: every reviewer checks this text, and anything that says otherwise elsewhere is out of date. For Angus, who asked (28 Dec, 01:04): "a very useful set of
-funnels, based on our already defined signal sets, that will surface good buy opportunities. And a robust way of surfacing actions needed on existing positions."
+The one page on this. Every reviewer checks this text; anything that says otherwise elsewhere is out of date. Angus, 28 Dec, 01:04: "a very useful set of funnels, based on our already
+defined signal sets, that will surface good buy opportunities. And I want a robust way of surfacing actions needed on existing positions." 01:07: is a Set's plain yes or no part of the problem?
+**Status: for Angus to agree.** Nothing here is built.
 
 ## 1. The rule for a provided funnel (members build whatever they like)
-Four steps, always in this order, from the Sets we have. No new Sets, no ranking step, no count limits.
-1. **Backdrop:** is the big picture on our side? (the market's 10-month average; for forex and commodities, which have no single market, the asset's own long-term trend)
-2. **Quality:** is this one worth owning? (doing better than its market; for forex the interest gap, for commodities speculators not crowded)
-3. **Trigger:** what happened today? This is what makes one funnel different from another.
-4. **Safety:** is there a reason to stay out today? (earnings, wild prices, a market event)
-A step is left out only where no Set of ours fits that market, and the funnel's card says so.
+Four steps, always in this order, from the Sets we have:
+1. **Backdrop:** is the big picture on our side?
+2. **Quality:** is it stronger than its market, or backed by interest rates, or not crowded?
+3. **Trigger:** what happened today, or in the last few days? This is what makes one funnel different from another. Never left out.
+4. **Safety:** is there a reason to stay out today?
+Backdrop, Quality or Safety may be left out; the funnel's card says why. No new Sets, no ranking step, no count limits.
 
-Why the trigger is compulsory: without one a funnel lists a state that lasts for weeks. Measured on our stored daily answers, Jan 2021 to Oct 2024, 161 large US shares and 300 coins (answers
-only, no returns): Shares market leaders and Shares 52-week high found the same share within five days 81-82% of the time and listed about 50 of 161 on a normal day. A breakout and a
-dip found the same share 4-16% of the time.
+Why the trigger is compulsory: without one, a funnel lists a state that lasts for weeks. Counted on stored daily answers, Jan 2021 to Oct 2024, 161 large US shares and 300 coins, answers only, no returns:
+Shares market leaders and Shares 52-week high found the same share within five days 81-82% of the time, and each listed about 50 of 161 on a normal day. The new Shares breakout and Shares dip
+find the same share 6-14% of the time. About 20 combinations were counted, none on returns. The overlap justifies dropping Shares 52-week high; the other changes are design choices.
 
 ## 2. The funnels: 9 instead of 11
 | Funnel | Style | Backdrop | Quality | Trigger | Safety | Change |
 |---|---|---|---|---|---|---|
-| **Shares breakout** | Position | Market above its 10-month average | Outperforming its market | Fresh breakout | No earnings due | Replaces Shares 52-week high |
-| **Shares dip** | Swing | Market above its 10-month average | Outperforming its market | Brief dip in an uptrend | No earnings due | Merges Shares market leaders and Shares pullback |
-| **Shares day** | Day | Trend up 1D | Trend up 1h | Opening range breakout, in play | No market event today | Unchanged |
-| **Crypto breakout** | Swing | Market above its 10-month average | Outperforming its market | Fresh breakout | Volatility not in its top fifth | Takes in Crypto trend follower |
-| **Crypto dip** | Swing | Market above its 10-month average | Outperforming its market | Brief dip in an uptrend, then Structure turned up 4h | none fits | Was Crypto pullback; quality added |
-| **Crypto flush** | Day | Trend up 1D | none fits | Crypto flush, held 1h | none fits | Unchanged |
-| **Crypto day** | Day | Trend up 1D | Trend up 1h | VWAP reclaimed 15m | none fits | Unchanged |
-| **Forex trend** | Position | Long-term uptrend | Interest rates favour the trade | Fresh breakout | Volatility not in its top fifth | Trigger added |
-| **Commodities trend** | Position | Long-term uptrend | Speculators not crowded long | Fresh breakout | none fits | Same Sets, reordered; works once joined prices are live |
+| **Shares breakout** | Long-term | Market above its 10-month average | Outperforming its market | Fresh breakout | No earnings due | Replaces Shares 52-week high |
+| **Shares dip** | Swing | Market above its 10-month average | Outperforming its market | Brief dip in an uptrend | No earnings due | Shares pullback, now only shares beating the market; Shares market leaders goes |
+| **Shares day** | Day | Trend up 1D | Trend up 1h | Opening range breakout, in play 15m | No market event today 15m | The last step moves to the 15-minute chart |
+| **Crypto breakout** | Swing | Market above its 10-month average | Outperforming its market | Fresh breakout | Volatility not in its top fifth | Quality added; Crypto trend follower goes |
+| **Crypto dip** | Swing | Market above its 10-month average | Outperforming its market | Brief dip in an uptrend, then Structure turned up 4h | left out: volatility usually jumps in a dip | Was Crypto pullback; Quality added |
+| **Crypto flush** | Day | Trend up 1D | left out: the forced selling is the idea | Crypto flush, held 1h | left out: volatility jumps in a flush | Unchanged |
+| **Crypto day** | Day | Trend up 1D | Trend up 1h | VWAP reclaimed 15m | left out: the day's costs decide | Unchanged |
+| **Forex trend** | Long-term | Long-term uptrend | Interest rates favour the trade | Fresh breakout | Volatility not in its top fifth | Trigger added |
+| **Commodities trend** | Long-term | Long-term uptrend | Speculators not crowded long | Fresh breakout | Volatility not in its top fifth | Safety added; works once joined prices are live |
 
-Shorts mirror them as today (Shares dip stays long only). Not used by any funnel: Near its 52-week high (81% the same as leaders), Breakout after a squeeze (every one is also a Fresh breakout), Supply
-tighter than normal (three commodities only: shown on the idea). They stay in the library for members.
+Shorts mirror them as today; Shares dip is long only. Three Sets are in no provided funnel and stay in the library: Near its 52-week high (81% the same as Outperforming), Breakout after a squeeze
+(always also a Fresh breakout), Supply tighter than normal (three commodities; shown on the idea).
 
-**Ideas to expect while the market is up,** from the same stored answers, scaled to the live lists of 495 shares and 174 coins: Shares breakout about 16 new a week (weeks with none: 6%); Shares dip
-about 38 (2%), bunched on days the market falls; Crypto breakout about 3 (25%); Crypto dip fewer than 8 before its 4-hour step. When the market is below its average (22% of days for
-shares, 28% for coins) the long funnels show nothing: that is their job. Forex and commodities: not counted, we have no stored answers.
+**New ideas a week while the market is up,** scaled to the live lists: Shares breakout about 16, Shares dip about 38 (bunched on days the market falls), Crypto breakout about 3, Crypto dip about 10 before its
+4-hour step. Weeks with none, in the sample: shares 6% and 2%, Crypto breakout about 20%. When the market is below its average (22% of days for shares, 28% for coins) these show no longs: that is their job.
+Forex and commodities were not counted.
 
-## 3. From funnels to George's top row
-1. **Same trade twice?** One card, naming both funnels.
-2. **Can it be done?** Drop it if there is no platform that offers it, not enough cash, or it breaks a limit (one position 20%, all open risk 5%, things that move together 3%).
-3. **Risk:** the loss if the price jumps past the safety exit in a bad gap, against the planned loss: Low up to 1.25 times, Medium up to 1.5, High above. The risk setting sets the planned
-   loss (0.5, 1 or 2% of capital) and hides High for Cautious.
-4. **Order:** one from each funnel in turn, the strongest first within a funnel (12-month change for its own volatility, a reading we have). At most five.
-Day funnels do not feed George until they have a forward record (eToro's 1% each way on coins is more than most such moves).
+**Running them:** one app-owned account runs every provided funnel, both directions; George reads only that. A dip counts until 5 closes in a row say No, a breakout in the middle of a funnel until 2; George
+takes only new Candidates.
 
-## 4. Open positions: one check, one answer
-After each daily close every open position, on every platform, goes down this list. **The first that is true is its action**; if none is, it says "Nothing to do" and stays in its platform's
-list. The action is worked out by rule; the AI only words it.
+## 3. A Set gives back its reading as well as Yes or No
+The engine already works out the numbers behind every answer; a funnel then keeps only Yes, No or Unknown. From now on it also keeps **one named reading per Set**, chosen once for each Set from the signals inside it:
+Outperforming its market = 6-month change against its market; Fresh breakout = daily moves above the old high; Brief dip = size of the dip in daily moves; No earnings due = days to the report; and so on.
+- **Yes or No still decides** who passes. A funnel is a series of gates (Angus, 12 Dec).
+- **The reading is for showing:** why an idea is here ("beat the S&P 500 by 18% in 6 months"), near misses ("1 daily move below a breakout"), and on a holding, a trend that is fading before it turns.
+- **Never added up into one score.** A dip in daily moves and a gap in interest rates are different things, and any weights would be invented. This is what "Set scores: deferred" (D7) becomes.
+
+## 4. From funnels to George's top row
+Steps 2 to 4 and section 5 are for Angus's account only, enforced on the server; off for everyone else, beta testers included.
+1. **Same asset twice?** One card, naming both funnels. Opposite directions: neither is shown.
+2. **Can it be done?** Dropped if no connected platform offers it, there isn't the cash, or it breaks a limit (one position 20% of capital, all open risk 5%, things that move together 3%), or if it already
+   fails check 2 of section 5.
+3. **Risk:** the loss if the price jumps past the safety exit in a bad gap, against the planned loss: Low up to 1.25 times, Medium up to 1.5, High above. The risk setting sets the planned loss (0.5, 1 or 2% of
+   capital) and Cautious hides High.
+4. **Order:** funnels take turns in the table's order, starting one place later each day. Within a funnel, the highest 12-month move for its own volatility first (lowest for shorts); no reading goes last. This is a
+   tie-break, not a forecast. At most five, and fewer when fewer pass.
+Day funnels are listed on the funnel page but do not feed George's top row.
+
+## 5. Open positions: one check, one answer
+After each daily close every open position goes down this list. **The first that is true is its action; anything else that is true is listed under it.** If none is: "Nothing to do". Fixed rules decide; the AI only
+words them. Copied positions and holdings marked as core are left out of Close and Trim.
 | | What is checked | Action |
 |---|---|---|
-| 1 | No safety exit | **Set one**, at the level the ticket would use |
-| 2 | Closed past its safety exit but still open | **Close it** |
-| 3 | Over a limit: 20% of capital in one holding, 5% total risk, 3% in things that move together | **Trim** to the limit, largest first |
-| 4 | The trend has turned: Long-term downtrend for a long-term holding, Trend down 1D for a swing (mirrored for shorts) | **Close it** |
-| 5 | A swing, and earnings within 3 trading days | **Close or halve** before the report |
-| 6 | Take profit 1 reached and not taken | **Take a third, move the safety exit to your entry** |
-| 7 | The trailing exit has moved up (3 weekly moves behind the best close for long-term, 2.5 daily moves for a swing after take profit 1) | **Raise the safety exit** |
-| 8 | A swing open 10 trading days without reaching halfway to take profit 1 | **Close it, or keep it as long-term** |
-**The trigger is never checked again:** a breakout or a dip is over the next day, and that says nothing about the holding. Quality slipping is shown on the card but is not an action. A position
-opened outside the app is taken as long-term until the member says otherwise.
+| 1 | It closed past its safety exit and is still open | **Close it** |
+| 2 | Its trend has turned since entry. Long-term: a weekly close below its 10-month average. Swing: Trend down 1D. (Mirrored for shorts) | **Close it** |
+| 3 | A day trade still open after its day | **Close it** |
+| 4 | A swing with earnings in the next 3 trading days | **Close it** before the report |
+| 5 | No safety exit | **Set a safety exit**, at the ticket's level |
+| 6 | Over a limit: 20% of capital in one holding, 5% total risk, 3% in things that move together | **Trim** to the limit; the largest risk first |
+| 7 | A swing open 10 daily closes that never closed halfway to take profit 1 | **Close it**; "Keep as long-term" is offered only if it is in profit and in a Long-term uptrend, with size and exit reworked |
+| 8 | A swing reached take profit 1 and it wasn't taken | **Take profit 1**: sell a third and move the safety exit to entry plus costs |
+| 9 | The trailing exit has moved: 3 weekly moves behind the best close (long-term, once a week), 2.5 daily moves (swing after take profit 1) | **Raise the safety exit** |
+**The trigger is never checked again:** a breakout or a dip is over in days, and that says nothing about the holding.
 
-## 5. What we can and can't say
-These are screens for the well-known ways of entering a trend. In our own tests no Set predicted returns (24 Dec 2026), so no funnel is called good, proven or tested to make money. What
-limits the damage is the exit, the size and the limits. George's record from 1 Jan 2027 judges each funnel.
+**What can't be checked is shown as "Not checked" with the reason, counted, and never called "Nothing to do":**
+- Safety exits can be read on eToro only. Elsewhere the plan's is used, marked "not confirmed on the platform"; with none, "we can't see one" (check 5 can save one in the app: "Not on the platform: you must sell yourself").
+- Cost and open date are missing for coins deposited, so 7, 8 and 9 can't run. Take profit 1 comes from a ticket or Journal plan. Earnings: S&P 500 shares. "Move together" means crypto, one share sector, or dollar pairs.
+- Style: the ticket's plan, then the Journal's purpose, then long-term. Moves are ATR(14), daily or weekly.
+**One module,** extended from `ticket_watch.py`, serves the pages, the alerts and George, with a daily freshness check and a data map entry. Each action is logged once, at that close.
+
+## 6. What we can and can't say
+These are screens for well-known ways of entering a trend. In our own tests no Set predicted returns (24 Dec 2026), so no funnel is called good, proven or tested to make money. What limits the damage is the exit, the
+size and the limits. George's top row is one strategy, one version, frozen with its benchmark, costs, agreed fall and pass mark before its first trade; funnel results are descriptive; any later change is a new version.
+
+**Before members:** they see facts against their own plan, never an action ("No safety exit set", "Closed below your safety exit", "Daily trend is now down"), and the same list for everyone, unfiltered by cash, holdings or
+risk setting. No member release, even of that, without written sign-off from a lawyer for each country served. This replaces the 7 Dec rule "never sell or close" for Angus's account only.

@@ -34,7 +34,7 @@ Approved by Angus 18 Dec 18:41 ("Ok": plan v2.1 + both recommendations). Spec: d
   translations, reviews, certification run, push.
 
 ## Update 19 Dec, later: the back end is switched over
-- Provided funnels = the 11 (funnel_templates.provided_funnel / kind_of, funnel editor KINDS/ABOUT, market fit; George
+- Provided funnels = the 11 until docs/design/funnels_and_positions.md is agreed and built (funnel_templates.provided_funnel / kind_of, funnel editor KINDS/ABOUT, market fit; George
   keeps legacy_funnel until rebuilt); funnels may have 2 stages; short-side Set names (trader-checked).
 - Set cards by job (one card per Set); table columns, history, why panel, matrix, Group preview and inspector settle
   before evaluating; Groups SQL regenerated; About texts for new and merged Groups; catalogue doc regenerated.

@@ -20,33 +20,12 @@ Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 D
 rejected it. His rules, 27 Dec: the funnels surface the opportunities into ONE top row (no row per funnel); positions that need action are the row
 below; the Sankey in the middle; ideas come only from our funnels, built from our Sets; no paper or demo account on this page.
 Redrawn the same evening: https://claude.ai/artifact/GBbj9UAZSw7edhzDr48o37 (source docs/design/drafts/george_page), with Angus.
-- **Ideas:** candidates of the provided funnels, each naming its funnel and rank; opened: the plan, and the funnel's Sets with how many passed.
-- **Positions:** judged by the Sets that got them in ("1 of 3 still pass"); below them one closed thread per platform (24 Dec).
-- **New funnel step "Keep the strongest"** (inside the funnel, not after it): ranks what is left at one close; shares: 12 months' gain without the
-  latest month against its usual swing; joins in the top 20, stays to 40, at most 4 a sector. For Shares market leaders and Shares 52-week high first.
-  Ranks depend on the pool, so they can't use the per-asset answer store.
+- **The funnels, the order of ideas and the check on positions: docs/design/funnels_and_positions.md (28 Dec), the only page on them;** for Angus to agree. It replaces the "Keep the
+  strongest" step, the "company news" Set and the five-question checklist discussed on 27 Dec. The mock-up still shows the old ones: funnel names, ranking table, "1st of 220", and
+  positions judged by the Sets that got them in; redraw it from the page once agreed.
 - **Plan = the Trade page's own module (Angus, 27 Dec, 22:33):** an opened idea shows the real TicketChart on lib/ticket.js plan(), filled in with George's
   ladder and draggable there; Execute opens one short check (orders, exit, loss), then Confirm sends. No separate set-up page; "Open the full ticket" stays for the rest.
-- **How the ranking works (proposed, waiting for Angus):** a new kind of funnel step, not a Set. Optional, added like any stage; one per funnel, after the Sets. Shares:
-  gain over 12 months without the latest ÷ usual daily move, 20 join, stay to 40, 4 a sector, monthly. Crypto trend follower: 3 months, 5 join, stay to 10, weekly
-  (thin evidence). Greyed with the reason on day, breakout, flush/squeeze, forex, commodities. One you hold that drops out is "worth a look", never sold by itself.
-- **Angus, 27 Dec 22:51: rejects the ranking as a filter ("arbitrary and unproven"); wants more Sets instead ("gap to consensus or suchlike").** Revised proposal, trader-reviewed,
-  waiting for his yes: (1) a new Set "Company news supports it" in Shares market leaders and 52-week high: at least one of analysts turning more positive (score +20, two firms or
-  more) or last report well received (beat, and a first-day rise at least one usual daily move above the S&P 500, within 60 days), and neither clearly negative; use raw report
-  facts, not the drift score. (2) Ranking only orders what passes (based on MSCI's momentum recipe, 6 and 12 months); no top-20 cut, no 20/40 buffer; at most 4 open positions a
-  sector. (3) Collect Yahoo's earnings-estimate revisions daily (history can't be recovered later). Needs: insight readings for all 220, not only watched shares; count how many
-  pass before fixing thresholds. Gap to consensus: not for leaders; maybe another funnel, within a sector. george.py counts Room to target +20 as support: revisit with this.
-- **Still under discussion (Angus, 27 Dec 23:02): build nothing yet.** His rules: nothing hard-coded; everything from signals, Groups and Sets; too many candidates means the funnel
-  lacks Sets, not that it needs a cut-off. Proposed back to him (trader-reviewed): strength is an ordinary Set on the existing momentum.twelve_month field move_in_volatility
-  (long >= +1, short <= -1; the mock-up's "Keep the strongest" step goes); no Set that runs only when too many pass; each funnel answers Market, Strength, Reason, Timing, Safety;
-  the three that flood (Shares market leaders, 52-week high, Crypto trend follower) have no Timing Set. Reason by class: shares company news; crypto weak (funding = safety, held back);
-  forex rate gap (held back); commodities stored supply (held back; metals and crops none). Commodities trend can't surface anything: 12-month momentum, the 10-month average
-  and breakouts read Unknown on futures until rolls are smoothed.
-- **Angus, 28 Dec 00:56: members build any funnel they like; provided funnels should find DIFFERENT things; George then compares and ranks them, e.g. by risk against the member's
-  appetite.** Proposed back (trader-reviewed, waiting): the five questions are a checklist, not five compulsory steps; each provided funnel hunts one distinct thing. Risk is not Safety:
-  it is worked out in George on the plan, the same way for all (loss in a bad gap past the safety exit / planned loss: Low to 1.25x, Medium to 1.5x, High above; 1.25 is a judgement, check
-  the spread first). Cost, liquidity, overlap and events are gates. Appetite sets the loss per trade (0.5/1/2%) and the highest risk offered. Take turns by kind of bet, never compare
-  funnels' own scores. Funnels with no Timing Set are watchlists. Commodity prices: approved to go live once certified (28 Dec 00:52).
+- Later, not agreed: save Yahoo's earnings-estimate revisions daily (history can't be recovered later).
 - **Faults in the live Trade chart found by the UI review (27 Dec), to fix there too:** on a phone the page can scroll and cancel a drag (non-passive touchstart fixes it, tested in
   the mock-up); order 2 can be dragged past order 1; the price labels are only about 15px tall and close together.
 - **Rules it follows:** Position ideas have no target, only a trailing exit; day ideas half at 1.5R and half at 3R; an idea that doesn't fit the cash or
