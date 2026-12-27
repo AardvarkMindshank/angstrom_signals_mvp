@@ -202,7 +202,7 @@ def load(supabase, hashes: list[str], keys: list[str], doc: dict | None = None) 
                 .in_("def_hash", hashes).in_("asset_key", keys).execute().data or [])
     except Exception:
         return {}
-    pinned = any(price_basis.is_share(asset_key(k, i)) for k, i in subjects_of(doc or {}))     # a coin's Set can read a share
+    pinned = [asset_key(k, i) for k, i in subjects_of(doc or {})]                   # a coin's Set can read a share or a currency
     return {(r["def_hash"], r["asset_key"]): {"through": str(r["through"]), "spans": r.get("spans") or []}
             for r in rows if not _out_of_date(r, pinned)}
 
@@ -211,12 +211,12 @@ def load(supabase, hashes: list[str], keys: list[str], doc: dict | None = None) 
 WRONG_COIN = {"crypto:arbitrum", "crypto:jupiter-exchange-solana", "crypto:ARB-USD", "crypto:JUP-USD"}
 
 
-def _out_of_date(row: dict, reads_a_share: bool = False) -> bool:
-    """Saved on prices the app no longer uses, so worked out again from the start and saved over: shares from before
-    the switch to prices as traded (price_basis.py), and two coins that had another coin's prices."""
+def _out_of_date(row: dict, also_reads: list = ()) -> bool:
+    """Saved on prices the app no longer uses, so worked out again from the start and saved over: shares and currencies
+    from before their switch (price_basis.py), and two coins that had another coin's prices."""
     stamp = row.get("computed_at")
-    return price_basis.saved_before(stamp) and (reads_a_share or price_basis.is_share(row["asset_key"])
-                                                or row["asset_key"] in WRONG_COIN)
+    return any(price_basis.old(k, stamp) for k in (row["asset_key"], *also_reads)) \
+        or (row["asset_key"] in WRONG_COIN and price_basis.saved_before(stamp))
 
 
 def save(supabase, def_hash: str, key: str, span_list: list) -> bool:

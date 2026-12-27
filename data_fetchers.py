@@ -322,6 +322,8 @@ def fill_late_session(symbol: str, raw: pd.DataFrame, meta: dict | None) -> pd.D
     name = str(symbol or "").upper()
     if name.endswith("=F") and raw is not None and len(raw) and "Close" in raw.columns:
         return _rebuild_short_future(name, raw)
+    if name.endswith("=X") and raw is not None and len(raw) and "Close" in raw.columns:
+        return currency_days(name, raw, meta or {})
     if raw is None or raw.empty or "=" in name or name.endswith("-USD"):      # round-the-clock markets: no session
         return raw
     if "Close" not in raw.columns or getattr(raw.index, "tz", None) is None:
@@ -331,6 +333,49 @@ def fill_late_session(symbol: str, raw: pd.DataFrame, meta: dict | None) -> pd.D
     except Exception as exc:
         print(f"Late session of {name} not filled: {type(exc).__name__}: {str(exc)[:160]}")
         return raw
+
+
+# 27 Dec 2026: Yahoo's daily row of a currency has the day's true open, high and low, but its close is the price as the day
+# BEGINS (open and close are the same number), so every close was a day late: "24 December" was the evening of the 23rd.
+# Measured on all 15 pairs over two years against Yahoo's own hourly prices, the Federal Reserve's noon rates (since 2010)
+# and Binance's euro. The dollar index and futures are right. The fault shows in the rows themselves, so a row is only
+# changed where the rows around it have it: older years that are right, or rows Yahoo corrects one day, are left alone.
+def currency_days(symbol: str, raw: pd.DataFrame, meta: dict) -> pd.DataFrame:
+    """Yahoo's daily rows of a currency pair with each day's own closing price: the next row's opening price, which is the
+    same moment (midnight in London), kept within the day's high and low (after a Friday the next open is Monday's). The
+    newest day takes Yahoo's quote. Weekend rows are only the last price again, so they are used for that and left out."""
+    prices = ["Open", "High", "Low", "Close"]
+    rows = raw[raw[prices].notna().all(axis=1)].sort_index()
+    if len(rows) < 2:
+        return raw
+    body, span = (rows["Close"] - rows["Open"]).abs(), rows["High"] - rows["Low"]
+    typical = lambda s: s.rolling(41, center=True, min_periods=1).median()        # noqa: E731
+    late = typical(body) < 0.12 * typical(span)                                   # a real day's body is about half its range
+    following = rows["Open"].shift(-1)
+    close = rows["Close"].where(~late | following.isna(), following)
+    weekday = rows.index.dayofweek < 5
+    at, price = meta.get("regularMarketTime"), pd.to_numeric(meta.get("regularMarketPrice"), errors="coerce")
+    if weekday[-1] and bool(late.iloc[-1]):
+        when = None
+        if at is not None and pd.notna(price) and price > 0:
+            when = pd.Timestamp(at, unit="s", tz="UTC") if isinstance(at, (int, float)) else pd.Timestamp(at)
+            when = when.tz_localize("UTC") if when.tzinfo is None else when
+        if when is not None and when.tz_convert(rows.index.tz or "UTC").date() >= rows.index[-1].date():
+            close.iloc[-1] = float(price)
+        elif rows.index[-1].date() < pd.Timestamp.now(tz=rows.index.tz or "UTC").date():
+            print(f"{symbol}: no closing price for {rows.index[-1].date()}, so that day is left out")
+            weekday = weekday.copy()
+            weekday[-1] = False
+    out = rows.copy()
+    out["Close"] = close.astype(float)
+    changed = (late & (out["Close"] != rows["Close"])).to_numpy()
+    newest = changed & (pd.RangeIndex(len(out)) == len(out) - 1)                  # a live price may be past the row's range
+    out.loc[newest, "High"] = out.loc[newest, ["High", "Close"]].max(axis=1)
+    out.loc[newest, "Low"] = out.loc[newest, ["Low", "Close"]].min(axis=1)
+    out.loc[changed, "Close"] = out.loc[changed, "Close"].clip(out.loc[changed, "Low"], out.loc[changed, "High"])
+    if "Adj Close" in out.columns:
+        out["Adj Close"] = out["Close"]
+    return out[weekday]
 
 
 def _fill_blank_day(symbol: str, raw: pd.DataFrame, meta: dict) -> pd.DataFrame:

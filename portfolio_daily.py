@@ -131,14 +131,14 @@ def _closes(inputs, keys) -> dict[str, dict[str, float]]:
     return out
 
 
-def _old_basis(supabase, user_id: str, newest: dict) -> bool:
-    """No day saved since the switch to prices as traded. Asked of the newest save, not the newest day: a member with
+def _old_basis(supabase, user_id: str, newest: dict, switch: datetime) -> bool:
+    """No day saved since the switch of the member's prices (price_basis.py). Asked of the newest save, not the newest day: a member with
     nothing open any more keeps old last days that are never written again."""
-    if not price_basis.saved_before(newest.get("computed_at")):
+    if not price_basis.saved_before(newest.get("computed_at"), switch):
         return False
     last = (supabase.table("portfolio_daily").select("computed_at").eq("user_id", user_id).order("computed_at", desc=True)
             .limit(1).execute().data or [])
-    return not last or price_basis.saved_before(last[0].get("computed_at"))
+    return not last or price_basis.saved_before(last[0].get("computed_at"), switch)
 
 
 def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
@@ -153,10 +153,13 @@ def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
     if not positions:
         return 0
     redo = False
-    if got and _old_basis(supabase, user_id, got[0]):
-        # Earlier days were valued on dividend-lowered share prices: every day again, once, when all its prices are in.
+    # A member who has traded a currency also waits for that later switch.
+    switch = price_basis.CURRENCY_SINCE if any(price_basis.is_currency(p.get("asset_key")) for p in positions) and now >= price_basis.CURRENCY_SINCE \
+        else price_basis.SINCE
+    if got and _old_basis(supabase, user_id, got[0], switch):
+        # Earlier days were valued on dividend-lowered share prices or late currency closes: every day again, once, when all its prices are in.
         if price_basis.waiting(supabase, {p["asset_key"] for p in positions if p.get("asset_key")}, now):
-            print("Portfolio days: one member waits for shares' new prices")
+            print("Portfolio days: one member waits for new prices")
             return 0
         got, redo = [], True
     yesterday = (now.astimezone(timezone.utc).date() - timedelta(days=1)).isoformat()
@@ -169,7 +172,7 @@ def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
     stamp = now.isoformat()
     for i in range(0, len(rows), 300):
         # In the one full redo only the last part carries the new time: if a part fails, _old_basis still says it isn't done.
-        at = stamp if not redo or i + 300 >= len(rows) else (price_basis.SINCE - timedelta(seconds=1)).isoformat()
+        at = stamp if not redo or i + 300 >= len(rows) else (switch - timedelta(seconds=1)).isoformat()
         supabase.table("portfolio_daily").upsert([{**r, "user_id": user_id, "computed_at": at} for r in rows[i:i + 300]],
                                                  on_conflict="user_id,day").execute()
     return len(rows)
