@@ -1,0 +1,229 @@
+{
+ "day": "2026-12-27",
+ "made_at": "2026-12-27T06:18:22.734746+00:00",
+ "seconds": 168.5,
+ "presenter": "The First Mate",
+ "headline": "Copper up 1.2%, the week's biggest commodity move",
+ "figures": {
+  "end": "2026-12-24",
+  "week_from": "2026-12-18",
+  "month_from": "2026-11-24",
+  "days_in_week": 4,
+  "rows": [
+   {
+    "key": "GC=F",
+    "ticker": "GCG27.CMX",
+    "group": "cargo",
+    "name": "Gold",
+    "spoken": "gold",
+    "decimals": 0,
+    "unit_said": "an ounce",
+    "sub": "Feb 2027, $ an ounce",
+    "contract": "February 2027",
+    "close": 3646.7,
+    "close_week": 3677.89990234375,
+    "close_month": 3591.10009765625,
+    "week": -0.8,
+    "month": 1.5,
+    "price": "$3,647"
+   },
+   {
+    "key": "SI=F",
+    "ticker": "SIH27.CMX",
+    "group": "cargo",
+    "name": "Silver",
+    "spoken": "silver",
+    "decimals": 2,
+    "unit_said": "an ounce",
+    "sub": "Mar 2027, $ an ounce",
+    "contract": "March 2027",
+    "close": 42.753,
+    "close_week": 43.138999938964844,
+    "close_month": 41.25199890136719,
+    "week": -0.9,
+    "month": 3.6,
+    "price": "$42.75"
+   },
+   {
+    "key": "BZ=F",
+    "ticker": "BZH27.NYM",
+    "group": "cargo",
+    "name": "Brent oil",
+    "spoken": "Brent oil",
+    "decimals": 2,
+    "unit_said": "a barrel",
+    "sub": "Mar 2027, $ a barrel",
+    "contract": "March 2027",
+    "close": 88.22,
+    "close_week": 87.80000305175781,
+    "close_month": 86.58999633789062,
+    "week": 0.5,
+    "month": 1.9,
+    "price": "$88.22"
+   },
+   {
+    "key": "NG=F",
+    "ticker": "NGG27.NYM",
+    "group": "cargo",
+    "name": "Natural gas",
+    "spoken": "US natural gas",
+    "decimals": 2,
+    "unit_said": "",
+    "sub": "Feb 2027, $ a million BTU",
+    "contract": "February 2027",
+    "close": 3.125,
+    "close_week": 3.114000082015991,
+    "close_month": 3.2119998931884766,
+    "week": 0.4,
+    "month": -2.7,
+    "price": "$3.12"
+   },
+   {
+    "key": "HG=F",
+    "ticker": "HGH27.CMX",
+    "group": "cargo",
+    "name": "Copper",
+    "spoken": "copper",
+    "decimals": 2,
+    "unit_said": "a pound",
+    "sub": "Mar 2027, $ a pound",
+    "contract": "March 2027",
+    "close": 5.5135,
+    "close_week": 5.449999809265137,
+    "close_month": 5.453000068664551,
+    "week": 1.2,
+    "month": 1.1,
+    "price": "$5.51"
+   },
+   {
+    "key": "DX-Y.NYB",
+    "ticker": "DX-Y.NYB",
+    "group": "money",
+    "name": "Dollar index",
+    "spoken": "dollar index",
+    "decimals": 2,
+    "sub": "against six currencies",
+    "close": 106.05999755859375,
+    "close_week": 106.29000091552734,
+    "close_month": 103.80999755859375,
+    "week": -0.2,
+    "month": 2.2,
+    "price": "106.06"
+   },
+   {
+    "key": "EURUSD=X",
+    "ticker": "EURUSD=X",
+    "group": "money",
+    "name": "Euro",
+    "spoken": "euro",
+    "decimals": 4,
+    "sub": "in US dollars",
+    "close": 1.0705492496490479,
+    "close_week": 1.066894292831421,
+    "close_month": 1.0968520641326904,
+    "week": 0.3,
+    "month": -2.4,
+    "price": "1.0705"
+   },
+   {
+    "key": "GBPUSD=X",
+    "ticker": "GBPUSD=X",
+    "group": "money",
+    "name": "Pound",
+    "spoken": "pound",
+    "decimals": 4,
+    "sub": "in US dollars",
+    "close": 1.2791650295257568,
+    "close_week": 1.2770739793777466,
+    "close_month": 1.3115441799163818,
+    "week": 0.2,
+    "month": -2.5,
+    "price": "1.2792"
+   },
+   {
+    "key": "USDJPY=X",
+    "ticker": "USDJPY=X",
+    "group": "money",
+    "name": "US dollar",
+    "spoken": "us dollar",
+    "decimals": 2,
+    "sub": "in Japanese yen",
+    "close": 161.95399475097656,
+    "close_week": 161.7790069580078,
+    "close_month": 159.2429962158203,
+    "week": 0.1,
+    "month": 1.7,
+    "price": "161.95"
+   },
+   {
+    "key": "AUDUSD=X",
+    "ticker": "AUDUSD=X",
+    "group": "money",
+    "name": "Aussie dollar",
+    "spoken": "aussie dollar",
+    "decimals": 4,
+    "sub": "in US dollars",
+    "close": 0.6518479585647583,
+    "close_week": 0.6463706493377686,
+    "close_month": 0.6642752885818481,
+    "week": 0.8,
+    "month": -1.9,
+    "price": "0.6518"
+   }
+  ]
+ },
+ "texts": {
+  "intro": "Market Navi. AI-powered market navigation.",
+  "date": "Sunday, the twenty-seventh of December. Prices are from Thursday's close, the twenty-fourth of December. It was a short holiday week.",
+  "cargo": "Copper rose 1.2 percent over the week, to 5.51 dollars a pound. Since the twenty-fourth of November, it is up 1.1 percent. Silver fell 0.9 percent, to 42.75 dollars an ounce. Gold fell 0.8 percent, to 3,647 dollars an ounce. Brent oil rose 0.5 percent, to 88.22 dollars a barrel. US natural gas rose 0.4 percent, to 3.12 dollars.",
+  "money": "The dollar index, which measures the dollar against six major currencies, fell 0.2 percent over the week. The euro rose 0.3 percent, to 1.07 US dollars. The pound rose 0.2 percent, to 1.28 US dollars. The Australian dollar rose 0.8 percent, to 65 US cents. Against the yen, the US dollar rose 0.1 percent. One dollar buys about 162 yen.",
+  "news": "In the headlines. From CNBC: Gold heads for third straight weekly loss on Fed rate hike concerns. And, From FXStreet: Australian Dollar rises further against US Dollar while entering into long weekend.",
+  "drivers": "US natural gas in storage was about 7 percent above its five-year average for the time of year, in the week to the eighteenth of December. On the twenty-first of December, large speculators held more bets on rises than on falls in US crude oil and silver futures. The gap was smaller than in about nine of every ten weeks over three years. That is where things stood, not where prices go next.",
+  "week": "On Wednesday the thirtieth of December: the minutes of the Fed's December meeting. On Friday the first of January: US stock markets closed for New Year's Day.",
+  "close": "That was Shore Leave for Sunday the twenty-seventh of December, brought to you by Market Navi. To join the beta, visit Market Navi dot A-I."
+ },
+ "facts": [
+  {
+   "title": "US natural gas in storage: about 7% above usual",
+   "text": "US natural gas in storage was about 7 percent above its five-year average for the time of year, in the week to the eighteenth of December.",
+   "note": "Against the five-year average for the time of year. Week to 18 December. Source: US EIA"
+  },
+  {
+   "title": "US crude oil and silver: more bets on rises than falls",
+   "text": "On the twenty-first of December, large speculators held more bets on rises than on falls in US crude oil and silver futures. The gap was smaller than in about nine of every ten weeks over three years.",
+   "note": "Large speculators in futures, 21 December. The gap was smaller than in about nine of every ten weeks over three years. Source: CFTC"
+  }
+ ],
+ "news": [
+  {
+   "title": "Gold heads for third straight weekly loss on Fed rate hike concerns",
+   "source": "CNBC",
+   "about": "Gold",
+   "week": -0.8
+  },
+  {
+   "title": "Australian Dollar rises further against US Dollar while entering into long weekend",
+   "source": "FXStreet",
+   "about": "Aussie dollar",
+   "week": 0.8
+  }
+ ],
+ "events": [
+  {
+   "when": "Wednesday 30 December",
+   "what": "Minutes of the Fed's December meeting",
+   "why": "What the Fed's rate-setters said when they last met.",
+   "later": false,
+   "day": "2026-12-30",
+   "said": "on Wednesday the thirtieth of December"
+  },
+  {
+   "when": "Friday 1 January",
+   "what": "US stock markets closed (New Year's Day)",
+   "why": "US shares don't trade that day.",
+   "later": false,
+   "day": "2027-01-01",
+   "said": "on Friday the first of January"
+  }
+ ]
+}
