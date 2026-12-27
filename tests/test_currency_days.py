@@ -192,7 +192,7 @@ def test_old_currency_readings_are_worked_out_again_and_shares_are_not():
 
     before, after = "2026-12-27T07:00:00+00:00", (pb.CURRENCY_SINCE + pd.Timedelta(minutes=1)).isoformat()
     assert pb.old("Stock|EURUSD=X", before) and pb.old("equity:USDJPY=X", before) and not pb.old("Stock|EURUSD=X", after)
-    assert not pb.old("Stock|AAPL", before) and not pb.old("Stock|GC=F", "2026-01-01T00:00:00+00:00") and not pb.old("Stock|DX-Y.NYB", before)
+    assert not pb.old("Stock|AAPL", before) and not pb.old("Stock|GC=F", pb.COMMODITY_SINCE.isoformat()) and not pb.old("Stock|DX-Y.NYB", before)
 
 
 def test_a_visit_saved_on_late_closes_raises_no_crossing():

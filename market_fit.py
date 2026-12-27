@@ -42,8 +42,8 @@ def trend_only_words() -> str:
 
 NEEDS_VOLUME = {"volume.relative", "volume.cmf", "volume.heavy_candle", "obv.balance", "level.volume_profile",
                 "level.avwap", "volume.mfi"}
-# Phase 5 (14 Dec 2026): Unknown on commodities until futures rolls are smoothed (continuous prices jump at each roll)
-NOT_YET_COMMODITIES = {"volume.mfi", "momentum.twelve_month", "breakout.channel"}
+# Trading moves from one futures contract to the next, so a commodity's volumes can't be compared over time (futures_rolls.py)
+NOT_COMMODITIES = {"volume.mfi"}
 NOT_FOR_FOREX = {"strength.relative"}           # shares against the S&P 500, coins against Bitcoin
 
 
@@ -104,8 +104,8 @@ def reason(signal_id: str, market: str) -> str | None:
         return t("Equities only")
     if signal_id in CF_ONLY and market not in ("commodity", "forex"):
         return t("Commodities and Forex only")
-    if signal_id in NOT_YET_COMMODITIES and market == "commodity":
-        return t("Not for Commodities yet: futures rolls are not smoothed")
+    if signal_id in NOT_COMMODITIES and market == "commodity":
+        return t("Not for Commodities: trading moves between futures contracts")
     if signal_id in NOT_FOR_FOREX and market in ("commodity", "forex"):
         return t("Equities and crypto only")
     return None
@@ -133,7 +133,7 @@ def member_reason(signal_id: str, params: dict | None, timeframe: str, market: s
         if timeframe not in ("15m", "30m", "1h"):
             return t("Time-of-day volume: 15-minute to 1-hour candles only")
         if market == "commodity":
-            return t("Not for Commodities yet: futures rolls are not smoothed")
+            return t("Not for Commodities: trading moves between futures contracts")
     if signal_id == "breakout.channel" and p.get("length") == "52w" and timeframe not in ("1D", "1W"):
         return t("The 52-week channel is for daily and weekly candles")
     return None

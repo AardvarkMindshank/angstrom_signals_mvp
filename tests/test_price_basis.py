@@ -144,7 +144,7 @@ def test_the_five_minute_jobs_saved_file_starts_again(tmp_path):
 
 
 @pytest.mark.parametrize("market,basis,known", [("equity", None, False), ("equity", pb.BASIS, True), ("crypto", None, True),
-                                                ("commodity", None, True)])
+                                                ("commodity", None, False), ("commodity", pb.COMMODITY_BASIS, True)])
 def test_the_switch_sends_no_zone_alerts_even_a_day_later(market, basis, known):
     """A changed zone counts only at the second close, so silencing one run would only have delayed the false alert."""
     record = {"mode": "borders", **({"basis": basis} if basis else {})}
@@ -187,7 +187,7 @@ def test_a_big_move_alert_names_the_dividend():
 
 def test_readings_are_not_compared_across_the_switch():
     assert pb.across("Stock|KO", "2026-12-24") and not pb.across("Stock|KO", "2026-12-28")
-    assert not pb.across("Crypto|bitcoin", "2026-12-24") and not pb.across("Stock|GC=F", "2026-12-24")
+    assert not pb.across("Crypto|bitcoin", "2026-12-24") and pb.across("Stock|GC=F", "2026-12-24") and not pb.across("Stock|GC=F", "2026-12-29")
 
 
 def query(answers):

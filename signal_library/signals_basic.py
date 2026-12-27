@@ -90,14 +90,14 @@ def trend_direction(ctx, timeframe, params):
                  "ratio over 20 candles (net move / the sum of every candle's move: 0 = choppy, 1 = a straight "
                  "line). plus_di and minus_di: TradingView's ta.dmi(14, 14) (+DI, -DI); di_direction = up when +DI "
                  "exceeds -DI by more than 0.5, down when -DI exceeds +DI by more than 0.5, otherwise level; the DI "
-                 "fields need 100 closed candles (Wilder smoothing settles slowly) and are Unknown on commodities "
-                 "until futures rolls are smoothed. The asset page's Regime box reads this signal."),
+                 "fields need 100 closed candles (Wilder smoothing settles slowly). "
+                 "The asset page's Regime box reads this signal."),
     interpretation=("Trending or ranging on this timeframe, and how cleanly. di_direction: which side has pushed "
                     "harder; read it only when ADX is 20-25 or higher (on its own it flips often). Which way it trends "
                     "is Trend direction. ADX can still read strong after a sharp V-shaped turn while straightness "
                     "reads choppy. Descriptive."),
     limitations=("ADX thresholds are conventions; ADX says how strong a move is, not which way. ADX lags: it rises "
-                 "late and stays high after a move ends. On continuous futures, roll days can make ADX jump."),
+                 "late and stays high after a move ends."),
     params={"confirm": Param(3, "int", 1, 10, doc="closed candles a new state must hold before it is accepted")},
     polarity="describes the kind of market, not a direction",
 )
@@ -118,13 +118,12 @@ def regime_state(ctx, timeframe, params):
              "adx": _num(adx.iloc[-1]), "adx_change_5": _num(adx.iloc[-1] - adx.iloc[-6]) if len(adx) > 6 else None,
              "candles_in_state": held, "straightness": None if straight is None else round(straight, 3),
              **_di_fields(frame, ctx)}
-    notes = [ROLLS + " (the +DI and -DI fields)"] if is_commodity(ctx) else []
     return SignalResult(
         ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
         observed_at=observed, available_at=available,
         evidence={"raw_state_now": table["raw"].iloc[-1],
                   "thresholds": {"trend_adx": regime_rules.TREND_ADX, "range_adx": regime_rules.RANGE_ADX}},
-        provenance=[loaded.get("source") or YAHOO], notes=notes,
+        provenance=[loaded.get("source") or YAHOO],
     )
 
 
@@ -134,9 +133,9 @@ DI_LEVEL_BAND = 0.5         # +DI and -DI closer than this: level
 
 def _di_fields(frame: pd.DataFrame, ctx) -> dict:
     """+DI, -DI and which side is pushing harder (phase 5, 14 Dec 2026). Unknown (None) under DI_MIN_CANDLES closed
-    candles and on commodities (continuous futures jump at each roll until back-adjustment is built)."""
+    candles."""
     plus, minus = frame.get("plus_di"), frame.get("minus_di")
-    if plus is None or minus is None or len(frame) < DI_MIN_CANDLES or is_commodity(ctx):
+    if plus is None or minus is None or len(frame) < DI_MIN_CANDLES:
         return {"plus_di": None, "minus_di": None, "di_direction": None}
     p, m = _num(plus.iloc[-1]), _num(minus.iloc[-1])
     if p is None or m is None:
@@ -145,16 +144,37 @@ def _di_fields(frame: pd.DataFrame, ctx) -> dict:
     return {"plus_di": round(p, 2), "minus_di": round(m, 2), "di_direction": direction}
 
 
-ROLLS = "Unknown for commodities until futures rolls are smoothed (phase 5)."
+CONTRACT_VOLUME = "Unknown for commodities: trading moves from one futures contract to the next, so volumes can't be compared."
+CONTRACT_HISTORY = "The history joining this commodity's futures contracts could not be read."
 
 
 def is_commodity(ctx) -> bool:
-    """Commodities read continuous futures, which jump at each roll until back-adjustment is built (phase 5)."""
+    """Commodities read futures contracts joined one to the next (futures_rolls.py)."""
     try:
         import cf_markets
         return cf_markets.market_of(ctx.asset_id) == "commodity"
     except Exception:
         return False
+
+
+def joined_from(ctx, frame: pd.DataFrame) -> pd.DataFrame | None:
+    """A commodity's candles from the day its joined history is measured (futures_rolls.clean_from); None when that can't be read."""
+    import futures_rolls
+
+    try:
+        first = pd.Timestamp(futures_rolls.clean_from(ctx.asset_id))
+    except Exception:
+        return None
+    days = pd.DatetimeIndex(frame.index)
+    return frame[(days.tz_localize(None) if days.tz is not None else days) >= first]
+
+
+def joined_error(ctx, day, until) -> float:
+    """Twice the likely error, as a share, of a commodity's price change from `day` to `until`: the switches between contracts in that time that could
+    only be measured beside a fund or a later contract (futures_rolls.error_since). A change smaller than this can't be told from none."""
+    import futures_rolls
+
+    return 2 * futures_rolls.error_since(ctx.asset_id, day, until)
 
 
 def efficiency_ratio(close: pd.Series, n: int) -> float | None:

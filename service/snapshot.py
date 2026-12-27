@@ -173,7 +173,7 @@ def visit_snapshot(rows: list[dict]) -> dict:
         factors = {str(k): round(float(v), 1) for k, v in (r.get("trend_parts") or {}).items() if _num(v) is not None}
         snap[_visit_key(r["type"], r["key"])] = {"trend": round(r["trend"], 1), "factors": factors,
                                                  "signals_version": group_readings.VERSION,
-                                                 **({"basis": price_basis.CURRENCY_BASIS} if price_basis.is_currency(r["key"]) else {})}
+                                                 **({"basis": price_basis.own_basis(r["key"])} if price_basis.own_basis(r["key"]) else {})}
     return snap
 
 
@@ -193,8 +193,8 @@ def what_changed(rows: list[dict], baseline: dict | None, settings: dict) -> dic
             continue
         if r["type"] == "Stock" and prev.get("signals_version") != group_readings.VERSION:
             continue               # read on another kind of price (price_basis.py): not a change in the market
-        if price_basis.is_currency(r["key"]) and prev.get("basis") != price_basis.CURRENCY_BASIS:
-            continue               # read on closes a day late
+        if price_basis.own_basis(r["key"]) and prev.get("basis") != price_basis.own_basis(r["key"]):
+            continue               # read on closes a day late, or across a change of contract
         now_s, was = round(r["trend"], 1), round(float(prev["trend"]), 1)
         factors = {str(k): _num(v) or 0.0 for k, v in (r.get("trend_parts") or {}).items()}
         before = prev.get("factors") if isinstance(prev.get("factors"), dict) else {}

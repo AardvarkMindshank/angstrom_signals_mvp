@@ -20,7 +20,7 @@ import pandas as pd
 
 import ta_core
 from .core import OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal, INSUFFICIENT, CONFIRMED
-from .signals_basic import ROLLS, YAHOO, _num, keep, bar_times, closed_candles, is_commodity
+from .signals_basic import YAHOO, _num, keep, bar_times, closed_candles
 
 KINDS = ("EMA", "SMA")
 
@@ -179,8 +179,7 @@ def ma_pair(ctx, timeframe, params):
                     "Descriptive."),
     limitations=("One candle is noisy, and gaps between sessions (shares) make the previous close less comparable; "
                  "earnings gaps distort patterns on shares. The crypto daily candle closes at 00:00 UTC, an arbitrary "
-                 "cut, and the patterns depend on it. Patterns are Unknown on commodities until futures rolls are "
-                 "smoothed."),
+                 "cut, and the patterns depend on it."),
 )
 def candle_shape(ctx, timeframe, params):
     n = params["average"]
@@ -200,11 +199,9 @@ def candle_shape(ctx, timeframe, params):
         "body_vs_average": _r(body / avg_body) if avg_body else None,
         "body_share_of_range": _r(body / (h - l)) if h > l else None,
     }
-    commodity = is_commodity(ctx)
-    value.update(candle_patterns(frame, n, None if commodity else PATTERN_LOOKBACK))
+    value.update(candle_patterns(frame, n, PATTERN_LOOKBACK))
     return _ok(ctx, loaded, timeframe, frame, value, {"open": o, "close": c, "previous_close": prev,
-                                                       "average_body": _r(avg_body), "average_of": n},
-               notes=[ROLLS + " (the pattern fields)"] if commodity else None)
+                                                       "average_body": _r(avg_body), "average_of": n})
 
 
 PATTERN_LOOKBACK = 20
@@ -233,7 +230,7 @@ def pattern_flags(frame: pd.DataFrame, average: int = 10) -> pd.DataFrame:
 
 
 def candle_patterns(frame: pd.DataFrame, average: int, lookback: int | None) -> dict:
-    """The pattern fields of the last closed candle; all None (Unknown) when lookback is None (commodities) or the
+    """The pattern fields of the last closed candle; all None (Unknown) when lookback is None or the
     history is too short to say "none in the last `lookback`"."""
     if lookback is None or len(frame) < average + lookback + 15:
         return dict.fromkeys(PATTERN_FIELDS)

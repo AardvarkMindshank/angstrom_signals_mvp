@@ -102,6 +102,17 @@ def evaluate(alert: dict, bar: dict, shares: bool) -> tuple[dict, str | None]:
     return upd, text
 
 
+def new_contract(alert: dict, bar: dict) -> dict:
+    """The alert's state when its commodity's price has moved to another futures contract (futures_rolls.py): it goes on from this bar, and a
+    level now behind the price only because of the change waits until the price has been back."""
+    upd: dict = {"bar_day": bar["day"], "bar_high": bar["high"], "bar_low": bar["low"]}
+    if alert.get("level") is not None:
+        level = float(alert["level"])
+        if bar["high"] >= level if alert["direction"] == "up" else bar["low"] <= level:
+            upd["armed"] = False
+    return upd
+
+
 def dividend_note(div: dict | None, bar: dict) -> str:
     """Added to a big-move alert on the day a share goes ex-dividend: its price opens lower by about the dividend, and the
     app's prices are as traded, so part of that move is the payment and not trading (trader review, 25 Dec 2026)."""
@@ -163,6 +174,7 @@ def run(supabase, alerts: list[dict], frames, now: datetime | None = None) -> di
     """Check every active alert against its asset's latest candle; save each one's state; write a notification for
     each that fires. Counts only in the log (the repository is public)."""
     import cf_markets
+    import futures_rolls
     from shared_refresh import canonical_asset_id
 
     now = now or datetime.now(timezone.utc)
@@ -177,7 +189,10 @@ def run(supabase, alerts: list[dict], frames, now: datetime | None = None) -> di
             missing += 1
             continue
         shares = kind == "Stock" and not cf_markets.assets().get(aid.upper())
-        upd, text = evaluate(a, bar, shares)
+        if a.get("checked_at") and futures_rolls.covers(aid) and futures_rolls.changed_since(aid, a["checked_at"]):
+            upd, text = new_contract(a, bar), None
+        else:
+            upd, text = evaluate(a, bar, shares)
         upd["checked_at"] = now.isoformat()
         checked += 1
         if text and shares and a.get("kind") == "move":

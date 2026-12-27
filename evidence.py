@@ -544,8 +544,8 @@ def refresh_due_evidence(supabase, catalog: dict, batch: int = EVIDENCE_BATCH) -
             basis = row.get("basis", (row.get("payload") or {}).get("basis"))
             if price_basis.is_share(row["asset_key"]) and basis != price_basis.BASIS:
                 current = False                       # worked out on the old share prices (still shown meanwhile)
-            if price_basis.is_currency(row["asset_key"]) and price_basis.old(row["asset_key"], row.get("computed_at")):
-                current = False                       # on closes a day late (V8)
+            if price_basis.own_basis(row["asset_key"]) and price_basis.old(row["asset_key"], row.get("computed_at")):
+                current = False                       # on currency closes a day late (V8), or with futures' contract jumps
             # A record from an older methodology is due at once.
             stored[row["asset_key"]] = _stamp(row.get("computed_at")) if current else None
     except Exception as exc:

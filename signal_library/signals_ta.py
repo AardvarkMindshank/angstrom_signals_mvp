@@ -21,7 +21,7 @@ from .core import (
     CONFIRMED, DIRECTION, EVENTS, INSUFFICIENT, LEVELS, NUMERIC, OBSERVATION, OK,
     REGISTRY, SCOPE_ASSET, TIMEFRAMES, Param, SignalRef, SignalResult, iso, signal,
 )
-from .signals_basic import NO_VOLUME, ROLLS, YAHOO, _num, bar_times, closed_candles, is_commodity, no_volume
+from .signals_basic import CONTRACT_VOLUME, NO_VOLUME, YAHOO, _num, bar_times, closed_candles, is_commodity, no_volume
 
 PIVOT_PARAMS = {
     "left": Param(5, "int", 2, 20, doc="bars before a swing point that must be lower (highs) / higher (lows)"),
@@ -491,7 +491,7 @@ def volume_cmf(ctx, timeframe, params):
                     "weeks. Descriptive."),
     limitations=("Needs volume on every candle: Unknown for forex and for any window with a candle without volume. "
                  "Yahoo's crypto volume is in dollars, so price counts twice: the zones still work, but the value won't "
-                 "match TradingView exactly on coins. Unknown on commodities until futures rolls are smoothed."),
+                 "match TradingView exactly on coins. Unknown on commodities: trading moves from one futures contract to the next."),
 )
 def volume_mfi(ctx, timeframe, params):
     n = params["length"]
@@ -499,7 +499,7 @@ def volume_mfi(ctx, timeframe, params):
     if failed:
         return failed
     if is_commodity(ctx):
-        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[ROLLS])
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[CONTRACT_VOLUME])
     if params["upper"] <= params["lower"]:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
                             notes=["The overbought level must be above the oversold level."])
@@ -535,8 +535,8 @@ TOD_DAYS, TOD_MIN_DAYS, TOD_MIN_WEEKEND = 20, 10, 6
                     "the time-of-day comparisons stop the busy open and close looking like surges; day traders use "
                     "the running total (cumulative)."),
     limitations=("recent on intraday share candles is high at the open on most days. Crypto volume varies by data "
-                 "venue. The time-of-day comparisons are Unknown on commodities until futures rolls are smoothed "
-                 "(front-month volume moves at each roll) and on forex (no volume)."),
+                 "venue. The time-of-day comparisons are Unknown on commodities "
+                 "(trading moves from one futures contract to the next) and on forex (no volume)."),
 )
 def volume_relative(ctx, timeframe, params):
     compare = params.get("compare", "recent")
@@ -562,7 +562,7 @@ def _volume_by_time(ctx, timeframe, compare):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
                             notes=["The time-of-day comparisons are for 15-minute to 1-hour candles."])
     if is_commodity(ctx):
-        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[ROLLS])
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[CONTRACT_VOLUME])
     market, s = market_and_session(ctx)
     if s is None:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["No session times for this asset."])

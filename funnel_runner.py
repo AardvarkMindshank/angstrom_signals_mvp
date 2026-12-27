@@ -323,8 +323,8 @@ def shared_evaluate(store, evaluate, doc: dict, assets: list[tuple], cutoff, sum
     import price_basis
 
     lh, code = what_followed.logic_hash(doc), _code_id()
-    if any(price_basis.is_currency(a[1]) for a in assets):       # answers worked out on closes a day late are not reused
-        code = f"{code}-{price_basis.CURRENCY_BASIS}"
+    for mark in sorted({m for a in assets if (m := price_basis.own_basis(a[1]))}):      # answers worked out on earlier prices are not reused
+        code = f"{code}-{mark}"
     keys = {f"{kind}:{asset_id}": (kind, asset_id, name) for kind, asset_id, name in assets}
     try:
         stored = store.get_answers(lh, code, list(keys), cutoff)

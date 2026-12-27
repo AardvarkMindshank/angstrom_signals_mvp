@@ -123,10 +123,13 @@ def _yahoo_closes(errors: list | None = None) -> dict[str, list[float]]:
     A symbol that fails is skipped."""
     import yfinance as yf
 
+    import futures_rolls
+
     out = {}
     for _key, _label, symbol, *_rest in SPECS:
         try:
-            frame = yf.Ticker(symbol).history(period="3mo", interval="1d", auto_adjust=False)
+            frame = futures_rolls.daily(symbol, period="3mo") if futures_rolls.covers(symbol) else \
+                yf.Ticker(symbol).history(period="3mo", interval="1d", auto_adjust=False)
             closes = frame["Close"].dropna().tolist() if frame is not None and not frame.empty else []
         except Exception as exc:
             if errors is not None:

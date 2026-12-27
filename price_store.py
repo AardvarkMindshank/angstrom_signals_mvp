@@ -118,8 +118,9 @@ def _bucket(db) -> None:
         raise RuntimeError("the prices bucket is public")
 
 
-def save(db, market: str, new: dict[str, pd.DataFrame], keep) -> dict:
-    """Write the market's file, then its list. new: tonight's histories (bars_of). Returns the list."""
+def save(db, market: str, new: dict[str, pd.DataFrame], keep, extra: dict | None = None, fresh: bool = False) -> dict:
+    """Write the market's file, then its list. new: tonight's histories (bars_of). extra: more to keep in the list. fresh: these histories as
+    they are, whatever was saved before. Returns the list."""
     _bucket(db)
     keep = list(dict.fromkeys([*keep, *BENCHMARKS.get(market, ())]))
     try:
@@ -129,11 +130,11 @@ def save(db, market: str, new: dict[str, pd.DataFrame], keep) -> dict:
     except Exception as exc:                              # a damaged file must never stop the next good one
         print(f"The earlier {market} prices were not readable ({type(exc).__name__}): saving without them")
         old, before = {}, {}
-    frames = merged(old, new, keep)
+    frames = {a: new[a] for a in keep if a in new and len(new[a])} if fresh else merged(old, new, keep)
     if len(frames) < ENOUGH * len(keep):
         raise RuntimeError(f"only {len(frames)} of {len(keep)} assets have prices: the earlier file is kept")
     data = pack(frames)
-    info = listing(frames, _digest(data))
+    info = {**listing(frames, _digest(data)), **(extra or {})}
     opts = {"upsert": "true", "cache-control": "0"}
     db.storage.from_(BUCKET).upload(_file(market, info["file"]), data, {**opts, "content-type": "application/gzip"})
     db.storage.from_(BUCKET).upload(_list(market), json.dumps(info).encode(), {**opts, "content-type": "application/json"})
@@ -180,11 +181,17 @@ def load(db, market: str, tries: int = 3, pause: float = 5) -> tuple[dict[str, p
 
 
 def _load(db, market: str) -> tuple[dict[str, pd.DataFrame], dict]:
+    data, info = read(db, market)
+    return unpack(data), info
+
+
+def read(db, market: str) -> tuple[bytes, dict]:
+    """(the file as saved, the list), checked against each other."""
     info = manifest(db, market)
     data = db.storage.from_(BUCKET).download(_file(market, info["file"]))
     if _digest(data) != info["file"]:
         raise RuntimeError(f"the saved {market} prices are damaged")
-    return unpack(data), info
+    return data, info
 
 
 def current(info: dict | None, day: date) -> bool:

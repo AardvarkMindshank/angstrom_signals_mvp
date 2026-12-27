@@ -163,8 +163,8 @@ def test_candle_pattern_fields_and_commodities():
     assert v["engulfing"] in ("up", "down", "none") and v["pin_bar"] in ("up", "down", "none")
     for k in ("engulfing_up_ago", "engulfing_down_ago", "pin_up_ago", "pin_down_ago"):
         assert v[k] is None or 0 <= v[k] < 20
-    c = _run("candle.shape", _frame(200), kind="equity", asset="GC=F").value
-    assert c["engulfing"] is None and c["colour"] in ("green", "red", "flat")
+    c = _run("candle.shape", _frame(200), kind="equity", asset="GC=F").value          # contracts are joined now (28 Dec 2026)
+    assert c["engulfing"] == v["engulfing"] and c["colour"] in ("green", "red", "flat")
 
 
 @needs_prices
@@ -202,8 +202,58 @@ def test_month_end_rule_ignores_a_month_in_progress():
         pd.Timestamp("2023-11-30")
 
 
-def test_momentum_unknown_on_commodities_and_short_history():
-    assert _run("momentum.twelve_month", _frame(500), kind="equity", asset="GC=F").status != "ok"
+def _joined(monkeypatch, errors=(), clean="2000-01-01"):
+    import futures_rolls
+
+    monkeypatch.setattr(futures_rolls, "FIXED", {"GC=F": {"contract": "GCG27.CMX", "clean_from": clean, "errors": list(errors), "legs": []}})
+
+
+def test_momentum_on_commodities_is_as_sure_as_the_joins(monkeypatch):
+    f = _frame(600)
+    before = f"{f.index[-10]:%Y-%m-%d}"
+    assert _run("momentum.twelve_month", f, kind="equity", asset="GC=F").status != "ok"       # the joined history can't be read
+    _joined(monkeypatch)
+    v = _run("momentum.twelve_month", f, kind="equity", asset="GC=F").value
+    assert v["direction"] in ("up", "down") and isinstance(v["month_end_above_10m_average"], bool)
+    _joined(monkeypatch, [[before, 5.0]])                                                       # joined, but only roughly
+    got = _run("momentum.twelve_month", f, kind="equity", asset="GC=F")
+    assert got.value["direction"] is None and got.value["return_pct"] is None and got.evidence["return_pct"] == v["return_pct"] and got.notes
+    _joined(monkeypatch, clean=before)                                                          # measured only from ten days ago
+    assert _run("momentum.twelve_month", f, kind="equity", asset="GC=F").status != "ok"
+
+
+def test_breakouts_on_commodities_are_as_sure_as_the_joins(monkeypatch):
+    f = _frame(400)
+    _joined(monkeypatch)
+    assert _run("breakout.channel", f, kind="equity", asset="GC=F").value == _run("breakout.channel", f).value
+    _joined(monkeypatch, [[f"{f.index[-2]:%Y-%m-%d}", 5.0]])
+    assert _run("breakout.channel", f, kind="equity", asset="GC=F").status != "ok"
+
+
+def test_an_older_high_before_a_rough_join_is_not_forgotten(monkeypatch):
+    """The top is after the join and exact; an older high just below it could really have been above today's close."""
+    days = pd.bdate_range("2024-01-01", periods=300)
+    close = np.full(300, 90.0); close[285] = 99.0; close[290] = 99.5; close[-1] = 100.5
+    f = pd.DataFrame({"open": close, "high": close + 0.2, "low": close - 0.2, "close": close, "volume": 1.0}, index=days)
+    _joined(monkeypatch, [[f"{days[288]:%Y-%m-%d}", 0.02]])
+    assert _run("breakout.channel", f, kind="equity", asset="GC=F").status != "ok"
+    _joined(monkeypatch, [[f"{days[288]:%Y-%m-%d}", 0.001]])
+    v = _run("breakout.channel", f, kind="equity", asset="GC=F").value
+    assert v["breakout_today"] == "up"
+
+
+def test_later_joins_do_not_blur_the_past():
+    import futures_rolls as r
+
+    r.FIXED = {"GC=F": {"clean_from": "2016-01-01", "errors": [["2017-06-01", 0.03], ["2024-06-03", 0.4]]}}
+    try:
+        assert r.error_since("GC=F", "2017-01-02", "2018-01-02") == pytest.approx(0.03) and r.error_since("GC=F", "2017-01-02") > 0.4
+        assert list(r.errors_since("GC=F", pd.DatetimeIndex(["2015-06-01", "2018-01-02"]), "2020-01-01")) == [float("inf"), 0.0]
+    finally:
+        r.FIXED = None
+
+
+def test_momentum_unknown_on_short_history():
     assert _run("momentum.twelve_month", _frame(250)).status != "ok"
     v = _run("momentum.twelve_month", _frame(600)).value
     assert v["direction"] in ("up", "down", "flat") and isinstance(v["month_end_above_10m_average"], bool)
@@ -250,7 +300,6 @@ def test_breakout_fields():
     assert v["to_high_pct"] >= -100 and v["from_52w_high_pct"] <= 0
     short = _run("breakout.channel", _frame(100)).value
     assert short["last_breakout"] in ("up", "down", None) and short["first_break_up_ago"] is None   # never "none"
-    assert _run("breakout.channel", _frame(400), kind="equity", asset="GC=F").status != "ok"
     assert _run("breakout.channel", _frame(400), length=55).value["breakout_today"] in ("up", "down", "none")
 
 

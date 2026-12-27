@@ -138,10 +138,22 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Why that often | Yahoo deletes expired contracts, so each day must be recorded |
 | From, in order | Yahoo |
 | Kept in | Database: futures_contracts, futures_open_interest (kept for good) |
-| Read by | weekly_video.py (checks its futures closes); recorded for roll smoothing |
+| Read by | weekly_video.py (checks its futures closes) |
 | Checked by | admin_watch.py RECORDERS |
-| Still to change | Roll smoothing |
 | Code | futures_recorder.py |
+
+### Commodity prices, one contract joined to the next without a jump
+
+| | |
+|---|---|
+| How often | Weekday evenings after the recorder (23:41 UTC); the contract's newest bars are read live |
+| Why that often | A finished day is one contract's own price and never changes; a change of contract only scales the days before |
+| From, in order | Yahoo: the busiest contract itself. Before 24 Dec 2026, its continuous history with the contract changes taken out beside later contracts or funds |
+| Kept in | Private storage bucket: prices/daily/commodity (11 years; the list also holds each contract used, when, and the likely error) |
+| Read by | Charts, stored prices, signals, funnels, Snapshot's gold and oil. Not Tides, crash or cycle studies, which read Yahoo's raw history |
+| Checked by | admin_watch.py COMMODITY PRICES; the job fails when a commodity is not brought up to date |
+| Still to change | Tides (its past days would have to be rebuilt too) |
+| Code | futures_rolls.py, price_store.py |
 
 ### Open interest, funding, long/short and liquidations for every coin the funnels check (about 174)
 
@@ -280,7 +292,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | price-health.yml | 02:20 and 06:20 UTC daily | Checks and mends watched prices | 30 h |
 | equity-universe.yml | 22:41 UTC weekdays | Share list and report dates | 80 h |
 | cf-drivers.yml | 23:17 UTC daily | Rates, positions, oil and gas stocks | 30 h |
-| futures-recorder.yml | 23:41 UTC weekdays | Futures contracts | 80 h |
+| futures-recorder.yml | 23:41 UTC weekdays | Futures contracts, joined commodity prices | 80 h |
 | sec-filings.yml | 10:27 and 16:01 New York, weekdays | SEC results filings | 80 h |
 | cb-calendar-check.yml | Mondays 05:23 UTC | Central-bank dates | 200 h |
 | insiders.yml | 18th of the month | Directors' purchases | 800 h |

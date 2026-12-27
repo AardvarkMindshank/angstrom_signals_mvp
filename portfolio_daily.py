@@ -128,6 +128,10 @@ def _closes(inputs, keys) -> dict[str, dict[str, float]]:
             continue
         col = "close" if "close" in frame.columns else "Close"
         out[k] = {str(ix)[:10]: float(c) for ix, c in frame[col].items() if c == c}
+        if price_basis.is_commodity(k):                # beside an entry price: what it traded at that day, not the adjusted history
+            import futures_rolls
+
+            out[k] = futures_rolls.as_traded(k.split("|")[-1], out[k])
     return out
 
 
@@ -153,9 +157,9 @@ def refresh(supabase, user_id: str, inputs, now: datetime) -> int:
     if not positions:
         return 0
     redo = False
-    # A member who has traded a currency also waits for that later switch.
-    switch = price_basis.CURRENCY_SINCE if any(price_basis.is_currency(p.get("asset_key")) for p in positions) and now >= price_basis.CURRENCY_SINCE \
-        else price_basis.SINCE
+    # A member who has traded a currency or a commodity also waits for that later switch.
+    switch = price_basis.latest_switch(p["asset_key"] for p in positions if p.get("asset_key") and price_basis.since(p["asset_key"]) and now >= price_basis.since(p["asset_key"])) \
+        or price_basis.SINCE
     if got and _old_basis(supabase, user_id, got[0], switch):
         # Earlier days were valued on dividend-lowered share prices or late currency closes: every day again, once, when all its prices are in.
         if price_basis.waiting(supabase, {p["asset_key"] for p in positions if p.get("asset_key")}, now):

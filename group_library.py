@@ -367,7 +367,7 @@ ABOUT = {
         ''),
     'starter:long-term-trend': ('Position', ['Uptrend: up over 12 months and above its 10-month average, at the last month-end', 'Downtrend: down over 12 months and below it', 'Recovering: down over 12 months, back above it', 'Weakening: up over 12 months, now below it', 'Otherwise Flat'],
         "The trend followers' monthly check (Faber; Moskowitz, Ooi and Pedersen). Both parts read the same month-end close.",
-        'Changes only at a month-end, so it is slow by design. Commodities: not enough data yet (futures rolls).'),
+        'Changes only at a month-end, so it is slow by design.'),
     'starter:recent-rsi': ('Day', ['Both ways', 'Regular bullish (a possible turn up)', 'Hidden bullish (the uptrend going on)', 'Regular bearish', 'Hidden bearish', 'Otherwise None'],
         'Regular and hidden mean opposite things, so they get their own labels. 1-hour by default, also 4-hour and daily.',
         'Checked on real prices on every chart (19 Dec 2026). A divergence is a reading, not a forecast.'),

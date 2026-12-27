@@ -424,7 +424,7 @@ class Store:
         record = (rows[0].get("record") or {}) if rows else {}
         if record.get("mode") != "borders":
             return None
-        if market in ("equity", "forex") and record.get("basis") != price_basis.basis(market):
+        if market in ("equity", "forex", "commodity") and record.get("basis") != price_basis.basis(market):
             return None             # zones read on the old prices: note them afresh, or the switch would alert
         return {f"{r.get('kind')}:{r.get('id')}": r for r in rows[0].get("results") or []}
 

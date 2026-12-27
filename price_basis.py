@@ -20,6 +20,10 @@ BASIS = "traded"                       # the marker on records that can carry on
 LAST_OLD_DAY = "2026-12-27"            # no saved share reading up to this day is compared with a later one
 CURRENCY_SINCE = datetime(2026, 12, 27, 10, 45, tzinfo=timezone.utc)
 CURRENCY_BASIS = "own-day"             # the marker on currency records that can carry one
+# Commodities the next day: each daily change is one contract's own, without the jump to the next (futures_rolls.py).
+COMMODITY_SINCE = datetime(2026, 12, 28, 6, 0, tzinfo=timezone.utc)
+COMMODITY_BASIS = "one-contract"
+LAST_OLD_COMMODITY_DAY = "2026-12-28"
 
 
 def is_share(asset_key: str) -> bool:
@@ -37,13 +41,30 @@ def is_currency(asset_key: str) -> bool:
     return str(asset_key or "").upper().endswith("=X")
 
 
+def is_commodity(asset_key: str) -> bool:
+    """A commodity future the app lists ("Stock|GC=F", "equity:GC=F", "GC=F")."""
+    import futures_rolls
+
+    return futures_rolls.covers(str(asset_key or "").replace("|", ":", 1).split(":")[-1])
+
+
 def since(asset_key: str) -> datetime | None:
     """When this asset's stored prices changed, or None when they never did."""
-    return CURRENCY_SINCE if is_currency(asset_key) else SINCE if is_share(asset_key) else None
+    return CURRENCY_SINCE if is_currency(asset_key) else COMMODITY_SINCE if is_commodity(asset_key) else SINCE if is_share(asset_key) else None
 
 
 def basis(market: str) -> str:
-    return CURRENCY_BASIS if market == "forex" else BASIS
+    return {"forex": CURRENCY_BASIS, "commodity": COMMODITY_BASIS}.get(market, BASIS)
+
+
+def own_basis(asset_key: str) -> str | None:
+    """The marker of the two markets whose prices changed on their own, or None."""
+    return CURRENCY_BASIS if is_currency(asset_key) else COMMODITY_BASIS if is_commodity(asset_key) else None
+
+
+def latest_switch(asset_keys) -> datetime | None:
+    """The last of these currencies' and commodities' own switches, or None when there are none among them."""
+    return max((since(k) for k in asset_keys if own_basis(k)), default=None)
 
 
 def saved_before(stamp, switch: datetime | None = None) -> bool:
@@ -89,4 +110,5 @@ def waiting(supabase, asset_keys, now: datetime | None = None) -> bool:
 
 def across(asset_key: str, day_before) -> bool:
     """Comparing a share's reading now with the one saved for this day would compare the two kinds of price."""
-    return since(asset_key) is not None and str(day_before or "")[:10] <= LAST_OLD_DAY
+    last = LAST_OLD_COMMODITY_DAY if is_commodity(asset_key) else LAST_OLD_DAY
+    return since(asset_key) is not None and str(day_before or "")[:10] <= last

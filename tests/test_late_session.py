@@ -97,7 +97,7 @@ def test_a_complete_history_costs_no_extra_request(yahoo):
 
 
 def test_round_the_clock_markets_are_left_alone(yahoo):
-    for symbol in ("GC=F", "BTC-USD"):
+    for symbol in ("ES=F", "BTC-USD"):
         assert len(df._history_from_yahoo(symbol, "2y")) == 3
     assert yahoo["asked"] == 0
 
@@ -179,12 +179,12 @@ def test_a_future_with_one_daily_row_is_rebuilt_from_hourly_bars(yahoo, monkeypa
         history_metadata = {}
 
     monkeypatch.setattr(df, "_yahoo", lambda: type("Y", (), {"Ticker": Ticker}))
-    out = df._history_from_yahoo("CC=F", "2y")
+    out = df._history_from_yahoo("ES=F", "2y")
     assert len(out) == 35 and seen["1h"]["period"] == "730d"
     first = out.iloc[0]
     assert [first[c] for c in ("open", "high", "low", "close", "volume")] == [4999.5, 5010.0, 4999.0, 5009.0, 100]
     assert out.index[0] == pd.Timestamp("2026-11-02", tz=NY)
-    bars, _meta = chart_data._yahoo_fetch("CC=F", "1d", None, "max")          # the daily chart gets them too
+    bars, _meta = chart_data._yahoo_fetch("ES=F", "1d", None, "max")          # the daily chart gets them too
     assert len(bars) == 35
 
 
@@ -212,7 +212,7 @@ def test_a_future_with_enough_daily_rows_asks_for_no_hourly_bars(yahoo, monkeypa
         history_metadata = {}
 
     monkeypatch.setattr(df, "_yahoo", lambda: type("Y", (), {"Ticker": Ticker}))
-    assert len(df._history_from_yahoo("CC=F", "2y")) == 20 and asked == ["1d"]
+    assert len(df._history_from_yahoo("ES=F", "2y")) == 20 and asked == ["1d"]
 
 
 def test_too_few_hourly_bars_keep_yahoos_rows(yahoo, monkeypatch):
@@ -225,4 +225,4 @@ def test_too_few_hourly_bars_keep_yahoos_rows(yahoo, monkeypatch):
         history_metadata = {}
 
     monkeypatch.setattr(df, "_yahoo", lambda: type("Y", (), {"Ticker": Ticker}))
-    assert len(df._history_from_yahoo("CC=F", "2y")) == 1
+    assert len(df._history_from_yahoo("ES=F", "2y")) == 1

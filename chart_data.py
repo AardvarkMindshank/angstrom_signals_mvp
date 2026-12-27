@@ -454,6 +454,12 @@ def _yahoo_fetch(symbol: str, yahoo_interval: str, start: str | None, period: st
     """Raw Yahoo bars plus Yahoo's session details. Regular hours only."""
     from data_fetchers import _ohlcv, _yahoo
 
+    import futures_rolls
+
+    if futures_rolls.covers(symbol):                      # a commodity: one contract at a time, without the jumps between them
+        raw = futures_rolls.daily(symbol, start, period) if yahoo_interval == "1d" else \
+            futures_rolls.intraday(symbol, yahoo_interval, start, period)
+        return _ohlcv(raw), {"exchangeTimezoneName": "America/New_York"}
     ticker = _yahoo().Ticker(symbol)
     kwargs = {"interval": yahoo_interval, "auto_adjust": False, "prepost": False}
     if start:
@@ -565,6 +571,12 @@ def load_candles(kind: str, asset_id: str, interval: str, range_key: str, now=No
         source = f"Yahoo Finance {INTERVAL_LABELS[interval]} candles"
     if grid != "crypto" and interval not in ("1D", "1W"):
         source += ", regular trading hours only"
+    if fetch is None:
+        import futures_rolls
+
+        if futures_rolls.covers(symbol):
+            source += (f", {futures_rolls.label(futures_rolls.state(symbol)['contract'])} contract; earlier prices are adjusted, so a change "
+                       "of contract doesn't look like a move")
     return _finish(out, candles, session, symbol, source, interval, grid, range_key, now)
 
 

@@ -13,6 +13,10 @@ on:
         description: "Only print counts and Yahoo's raw fields; write nothing"
         type: boolean
         default: false
+      build:
+        description: "Make the first joined history of every commodity (futures_rolls.py), replacing what is saved"
+        type: boolean
+        default: false
 permissions: { contents: read }
 concurrency: { group: futures-recorder, cancel-in-progress: false }
 jobs:
@@ -32,3 +36,6 @@ jobs:
       - if: ${{ inputs.probe }}
         run: python recorder_probe.py
       - run: python futures_recorder.py ${{ inputs.probe && '--probe' || '' }}
+      # The prices members see: each commodity's contracts joined without a jump (docs/design/commodity_rolls.md)
+      - if: ${{ !cancelled() && !inputs.probe }}
+        run: python -u futures_rolls.py ${{ inputs.build && '--build' || '' }}

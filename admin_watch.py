@@ -142,6 +142,20 @@ def report(db, now: datetime | None = None) -> list[str]:
                    + (f"; not read: {', '.join(missed[:20])}" if missed else ""))
     except Exception as exc:
         out.append(f"RECORDERS: not read ({type(exc).__name__})")
+    # commodities' joined prices (futures_rolls.py): every one must have the newest finished session
+    try:
+        import price_store
+
+        info = price_store.manifest(db, "commodity")
+        newest = info.get("newest") or {}
+        late = sorted(t for t, d in newest.items() if d < (info.get("last") or ""))
+        today = now.astimezone(ZoneInfo("America/New_York")).date()
+        flag = "STALE" if (today - date.fromisoformat(info["last"])).days > 4 or late or info.get("failed") else "ok"
+        out.append(f"COMMODITY PRICES: {flag}, {len(newest)} joined to {info.get('last')}; contracts "
+                   + ", ".join(f"{t} {s['contract'].split('.')[0]}" for t, s in sorted(info["rolls"].items()))
+                   + (f"; behind: {', '.join(late)}" if late else "") + "".join(f"; {x}" for x in [*(info.get("failed") or []), *(info.get("notes") or [])]))
+    except Exception as exc:
+        out.append(f"COMMODITY PRICES: not read ({type(exc).__name__})")
     # Radar scans whose run failed in the last day: how many, and what went wrong (quoted text blanked, since an error
     # can quote a member's own Set or Group name)
     try:

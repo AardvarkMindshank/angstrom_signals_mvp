@@ -27,8 +27,11 @@ COMPARED = ("suite_version", "code_sha256", "signals")
 
 
 def datasets(prices: str | None, days: int):
+    import futures_rolls
     from signal_library import certify as cf
 
+    # the made-up crude contract as if joined twice, once exactly and once with an error: the joined-history rules are certified too
+    futures_rolls.FIXED = {"CL=F": {"contract": "CLQ24.NYM", "clean_from": "2000-01-01", "legs": [], "errors": [["2024-03-20", 0.0], ["2024-05-21", 0.01]]}}
     out = [cf.synthetic_crypto(days=days, seed=11), cf.synthetic_equity(days=days, seed=23)]
     out += [cf.synthetic_forex(seed=31), cf.synthetic_commodity(seed=37)]      # 18 Dec 2026: session signals
     out += cf.synthetic_flows(seed=5)

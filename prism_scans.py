@@ -514,9 +514,10 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
             # (10 Dec 2026); built-in scans set quiet_next themselves
             first = (not scan.get("builtin") and getattr(store, "never_ran", lambda _i: False)(scan["id"])
                      and not (prefs.get(scan["owner_id"]) or {}).get("canvas_first_alerts"))
-            # and so does the first one on currencies' corrected closes (price_basis.py): the prices changed, not the market
-            if not scan.get("builtin") and not first and hasattr(store, "never_ran") and any(price_basis.is_currency(a[1]) for a in assets):
-                first = store.never_ran(scan["id"], price_basis.CURRENCY_SINCE)
+            # and so does the first one on currencies' or commodities' corrected prices (price_basis.py): the prices changed, not the market
+            switch = price_basis.latest_switch(a[1] for a in assets)
+            if not scan.get("builtin") and not first and hasattr(store, "never_ran") and switch:
+                first = store.never_ran(scan["id"], switch)
             quiet = bool(scan.get("quiet_next")) or settings["channel"] == "off" or first
             muted = snoozed(scan, now)
             notes = []

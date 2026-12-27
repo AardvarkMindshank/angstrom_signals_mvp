@@ -513,6 +513,11 @@ def daily_from_hourly(hourly: pd.DataFrame, tz) -> pd.DataFrame:
 def _history_from_yahoo(ticker: str, period: str, dividends: bool = False) -> pd.DataFrame:
     """Daily prices as traded: splits applied, dividends not, the same as the chart (price_basis.py). dividends: also
     adj_close, the close lowered for every later dividend, for working out what an owner earned."""
+    import futures_rolls
+
+    if futures_rolls.covers(ticker):                      # a commodity: one contract at a time, without the jumps between them
+        out = _ohlcv(futures_rolls.daily(ticker, period=period))
+        return out.assign(adj_close=out["close"]) if dividends else out
     source = _yahoo().Ticker(ticker)
     df = source.history(period=period, auto_adjust=False)
     if df is None or df.empty:

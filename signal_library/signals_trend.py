@@ -16,18 +16,18 @@ import pandas as pd
 import ta_core
 
 from .core import CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal
-from .signals_basic import ROLLS, YAHOO, _num, keep, bar_times, closed_candles, is_commodity
+from .signals_basic import CONTRACT_HISTORY, YAHOO, _num, keep, bar_times, closed_candles, is_commodity, joined_error, joined_from
 
 MONTHS = 12
 FABER_MONTHS = 10
 BREAKOUT_LOOKBACK = 250
 
 
-def _ok(ctx, loaded, timeframe, frame, value, evidence):
+def _ok(ctx, loaded, timeframe, frame, value, evidence, notes=None):
     observed, available = bar_times(ctx, loaded, timeframe, frame.index[-1])
     return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
                         observed_at=observed, available_at=available, evidence=evidence,
-                        provenance=[loaded.get("source") or YAHOO])
+                        provenance=[loaded.get("source") or YAHOO], **({"notes": notes} if notes else {}))
 
 
 def _unknown(ctx, note):
@@ -135,7 +135,8 @@ def month_end_change(close: pd.Series, crypto: bool):
                     "move_in_volatility, not return_pct. The 10-month average changes once a month. Descriptive."),
     limitations=("Momentum is slow: it turns months after a top or a bottom. Prices leave out dividends (shares) and "
                  "the interest carry (forex). Needs 12 months of daily history (10 month-ends for the monthly "
-                 "average). Unknown on commodities until futures rolls are smoothed."),
+                 "average). Commodities: futures contracts joined one to the next; the older joins of oil, gas and crops are measured "
+                 "beside a fund or a later contract, and a reading smaller than twice their likely error is Unknown."),
     polarity="up = higher than 12 months ago",
 )
 def twelve_month(ctx, timeframe, params):
@@ -144,7 +145,11 @@ def twelve_month(ctx, timeframe, params):
         return failed
     market = _market(ctx)
     if market == "commodity":
-        return _unknown(ctx, ROLLS)
+        frame = joined_from(ctx, frame)
+        if frame is None:
+            return _unknown(ctx, CONTRACT_HISTORY)
+        if len(frame) < 200:
+            return _unknown(ctx, "Less than 12 months of measured history.")
     skip = (1 if market == "equity" else 0) if params["skip"] == "auto" else int(params["skip"])
     m = momentum(frame["close"], skip)
     if m is None:
@@ -158,9 +163,30 @@ def twelve_month(ctx, timeframe, params):
              "month_end": None if f is None else f["month_end"].date().isoformat(),
              "month_end_return_pct": None if me is None else _r(me, 2),
              "month_end_direction": None if me is None else ("up" if me > 0 else "down" if me < 0 else "flat")}
+    notes = None
+    if market == "commodity":
+        notes = _too_small(ctx, value, m, f)
     return _ok(ctx, loaded, timeframe, frame, value,
                {"skip_months": skip, "from": m["from"].date().isoformat(), "to": m["to"].date().isoformat(),
-                "daily_returns": m["returns"], "month_end_gap_pct": None if f is None else _r(f["gap_pct"], 2)})
+                "daily_returns": m["returns"], "month_end_gap_pct": None if f is None else _r(f["gap_pct"], 2), **({"return_pct": _r(ret, 2)} if notes else {})},
+               notes=notes)
+
+
+def _too_small(ctx, value: dict, m: dict, f: dict | None) -> list[str] | None:
+    """A commodity's readings that its joined history can't settle, set to Unknown with their numbers (joined_error)."""
+    out = []
+    err = joined_error(ctx, m["from"], m["to"])
+    if abs(m["return_pct"]) <= err * 100:
+        value.update(direction=None, return_pct=None, move_in_volatility=None)
+        out.append(f"The 12-month change ({m['return_pct']:+.1f}%) is within the likely error of joining the contracts ({err * 100:.1f}%).")
+    if f is not None:
+        end = pd.Timestamp(f["month_end"])
+        if abs(f["gap_pct"]) <= joined_error(ctx, end - pd.DateOffset(months=10), end) * 100:
+            value["month_end_above_10m_average"] = None
+            out.append("The gap to the 10-month average is within the likely error of joining the contracts.")
+        if value["month_end_return_pct"] is not None and abs(value["month_end_return_pct"]) <= joined_error(ctx, end - pd.DateOffset(months=13), end) * 100:
+            value.update(month_end_direction=None, month_end_return_pct=None)
+    return out or None
 
 
 # ----------------------------------------------------------------------------------------------- breakouts (Donchian)
@@ -237,7 +263,8 @@ def fresh_recent(side: pd.Series, valid: pd.Series, recent: int, gap: int = FRES
                     "is from the edges. Breakouts often fail; on crypto and forex 55 candles chops less than 20. After "
                     "an upside breakout to_high_pct is negative. from_52w_high_pct: daily only. Descriptive."),
     limitations=("Breakouts often fail, especially from narrow ranges and on 20 candles. Earnings gaps on shares "
-                 "jump the channel. Unknown on commodities until futures rolls are smoothed."),
+                 "jump the channel. Commodities (daily and weekly candles only): futures contracts joined one to the next; "
+                 "Unknown when the close is nearer an edge than twice the likely error of the joins since that edge."),
     polarity="up = closed above the channel",
 )
 def channel(ctx, timeframe, params):
@@ -249,7 +276,13 @@ def channel(ctx, timeframe, params):
     if failed:
         return failed
     if is_commodity(ctx):
-        return _unknown(ctx, ROLLS)
+        if timeframe not in ("1D", "1W"):
+            return _unknown(ctx, "For commodities the channel is for daily and weekly candles.")
+        frame = joined_from(ctx, frame)
+        if frame is None:
+            return _unknown(ctx, CONTRACT_HISTORY)
+        if len(frame) < (n or 252) + 1:
+            return _unknown(ctx, "Not enough measured history for this channel.")
     f = breakout_flags(frame, n if n else "52w")
     since_listing = False
     if weeks52 and timeframe == "1D" and np.isnan(f["high"].iloc[-1]) and _market(ctx) in ("equity", "crypto"):
@@ -270,6 +303,9 @@ def channel(ctx, timeframe, params):
     hi, lo = _num(last["high"]), _num(last["low"])
     if hi is None or lo is None or not close:
         return _unknown(ctx, "The channel is not ready yet.")
+    unclear = _edges_unclear(ctx, frame, f, n, BREAKOUT_LOOKBACK) if is_commodity(ctx) else None
+    if unclear is not None and unclear.iloc[-1].any():
+        return _unknown(ctx, "The close is nearer the channel's edge than the likely error of joining the contracts.")
     atr = _num(ta_core.atr(frame, 14).iloc[-2]) if len(frame) > 15 else None
     if n:
         enough = len(frame) >= n + BREAKOUT_LOOKBACK + 1    # else "none within 250" can't be told
@@ -292,7 +328,42 @@ def channel(ctx, timeframe, params):
     }
     if weeks52:
         value["since_listing"] = since_listing
+    if unclear is not None and unclear.to_numpy().any():
+        _leave_out_unclear(value, unclear, hits, frame.index, int(params.get("recent", 3)))
     return _ok(ctx, loaded, timeframe, frame, value, {"length": params["length"], "channel_high": hi, "channel_low": lo, "atr": atr})
+
+
+def _leave_out_unclear(value: dict, unclear: pd.DataFrame, hits, index, recent: int) -> None:
+    """Earlier breakouts are Unknown when a candle since then came too near an edge to tell."""
+    if unclear.loc[hits[-1] if len(hits) else index[-min(BREAKOUT_LOOKBACK, len(index))]:].to_numpy().any():
+        value["last_breakout"] = None
+    for side in ("up", "down"):
+        seen = unclear[side].to_numpy()
+        ago = value[f"first_break_{side}_ago"]
+        if ago is None or seen[len(seen) - 1 - ago:].any():
+            value[f"first_break_{side}_ago"] = None
+        if seen[-(recent + FRESH_GAP):].any():
+            value[f"fresh_break_{side}"] = None
+
+
+def _edges_unclear(ctx, frame: pd.DataFrame, f: pd.DataFrame, n: int | None, count: int) -> pd.DataFrame:
+    """Per candle, for the last `count`: is the close nearer the channel's high (up) or low (down) than the joins between contracts can
+    settle? Every earlier high counts with its own error, so an older one just below the top is not forgotten."""
+    import futures_rolls
+
+    days = _naive(frame.index)
+    h, l, c = (frame[k].to_numpy(dtype=float) for k in ("high", "low", "close"))
+    up, down = np.zeros(len(frame), bool), np.zeros(len(frame), bool)
+    for i in range(max(1, len(frame) - count), len(frame)):
+        a = max(0, i - n) if n else int(np.searchsorted(days.values, (days[i] - pd.DateOffset(years=1)).to_datetime64(), side="right"))
+        if a >= i:
+            continue
+        e = np.minimum(2 * futures_rolls.errors_since(ctx.asset_id, days[a:i], days[i]), 1.0)
+        if not e.any():
+            continue
+        up[i] = (h[a:i] * (1 - e)).max() <= c[i] <= (h[a:i] * (1 + e)).max()
+        down[i] = (l[a:i] * (1 - e)).min() <= c[i] <= (l[a:i] * (1 + e)).min()
+    return pd.DataFrame({"up": up, "down": down}, index=frame.index)
 
 
 def _from_52w_high(frame: pd.DataFrame):
