@@ -91,3 +91,5 @@ Every fault reported as fixed since Nov 2026 is being re-checked against the thr
 session, from 24 Dec 2026). Rows are added here as each is checked.
 
 Live check of V8, 27 Dec 11:00 UTC (after the 10:45 switch): 11 of 11 pairs on the right day against the Federal Reserve; all 15 pairs' last 494 days against the ECB's rates: 14 sit nearer to their own day than to the day before, USD/CNY equal (it barely moves). Admin check: no driver problems. No price or scan alert sent. Evidence cards refill two each pass.
+
+Rehearsal, 27 Dec 12:02-12:19 UTC: one weekly-video run ends red on purpose ("already posted"): it proved the same week cannot go out twice. Nothing to fix.
