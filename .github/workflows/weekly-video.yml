@@ -76,7 +76,7 @@ jobs:
           bash .github/scripts/read_reports.sh made "weekly_video/$FROM/keep"
           python weekly_video.py --publish "made/weekly_video/$FROM/keep"
       - name: The figures and the words
-        if: inputs.publish == ''
+        if: ${{ inputs.figures && inputs.publish == '' }}
         run: python -u weekly_video.py --figures
       - name: The crew's quayside clips
         if: ${{ !inputs.figures && inputs.publish == '' }}

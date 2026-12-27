@@ -92,7 +92,8 @@ def test_the_words_match_the_moves():
     said = w.cargo_words(f)
     assert said.startswith("US natural gas fell 6.1 percent over the week, to 3.41 dollars. Since the twenty-fourth of November, it is up 3.2 percent.")
     assert "Gold was little changed, at" in said and "0.0 percent" not in said + w.money_words(f)
-    assert "The US dollar rose 0.6 percent against the yen. One dollar buys 161.9 yen." in w.money_words(f)
+    assert "Against the yen, the US dollar rose 0.6 percent. One dollar buys about 162 yen." in w.money_words(f)
+    assert "The euro was little changed, at 1.07 US dollars" in w.money_words(f).replace(f"{by['EURUSD=X']['close']:.2f}", "1.07")
     assert w.headline(f) == "Natural gas down 6.1%, the week's biggest commodity move"
 
 
@@ -103,9 +104,12 @@ def test_drivers_say_where_things_stood_with_their_dates():
         "SI=F": {"positioning": {"net": 11837, "percentile": 1, **at}}, "USDJPY=X": {"positioning": {"net": 90000, "percentile": 97, **at}},
         "GC=F": {"positioning": {"net": 1, "percentile": 3, "as_of": "2026-11-20"}}}}
     got = w.drivers(data, NOW)
-    assert [f["title"] for f in got] == ["US natural gas in storage: about 9% above usual", "Silver futures: more bets on rises than falls",
-                                         "Japanese yen futures: more bets on falls than rises"]    # the file's yen is turned back
-    assert "lower than in about nine of every ten" in got[1]["text"] and "lower than" in got[2]["text"]   # low isn't the same as net short
+    assert [f["title"] for f in got] == ["US natural gas in storage: about 9% above usual", "Silver: more bets on rises than falls",
+                                         "Japanese yen: more bets on falls than rises"]     # the file's yen is turned back
+    assert "The gap was smaller than" in got[1]["text"] and "The gap was bigger than" in got[2]["text"]
+    data["assets"]["USDJPY=X"]["positioning"]["percentile"] = 50
+    data["assets"]["CL=F"]["positioning"] = {"net": 30039, "percentile": 1, **at}
+    assert [f["title"] for f in w.drivers(data, NOW)][1:] == ["US crude oil and silver: more bets on rises than falls"]
     with pytest.raises(w.NotReady):
         w.drivers({**data, "made_at": "2026-12-24T02:00:00+00:00"}, NOW)
 

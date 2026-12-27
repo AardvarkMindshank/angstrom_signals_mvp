@@ -1235,9 +1235,9 @@ def typical_frame(clip: Path, out: Path, folder: Path, start: float = 0.4, step:
 
 
 def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, music: Path, work: Path, out: Path,
-                  page: Path = PAGE, fade: float = 0, overlays: list[dict] | None = None) -> Path:
-    """One size of the video. page, fade (the presenter's clips fade in and out over this many seconds) and overlays (pictures
-    with see-through parts played over everything: [{frames, start, seconds}]) are the weekly video's (weekly_video.py)."""
+                  page: Path = PAGE, fade: float = 0) -> Path:
+    """One size of the video. page and fade (the presenter's clips fade in and out over this many seconds) are the weekly
+    video's (weekly_video.py)."""
     W, H = LAYOUTS[layout]["size"]
     bx, by, bw, bh = LAYOUTS[layout]["box"]
     total = segs[-1]["end"] + 0.2
@@ -1263,10 +1263,6 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
             args += ["-i", str(weather_fx.THUNDER)]
     else:
         thunder = []
-    overlays = overlays or []
-    for o in overlays:                                   # after every other input, so their numbers stay as they were
-        args += ["-framerate", str(FPS), "-i", o["frames"]]
-    first_overlay = 3 + len(caps) + len(narr) + len(thunder[:2])
     f, n_caps = [], len(caps)
     f.append(f"[1:v]format=gray,split={n_caps}" + "".join(f"[m{i}]" for i in range(n_caps)))
     last = "[0:v]"
@@ -1279,10 +1275,6 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
                  f"[c{i}][mm{i}]alphamerge,{fades}setpts=PTS-STARTPTS+{s['start']}/TB[ca{i}]")
         f.append(f"{last}[ca{i}]overlay={bx}:{by}:enable='between(t,{s['start']},{s['end']})':eof_action=pass[v{i}]")
         last = f"[v{i}]"
-    for i, o in enumerate(overlays):
-        f.append(f"[{first_overlay + i}:v]format=rgba,setpts=PTS-STARTPTS+{o['start']}/TB[o{i}]")
-        f.append(f"{last}[o{i}]overlay=0:0:enable='between(t,{o['start']},{o['start'] + o['seconds']})':eof_action=pass[w{i}]")
-        last = f"[w{i}]"
     voices = []
     for i, s in enumerate(caps):
         who = Path(s["clip"]).name.split("_")[0]

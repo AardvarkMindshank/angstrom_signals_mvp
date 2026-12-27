@@ -298,17 +298,14 @@ def cargo_words(fig: dict) -> str:
 
 def money_words(fig: dict) -> str:
     by = {r["key"]: r for r in fig["rows"]}
-    p = lambda k: f"{by[k]['close']:.{2}f}"                                      # noqa: E731  two decimals are enough to hear
-    out = [f"The dollar index, which measures the dollar against six major currencies, {_went(by['DX-Y.NYB']['week'])} over the week."]
-    for key, name, one in (("EURUSD=X", "The euro", "One euro"), ("GBPUSD=X", "The pound", "One pound"),
-                           ("AUDUSD=X", "The Australian dollar", "One Australian dollar")):
-        verb = by[key]["week"]
-        cents = by[key]["close"] < 1
-        worth = f"{by[key]['close'] * 100:.0f} US cents" if cents else f"{p(key)} US dollars"
-        out.append(f"{name} {_went(verb)} against the US dollar. {one} buys {worth}.")
+    to = lambda k: "at" if by[k]["week"] == 0 else "to"                          # noqa: E731
+    dollars = lambda k: (f"{by[k]['close'] * 100:.0f} US cents" if by[k]["close"] < 1 else f"{by[k]['close']:.2f} US dollars")     # noqa: E731
     yen = by["USDJPY=X"]
-    out.insert(3, f"The US dollar {_went(yen['week'])} against the yen. One dollar buys {yen['close']:.1f} yen.")
-    return " ".join(out)
+    return (f"The dollar index, which measures the dollar against six major currencies, {_went(by['DX-Y.NYB']['week'])} over the week. "
+            f"The euro {_went(by['EURUSD=X']['week'])}, {to('EURUSD=X')} {dollars('EURUSD=X')}. "
+            f"The pound {_went(by['GBPUSD=X']['week'])}, {to('GBPUSD=X')} {dollars('GBPUSD=X')}. "
+            f"The Australian dollar {_went(by['AUDUSD=X']['week'])}, {to('AUDUSD=X')} {dollars('AUDUSD=X')}. "
+            f"Against the yen, the US dollar {_went(yen['week'])}. One dollar buys about {yen['close']:.0f} yen.")
 
 
 # ---- below deck: at most three dated facts from the daily drivers file. Where they stood, never what comes next.
@@ -341,20 +338,23 @@ def drivers(data: dict, now: datetime) -> list[dict]:
         net, pct = (-p["net"], 100 - p["percentile"]) if key in FLIPPED else (p["net"], p["percentile"])
         if min(pct, 100 - pct) <= 10 and net:
             held.append((min(pct, 100 - pct), what, net, pct, p["as_of"]))
-    for _far, what, net, pct, as_of in sorted(held)[:2]:
+    held = sorted(held)[:2]
+    if len(held) == 2 and (held[0][2] > 0) == (held[1][2] > 0) and (held[0][3] <= 10) == (held[1][3] <= 10) and held[0][4] == held[1][4]:
+        held = [(held[0][0], f"{held[0][1]} and {held[1][1]}", *held[0][2:])]              # the same thing twice is said once
+    for _far, what, net, pct, as_of in held:
         side, other = ("rises", "falls") if net > 0 else ("falls", "rises")
         rank = "lower" if pct <= 10 else "higher"
-        out.append({"title": f"{_cap(what)} futures: more bets on {side} than {other}",
+        out.append({"title": f"{_cap(what)}: more bets on {side} than {other}",
                     "text": f"On {_said(as_of)}, large speculators held more bets on {side} than on {other} in {what} futures. "
-                            f"That balance was {rank} than in about nine of every ten weeks over three years.",
-                    "note": f"Large speculators, {_day(as_of)}. The balance was {rank} than in about nine of every ten weeks over "
-                            "three years. Source: CFTC"})
+                            f"The gap was {'smaller' if (net > 0) == (rank == 'lower') else 'bigger'} than in about nine of every ten weeks over three years.",
+                    "note": f"Large speculators in futures, {_day(as_of)}. The gap was {'smaller' if (net > 0) == (rank == 'lower') else 'bigger'} than in "
+                            "about nine of every ten weeks over three years. Source: CFTC"})
     return out[:3]
 
 
 def drivers_words(facts: list[dict]) -> str:
     words = " ".join(f["text"] for f in facts)
-    return words + (" These show where things stood, not where prices go next." if facts else "")
+    return words + (" That is where things stood, not where prices go next." if facts else "")
 
 
 # ---- the talk of the harbour: real headlines, quoted as published
@@ -497,18 +497,20 @@ LEAD, TAIL = 0.3, 0.5              # the presenter's calm face is held this long
 
 def calm(clip: Path, out: Path) -> float:
     """The clip from its calm frame before the words to the one after them (freeze.json), each held a moment, so nobody's face
-    jumps as it fades in or out. Returns its length."""
+    jumps as it fades in or out. Returns its length. "shut": the eyes are closed until the words start, so that face isn't held."""
     f = json.loads(FREEZE.read_text())[clip.name]
-    length = f["b"] - f["a"] + LEAD + TAIL
+    lead = 0.0 if f.get("shut") else LEAD
+    length = f["b"] - f["a"] + lead + TAIL
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(clip), "-filter_complex",
-                    f"[0:v]trim={f['a']}:{f['b']},setpts=PTS-STARTPTS,fps={dv.FPS},tpad=start_mode=clone:start_duration={LEAD}:"
+                    f"[0:v]trim={f['a']}:{f['b']},setpts=PTS-STARTPTS,fps={dv.FPS},tpad=start_mode=clone:start_duration={lead}:"
                     f"stop_mode=clone:stop_duration={TAIL}[v];"
-                    f"[0:a]atrim={f['a']}:{f['b']},asetpts=PTS-STARTPTS,adelay={int(LEAD * 1000)}:all=1,apad=whole_dur={length:.3f}[a]",
+                    f"[0:a]atrim={f['a']}:{f['b']},asetpts=PTS-STARTPTS,adelay={int(lead * 1000)}:all=1,apad=whole_dur={length:.3f}[a]",
                     "-map", "[v]", "-map", "[a]", "-t", f"{length:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", str(out)], check=True)
     return length
 
 
+JOIN_SPOKEN = "To join the beta, visit Market Navi dot A-I."       # the daily's line promises a full version to read: there is none
 COINS = {"cargo": ["📦", "$"], "money": ["💱", "£"], "news": ["📰", "$"], "drivers": ["🛢️", "$"], "week": ["🧭", "$"]}
 COIN_SECONDS = 1.0
 
@@ -553,7 +555,7 @@ def build(db, library: Path, out: Path, models: Path, now: datetime | None = Non
     said = f"{day:%A} {_said(day.date().isoformat())}"
     texts = {"intro": f"{dv.SPOKEN_NAME}. AI-powered market navigation.", "date": date_words(fig, day), "cargo": cargo_words(fig),
              "money": money_words(fig), "news": news_words(picks), "drivers": drivers_words(facts), "week": week_words(events),
-             "close": f"That was Shore Leave for {said}, brought to you by {dv.SPOKEN_NAME}. {dv.CTA_SPOKEN}"}
+             "close": f"That was Shore Leave for {said}, brought to you by {dv.SPOKEN_NAME}. {JOIN_SPOKEN}"}
     texts = {k: v for k, v in texts.items() if v}
     for k, v in texts.items():
         print(f"[{k}] {v}", flush=True)
@@ -586,9 +588,12 @@ def build(db, library: Path, out: Path, models: Path, now: datetime | None = Non
         raise NotReady("No picture of the presenter for the cover")
     html, made = page(work), {}
     for layout in dv.LAYOUTS:
-        coins = coin_frames(segs, layout, work)
-        made[layout] = str(dv.render_layout(layout, {"data": spec}, segs, library, MUSIC, work,
-                                            out / f"shore_{day.date().isoformat()}_{layout}.mp4", page=html, fade=0.25, overlays=coins))
+        plain = dv.render_layout(layout, {"data": spec}, segs, library, MUSIC, work, work / f"plain_{layout}.mp4", page=html, fade=0.25)
+        done = with_coins(plain, coin_frames(segs, layout, work), out / f"shore_{day.date().isoformat()}_{layout}.mp4")
+        wrong = faults(done, segs, layout)
+        if wrong:
+            raise NotReady(f"{layout}: " + "; ".join(wrong))
+        made[layout] = str(done)
         print(f"Stage: {layout} rendered, {time.time() - t0:.0f} s from the start", flush=True)
     told = {"day": day.date().isoformat(), "made_at": now.isoformat(), "seconds": round(segs[-1]["end"], 1), "presenter": crew["title"],
             "headline": spec["headline"], "figures": {**fig, "rows": [{k: v for k, v in r.items() if k != "spark"} for r in fig["rows"]]},
@@ -625,10 +630,46 @@ def news(db, now: datetime) -> dict:
 
     out = stored_reports(db, now)
     for key, query in SEARCHES.items():
-        try:
-            out[key] = {"headlines": [*((out.get(key) or {}).get("headlines") or []), *sentiment._fetch_raw(query)]}
-        except Exception as exc:  # noqa: BLE001  the news section is quotes: fewer to choose from, said in the log
-            print(f"No news search for {key}: {type(exc).__name__}")
+        for wait in (1, 20, 60):                                # refused when asked quickly (27 Dec 2026)
+            time.sleep(wait)
+            try:
+                out[key] = {"headlines": [*((out.get(key) or {}).get("headlines") or []), *sentiment._fetch_raw(query)]}
+                break
+            except Exception as exc:  # noqa: BLE001  the news section is quotes: fewer to choose from, said in the log
+                print(f"No news search for {key}: {type(exc).__name__}", flush=True)
+    return out
+
+
+def with_coins(plain: Path, coins: list[dict], out: Path) -> Path:
+    """The coins over the finished picture, the sound copied as it is. On their own, never in the main pass: there they held up
+    the other inputs, and the sound stopped at 1:39 and the last presenter clip was missing (27 Dec 2026)."""
+    args, f, last = ["ffmpeg", "-y", "-v", "error", "-i", str(plain)], [], "[0:v]"
+    for i, c in enumerate(coins):
+        args += ["-framerate", str(dv.FPS), "-itsoffset", str(c["start"]), "-i", c["frames"]]
+        f.append(f"{last}[{i + 1}:v]overlay=0:0:enable='between(t,{c['start']},{c['start'] + c['seconds']})':eof_action=pass[v{i}]")
+        last = f"[v{i}]"
+    if not coins:
+        return plain.rename(out)
+    subprocess.run([*args, "-filter_complex", ";".join(f), "-map", last, "-map", "0:a", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                    "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(out)], check=True)
+    return out
+
+
+def faults(video: Path, segs: list[dict], layout: str) -> list[str]:
+    """What is wrong with the finished file itself: a silent stretch, or a presenter who isn't in their frame."""
+    import numpy as np
+
+    out = []
+    said = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vn", "-af", "silencedetect=n=-45dB:d=1.2", "-f", "null", "-"],
+                          capture_output=True, text=True).stderr
+    out += [f"no sound from {float(s):.0f} s" for s in re.findall(r"silence_start: (-?[\d.]+)", said) if float(s) < segs[-1]["end"] - 3]
+    x, y, w, h = dv.LAYOUTS[layout]["box"]
+    for s in (s for s in segs if s["who"] == "cap"):
+        for at in (s["start"] + 0.8, s["end"] - 0.9):
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{at:.2f}", "-i", str(video), "-frames:v", "1", "-vf",
+                                  f"crop={w}:{h}:{x}:{y},scale=60:80,format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+            if not raw or np.frombuffer(raw, np.uint8).std() < 12:           # an empty frame is one flat colour
+                out.append(f"no presenter at {at:.0f} s ({s['kind']})")
     return out
 
 
