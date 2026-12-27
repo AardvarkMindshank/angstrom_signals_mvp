@@ -19,6 +19,24 @@ docs/research/george_forward_exception_2026-12-26.md; they win over this page. R
 - **Cut what isn't working, especially if there is something better;** don't adjust for the sake of it, wait a day when something may be passing (26 Dec).
 - Only our Sets; no paper accounts on the page; one row of ideas, positions below, money flow between; works on every connected platform.
 
+## 0b. Proposed to Angus 28 Dec 2026, 01:40 (trader-reviewer GO on this wording; NOT yet agreed by Angus)
+1. Each Set answers yes, no or unknown, and will also show its reading ("No earnings due": yes, 23 days away). Unknown never counts as yes. To be built: strength, the 6-month move adjusted for volatility, shown as a place among all shares or coins we cover. Readings from different Sets are never added into one score.
+2. Too many candidates: make a Set stricter inside the funnel ("strongest 10% of all shares we cover", not of today's candidates). The cut-off is a choice, not a proven number. Some days a funnel finds nothing.
+3. Four funnels feed George: Shares breakout, Shares dip (long only), Crypto breakout and Crypto dip (long only). Share and crypto longs need their market (S&P 500 or Bitcoin) above its 10-month average at the last month-end; shorts need it below then and still below now. Crypto breakout shorts also need a connected futures account. Commodities trend joins, long and short, once its price history passes our checks. Forex trend and Crypto dip shorts are paper only. Three day-trading funnels stay in the app but don't feed George. Crypto trend follower, Shares market leaders and Shares 52-week high would be retired. No Set has been shown to predict profits; funnels find setups that fit the rules, and many will lose.
+4. George doesn't rank a dip against a currency trend. He shows each funnel's best idea, if it has one. Risk appetite sets size. If a price jump could lose more than about 1.5 times the chosen risk, the trade is shrunk or greyed with the reason, as is anything over a limit. Total open risk is at most 5%, and at most 3% in crypto, one sector or dollar pairs. At 1% a trade that is five full-risk trades, three in one group. Angus chooses. No ranking by lowest risk. Page layout stays; ideas row and positions check redrawn.
+
+Sorting: dips measure strength up to the day before the dip; crypto uses each coin's own move; shorts weakest first, breakdowns only, liquid and borrowable names.
+Forex: the pair's own trend plus a rate gap of at least 1 point. Every entry also cancels if the signal flips or price runs one range away. Swing exit = stop 1.5-2 daily ranges or past the swing point, a third off at 2R, then stop to entry and trail 2.5-3 ranges.
+
+| Funnel | Long | Short |
+|---|---|---|
+| Shares breakout | Close at a new 55-day or 52-week high; exit on a weekly close below the 10-month average, wider stop on platform; expires 2-4 weeks | New low; swing exit, out before earnings; 3-5 days |
+| Shares dip | Sharp 1-2 day drop above the 200-day average; swing exit, out before earnings; 3-5 days | None |
+| Crypto breakout | New high, volatility not in top fifth; swing exit; 3-5 days | New low, same volatility rule; swing exit, 1x; 3-5 days |
+| Crypto dip | Dip above the 200-day, then 4-hour turn up; swing exit; 3-5 days | Paper: mirror |
+| Commodities trend | Uptrend, new high, speculators not crowded; 3 weekly ranges, trailing; 2-4 weeks | Mirror |
+| Forex trend (paper) | Uptrend, rate gap in favour, volatility not in top fifth; swing stop, fixed take-profits (levels to be agreed); 3-5 days | Mirror |
+
 Below is the rejected text.
 
 ## 1. The rule for a provided funnel (members build whatever they like)
