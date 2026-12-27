@@ -6,6 +6,14 @@ import pytest
 import data_fetchers as df
 
 
+@pytest.fixture(autouse=True)
+def nothing_saved(monkeypatch):
+    import currency_closes
+
+    monkeypatch.setattr(currency_closes, "fridays", lambda symbol: {})
+    monkeypatch.setattr(currency_closes, "day_end", lambda symbol, day, zone: None)
+
+
 def hourly_market(days, seed=1):
     """A made-up pair, every hour, and Yahoo's daily rows made from it the way Yahoo makes them."""
     rng = np.random.default_rng(seed)
@@ -102,3 +110,96 @@ def test_the_yuans_one_price_days_are_put_right_too():
     got = df.fill_late_session("USDCNY=X", raw, quote(h))
     assert list(got["Close"].iloc[:-1]) == list(raw["Open"].iloc[1:])
     assert (got["High"] >= got[["Open", "Close"]].max(axis=1)).all() and (got["Low"] <= got[["Open", "Close"]].min(axis=1)).all()
+
+
+def test_a_later_days_quote_is_never_an_earlier_days_close(monkeypatch):
+    """The next day's row blank while its price moves: Tuesday must not become Wednesday's live price (code review)."""
+    import currency_closes
+
+    h = hourly_market(24)                                                          # ends Wednesday 24 June
+    raw = yahoo_rows(h)
+    raw.iloc[-1, :4] = float("nan")
+    tuesday = raw.index[-2]
+    end = float(h[h.index.normalize() == tuesday].iloc[-1])
+    live = {**quote(h), "regularMarketPrice": 9.9}
+    monkeypatch.setattr(currency_closes, "day_end", lambda s, day, zone: end if day == tuesday.date() else None)
+    got = df.fill_late_session("EURUSD=X", raw, live)
+    assert got.index[-1] == tuesday and got["Close"].iloc[-1] == end
+    monkeypatch.setattr(currency_closes, "day_end", lambda *a: None)
+    assert df.fill_late_session("EURUSD=X", raw, live).index[-1] < tuesday          # unknown: left out, never 9.9
+
+
+def test_a_saved_friday_close_stays_when_monday_opens(monkeypatch):
+    import currency_closes
+
+    h = hourly_market(30)
+    raw = yahoo_rows(h)
+    friday = [d for d in raw.index if d.dayofweek == 4][-1]
+    monkeypatch.setattr(currency_closes, "fridays", lambda s: {friday.date().isoformat(): 1.0987})
+    assert df.fill_late_session("EURUSD=X", raw, quote(h))["Close"][friday] == 1.0987
+    assert df.fill_late_session("EURUSD=X", raw[raw.index <= friday], {})["Close"].iloc[-1] == 1.0987     # the weekend: the same
+
+
+def test_fridays_are_saved_once_and_only_when_over():
+    import currency_closes as cc
+
+    ix = pd.to_datetime(["2026-12-18 20:00", "2026-12-18 21:00", "2026-12-18 22:00", "2026-12-21 21:00"], utc=True)
+    bars = pd.DataFrame({"Close": [1.0, 2.0, 3.0, 4.0]}, index=ix)
+    assert cc.fridays_of(bars, pd.Timestamp("2026-12-19", tz="UTC")) == {"2026-12-18": 2.0}       # 17:00 New York, not after
+    assert cc.fridays_of(bars, pd.Timestamp("2026-12-18 21:30", tz="UTC")) == {}
+
+    class Store:
+        data = None
+        def get_bucket(self, b): return type("B", (), {"public": False})()
+        def from_(self, b): return self
+        def download(self, p):
+            if self.data is None:
+                raise RuntimeError("Object not found")
+            return self.data
+        def upload(self, p, data, o): self.data = data
+    db = type("D", (), {"storage": Store()})()
+    now = pd.Timestamp("2026-12-19", tz="UTC").to_pydatetime()
+    assert cc.save(db, now, lambda t, period: bars)["missed"] == []
+    changed = bars.assign(Close=[9.0] * 4)
+    cc.save(db, now, lambda t, period: changed)
+    import json
+    assert json.loads(db.storage.data)["closes"]["EURUSD=X"] == {"2026-12-18": 2.0}                # the first saved stays
+
+
+def test_the_daily_check_catches_closes_on_the_wrong_day():
+    import currency_closes as cc
+
+    rng = np.random.default_rng(3)
+    days = [d.date().isoformat() for d in pd.bdate_range("2026-09-01", periods=70)]
+    true = dict(zip(days, 1.1 * np.exp(np.cumsum(rng.normal(0, 0.004, 70)))))
+    fed = lambda series, start: [(d, v * (1 + rng.normal(0, 0.0008))) for d, v in true.items()]     # noqa: E731
+    late = dict(zip(days[1:], list(true.values())))
+    assert all(cc.check(lambda t: true, "", fed).values()) and not any(cc.check(lambda t: late, "", fed).values())
+
+
+def test_no_alert_fires_from_an_older_candle():
+    """A weekend row had been checked; without it Friday looked like a new day (code review)."""
+    import price_alerts as pa
+
+    alert = {"symbol": "EUR/USD", "kind": "level", "level": 1.18, "direction": "up", "bar_day": "2026-12-27", "bar_high": 1.179, "bar_low": 1.17}
+    bar = {"day": "2026-12-25", "open": 1.17, "high": 1.185, "low": 1.17, "close": 1.179, "prev_close": 1.17, "atr": 0.01}
+    assert pa.evaluate(alert, bar, False) == ({}, None)
+
+
+def test_old_currency_readings_are_worked_out_again_and_shares_are_not():
+    import price_basis as pb
+
+    before, after = "2026-12-27T07:00:00+00:00", (pb.CURRENCY_SINCE + pd.Timedelta(minutes=1)).isoformat()
+    assert pb.old("Stock|EURUSD=X", before) and pb.old("equity:USDJPY=X", before) and not pb.old("Stock|EURUSD=X", after)
+    assert not pb.old("Stock|AAPL", before) and not pb.old("Stock|GC=F", "2026-01-01T00:00:00+00:00") and not pb.old("Stock|DX-Y.NYB", before)
+
+
+def test_a_visit_saved_on_late_closes_raises_no_crossing():
+    from service import snapshot as sn
+
+    row = {"type": "Stock", "key": "EURUSD=X", "symbol": "EUR/USD", "trend": 60.0, "trend_parts": {}}
+    base = sn.visit_snapshot([row])
+    assert base["Stock:EURUSD=X"]["basis"] == "own-day"
+    old = {"Stock:EURUSD=X": {**base["Stock:EURUSD=X"], "trend": -60.0}}
+    old["Stock:EURUSD=X"].pop("basis")
+    assert sn.what_changed([row], old, {})["crossings"] == [] and sn.what_changed([row], old, {})["moves"] == []

@@ -359,6 +359,9 @@ def main() -> int:
     from supabase import create_client
 
     db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    import currency_closes
+
+    data.setdefault("problems", []).extend(currency_closes.nightly(db, key))
     history = load_history(lambda: db.storage.from_(BUCKET).download(HISTORY_PATH))
     history = merge_history(history, data)
     opts = {"content-type": "application/json", "upsert": "true", "cache-control": "600"}

@@ -32,6 +32,7 @@ import i18n
 from i18n import t
 
 import time
+import price_basis
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -308,11 +309,11 @@ class SupabaseStore:
     def touch(self, scan_id, when) -> None:
         self.db.table("prism_scans").update({"last_run_at": when.isoformat()}).eq("id", scan_id).execute()
 
-    def never_ran(self, scan_id) -> bool:
-        """No finished run before this one (the run being made now is still "running")."""
+    def never_ran(self, scan_id, after=None) -> bool:
+        """No finished run before this one (the run being made now is still "running"); after: none since then."""
         try:
-            got = (self.db.table("prism_scan_runs").select("id").eq("scan_id", scan_id).eq("status", "ok").limit(1)
-                   .execute().data or [])
+            asked = self.db.table("prism_scan_runs").select("id").eq("scan_id", scan_id).eq("status", "ok")
+            got = (asked.gte("finished_at", after.isoformat()) if after else asked).limit(1).execute().data or []
             return not got
         except Exception:
             return False
@@ -513,6 +514,9 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
             # (10 Dec 2026); built-in scans set quiet_next themselves
             first = (not scan.get("builtin") and getattr(store, "never_ran", lambda _i: False)(scan["id"])
                      and not (prefs.get(scan["owner_id"]) or {}).get("canvas_first_alerts"))
+            # and so does the first one on currencies' corrected closes (price_basis.py): the prices changed, not the market
+            if not scan.get("builtin") and not first and hasattr(store, "never_ran") and any(price_basis.is_currency(a[1]) for a in assets):
+                first = store.never_ran(scan["id"], price_basis.CURRENCY_SINCE)
             quiet = bool(scan.get("quiet_next")) or settings["channel"] == "off" or first
             muted = snoozed(scan, now)
             notes = []
