@@ -140,7 +140,7 @@ COVER_SECONDS = 1.2
 FPS = 30
 # Fair weather (25 Dec 2026): YouTube blocked a Short for "2-Springtime" (a Content ID claim), so this one is our own,
 # "Fair Wind" (video/music/compose/fair_wind.py). Each weather has its own music, never another's.
-MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "2-Fair.mp3", "changeable": "3-Cloudy.mp3",
+MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "2-Fair.mp3", "changeable": "3-Changeable.mp3",
          "rough": "4-Rainy.mp3", "stormy": "5-Stormy.mp3"}
 WEATHER_WORDS = {"sunny": ("☀️", "Fair and sunny"), "fair": ("🌤️", "Fair"), "changeable": ("⛅", "Changeable"),
                  "rough": ("🌧️", "Rough seas"), "stormy": ("⛈️", "Stormy seas")}
@@ -1406,7 +1406,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     filled = ensure_screens()
     if filled:
         print(f"App screens from the first fixed pictures: {', '.join(filled)}")
-    music = music_dir / MUSIC.get(spec["weather"], "3-Cloudy.mp3")
+    music = music_dir / MUSIC.get(spec["weather"], "3-Changeable.mp3")
     t1 = time.time()
     # A test that names the weather shows it in full (no bright-spell step-down), so it can be reviewed
     look = spec["weather"] if weather in WEATHER_WORDS else weather_fx.visual_level(
