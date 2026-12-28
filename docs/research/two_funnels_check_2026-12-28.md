@@ -32,5 +32,14 @@ Nov 2021-Nov 2022, Apr-Sep 2023; oil and natural gas 2020-2022.
 prices the 28-day rule also gets in earlier than today's funnel (44% of a move gone against 77%, tried before any real price), so "earlier" is a property of a faster
 rule, not a sign that it works.
 
-**Stop rule:** a funnel is not built if it gets in no earlier than today's (median share gone), its average trade before fees is zero or less, or it beats fewer than 90% of the slides.
-Passing means "worth building and following on paper", never "works".
+**Changed after both reviews, before any real price was read (28 Dec):**
+- The measure that decides is the *share of each move caught, less what was lost on the wrong side of it*, against today's funnel and against the slides. "Share gone by
+  entry" is shown beside it, with "already in" and "never in" counted apart: an always-in rule is often on the right side by luck.
+- Commodities: "two of three", always in, is the version that decides (the head trader's rule without its curve). "All three" is shown for information.
+- Today's funnels are followed with a simplified exit: a trail of 3 daily ranges (crypto) or 3 weekly ranges (commodities) from the best close; the third taken off is not modelled.
+- Finished moves only. Each commodity only from the day its history has no contract jumps. No stop is modelled in the new rules; the worst point inside a trade is shown.
+- The slides move every market by the same count within its own dates.
+
+**Reading it:** a funnel is dropped if it catches no more of a move than today's, if its average trade before fees is zero or less, or if it made more than fewer than half of the
+slides. Between half and 90%: unproven, paper only. Above 90%: still paper first. If the commodity trend half passes, it is followed as "Commodities trend", without "curve", while the
+curve's history builds.
