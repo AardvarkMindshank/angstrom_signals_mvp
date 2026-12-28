@@ -124,7 +124,13 @@ def report(db, now: datetime | None = None) -> list[str]:
               .execute().data or [{}])[0].get("read_on")
         today = now.astimezone(ZoneInfo("America/New_York")).date()
         old = lambda d, days: not d or (today - date.fromisoformat(str(d)[:10])).days > days
-        flag = "STALE" if old(newest, 4) or old(day, 3) or old(oi, 4) else "ok"   # a missed day can't be fetched later
+        # report dates are read once a New York trading day (equity-universe, 22:41 UTC): count the trading days
+        # missed, not calendar days, so a holiday next to a weekend is not called stale (28 Dec 2026, after 25 Dec);
+        # one missed read is allowed, as before
+        import earnings_dates
+        missed_reads = lambda d: not d or sum(earnings_dates.trading_day(date.fromisoformat(str(d)[:10]) + timedelta(days=i))
+                                              for i in range(1, (today - date.fromisoformat(str(d)[:10])).days)) > 1
+        flag = "STALE" if old(newest, 4) or missed_reads(day) or old(oi, 4) else "ok"   # a missed day can't be fetched later
         out.append(f"RECORDERS: {flag}, futures newest day {newest or 'none'} ({len(roots)} commodities), open interest "
                    f"newest {oi or 'none'}; report dates newest day {day or 'none'} ({shares} shares)")
         # 📅 the SEC earnings reads (sec_filings_read.py, twice a weekday): a missed read, not a quiet week, is the

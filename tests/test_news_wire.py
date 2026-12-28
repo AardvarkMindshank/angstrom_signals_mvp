@@ -163,3 +163,76 @@ def test_the_pool_to_match_against_is_read_a_page_at_a_time():
     db.table = lambda _n: Q(db)
     nw.run(db, minute=0, now=NOW, feed=lambda u, o: [], search=lambda q: [])
     assert pages == [0, 1000, 2000]
+
+
+class _Settings:
+    """app_settings only: one row per key, as the database keeps it."""
+    def __init__(self):
+        self.rows = {}
+
+    def table(self, _name):
+        db = self
+
+        class Q:
+            def __getattr__(self, _):
+                return lambda *a, **k: self
+
+            def eq(self, _col, key):
+                self.key = key
+                return self
+
+            def upsert(self, row):
+                db.rows[row["key"]] = row
+                return self
+
+            def execute(self):
+                row = db.rows.get(getattr(self, "key", None))
+                return type("R", (), {"data": [row] if row else []})()
+        return Q()
+
+
+def _refused(code):
+    import requests
+    return requests.HTTPError(response=type("Resp", (), {"status_code": code})())
+
+
+def test_a_feed_that_keeps_refusing_is_seen_by_the_freshness_watch(monkeypatch):
+    # 28 Dec 2026 (fixes register H3): CoinDesk refused every pass from about 5 Dec, Google News some searches; both
+    # were only a line in the worker's log. Now each source's last success is kept and the watch lists a source with
+    # none for FEED_MAX_HOURS.
+    from datetime import timedelta
+
+    import freshness
+    db = _Settings()
+
+    def feed(url, outlet):
+        if outlet == "Decrypt":
+            raise _refused(429)
+        return []
+
+    def search(query):
+        if query == "Bitcoin" and when < NOW + timedelta(hours=1):     # one refusal, then fine again
+            raise _refused(429)
+        return []
+    for i in range(0, 8 * 6):                                            # every 10 minutes for 8 hours
+        when = NOW + timedelta(minutes=10 * i)
+        _, stats = nw.collect(when, feed, search)
+        nw.record_sources(db, when, stats)
+    kept = db.rows[nw.SOURCES_KEY]["value"]
+    assert kept["Decrypt"]["failed"] == 48 and kept["Decrypt"]["error"] == "HTTPError 429"
+    assert kept["search 'Bitcoin'"]["failed"] == 0
+    lines = nw.refusing(kept, when)
+    assert len(lines) == 1 and lines[0].startswith("Decrypt refused 48 times") and "no success for 8 hours" in lines[0]
+    assert not nw.refusing(kept, NOW + timedelta(hours=5))               # under FEED_MAX_HOURS: not yet a problem
+    monkeypatch.setattr(freshness, "_mood_ages", lambda d: {})
+    monkeypatch.setattr(freshness, "_tides_made", lambda d: None)
+    assert any(p.startswith("News: Decrypt refused") for p in freshness.watch_problems(db, when))
+
+
+def test_news_sources_no_longer_listed_are_dropped_and_two_yahoo_feeds_kept_apart():
+    db = _Settings()
+    db.rows[nw.SOURCES_KEY] = {"key": nw.SOURCES_KEY, "value": {"CoinDesk": {"ok": None, "failed": 900, "error": "HTTPError 429"}}}
+    nw.record_sources(db, NOW, {"ok": ["Yahoo Finance (stocks)"], "errors": {"Yahoo Finance (crypto)": "HTTPError 404"}})
+    kept = db.rows[nw.SOURCES_KEY]["value"]
+    assert "CoinDesk" not in kept and kept["Yahoo Finance (stocks)"]["failed"] == 0 and kept["Yahoo Finance (crypto)"]["failed"] == 1
+    assert {"Yahoo Finance (stocks)", "Yahoo Finance (crypto)", "Decrypt", "search 'Bitcoin'"} <= nw.source_names()

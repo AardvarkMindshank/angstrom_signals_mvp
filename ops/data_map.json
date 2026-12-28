@@ -423,8 +423,8 @@
    "refresh": "Every 10 minutes; an asset's own headlines every 12 hours, or 3 hours after an empty search",
    "why": "News is only news when it is new",
    "readers": "Ripples, alerts, breaking news, sentiment, news signal",
-   "check": "Admin freshness watch",
-   "planned": "Report a feed that keeps refusing"
+   "check": "Admin freshness watch: the newest story, and each feed or search with no success for 6 hours (news_wire.record_sources, app_settings news_sources)",
+   "planned": ""
   },
   {
    "id": "calendar",

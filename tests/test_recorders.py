@@ -281,3 +281,32 @@ def test_admin_watch_flags_a_recorder_that_stopped(monkeypatch):
     db = type("Db", (), {"table": lambda self, n: Q(n)})()
     line = [x for x in aw.report(db, datetime(2026, 12, 14, 23, 50, tzinfo=timezone.utc)) if x.startswith("RECORDERS")]
     assert line and line[0].startswith("RECORDERS: STALE")
+
+
+def _recorders_line(days: dict, now):
+    import admin_watch as aw
+
+    class Q:
+        def __init__(self, name):
+            self.name = name
+
+        def __getattr__(self, _):
+            return lambda *a, **k: self
+
+        def execute(self):
+            day = days.get(self.name)
+            return type("R", (), {"data": [day] if day else []})()
+
+    db = type("Db", (), {"table": lambda self, n: Q(n)})()
+    return [x for x in aw.report(db, now) if x.startswith("RECORDERS")][0]
+
+
+def test_admin_watch_report_dates_not_stale_over_a_holiday_weekend():
+    # 28 Dec 2026, 06:52 UTC: last read 24 Dec, then Christmas (Friday) and the weekend; no read was due
+    days = {"futures_contracts": {"trade_date": "2026-12-24", "root": "CL=F"},
+            "futures_open_interest": {"read_on": "2026-12-25"},
+            "earnings_dates_seen": {"seen_on": "2026-12-24", "ticker": "AAA"}}
+    assert _recorders_line(days, datetime(2026, 12, 28, 6, 52, tzinfo=timezone.utc)).startswith("RECORDERS: ok")
+    # two trading days with no read (Mon 28 and Tue 29 Dec) is stale
+    days["futures_contracts"]["trade_date"] = days["futures_open_interest"]["read_on"] = "2026-12-29"
+    assert _recorders_line(days, datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)).startswith("RECORDERS: STALE")

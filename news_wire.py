@@ -136,22 +136,27 @@ def collect(now: datetime, feed=None, search=None) -> tuple[list[dict], dict]:
     import sentiment
 
     feed, search = feed or fetch_feed, search or (lambda q: fetch_search(q, search_window(now)))
-    raw, stats = [], {"feeds": 0, "searches": 0, "failed": 0, "failed_names": []}
+    raw, stats = [], {"feeds": 0, "searches": 0, "failed": 0, "failed_names": [], "ok": [], "errors": {}}
     for outlet, url, hint in FEEDS:
         try:
             raw += [{**r, "hint": hint} for r in feed(url, outlet)]
             stats["feeds"] += 1
+            stats["ok"].append(source_name(outlet, hint))
         except Exception as exc:
             stats["failed"] += 1
-            stats["failed_names"].append(f"{outlet} ({type(exc).__name__}{' ' + str(getattr(getattr(exc, 'response', None), 'status_code', '') or '')})".replace(" )", ")"))
+            why = f"{type(exc).__name__}{' ' + str(getattr(getattr(exc, 'response', None), 'status_code', '') or '')}".strip()
+            stats["failed_names"].append(f"{outlet} ({why})")
+            stats["errors"][source_name(outlet, hint)] = why
     for query, hint in due_searches(now):
         try:
             raw += [{**r, "hint": hint} for r in search(query)]
             stats["searches"] += 1
+            stats["ok"].append(f"search '{query}'")
         except Exception as exc:
             stats["failed"] += 1
             code = getattr(getattr(exc, "response", None), "status_code", "")
             stats["failed_names"].append(f"search '{query}' ({type(exc).__name__} {code})".replace(" )", ")"))
+            stats["errors"][f"search '{query}'"] = f"{type(exc).__name__} {code}".strip()
             if code == 429:                     # Google says too many: no more searches this round
                 break
     oldest, out, seen = now - timedelta(hours=FRESH_HOURS), [], set()
@@ -227,12 +232,68 @@ def with_sources(db, stories: list[dict], headlines: list[dict], now: datetime) 
             if s["id"] in got or s["id"] not in joined]
 
 
+# 🚦 Each feed's and search's health (28 Dec 2026, fixes register H3): CoinDesk refused every pass for three weeks and
+# Google News refuses some searches, each seen only as a line in the worker's log. The last success and the run of
+# failures of every source are kept in app_settings "news_sources"; the freshness watch (freshness.py) lists a source
+# with no success for FEED_MAX_HOURS, so Admin and the daily admin check see it. A search Google stopped after a 429
+# was not asked, so it is neither a success nor a failure.
+SOURCES_KEY = "news_sources"
+FEED_MAX_HOURS = 6
+
+
+def source_name(outlet: str, hint: str) -> str:
+    """One name per feed (Yahoo Finance has two)."""
+    return outlet if sum(o == outlet for o, _, _ in FEEDS) == 1 else f"{outlet} ({hint})"
+
+
+def source_names() -> set[str]:
+    return {source_name(o, h) for o, _, h in FEEDS} | {f"search '{q}'" for q, _ in SEARCHES}
+
+
+def record_sources(db, now: datetime, stats: dict) -> None:
+    """Keep each source's last success and failures in a row (sources no longer listed are dropped)."""
+    try:
+        rows = db.table("app_settings").select("value").eq("key", SOURCES_KEY).limit(1).execute().data or []
+        kept = (rows[0].get("value") or {}) if rows else {}
+    except Exception as exc:
+        print(f"News sources' health not read ({type(exc).__name__})")
+        kept = {}
+    names = source_names()
+    kept = {k: v for k, v in kept.items() if k in names and isinstance(v, dict)}
+    for name in stats.get("ok") or []:
+        kept[name] = {"ok": now.isoformat(), "failed": 0}
+    for name, why in (stats.get("errors") or {}).items():
+        was = kept.get(name) or {}
+        kept[name] = {"ok": was.get("ok"), "failed": int(was.get("failed") or 0) + 1, "since": was.get("since") if was.get("failed") else now.isoformat(), "error": why}
+    try:
+        db.table("app_settings").upsert({"key": SOURCES_KEY, "value": kept, "updated_at": now.isoformat()}).execute()
+    except Exception as exc:
+        print(f"News sources' health not saved ({type(exc).__name__})")
+
+
+def refusing(kept: dict, now: datetime) -> list[str]:
+    """Sources failing with no success for FEED_MAX_HOURS: one plain line each."""
+    out = []
+    for name, v in sorted((kept or {}).items()):
+        if not isinstance(v, dict) or not v.get("failed"):
+            continue
+        ok = v.get("ok") or v.get("since")
+        try:
+            hours = (now - datetime.fromisoformat(str(ok).replace("Z", "+00:00"))).total_seconds() / 3600
+        except (TypeError, ValueError):
+            hours = FEED_MAX_HOURS + 1
+        if hours > FEED_MAX_HOURS:
+            out.append(f"{name} refused {v['failed']} times in a row, no success for {hours:.0f} hours ({v.get('error')})")
+    return out
+
+
 def run(db, minute: int | None = None, now: datetime | None = None, feed=None, search=None) -> str:
     """Every 10 minutes (the 5-minute worker asks every time)."""
     if minute is not None and minute % 10 >= 5:
         return "not this time"
     now = now or datetime.now(timezone.utc)
     headlines, stats = collect(now, feed, search)
+    record_sources(db, now, stats)
     since = (now - timedelta(hours=MATCH_HOURS)).isoformat()
     # every story of the last MATCH_HOURS, a page at a time: the database returns at most 1,000 rows a request, so one
     # request (asked for 3,000) saw only the latest few hours and older events' new reports started stories of their own

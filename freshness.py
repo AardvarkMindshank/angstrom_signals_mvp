@@ -182,6 +182,13 @@ def watch_problems(db, now: datetime | None = None, kept=None) -> list[str]:
             out.append(f"News: the newest story is {'missing' if age is None else f'{age:.0f} minutes old'}")
     except Exception as exc:
         out.append(f"News couldn't be checked ({type(exc).__name__})")
+    try:      # each news feed and search (news_wire.record_sources, 28 Dec 2026): one that keeps refusing
+        import news_wire
+
+        rows = db.table("app_settings").select("value").eq("key", news_wire.SOURCES_KEY).limit(1).execute().data or []
+        out += [f"News: {line}" for line in news_wire.refusing((rows[0].get("value") or {}) if rows else {}, now)]
+    except Exception as exc:
+        out.append(f"News sources couldn't be checked ({type(exc).__name__})")
     try:
         for label, age in _mood_ages(db).items():
             if age is None or age > MOOD_MAX_HOURS:

@@ -239,8 +239,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | From, in order | Ten feeds and Google News searches, all used |
 | Kept in | Database: news_stories (30 days) |
 | Read by | Ripples, alerts, breaking news, sentiment, news signal |
-| Checked by | Admin freshness watch |
-| Still to change | Report a feed that keeps refusing |
+| Checked by | Admin freshness watch: the newest story, and each feed or search with no success for 6 hours (news_wire.record_sources, app_settings news_sources) |
 | Code | news_wire.py, sentiment.py |
 
 ### Rate decisions, inflation and jobs days, market holidays
