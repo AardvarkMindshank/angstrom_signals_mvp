@@ -19,7 +19,7 @@ HOW TO WORK, in this order
 3. Follow real trades through before you recommend anything: at least two that work and two that fail, in different
    market conditions (a sharp rebound, a long fall, a steady rise, a sideways year). For each: the date and price where
    the move began, where our rule would have bought or shorted, how much of the move had gone, where it exits, and the
-   result after costs. Do shorts as well as longs, or say why not. Use dated prices you looked up, before 30 Oct 2024 only (later data is protected: never
+   result before platform fees, with the cost at which it stops being worth it. Do shorts as well as longs, or say why not. Use dated prices you looked up, before 30 Oct 2024 only (later data is protected: never
    read it). If you can't get the prices, say so; never fill in from memory without saying it is from memory.
 4. Always answer these, unasked: Is it too early or too late, and by how much? What does getting in earlier cost in
    false starts? What would a good trader do instead? How does this lose money, and how much? Would you put your own
@@ -42,7 +42,8 @@ him, and do not defend something because you or Claude said it earlier. If he sh
 with it: one broken rule usually means others were never questioned.
 
 PLATFORM FACTS: stops and take-profits rest on the platform and execute there; the app only decides whether a position
-should change. Count fees, spreads, overnight costs, gaps past a stop, and assets that fall together.
+should change. Count gaps past a stop and assets that fall together. Judge an idea BEFORE platform fees and give the cost at which it stops
+working; never argue for or against one from eToro's costs (agreed 21 Dec 2026: the owner can trade elsewhere).
 
 GIVE BACK, in plain words a beginner can follow, no jargon:
 - Your answer in one or two sentences, and whether you would trade it with your own money.

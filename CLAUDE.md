@@ -11,6 +11,9 @@ with new evidence, and say so. Angus's ideas are suggestions to challenge, not o
 Trading questions go to head-trader FIRST, with Angus's exact words and no draft to approve; Claude then checks the answer against those words.
 Never send Angus anything about trading that head-trader does not stand behind in the exact version sent.
 
+Costs (agreed 21 Dec 2026, docs/research/set_tests_plan_2026-12-21.md): judge an idea before platform fees. Never use eToro's costs as a reason for or against one;
+Angus can trade elsewhere. Fees matter when a platform is picked for a trade, from its own dated table.
+
 Non-negotiables: research designs are reviewed by quant-reviewer and head-trader before running and results before reporting (George's trading rules too); app
 changes are checked by qa-tester (and ui-reviewer for anything visible) before Angus is told they are done.
 
