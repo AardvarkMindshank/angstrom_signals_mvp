@@ -154,12 +154,13 @@ export function TicketChart({ ctx, p, held, onMove }) {
     const py = pointY(e), near = labels.filter((l) => l.k).sort((a, b) => Math.abs(a.ly - py) - Math.abs(b.ly - py))[0];
     if (!near || Math.abs(near.ly - py) > 24) return;
     e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId);
-    setDrag({ k: near.k, i: near.i, scale: { lo, hi, pad }, bad: null });
+    // labels that would overlap are spread out, away from their lines: keep that gap, so a grab never moves the level by itself
+    setDrag({ k: near.k, i: near.i, scale: { lo, hi, pad }, bad: null, dy: py - y(near.v) });
   };
   const slide = (e) => {
     if (!drag) return;
     // a drag stays inside the chart: drop at the edge and the chart widens to give more room
-    const py = Math.min(Math.max(pointY(e), 8), H - 20), v = Number(yv(py).toPrecision(5)), bad = why(drag.k, drag.i, v);
+    const py = Math.min(Math.max(pointY(e) - (drag.dy || 0), 8), H - 20), v = Number(yv(py).toPrecision(5)), bad = why(drag.k, drag.i, v);
     if (bad) {                       // stop at the edge of what's allowed (found by halving the gap), not short of it
       let ok = drag.last ?? (drag.k === "order" ? p.rows[drag.i].price : drag.k === "stop" ? (p.stop ?? stop) : p.tp1), no = v;
       for (let n = 0; n < 24; n++) { const mid = (ok + no) / 2; if (why(drag.k, drag.i, mid)) no = mid; else ok = mid; }

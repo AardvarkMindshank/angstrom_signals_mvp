@@ -158,3 +158,4 @@ Agreement isn't proof: Trend's six signals all read price and nearly always agre
 - **Voice (00:46):** Dismiss and the sale confirmation use the app's own "Why?" box with the microphone (components/Mic.jsx), exactly as on the ticket.
 - **Words to settle:** the app says "safety exit", this page says "stop"; use one across the whole app.
 - **Fix in the app's TicketChart too:** when two price labels sit close together, dragging one can move the other (UI review, 29 Dec).
+- **Confirmation (Angus, 00:48):** never a text list of ladder orders. It shows the ticket's own draggable ladder chart (the position's chart, with a draggable stop, for sales and stop moves); the total, average and loss change as you drag. The 27 Dec design already asked for this; Execute on a card had skipped it.
