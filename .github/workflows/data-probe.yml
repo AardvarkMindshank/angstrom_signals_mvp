@@ -19,7 +19,7 @@ jobs:
           freshness.tell = lambda *a, **k: None          # he already knows
           day = "2026-12-28"
           made = s._get("video/videos.json").json()[day]["made_at"]
-          assert made.startswith("2026-12-27T22:16"), made
+          assert made.startswith("2026-12-28T01:04"), made
           s.stop(day, made, "")
           got = s._get(f"video/{day}.stopped")
           print("STOPPED", got.status_code, got.text.strip() == str(made), made)
