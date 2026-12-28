@@ -2,6 +2,22 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-28",
+   "area": "News",
+   "what": "When a news feed or a Google News search kept refusing the app, nothing but a line in the background job's log said so. The CoinDesk feed was refused on every pass for about three weeks before anyone saw it, and Google News turns some searches away for a while each day.",
+   "cause": "The news job counted failures for each pass and wrote them in its log, but kept no record of how long a source had been failing, so no check could tell a passing hiccup from a source that had stopped.",
+   "fix": "The news job now keeps each feed's and search's last success and how many times in a row it has failed. The freshness watch (Admin › System, and the daily admin check) lists any source with no success for 6 hours. A short refusal that clears on its own is not listed. A test runs eight hours of a refusing feed and checks it is listed.",
+   "commit": "715103f"
+  },
+  {
+   "date": "2026-12-28",
+   "area": "Admin check",
+   "what": "The daily admin check called the earnings-date recorder 'stale' on Monday 28 December, although nothing was missing.",
+   "cause": "It counted calendar days since the last reading. The last reading was Thursday 24 December, then came Christmas (markets shut) and the weekend, so four days had passed with no reading due.",
+   "fix": "The check now counts New York trading days missed, so holidays and weekends don't count; one missed reading is still allowed, as before. A test covers this Christmas weekend.",
+   "commit": "715103f"
+  },
+  {
    "date": "2026-12-26",
    "area": "Funnels and signal readings",
    "what": "In the crypto day funnels the 'VWAP reclaimed / lost' stage came back undecided for a few coins every day, and some readings for the cheapest coins were wrong.",
