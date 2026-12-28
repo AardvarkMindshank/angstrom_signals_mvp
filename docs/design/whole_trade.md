@@ -166,6 +166,11 @@ A = daily range; average and deepest from the order prices, as if all fill; a sh
 
 **"Count it in the money flow" (AGREED, Angus 29 Dec 01:36; was "In the plan"):** a what-if tick. It adds the idea to the money flow, cash left and total risk; it sends nothing, and Execute works without it. George's starting ticks: highest score first, each idea that still fits the cash (planned sales included) and the 5% risk limit.
 
+## No more "core" holdings (Angus raised it 29 Dec 02:00; head-trader agrees; PROPOSED, waiting for his yes)
+Leaving "core" out was Claude's over-reading of "core holdings are never suggested for sale". Every position is assessed.
+- **New style "Hold for years":** scored on the long view (a broad fund skips Crowd and Reason); no profit-taking, trailing or missing-safety-exit reminders; a broken long trend is a warning, never Close. 20% limit applies to a single coin or equity, not a broad fund without leverage. Its risk is on its own line, outside the 5% trading limit (half its value for a fund, 80% for a coin): changes trade.md section 7. Opened outside the app: ask the style once; until then facts only, counted in full. Switching style later needs a reason, which is logged.
+- **Snooze (the whole asset, for a time):** swing up to 7 days; longer styles 1 week, 1 month, 3 months. Breaks through once for: safety exit gone or passed, over 22% of the money, the platform's forced close near, an earnings report due on an equity swing, or a fall since the snooze of 2 daily ranges (swing) or 3 weekly (longer). Still counts in risk and cash; not offered to make room. Ends early on an add, a sale or a change of style. **Dismiss** = no to one suggestion, with a reason.
+
 ## G. George's whole page (Angus, 29 Dec 00:32 to 00:39: "I like it"; drawing in drafts/george_positions)
 - **Top:** new ideas from the find funnels, highest score first. **Middle:** the money flow, pale = planned, solid = done; it changes with every idea or sale ticked, executed, dismissed or resized. **Below:** positions. A small 3-month chart on every asset.
 - **Execute** on every card, always with a confirmation. A buy that needs a sale first says so ("First sell Solana") and stays off until the sale is done. FFS executes by itself: later.
