@@ -67,7 +67,7 @@ If For and Against both reach the votes, the answer is Mixed. Unknown never lowe
 | 3 Money: is money coming in now? | trading activity | forex |
 | 4 Crowd: is everyone already in? | bets already held | shares |
 | 5 Reason: is there a reason outside the chart? | this asset only | |
-| 6 Surroundings: is the wider market helping? | the same for every asset in its market | commodities, forex, Bitcoin itself |
+| 6 Context: is the wider market helping? | the same for every asset in its market | commodities, forex, Bitcoin itself |
 Trend and Stage both come from price, and Money partly does: they can't be fully separate.
 
 **1 Trend, 4 of 6** (For / Against): ma.line SMA 200 (43 on 1W) above and rising / below and falling; ma.position standard_score >= +0.3 / <= -0.3; ma.pair EMA 20/50 fast_above / fast_below; ichimoku cloud above / below; trend.direction up / down;
@@ -86,7 +86,7 @@ Commodities and forex: drivers.positioning <= -60 / >= +60. positioning.oi_price
 **5 Reason:** News and Facts each answer first; at least one For and none Against = For; the reverse = Against; otherwise Mixed; both unknown = Unknown.
 News, 1 vote and none opposing: news.asset (48 h) good, or bad_news_priced_in / bad, or sell_the_news; sentiment.asset (thin_news = no) >= +30 / <= -30. Facts, shares 2 votes with 3 of 5 known: analyst_momentum >= +20 / <= -20; earnings_drift same;
 target_room >= +30 / <= -30; insider_buying >= 30 / never (short: >= 30 Against); squeeze never / >= 50 (short: no vote). Oil, gasoline, gas: drivers.stocks >= +20 / <= -20. Forex: drivers.rate_gap >= +20 / <= -20. Others: news only. Use `exists` so a missing part doesn't make it all Unknown.
-**6 Surroundings, both, else Mixed:** the benchmark's trend.direction up / down; tides.tide tailwind / headwind. One vote, never a gate.
+**6 Context, both, else Mixed:** the benchmark's trend.direction up / down; tides.tide tailwind / headwind. One vote, never a gate.
 
 **Asked:** Crypto breakout 1-6 (Bitcoin not 6); Shares breakout 1 2 3 5 6; Shares dip 1 2 5; Commodities trend 1-5; Forex trend 1 2 4 5.
 **Not enough to judge:** more than half of the asked are Unknown. **Order of new ideas:** fewest Against, then the largest share of asked that are For.
@@ -115,7 +115,7 @@ target_room >= +30 / <= -30; insider_buying >= 30 / never (short: >= 30 Against)
 | First third sold | swing | the better of entry and the trail |
 | Trail | swing after the first third, daily close; long-term from entry, weekly close | best close less 3 daily / 3 weekly ranges; only in the trade's favour and by at least a quarter of a range |
 **SHARES DIP** only: close at two-thirds of the drop won back, 20 trading days, or report due; stop 2 daily ranges, never trails; plus size limit and no-stop.
-**HOLD** = nothing fired. Warnings: news, crowd or surroundings newly Against; case weakened; rough or stormy sea; big release within a day; size between 20% and 22%.
+**HOLD** = nothing fired. Warnings: news, crowd or context newly Against; case weakened; rough or stormy sea; big release within a day; size between 20% and 22%.
 **Case weakened** (warning only): questions known both times, open-position meanings; For to Mixed 1 step, Mixed to Against 1, For to Against 2, improvements subtract; at least 2 net steps down, at least one Against and as many Against as For, on two checks in a row.
 **Row order:** no stop set; Close; Part close; Raise the stop; Hold with a warning; Hold. Ties: most money at risk first. One card per position, with every reason.
 **Making room for a better idea** sits on the new idea's card, only when cash or risk blocks it: offers the weakest case held at least 10 trading days (changes trade.md, which rotated out of the most stretched). Linked positions over 3% risk: adds blocked, no forced sale.

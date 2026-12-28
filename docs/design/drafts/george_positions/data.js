@@ -5,7 +5,7 @@ export const QS = [
   { id: "money", icon: "dollar-sign", name: "Money", q: "Is money coming in now?", sig: ["Candle pressure", "Chaikin Money Flow", "Money Flow Index", "On-balance volume", "Volume-backed candle"] },
   { id: "crowd", icon: "users", name: "Crowd", q: "Is everyone already in?", sig: ["Crowding", "Funding rate", "Long/short accounts"] },
   { id: "reason", icon: "newspaper", name: "Reason", q: "Is there a reason outside the chart?", sig: ["News on the asset", "Headline sentiment", "Analyst momentum", "Earnings drift", "Room to target", "Insider buying", "Short interest"] },
-  { id: "around", icon: "globe", name: "Surroundings", q: "Is the wider market helping?", sig: ["Its market's trend", "Tide"] },
+  { id: "around", icon: "globe", name: "Context", q: "Is the wider market helping?", sig: ["Its market's trend", "Tide"] },
 ];
 // ans: question -> [when bought, now, votes now, Stage word when bought, Stage word now, extra line]
 export const POS = [
@@ -58,7 +58,7 @@ export const PF = [
     ["Trail", "Long-term", "From the start: three usual weekly ranges behind the best weekly close."]] },
   { k: "hold", line: "Nothing above fired, so nothing to do. These only warn.", rows: [
     ["Case weakened", "All", "The score has fallen at least 30 points since you bought and is now below +20, on two checks in a row."],
-    ["Newly against you", "All", "News, Crowd or Surroundings has turned against the trade."],
+    ["Newly against you", "All", "News, Crowd or Context has turned against the trade."],
     ["Chart shape against you", "All", "A shape such as a double top is forming or confirmed against the trade. On its own it never closes a trade or moves a safety exit."],
     ["Rough water ahead", "All", "The Tide is rough or stormy, or a big release is due within a day."],
     ["Nearly too big", "All", "One holding is between 20% and 22% of your money."]] },

@@ -17,5 +17,6 @@ if one seems wrong, say it is settled, when, and why it should change. Add a lin
 | **Communities** (social) | groups: a Group is a Group of signals | Nov 2026 |
 | **Today's course** | daily plan | 30 Nov 2026 |
 | Rocks ahead, Tide, Sea state | | Tides |
+| **Context** (George's sixth question: is the wider market helping?) | surroundings | 29 Dec 2026, 01:42 |
 | No member's name in the product's own text | | 18 Nov 2026 |
 | The star is for favourites only | | Nov 2026 |
