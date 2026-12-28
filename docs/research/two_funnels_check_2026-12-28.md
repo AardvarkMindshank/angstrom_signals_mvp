@@ -142,3 +142,6 @@ http.https://github.com/.extraheader
 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
 ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
 ```
+
+**Added after the results above (28 Dec, 20:57), at the head trader's request:** the yearly result, worst fall and 2022 of the breakout *without* the 10-month check. The first run
+showed only its timing. It is one more try on the same years, so it is weaker evidence than the rules fixed beforehand. Nothing else is changed or tried.
