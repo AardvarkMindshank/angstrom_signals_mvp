@@ -150,12 +150,14 @@ Agreement isn't proof: Trend's six signals all read price and nearly always agre
 - Trade links from elsewhere open the ticket in Flotilla (or Bareboat, whichever of the two was used last), never Autopilot. George's idea list moves from today's Trade page to Autopilot.
 - Proposed 29 Dec, not yet confirmed: Autopilot covers every open position, however it was opened (one pot of money, one risk limit); positions opened in Flotilla or Bareboat are marked "Your idea". The Flotilla ticket shows the six questions and score, and cash left and total risk after the trade.
 
-## George's view on the Flotilla ticket (drawn 29 Dec 01:22 at Angus's request; head-trader and ui-reviewer changes in; waiting for his yes)
+## George's view on the Flotilla ticket (drawn 29 Dec 01:22 at Angus's request; head-trader and ui-reviewer changes in; AGREED, Angus 29 Dec 01:33)
 - Drawing: Flotilla tab, own.jsx, on the app's real TradeTicket. The ticket is unchanged. In the side panel George's view (score, six icons, verdict, why not on his list, research and news) replaces the Trend, Stretch and Flow lines; order: Check first, George's view, The plan, next event. On phones it sits under Check first with its height fixed, so Style and Side don't jump.
 - Same asset, side, style and kind of trade (breakout or dip), checked at the same time = same score in both tabs. Dip scoring only for an equity long that passes the sharp-drop test. "Not asked" and "Unknown" are shown apart; more than half unknown = no score.
 - Judges the asset and direction, so it changes with Side and Style, never when a price is dragged. Never blocks Review, changes size, side, levels or purpose, or fills in "How sure?". Below +20: "I wouldn't put this forward ... Your call"; no extra confirmation. Trend against but Stage for = say "early, trend not turned yet".
 - News and sentiment only behind a tap (agreed 19 Dec: no live headlines at the click). Save the score and answers with the trade. Bareboat shows none of it.
 - Later: the Manage view gets the same panel for a holding: score now, and when bought for trades opened after this is built; same suggested step as Autopilot; ask the style once for positions opened elsewhere.
+
+**Trade ticket's safety exit (AGREED, Angus 29 Dec 01:33):** a swing's safety exit moves to 2 daily ranges from the average entry (was about 0.6 for a three-order ladder). Being built on work/rolls; head-trader sets the exact rule for each way of placing orders.
 
 ## G. George's whole page (Angus, 29 Dec 00:32 to 00:39: "I like it"; drawing in drafts/george_positions)
 - **Top:** new ideas from the find funnels, highest score first. **Middle:** the money flow, pale = planned, solid = done; it changes with every idea or sale ticked, executed, dismissed or resized. **Below:** positions. A small 3-month chart on every asset.
