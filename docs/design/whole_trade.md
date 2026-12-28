@@ -143,3 +143,13 @@ Drawing: docs/design/drafts/george_positions (invented positions).
 **Used for:** order of new ideas (highest first; below +20 George doesn't put it forward, but it stays in the funnel), and position warnings. **Never** closes, part closes, moves a stop, sets size or is shown as a chance of winning. More than half Unknown: no score, listed last.
 **Replaces** the "fewest Against" order and the step-count test in C: **Case weakened** = down at least 30 points since entry and below +20 on two checks in a row, comparing only questions known both times.
 Agreement isn't proof: Trend's six signals all read price and nearly always agree. Dips answer three questions, so their scores swing more. Angus, 00:21: test it going forward, and backtest some of it where that can tell us something. Save every vote, strength and score from day one.
+
+## G. George's whole page (Angus, 29 Dec 00:32 to 00:39: "I like it"; drawing in drafts/george_positions)
+- **Top:** new ideas from the find funnels, highest score first. **Middle:** the money flow, pale = planned, solid = done; it changes with every idea or sale ticked, executed, dismissed or resized. **Below:** positions. A small 3-month chart on every asset.
+- **Execute** on every card, always with a confirmation. A buy that needs a sale first says so ("First sell Solana") and stays off until the sale is done. FFS executes by itself: later.
+- **Research** opens the asset page; **In the news** opens Ripples on that asset. Going back returns to the same place on George.
+- **Dismiss** asks why: one tap from a short list, or typed; required. Can be undone. A dismissed idea returns only on a new breakout; dismissed advice only when a new reason appears.
+- **Journal, automatic:** every execution goes in by itself, with the plan, score, six answers and the quick questions. Buys use the ticket's own PurposeBox (what's it for, out by, how sure, why); sales and stop moves ask "Do you agree with George's reason?" (yes, partly, no) and a note; all optional.
+  Dismissals go to the Journal as trades not taken, with price, score and reason, so they can be compared later with the trades taken. New store needed for dismissals: architecture-reviewer first.
+- Only real-money ideas are on this page; paper funnels are named but not listed.
+- **To settle before building:** the ticket's ladder puts the stop nearer than this page's rules (about 1.3 daily ranges in the Ethereum example, against 2 for a swing); one of them must change. An add must be sized so the whole holding stays within 20%.

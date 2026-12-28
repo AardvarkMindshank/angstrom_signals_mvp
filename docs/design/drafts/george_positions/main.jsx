@@ -5,37 +5,90 @@ import "./mock.css";
 import "./pos.css";
 import { applyTheme } from "../src/lib/theme.js";
 import Icon from "../src/components/Icon.jsx";
-import { QS, POS, ACT, PLAT, PF, FF, QA, SHAPES } from "./data.js";
+import { QS, POS, ACT, PLAT, PF, FF, QA, SHAPES, M3, IDEAS, FIND, TOTAL, RISK0, WHY_NOT } from "./data.js";
+import { PurposeBox } from "../src/pages/trade/TradeTicket.jsx";
+import { $, STY, CTX, START, planOf, pf, Ladder, Flow } from "./top.jsx";
 const Q = new URLSearchParams(location.search);
 applyTheme({ ui_mode: Q.get("mode") || "auto" });
-const $ = (n) => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US"), fp = (v) => "$" + (Number.isInteger(v) ? v : v.toFixed(2));
-const STY = { swing: ["Swing", "var(--t-blue)"], long: ["Long-term", "var(--t-teal)"] };
+const fp = (v) => "$" + (Number.isInteger(v) ? v : v.toFixed(2));
 const V = { F: ["For", "check", "f"], A: ["Against", "x", "a"], M: ["Mixed", "minus", "m"], U: ["Unknown", "circle-question-mark", "u"] };
 const MODES = [["flotilla", "Flotilla", "ship", "George suggests. You change anything you like, then execute."], ["autopilot", "Autopilot", "bot", "George fills in each change. You accept or reject every one."], ["ffs", "FFS", "ship-wheel", "Fully Fledged Skipper: George makes the change and tells you."]];
 const WHY = Object.fromEntries(PF.map((f) => [f.k, f.rows]));
 const Ans = ({ v, word }) => <span className={"p-ans " + V[v][2]}><Icon n={V[v][1]} size={13} tone={false} />{word || V[v][0]}</span>;
 const count = (x, i) => { const a = Object.values(x.ans).filter(Boolean).map((r) => r[i]); return { F: a.filter((v) => v === "F").length, A: a.filter((v) => v === "A").length, n: a.length }; };
 const score = (x, i) => { const v = Object.values(x.sc).map((a) => a[i]); return Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100); };
+const SUM = (v) => [...v].reduce((a, c) => a + (c === "F" ? 1 : c === "A" ? -1 : 0), 0) / Math.max(2, v.length), all = (v) => [...v].every((c) => c === "U");
+const strong = (q, v) => { if (q !== "reason") return SUM(v); const parts = [v.slice(0, 2), v.slice(2)].filter((p) => p && !all(p)); return parts.length ? parts.reduce((a, p) => a + SUM(p), 0) / parts.length : 0; };
+const NEED = { trend: 4, stage: 3, money: 3, crowd: 2, around: 2 };
+const say = (q, v) => { const f = [...v].filter((c) => c === "F").length, a = [...v].filter((c) => c === "A").length; if (all(v)) return "U"; if (q === "reason") { const p = [[v.slice(0, 2), 1], [v.slice(2), 2]].filter(([t]) => t && !all(t)).map(([t, n]) => { const F = [...t].filter((c) => c === "F").length, A = [...t].filter((c) => c === "A").length; return n === 1 ? (F && !A ? "F" : A && !F ? "A" : "M") : F >= 2 && A < 2 ? "F" : A >= 2 && F < 2 ? "A" : "M"; }); return p.includes("F") && !p.includes("A") ? "F" : p.includes("A") && !p.includes("F") ? "A" : "M"; } return f >= NEED[q] ? "F" : a >= NEED[q] ? "A" : "M"; };
+const FULL = IDEAS.map((x) => ({ ...x, ans: Object.fromEntries(Object.entries(x.votes).map(([q, v]) => [q, v && [null, say(q, v), v, "", q === "stage" ? x.stage : "", x.extra[q]]])), sc: Object.fromEntries(Object.entries(x.votes).filter(([, v]) => v).map(([q, v]) => [q, [null, strong(q, v)]])) }));
+const FROM = Object.fromEntries(FIND.map((f) => [f.k, f]));
 const known = (x) => { const a = Object.values(x.ans).filter(Boolean); return `${a.filter((r) => r[1] !== "U").length} of ${a.length} questions answered`; };
 const sg = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 const BANDS = [[50, "Strong case", "var(--good)"], [20, "Fair case", "var(--good)"], [-19, "Split", "var(--warn)"], [-49, "Weak case", "var(--bad)"], [-101, "Case against", "var(--bad)"]], band = (n) => BANDS.find((b) => n >= b[0]);
-const Gauge = ({ now, was, small, none }) => <span className={"p-gauge" + (small ? " sm" : "")} role="img" aria-label={`Score ${sg(now)}, ${band(now)[1]}. ${sg(was)} when you bought.`}><i className="z" /><i className="fill" style={{ "--c": band(now)[2], left: Math.min(50, 50 + now / 2) + "%", width: Math.abs(now) / 2 + "%" }} /><i className="was" style={{ left: 50 + was / 2 + "%" }} />{!none && <i className="now" style={{ "--c": band(now)[2], left: 50 + now / 2 + "%" }} />}</span>;
+const Gauge = ({ now, was, small, none }) => <span className={"p-gauge" + (small ? " sm" : "")} role="img" aria-label={`Score ${sg(now)}, ${band(now)[1]}.${was == null ? "" : ` ${sg(was)} when you bought.`}`}><i className="z" /><i className="fill" style={{ "--c": band(now)[2], left: Math.min(50, 50 + now / 2) + "%", width: Math.abs(now) / 2 + "%" }} />{was != null && <i className="was" style={{ left: 50 + was / 2 + "%" }} />}{!none && <i className="now" style={{ "--c": band(now)[2], left: 50 + now / 2 + "%" }} />}</span>;
 const R = (x) => (x.px - x.entry) / (x.entry - x.orig);
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const Act = ({ k, t }) => <span className="p-act" style={{ "--c": ACT[k][2] }}><Icon n={ACT[k][1]} size={14} tone={false} />{t || ACT[k][0]}</span>;
 
-function Card({ x, open, pick }) {
+function Spark({ d, paid, name }) {
+  const lo = Math.min(...d, paid ?? d[0]), hi = Math.max(...d, paid ?? d[0]), y = (v) => 4 + ((hi - v) / (hi - lo || 1)) * 38, ch = d[d.length - 1] / d[0] - 1, up = ch > 0.005 ? "up" : ch < -0.005 ? "dn" : "flat", p = d.map((v, i) => `${((i / (d.length - 1)) * 200).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  return <span className={"p-spark " + up}><svg viewBox="0 0 200 46" preserveAspectRatio="none" role="img" aria-label={`${name}, last 3 months: ${ch < 0 ? "down" : "up"} ${Math.abs(ch * 100).toFixed(0)}%`}><polygon points={`0,46 ${p} 200,46`} />{paid != null && <line x1="0" x2="200" y1={y(paid)} y2={y(paid)} />}<polyline points={p} /></svg><span className="m">3 months {ch < 0 ? "−" : "+"}{Math.abs(ch * 100).toFixed(0)}%</span></span>;
+}
+const last3 = (x) => CTX[x.id].chart.c.slice(-63).filter((v, i, a) => i % 4 === (a.length - 1) % 4);
+const Six6 = ({ x }) => <span className="p-six">{QS.map((q) => { const a = x.ans[q.id]; return <i key={q.id} className={a ? V[a[1]][2] : "none"} title={`${q.name}: ${a ? (a[4] || V[a[1]][0]) : "not asked for this funnel"}`}><Icon n={q.icon} size={15} tone={false} /></i>; })}</span>;
+const Case = ({ x, was }) => <><span className="p-sc"><b style={{ "--c": band(score(x, 1))[2] }}>{sg(score(x, 1))}</b><span>{band(score(x, 1))[1]}</span>{was && <em className="m">{sg(score(x, 0))} when bought</em>}</span><Gauge small now={score(x, 1)} was={was ? score(x, 0) : null} /><Six6 x={x} /></>;
+const GO = { flotilla: "Execute", autopilot: "Accept" };
+const say2 = (t) => window.dispatchEvent(new CustomEvent("asset", { detail: t }));
+const Links = ({ x, wide }) => <div className={"p-links" + (wide ? " wide" : "")}>
+  <button type="button" onClick={() => say2(`${x.name}'s own page`)} title={`${x.name}'s page: chart, every signal, all the detail`}><Icon n="chart-line" size={16} tone={false} />{wide ? `Research ${x.name}` : "Research"}</button>
+  <button type="button" onClick={() => say2(`Ripples on ${x.name}: the stories and what they touch`)} title={`Ripples: ${x.name} in the news`}><Icon n="newspaper" size={16} tone={false} />{wide ? `${x.name} in the news` : "In the news"}</button></div>;
+const Foot = ({ x, done, text, no, go, mode, none, out, drop, undo }) => <div className="p-ex"><Links x={x} />{done ? <span className="p-ok"><Icon n="circle-check" size={17} /> {done}</span> : out ? <><span className="m">Dismissed: {out.toLowerCase().replace(/^i('| )/, "I$1")}</span><button type="button" className="linkish" onClick={undo}>Undo</button></> : <><span className={no ? "p-no" : "m"}>{none || no || text}</span></>}
+  {!done && !out && !none && <div className="p-btn"><button type="button" className="ghost bordered" onClick={drop}>Dismiss</button><button type="button" className="primary" disabled={!!no} onClick={go}>{GO[mode]}</button></div>}</div>;
+
+function Card({ x, open, pick, mode, done, out, drop, undo, go }) {
   return (
-    <button type="button" className={"g-card p-card" + (open ? " open" : "")} style={{ "--c": ACT[x.act][2] }} aria-expanded={open} onClick={pick}>
-      <span className="g-band" />
-      <span className="g-top"><b>{x.name}</b><Act k={x.act} t={x.say} /></span>
-      <span className="g-from"><Icon n="funnel" size={14} tone={false} /><span>{x.from}</span><em>{x.at} · {STY[x.style][0]}</em></span>
-      <span className="g-big"><span><b>{$(x.usd)}</b><small className={x.px < x.entry ? "bad" : "good"}>{x.px < x.entry ? "−" : "+"}{Math.abs((x.px / x.entry - 1) * 100).toFixed(0)}%</small></span></span>
-      <span className="g-why2"><b>{x.head}</b> {x.act === "hold" ? x.warn[0] : x.why}</span>
-      <span className="p-sc"><b style={{ "--c": band(score(x, 1))[2] }}>{sg(score(x, 1))}</b><span>{band(score(x, 1))[1]}</span><em className="m">{sg(score(x, 0))} when bought</em></span>
-      <Gauge small now={score(x, 1)} was={score(x, 0)} />
-      <span className="p-six">{QS.map((q) => { const a = x.ans[q.id]; return <i key={q.id} className={a ? V[a[1]][2] : "none"} title={`${q.name}: ${a ? (a[4] || V[a[1]][0]) : "not asked for this funnel"}`}><Icon n={q.icon} size={15} tone={false} /></i>; })}</span>
-    </button>);
+    <div className={"g-card p-card" + (open ? " open" : "") + (done || out ? " past" : "")} style={{ "--c": ACT[x.act][2] }}>
+      <button type="button" className="p-in" aria-expanded={open} aria-label={`${x.name}: ${x.say}. See why`} onClick={pick}><span className="g-band" />
+        <span className="g-top"><b>{x.name}</b><Act k={x.act} t={x.say} /></span>
+        <span className="g-from"><Icon n="funnel" size={14} tone={false} /><span>{x.from}</span><em>{x.at} · {STY[x.style][0]}</em></span>
+        <span className="g-big"><span><b>{$(x.usd)}</b><small className={x.px < x.entry ? "bad" : "good"}>{x.px < x.entry ? "−" : "+"}{Math.abs((x.px / x.entry - 1) * 100).toFixed(0)}%</small></span></span>
+        <Spark d={M3[x.id]} paid={x.style === "long" && x.id === "jpm" ? null : x.entry} name={x.name} />
+        <span className="g-why2"><b>{x.head}</b> {x.act === "hold" ? x.warn[0] : x.why}</span>
+        <Case x={x} was /></button>
+      <Foot x={x} mode={mode} done={done} go={go} out={out} drop={drop} undo={undo} none={x.act === "hold" ? "Nothing to execute" : null} text={{ close: `Sell all ${x.size}`, part: "Sell 55 of 110", raise: "Stop to $258" }[x.act]} />
+    </div>);
+}
+function IdeaCard({ x, open, pick, mode, done, no, go, on, out, drop, undo }) {
+  return (
+    <div className={"g-card p-card" + (open ? " open" : "") + (done || out ? " past" : "")} style={{ "--c": STY[x.style][1] }}>
+      <button type="button" className="p-in" aria-expanded={open} aria-label={`${x.name}: see the plan and the case`} onClick={pick}><span className="g-band" />
+        <span className="g-top"><b>{x.name}</b><span className="g-sty" style={{ "--c": STY[x.style][1] }}>{STY[x.style][0]}</span></span>
+        <span className="g-from"><Icon n="funnel" size={14} tone={false} /><span>{FROM[x.fun].name}</span><em>{x.at}</em></span>
+        <span className="g-big"><span><b>{$(x.plan.total)}</b><small className="good">Buy</small></span>{x.held ? <span className="p-add">You hold this</span> : null}</span>
+        <Spark d={last3(x)} name={x.name} />
+        <span className="g-why2">New high, {x.rank}. You'd lose {$(x.plan.loss)} if the stop is hit.</span>
+        <Case x={x} /></button>
+      <Foot x={x} mode={mode} done={done} no={no} go={go} out={out} drop={drop} undo={undo} text={on ? "In the plan" : "Not in the plan"} />
+    </div>);
+}
+function Dismiss({ c, close }) {
+  const [why, setWhy] = useState(""), [t, setT] = useState(""), ref = useRef(null), say = why || (t.trim() ? "Other" : "");
+  useEffect(() => { const was = document.activeElement; ref.current && ref.current.focus(); const k = (e) => e.key === "Escape" && close(); window.addEventListener("keydown", k); return () => { window.removeEventListener("keydown", k); was && was.focus && was.focus({ preventScroll: true }); }; }, []);
+  return <div className="tk-dim" role="dialog" aria-modal="true" aria-label={"Dismiss " + c.name} onClick={(e) => e.target === e.currentTarget && close()}><div className="tk-modal g-conf p-conf"><h2>Dismiss {c.name}: why?</h2>
+    <div className="p-whys" role="radiogroup" aria-label="Reason">{WHY_NOT[c.kind].map((w, i) => <button key={w} ref={i ? null : ref} type="button" role="radio" aria-checked={why === w} className={why === w ? "on" : ""} onClick={() => setWhy(why === w ? "" : w)}>{w}</button>)}</div>
+    <label className="p-note2" htmlFor="why-text">Anything to add?<textarea id="why-text" rows="2" maxLength="300" value={t} onChange={(e) => setT(e.target.value)} placeholder="In your own words" /></label>
+    <p className="m">{c.kind === "idea" ? "It comes back only if it breaks out again." : "It comes back only if a new reason appears. The checks and your stop carry on."}</p>
+    <div className="g-btns"><button type="button" className="ghost bordered" onClick={close}>Back</button><button type="button" className="primary" disabled={!say} onClick={() => { c.go(say, t.trim()); close(); }}>Dismiss</button></div></div></div>;
+}
+const AGREE = ["Yes", "Partly", "No, my own reason"];
+function Confirm({ c, close }) {
+  const ref = useRef(null), [v, setV] = useState({});
+  useEffect(() => { const was = document.activeElement; ref.current && ref.current.focus(); const k = (e) => e.key === "Escape" && close(); window.addEventListener("keydown", k); return () => { window.removeEventListener("keydown", k); was && was.focus && was.focus({ preventScroll: true }); }; }, []);
+  return <div className="tk-dim" role="dialog" aria-modal="true" aria-label={"Confirm: " + c.title} onClick={(e) => e.target === e.currentTarget && close()}><div className="tk-modal g-conf p-conf"><h2>{c.title}</h2><p className="p-real"><span className="gk-money real">Real money</span> on {c.at}</p><ul>{c.lines.map((l) => <li key={l}>{l}</li>)}</ul><p className="m">{c.note}</p>
+    {c.buy ? <PurposeBox ctx={CTX[c.buy.id]} side="long" style={c.buy.style} value={v} onChange={setV} />
+      : <div className="tk-sec tk-purpose"><h3><Icon n="notebook-pen" size={16} tone={false} /> For your Journal <span className="m">optional</span></h3><p className="tk-q">George's reason: {c.why} Do you agree?</p><div className="p-whys three" role="radiogroup" aria-label="Do you agree?">{AGREE.map((w) => <button key={w} type="button" role="radio" aria-checked={v.agree === w} className={v.agree === w ? "on" : ""} onClick={() => setV({ ...v, agree: v.agree === w ? null : w })}>{w}</button>)}</div><label className="p-note2" htmlFor="c-text">Anything to add?<textarea id="c-text" rows="2" maxLength="1000" value={v.why || ""} onChange={(e) => setV({ ...v, why: e.target.value })} /></label></div>}
+    <div className="g-btns"><button type="button" ref={ref} className="ghost bordered" onClick={close}>Back</button><button type="button" className="primary" onClick={() => { c.go(v); close(); }}>{c.yes}</button></div></div></div>;
 }
 
 function Chart({ x, stop, setStop }) {
@@ -67,23 +120,22 @@ function Chart({ x, stop, setStop }) {
     </div>);
 }
 
-function Six({ x }) {
-  const [o, setO] = useState(Q.get("q")), a = score(x, 0), b = score(x, 1);
+function Six({ x, idea }) {
+  const [o, setO] = useState(Q.get("q")), a = idea ? null : score(x, 0), b = score(x, 1);
   return (
-    <div className="p-six-t"><div className="p-sh"><h4>The case for keeping it</h4><span className="m">{known(x)}</span></div>
-      <div className="p-big"><b style={{ "--c": band(b)[2] }}>{sg(b)}</b><span>{band(b)[1]}<small className="m">It was {sg(a)} when you bought</small></span></div>
+    <div className="p-six-t"><div className="p-sh"><h4>{idea ? "The case for buying it" : "The case for keeping it"}</h4><span className="m">{known(x)}</span></div>
+      <div className="p-big"><b style={{ "--c": band(b)[2] }}>{sg(b)}</b><span>{band(b)[1]}{!idea && <small className="m">It was {sg(a)} when you bought</small>}</span></div>
       <Gauge now={b} was={a} /><div className="p-ends m"><span>−100 against</span><span>0</span><span>+100 for</span></div>
-      <p className="p-one m">How strongly our signals agree with this trade. It is not the chance of making money, and it never closes a trade by itself.</p>
-      <div className="p-qh"><span>Question</span><span><i className="p-tick" /> when bought</span><span>Now</span></div>
+      <p className="p-one m">How strongly our signals agree with this trade. It is not the chance of making money, {idea ? "and it doesn't set the size." : "and it never closes a trade by itself."}</p>
+      <div className="p-qh"><span>Question</span><span>{idea ? "Strength" : <><i className="p-tick" /> when bought</>}</span><span>Now</span></div>
       {QS.map((q) => { const r = x.ans[q.id], on = o === q.id; if (!r) return <div key={q.id} className="p-q off"><Icon n={q.icon} size={17} tone={false} /><span className="p-qn"><b>{q.name}</b><small>Not asked for shares</small></span></div>;
         const f = [...r[2]].filter((v) => v === "F").length, g = [...r[2]].filter((v) => v === "A").length, u = [...r[2]].filter((v) => v === "U").length;
-        return <React.Fragment key={q.id}><button type="button" className="p-q" aria-expanded={on} onClick={() => setO(on ? null : q.id)}><Icon n={q.icon} size={17} tone={false} /><span className="p-qn"><b>{q.name}</b><small>{q.q}</small></span><Gauge small none={r[1] === "U"} now={Math.round(x.sc[q.id][1] * 100)} was={Math.round(x.sc[q.id][0] * 100)} /><Ans v={r[1]} word={r[4]} /><Icon n={on ? "chevron-up" : "chevron-down"} size={16} /></button>
+        return <React.Fragment key={q.id}><button type="button" className="p-q" aria-expanded={on} onClick={() => setO(on ? null : q.id)}><Icon n={q.icon} size={17} tone={false} /><span className="p-qn"><b>{q.name}</b><small>{q.q}</small></span><Gauge small none={r[1] === "U"} now={Math.round(x.sc[q.id][1] * 100)} was={idea ? null : Math.round(x.sc[q.id][0] * 100)} /><Ans v={r[1]} word={r[4]} /><Icon n={on ? "chevron-up" : "chevron-down"} size={16} /></button>
           {on && <div className="p-votes"><p>{f} for, {g} against, {r[2].length - f - g - u} neither{u ? `, ${u} unknown` : ""}. Strength {sg(Math.round(x.sc[q.id][1] * 100))}. {QA[q.id].need}</p><ul>{[...r[2]].map((v, i) => <li key={i}><span className={"p-dotv " + V[v][2]}><Icon n={V[v][1]} size={11} tone={false} /></span>{q.sig[i]}<em>{V[v][0]}</em></li>)}</ul>{r[5] && <p>{r[5]}.</p>}</div>}</React.Fragment>; })}
     </div>);
 }
 
-function Detail({ x, mode }) {
-  const [stop, setStop] = useState(x.next || x.stop); useEffect(() => setStop(x.next || x.stop), [x.id]);
+function Detail({ x, mode, stop, setStop, done, out, drop, undo, go }) {
   const kept = (stop - x.entry) * x.size, half = x.act === "part" ? 55 : x.size, moved = stop !== (x.next || x.stop);
   const applies = (k) => WHY[k].filter(([n, w]) => (w === "All" || w === "All but dips" || (x.style === "swing" ? w === "Swing" : w === "Long-term")));
   const then = { close: x.then, part: `Sell 55 of your 110 at about $38.40, a gain of about $462. Keep 55 with the stop at ${fp(stop)}.`, raise: `Move the stop from $252 to ${fp(stop)}. If it sells there, you keep about ${$(kept)} of profit.`, hold: `The stop ${moved ? "moves up to" : "stays at"} ${fp(stop)}. The next report is in 24 days.` }[x.act];
@@ -94,7 +146,7 @@ function Detail({ x, mode }) {
       <div className="p-grid">
         <div><Chart x={x} stop={stop} setStop={setStop} />
           <div className="g-figs p-figs"><div><span className="m">You hold</span><b>{x.size} {x.unit}</b></div><div><span className="m">Profit or loss now</span><b className={x.px < x.entry ? "bad" : "good"}>{$((x.px - x.entry) * x.size)}</b></div><div><span className="m">Against the risk taken</span><b>{R(x) < 0 ? "−" : "+"}{Math.abs(R(x)).toFixed(1)} times</b></div><div><span className="m">{x.act === "part" ? "Stop hit, on the 55 kept" : "If the stop is hit"}</span><b className={kept < 0 ? "bad" : "good"}>{$((stop - x.entry) * (x.act === "part" ? 55 : x.size))}</b></div></div>
-          <div className="p-do">{mode === "ffs" ? <span className="g-done"><Icon n="ship-wheel" size={16} /> {x.act === "hold" ? "George leaves this alone and watches the news." : x.at === "eToro" ? "George does this at tonight's US open, 21:30." : "George does this at 08:30."}</span> : <>{x.act !== "hold" && <button type="button" className="ghost bordered">{mode === "autopilot" ? "Reject" : "Not now"}</button>}{main ? <button type="button" className="primary">{mode === "autopilot" ? "Accept: " + main.charAt(0).toLowerCase() + main.slice(1) : main}</button> : <button type="button" className="ghost bordered">Read the news</button>}</>}</div>
+          <div className="p-do"><Links x={x} wide />{done ? <span className="p-ok"><Icon n="circle-check" size={18} /> {done}</span> : out ? <><span className="m">Dismissed: {out}</span><button type="button" className="ghost bordered" onClick={undo}>Undo</button></> : <>{x.act !== "hold" && <button type="button" className="ghost bordered" onClick={drop}>Dismiss</button>}{main && <button type="button" className="primary" onClick={go}>{GO[mode]}: {main.charAt(0).toLowerCase() + main.slice(1)}</button>}</>}</div>
         </div>
         <Six x={x} />
       </div>
@@ -104,20 +156,83 @@ function Detail({ x, mode }) {
     </div>);
 }
 
+function IdeaDetail({ x, mode, ch, set, on, flip, done, no, go, out, drop, undo }) {
+  const f = FROM[x.fun], edited = ch.prices.length || ch.stop || ch.orders !== 3 || ch.place !== "moves" || ch.risk !== "cautious", max = f.steps[0][1];
+  return (
+    <div className="g-drop p-drop" style={{ "--c": STY[x.style][1] }}>
+      <div className="p-top"><div><h3>{x.name}</h3><p>{x.held ? `You already hold ${$(x.held)} and it is in profit. With this you would hold ${$(x.held + x.plan.total)}, ${(((x.held + x.plan.total) / TOTAL) * 100).toFixed(0)}% of your money. Your limit is 20%.` : `It closed at a new high and is ${x.rank}. This is George's plan: drag any level to change it.`}</p></div>
+        <label className={"g-inc" + (done ? " no" : "")}><input type="checkbox" checked={on} disabled={!!done || !!out} onChange={flip} /> In the plan</label></div>
+      <div className="p-grid"><div><Ladder x={x} ch={ch} set={set} done={done} />
+        <div className="p-do"><Links x={x} wide />{done ? <span className="p-ok"><Icon n="circle-check" size={18} /> {done}</span> : out ? <><span className="m">Dismissed: {out}</span><button type="button" className="ghost bordered" onClick={undo}>Undo</button></> : <>{no && <span className="g-why">{no}</span>}{!!edited && <button type="button" className="ghost bordered" onClick={() => set(START[x.id])}>Back to George's plan</button>}<button type="button" className="ghost bordered">Full ticket</button><button type="button" className="ghost bordered" onClick={drop}>Dismiss</button><button type="button" className="primary" disabled={!!no} onClick={go}>{GO[mode]}: buy {$(x.plan.total)}</button></>}</div></div>
+        <Six x={x} idea /></div>
+      <div className="p-checks"><h4><Icon n="funnel" size={15} tone={false} /> How it got here: {f.name}</h4><div className="p-path">{f.steps.map(([n, v]) => <div key={n}><b>{v}</b><span>{n}</span><i style={{ width: Math.max(3, (v / max) * 100) + "%" }} /></div>)}</div></div>
+    </div>);
+}
+
+const CASH = { eToro: 7100, Binance: 2816 }, SELL = { sol: 4550, avax: 2112 }, OTHER = [["gold", "Gold", "eToro"], ["eth", "Ethereum", "Binance"], ["link", "Chainlink", "Coinbase"]];
 function Page() {
-  const [mode, setMode] = useState("flotilla"), [f, setF] = useState("all"), [pos, setPos] = useState(Q.get("pos") ?? "sol"), [pf, setPf] = useState({});
-  const N = { all: 7, close: 1, part: 1, raise: 1, hold: 4 }, P = POS.filter((x) => f === "all" || x.act === f), po = P.find((x) => x.id === pos);
+  const [mode, setMode] = useState("flotilla"), [f, setF] = useState("all"), [ff, setFf] = useState("all"), [pos, setPos] = useState(Q.get("pos")), [idea, setIdea] = useState(Q.get("idea")), [open, setOpen] = useState({}), [hot, setHot] = useState(null), [ask, setAsk] = useState(null);
+  const [on, setOn] = useState({ cat: true, eth: true }), [chs, setChs] = useState(START), [done, setDone] = useState({}), [skip, setSkip] = useState({}), [out, setOut] = useState({}), [log, setLog] = useState([]), [toast, setToast] = useState(""), [stops, setStops] = useState(Object.fromEntries(POS.map((x) => [x.id, x.next || x.stop])));
+  const live = FULL.map((x) => ({ ...x, plan: planOf(x, chs[x.id]) })).sort((a, b) => score(b, 1) - score(a, 1)), usd = (x) => x.plan.total;
+  const plats = Object.keys(CASH), sells = POS.filter((x) => SELL[x.id] && !skip[x.id]), inn = live.filter((x) => on[x.id]);
+  const have = (p) => CASH[p] + sells.filter((x) => x.at === p).reduce((a, x) => a + SELL[x.id], 0), used = (p) => inn.filter((x) => x.at === p).reduce((a, x) => a + usd(x), 0);
+  const free = (p) => CASH[p] + sells.filter((x) => x.at === p && done[x.id]).reduce((a, x) => a + SELL[x.id], 0) - live.filter((x) => x.at === p && done[x.id]).reduce((a, x) => a + usd(x), 0);
+  const risk = RISK0 - (skip.sol ? 0 : 490) + inn.reduce((a, x) => a + x.plan.loss, 0), LIM = TOTAL * 0.05;
+  const why = (x) => {          // why this idea can't be executed now, or ""
+    if (done[x.id] || out[x.id]) return ""; const room = have(x.at) - used(x.at) - (on[x.id] ? 0 : usd(x)), wait = sells.filter((s) => s.at === x.at && !done[s.id]);
+    if (room < -1) return `Needs ${$(-room)} more on ${x.at}. Leave another idea out.`; if (risk + (on[x.id] ? 0 : x.plan.loss) > LIM) return "Over your 5% risk limit. Leave another idea out.";
+    if (usd(x) > free(x.at) + 1) { const one = wait.filter((s) => free(x.at) + SELL[s.id] >= usd(x)); return wait.length ? `First sell ${one.length ? one.map((s) => s.name).join(" or ") : wait.map((s) => s.name).join(" and ")}: ${$(free(x.at))} free now.` : `Only ${$(free(x.at))} free on ${x.at} now.`; } return ""; };
+  const blocked = (x) => !on[x.id] && (have(x.at) - used(x.at) - usd(x) < -1 || risk + x.plan.loss > LIM), flip = (x) => !done[x.id] && !blocked(x) && setOn((o) => ({ ...o, [x.id]: !o[x.id] }));
+  const all9 = [...POS, ...live], note = (id, what, why, text) => { const x = all9.find((q) => q.id === id); setLog((l) => [{ id, name: x.name, what, why, text, score: score(x, 1), px: x.px }, ...l]); };
+  const mark = (id, t, what, why, text) => { setDone((d) => ({ ...d, [id]: t })); note(id, what, why, text); };
+  const drop = (x, kind) => setAsk({ drop: true, kind, name: x.name, go: (w, t) => { setOut((o) => ({ ...o, [x.id]: w })); kind === "idea" ? setOn((o) => ({ ...o, [x.id]: false })) : setSkip((o) => ({ ...o, [x.id]: true })); note(x.id, "Dismissed", w, t); } });
+  const undo = (x) => { setOut((o) => ({ ...o, [x.id]: undefined })); setSkip((o) => ({ ...o, [x.id]: false })); setLog((l) => l.filter((q) => q.id !== x.id)); };
+  useEffect(() => { let id; const h = (e) => { setToast(`In the app this opens ${e.detail}. Going back brings you to the same place here.`); clearTimeout(id); id = setTimeout(() => setToast(""), 4000); }; window.addEventListener("asset", h); return () => { window.removeEventListener("asset", h); clearTimeout(id); }; }, []);
+  const PN = { trend: "Follow a trend", dip: "Buy a dip", swing: "Short swing", hold: "Long-term hold", hedge: "Hedge", punt: "A punt" };
+  const buy = (x) => setAsk({ buy: x, title: `Buy ${x.name}`, at: x.at, yes: "Confirm", lines: x.plan.rows.map((r) => `${$(r.amount)} at ${pf(r.price)}`), note: `The stop is at ${pf(x.plan.realStop)} on every order. If all of them fill and it is hit, you lose about ${$(x.plan.loss)}. A price gap can make it more.`, go: (v) => { mark(x.id, `Sent 07:41: ${x.plan.rows.length} orders waiting`, `Bought ${$(x.plan.total)}`, [v.kind && PN[v.kind], v.sure && `${v.sure} of 5 sure`].filter(Boolean).join(", "), v.why); setOn((o) => ({ ...o, [x.id]: true })); } });
+  const act = (x) => { const st = fp(stops[x.id]), moved = stops[x.id] !== (x.next || x.stop); setAsk({ at: x.at, yes: "Confirm", why: x.act === "hold" ? "nothing to do; this is your own change." : x.head.charAt(0).toLowerCase() + x.head.slice(1), ...({
+    close: { title: "Sell all your Solana", lines: ["35 coins at about $130, so about $4,550", "A loss of about $350"], note: "The stop at $126 is cancelled at the same moment. The final price can differ a little." },
+    part: { title: "Sell half your Avalanche", lines: ["55 of 110 coins at about $38.40, so about $2,112", "A gain of about $462", `The stop on the other 55 ${moved ? "moves to" : "stays at"} ${st}`], note: "The final price can differ a little." },
+    raise: { title: "Raise the stop on JPMorgan", lines: [`From $252 to ${st}`, `If it sells there, you keep about ${$((stops.jpm - 240) * 16)} of profit`], note: "Nothing is sold now." }, hold: { title: `Raise the stop on ${x.name}`, lines: [`From ${fp(x.stop)} to ${st}`], note: "Nothing is sold now." } }[x.act]), go: (v) => mark(x.id, { close: "Sold 07:41: $4,550 is now cash", part: "Sold 55 at 07:41: $2,112 is now cash", raise: `Stop moved to ${st} at 07:41`, hold: `Stop moved to ${st} at 07:41` }[x.act], { close: "Sold all", part: "Sold half", raise: "Stop raised", hold: "Stop raised" }[x.act], v.agree && `George's reason: ${v.agree === AGREE[2] ? "no, my own" : v.agree.toLowerCase()}`, v.why) }); };
+  const src = plats.flatMap((p) => [{ id: "c-" + p, at: p, name: `Cash on ${p}`, short: "Cash", usd: CASH[p], style: "cash" }, ...sells.filter((x) => x.at === p).map((x) => ({ id: x.id, at: p, name: x.act === "close" ? `Sell ${x.name}` : `Sell half of ${x.name}`, short: x.name, usd: SELL[x.id], style: x.style, done: !!done[x.id] }))]);
+  const dst = plats.flatMap((p) => [...inn.filter((x) => x.at === p).map((x) => ({ id: x.id, at: p, name: (x.held ? "Add " : "") + x.name, short: x.name, usd: usd(x), style: x.style, done: !!done[x.id] })), { id: "s-" + p, at: p, name: "Stays as cash", short: "Cash", usd: Math.max(0, have(p) - used(p)), style: "cash" }]);
+  const left = { all: 0, close: 1, part: 1, raise: 1, hold: 4 }; for (const x of POS) if (x.act !== "hold" && (done[x.id] || out[x.id])) left[x.act]--;
+  const P = POS.filter((x) => f === "all" || x.act === f), po = P.find((x) => x.id === pos), I = live.filter((x) => ff === "all" || x.fun === ff), io = I.find((x) => x.id === idea), todo = POS.filter((x) => x.act !== "hold" && !done[x.id] && !out[x.id]).length, news = inn.filter((x) => !done[x.id]).length;
+  const sum = (l) => l.reduce((a, n) => a + n.usd, 0), selling = sum(src.filter((n) => n.style !== "cash")), outD = sum(src.filter((n) => n.done)), into = sum(dst.filter((n) => n.style !== "cash")), intoD = sum(dst.filter((n) => n.done)), hid = (k) => open[k] === false, tog = (k) => () => setOpen((o) => ({ ...o, [k]: hid(k) }));
+  const Sec = (k, icon, t, sub) => <button type="button" className="p-sec" aria-expanded={!hid(k)} onClick={tog(k)}><Icon n={icon} size={18} /><h2>{t}</h2><span className="m">{sub}</span><Icon n={hid(k) ? "chevron-down" : "chevron-up"} size={18} /></button>;
+  const w = { long: 25210 + live.filter((x) => done[x.id] && x.style === "long").reduce((a, x) => a + usd(x), 0), swing: 13774 - outD + live.filter((x) => done[x.id] && x.style === "swing").reduce((a, x) => a + usd(x), 0) }; w.cash = TOTAL - w.long - w.swing;
   return <>
-    <div className="trtop"><h1>George</h1><div className="segwrap trmodewrap"><div className="seg trmodes" role="radiogroup" aria-label="How you sail">{MODES.map(([k, n, ic]) => <button key={k} type="button" role="radio" aria-checked={k === mode} className={k === mode ? "on" : ""} onClick={() => setMode(k)}><Icon n={ic} size={15} /> {n}</button>)}</div><div className="reason trmodewhy">{MODES.find((m) => m[0] === mode)[3]}</div></div></div>
-    <p className="p-above m">New ideas and How the money moves stay above this, as before.</p>
-    <div className="p-sec"><Icon n="briefcase" size={18} /><h2>Your positions</h2><span className="m">Checked Tue 5 Jan, 07:30 Bangkok. Checked again through the day.</span></div>
-    <div className="p-pipe"><button type="button" className={"p-pool" + (f === "all" ? " on" : "")} aria-pressed={f === "all"} onClick={() => setF("all")}><b>7</b><span>positions checked<small>2 core holdings left out</small></span></button><Icon n="chevron-right" size={20} className="p-arr" />
-      <div className="p-outs">{Object.keys(ACT).map((k) => <button key={k} type="button" className={"p-out" + (f === k ? " on" : "")} style={{ "--c": ACT[k][2] }} aria-pressed={f === k} onClick={() => setF(f === k ? "all" : k)}><Icon n={ACT[k][1]} size={18} tone={false} /><b>{N[k]}</b><span>{ACT[k][0]}{k === "hold" && <small>1 with a warning</small>}</span></button>)}</div></div>
-    <div className="g-row p-row">{P.map((x) => <Card key={x.id} x={x} open={pos === x.id} pick={() => setPos(pos === x.id ? null : x.id)} />)}</div>
-    {(f === "all" || f === "hold") && <p className="p-more m"><Icon n="check" size={15} tone={false} /> 3 more need nothing: Gold, Ethereum and Chainlink.</p>}
-    {po && <Detail x={po} mode={mode} />}
-    <div className="g-threads">{PLAT.map(([n, cash, rows]) => { const o = !!pf[n]; return <div key={n}><button type="button" className="p-pl" aria-expanded={o} onClick={() => setPf((q) => ({ ...q, [n]: !o }))}><Icon n={o ? "chevron-down" : "chevron-right"} size={18} /><b>{n}</b><span className="m">{rows.length} position{rows.length > 1 ? "s" : ""}, {$(cash)} cash</span><b>{$(rows.reduce((a, r) => a + r[1], cash))}</b></button>
-      {o && <ul className="p-all">{rows.map((r) => { const x = POS.find((p) => p.id === r[3]); return <li key={r[0]}><b>{r[0]}</b><span>{$(r[1])}</span><span className={r[2] < 0 ? "bad" : "good"}>{r[2] < 0 ? "−" : "+"}{Math.abs(r[2])}%</span>{x ? <button type="button" className="linkish" onClick={() => { setF("all"); setPos(x.id); }}>{x.say}</button> : <span className="m">{r[3] === "core" ? "Core: left alone" : "Hold: nothing to do"}</span>}</li>; })}</ul>}</div>; })}</div>
+    <div className="trtop"><h1>George</h1><div className="segwrap trmodewrap"><div className="seg trmodes" role="radiogroup" aria-label="How you sail">{MODES.map(([k, n, ic]) => <button key={k} type="button" role="radio" aria-checked={k === mode} disabled={k === "ffs"} title={k === "ffs" ? "Later: George executes by himself, inside your limits" : undefined} className={k === mode ? "on" : ""} onClick={() => setMode(k)}><Icon n={ic} size={15} /> {n}{k === "ffs" && <small>later</small>}</button>)}</div><div className="reason trmodewhy">{MODES.find((m) => m[0] === mode)[3]}</div></div></div>
+    <div className="p-hero"><p><b>{todo ? `${todo} position${todo > 1 ? "s" : ""} to act on` : "Every position is dealt with"}{news ? `${todo ? " and" : "."} ${news} new idea${news > 1 ? "s" : ""} in the plan.` : "."}</b> <span className="m">Checked Tue 5 Jan, 07:30 Bangkok. Checked again through the day.</span></p><div className="gk-rocks"><Icon n="triangle-exclamation-point" size={16} tone={false} /><span><b>Rocks ahead:</b> US jobs report, Fri 8 Jan, 20:30</span></div></div>
+    <div className="g-money"><div><span className="m">Your money</span><b>{$(TOTAL)}</b></div>
+      <div className="g-mix"><div className="g-bar">{["long", "swing", "cash"].map((k) => <i key={k} style={{ width: (w[k] / TOTAL) * 100 + "%", background: STY[k][1] }} />)}</div><div className="g-key">{["long", "swing", "cash"].map((k) => <span key={k}><i style={{ background: STY[k][1] }} />{STY[k][0]} {Math.round((w[k] / TOTAL) * 100)}%</span>)}</div></div>
+      <div className="g-mix"><div className="g-bar r"><i style={{ width: Math.min(100, (risk / LIM) * 100) + "%", background: "var(--gold)" }} /></div><div className="g-key"><span>With this plan, if every stop is hit: <b>{$(-risk)}</b>, {((risk / TOTAL) * 100).toFixed(1)}%. Your limit is 5%.</span></div></div></div>
+
+    {Sec("a", "lightbulb", "New ideas", `${live.length} from your funnels, ${inn.length} in the plan`)}
+    {!hid("a") && <section><div className="p-pipe three"><button type="button" className={"p-pool" + (ff === "all" ? " on" : "")} aria-pressed={ff === "all"} onClick={() => setFf("all")}><b>600</b><span>shares and coins checked<small>500 shares, 100 coins</small></span></button><Icon n="chevron-right" size={20} className="p-arr" />
+      <div className="p-outs">{FIND.map((q) => q.k === "paper" ? <div key={q.k} className="p-out paper"><Icon n="notebook" size={18} tone={false} /><span>{q.name}<small>{q.sub}</small></span></div> : <button key={q.k} type="button" className={"p-out" + (ff === q.k ? " on" : "")} style={{ "--c": q.k === "sb" ? STY.long[1] : STY.swing[1] }} aria-pressed={ff === q.k} onClick={() => setFf(ff === q.k ? "all" : q.k)}><Icon n="funnel" size={18} tone={false} /><b>{q.n}</b><span>{q.name}</span></button>)}</div></div>
+      <div className="g-row p-row">{I.map((x) => <IdeaCard key={x.id} x={x} open={idea === x.id} pick={() => setIdea(idea === x.id ? null : x.id)} mode={mode} done={done[x.id]} no={why(x)} go={() => buy(x)} on={!!on[x.id]} out={out[x.id]} drop={() => drop(x, "idea")} undo={() => undo(x)} />)}</div>
+      {io && <IdeaDetail key={io.id} x={io} mode={mode} ch={chs[io.id]} set={(c) => setChs((o) => ({ ...o, [io.id]: c }))} on={!!on[io.id]} flip={() => flip(io)} done={done[io.id]} no={why(io)} go={() => buy(io)} out={out[io.id]} drop={() => drop(io, "idea")} undo={() => undo(io)} />}</section>}
+
+    {Sec("b", "arrow-left-right", "How the money moves", `${$(outD + intoD)} done of ${$(selling + into)} planned`)}
+    {!hid("b") && <section className="g-flow"><div className="p-chips"><div><span className="m">Selling</span>{POS.filter((x) => SELL[x.id]).map((x) => <button key={x.id} type="button" className={"g-chip" + (!skip[x.id] ? " on" : "")} style={{ "--c": STY[x.style][1] }} aria-pressed={!skip[x.id]} disabled={!!done[x.id] || !!out[x.id]} onClick={() => setSkip((o) => ({ ...o, [x.id]: !o[x.id] }))}><i>{!skip[x.id] && <Icon n="check" size={12} tone={false} />}</i>{x.name}</button>)}</div><div><span className="m">Buying</span>{live.map((x) => <button key={x.id} type="button" className={"g-chip" + (on[x.id] ? " on" : "")} style={{ "--c": STY[x.style][1] }} aria-pressed={!!on[x.id]} disabled={!!done[x.id] || !!out[x.id] || blocked(x)} title={blocked(x) ? why(x) : ""} onClick={() => flip(x)}><i>{on[x.id] && <Icon n="check" size={12} tone={false} />}</i>{x.name}</button>)}</div></div>
+      <Flow src={src} dst={dst} hot={hot} setHot={setHot} />
+      <div className="p-leg m"><span><i className="pl" />Planned</span><span><i />Done</span><span>{$(TOTAL - selling - src.filter((n) => n.style === "cash").reduce((a, n) => a + n.usd, 0))} isn't touched</span></div></section>}
+
+    {Sec("c", "briefcase", "Your positions", `9 on 3 platforms, ${todo} to act on`)}
+    {!hid("c") && <section><div className="p-pipe"><button type="button" className={"p-pool" + (f === "all" ? " on" : "")} aria-pressed={f === "all"} onClick={() => setF("all")}><b>7</b><span>positions checked<small>2 core holdings left out</small></span></button><Icon n="chevron-right" size={20} className="p-arr" />
+      <div className="p-outs">{Object.keys(ACT).map((k) => <button key={k} type="button" className={"p-out" + (f === k ? " on" : "")} style={{ "--c": ACT[k][2] }} aria-pressed={f === k} onClick={() => setF(f === k ? "all" : k)}><Icon n={ACT[k][1]} size={18} tone={false} /><b>{left[k]}</b><span>{ACT[k][0]}<small>{k === "hold" ? "1 with a warning" : left[k] ? "to do" : "done"}</small></span></button>)}</div></div>
+    <div className="g-row p-row">{P.map((x) => <Card key={x.id} x={x} open={pos === x.id} pick={() => setPos(pos === x.id ? null : x.id)} mode={mode} done={done[x.id]} out={out[x.id]} drop={() => drop(x, "pos")} undo={() => undo(x)} go={() => act(x)} />)}</div>
+    {(f === "all" || f === "hold") && <div className="p-rest"><span className="m">3 more need nothing</span>{OTHER.map(([k, n, at]) => <div key={k}><span><b>{n}</b><small className="m">{at}</small></span><Spark d={M3[k]} name={n} /></div>)}</div>}
+    {po && <Detail key={po.id} x={po} mode={mode} stop={stops[po.id]} setStop={(v) => !done[po.id] && setStops((o) => ({ ...o, [po.id]: v }))} done={done[po.id]} out={out[po.id]} drop={() => drop(po, "pos")} undo={() => undo(po)} go={() => act(po)} />}
+    {live.some((x) => done[x.id]) && <div className="p-wait"><b>Orders waiting</b>{live.filter((x) => done[x.id]).map((x) => <span key={x.id}>{x.name}: {x.plan.rows.length} buy orders on {x.at}, {$(usd(x))}</span>)}</div>}
+    <div className="g-threads">{PLAT.map(([n, cash0, rows]) => { const o = !!open["pl" + n], cash = CASH[n] == null ? cash0 : free(n), now = rows.map((r) => (done.sol && r[3] === "sol" ? null : done.avax && r[3] === "avax" ? [r[0], 2112, r[2], r[3]] : r)).filter(Boolean); return <div key={n}><button type="button" className="p-pl" aria-expanded={o} onClick={() => setOpen((q) => ({ ...q, ["pl" + n]: !o }))}><Icon n={o ? "chevron-down" : "chevron-right"} size={18} /><b>{n}</b><span className="m">{now.length} position{now.length > 1 ? "s" : ""}, {$(cash)} free</span><b>{$(PLAT.find((q) => q[0] === n)[2].reduce((a, r) => a + r[1], cash0))}</b></button>
+      {o && <ul className="p-all">{now.map((r) => { const x = POS.find((p) => p.id === r[3]); return <li key={r[0]}><b>{r[0]}</b><Spark d={M3[r[4] || r[3]]} name={r[0]} /><span>{$(r[1])}</span><span className={r[2] < 0 ? "bad" : "good"}>{r[2] < 0 ? "−" : "+"}{Math.abs(r[2])}%</span>{x ? <button type="button" className="linkish" onClick={() => { setF("all"); setPos(x.id); }}>{done[x.id] ? "Done" : x.say}</button> : <span className="m">{r[3] === "core" ? "Core: left alone" : "Hold: nothing to do"}</span>}</li>; })}</ul>}</div>; })}</div></section>}
+    {Sec("d", "notebook-pen", "Into your Journal", log.length ? `${log.length} today` : "Nothing yet today")}
+    {!hid("d") && <section className="p-log">{log.length ? <ul>{log.map((l) => <li key={l.id}><b>{l.name}</b><span>{l.what}{l.why && `. ${l.why}`}{l.text && <em>“{l.text}”</em>}</span><span className="m">07:41, at {pf(l.px)}, score {sg(l.score)}</span></li>)}</ul> : null}<p className="m">Whatever you execute goes into the Journal by itself, with the plan, the score, the six answers and what you said. Ideas you dismiss are kept there too, as trades not taken. Later the Journal can compare the two.</p><button type="button" className="ghost bordered" onClick={() => window.dispatchEvent(new CustomEvent("asset", { detail: "the Journal" }))}>Open the Journal</button></section>}
+    {toast && <div className="p-toast" role="status">{toast}</div>}
+    {ask && ask.drop && <Dismiss c={ask} close={() => setAsk(null)} />}
+    {ask && !ask.drop && <Confirm c={ask} close={() => setAsk(null)} />}
   </>;
 }
 const Rules = () => <><h1>The position funnels</h1><p className="p-lead">Every open position goes in, except core holdings. Each funnel asks for one action. If none applies, the answer is Hold. Shorts use the same tests in reverse.</p>

@@ -32,9 +32,9 @@ export const POS = [
 ];
 export const ACT = { close: ["Close", "x", "var(--bad)"], part: ["Part close", "minus", "var(--warn)"], raise: ["Raise the stop", "shield", "var(--t-blue)"], hold: ["Hold", "check", "var(--good)"] };
 export const PLAT = [
-  ["eToro", 3900, [["JPMorgan", 4560, 19, "jpm"], ["Costco", 4650, 3, "cost"], ["Gold", 5200, 14, ""], ["World share fund", 8000, 8, "core"]]],
-  ["Binance", 2816, [["Solana", 4550, -7, "sol"], ["Avalanche", 4224, 28, "avax"], ["Ethereum", 3000, 6, ""], ["Bitcoin", 6000, 22, "core"]]],
-  ["Coinbase", 1100, [["Chainlink", 2000, 4, ""]]],
+  ["eToro", 7100, [["JPMorgan", 4560, 19, "jpm"], ["Costco", 4650, 3, "cost"], ["Gold", 5000, 14, "", "gold"], ["World share fund", 5000, 8, "core", "fund"]]],
+  ["Binance", 2816, [["Solana", 4550, -7, "sol"], ["Avalanche", 4224, 28, "avax"], ["Ethereum", 3000, 6, "", "eth"], ["Bitcoin", 6000, 22, "core", "btc"]]],
+  ["Coinbase", 1100, [["Chainlink", 2000, 4, "", "link"]]],
 ];
 // Tab 2: the position funnels
 export const PF = [
@@ -93,3 +93,36 @@ export const SHAPES = [
   ["Wedges", "both", 0, "Both edges slope the same way and close in. A rising one leans down, a falling one leans up.", [[2, 56], [18, 28], [30, 44], [46, 18], [58, 30], [72, 10], [80, 18], [98, 48]], [[14, 28], [80, 7]], [[6, 58], [84, 14]]],
   ["Cup and handle", "up", 0, "A rounded low, then a small dip. A close above the rim points up.", [[2, 14], [12, 32], [24, 46], [38, 50], [52, 44], [64, 28], [74, 14], [82, 24], [90, 18], [98, 4]], [[2, 14], [98, 14]]],
 ];
+
+// Three months, for the small charts (invented)
+export const M3 = {
+  sol: [112, 108, 115, 121, 117, 124, 119, 126, 123, 129, 133, 130, 137, 141, 148, 130], avax: [24.5, 25.8, 25, 24.2, 25.6, 26.2, 28.6, 30, 32, 33, 35.5, 38.8, 39.4, 36.8, 39.6, 38.4],
+  jpm: [250, 256, 253, 259, 262, 258, 264, 269, 266, 273, 277, 281, 284, 288, 286, 285], cost: [842, 836, 851, 860, 848, 866, 880, 900, 912, 905, 921, 940, 931, 926, 934, 930],
+  gold: [100, 101, 103, 102, 104, 107, 106, 108, 107, 110, 109, 111, 113, 112, 114, 114], fund: [100, 101, 100, 102, 103, 102, 104, 104, 105, 104, 106, 107, 106, 107, 108, 108],
+  btc: [100, 97, 99, 103, 101, 105, 109, 106, 110, 113, 111, 115, 117, 114, 118, 116], link: [100, 104, 98, 95, 99, 103, 101, 97, 94, 98, 102, 105, 101, 99, 103, 104], eth: [100, 98, 96, 99, 97, 101, 100, 103, 101, 104, 103, 105, 104, 107, 106, 109],
+};
+export const TOTAL = 50000, RISK0 = 1100;
+// New ideas: long only here, because shorts and three of the funnels are paper only. votes as above.
+export const IDEAS = [
+  { id: "cat", name: "Caterpillar", style: "long", fun: "sb", at: "eToro", kind: "equity", px: 640, day: 0.019, week: 0.041, trend: 0.16, seed: 3, rank: "12th strongest of 500",
+    votes: { trend: "FFFFFF", stage: "FFFFM", money: "FFMFM", crowd: null, reason: "FMFFMMM", around: "FF" }, stage: "Under way", extra: { stage: "RSI 63, so it isn't stretched", money: "Volume today: 1.6 times usual" } },
+  { id: "wmt", name: "Walmart", style: "long", fun: "sb", at: "eToro", kind: "equity", px: 118, day: 0.012, week: 0.027, trend: 0.11, seed: 5, rank: "31st strongest of 500",
+    votes: { trend: "FFFFFM", stage: "FFMFM", money: "FMMFF", crowd: null, reason: "UUFFMMM", around: "FF" }, stage: "Under way", extra: { stage: "RSI 60, so it isn't stretched", money: "Volume today: 1.3 times usual" } },
+  { id: "eth", name: "Ethereum", style: "swing", fun: "cb", at: "Binance", kind: "crypto", px: 3420, day: 0.034, week: 0.081, trend: 0.09, seed: 11, rank: "15th strongest of 100", held: 3000,
+    votes: { trend: "FFFFFM", stage: "FFFFM", money: "FFMFM", crowd: "MAM", reason: "FM", around: "FM" }, stage: "Starting", extra: { stage: "RSI 61, so it isn't stretched", crowd: "Open interest: up 4% this week" } },
+  { id: "v", name: "Visa", style: "long", fun: "sb", at: "eToro", kind: "equity", px: 355, day: 0.011, week: 0.024, trend: 0.08, seed: 8, rank: "47th strongest of 500",
+    votes: { trend: "FFFFMM", stage: "FFMFA", money: "MFMAM", crowd: null, reason: "AMFFMMM", around: "FF" }, stage: "Starting", extra: { stage: "RSI 57, so it isn't stretched", reason: "The news is against it: read it first" } },
+  { id: "sui", name: "Sui", style: "swing", fun: "cb", at: "Binance", kind: "crypto", px: 3.85, day: 0.052, week: 0.12, trend: 0.2, seed: 21, rank: "4th strongest of 100",
+    votes: { trend: "FFMFFM", stage: "FFFMM", money: "FMFMF", crowd: "AMM", reason: "UU", around: "FM" }, stage: "Under way", extra: { stage: "RSI 66, so it isn't stretched", crowd: "Open interest: up 9% this week" } },
+];
+// What each find funnel did today
+export const FIND = [
+  { k: "sb", name: "Shares breakout", n: 3, steps: [["S&P 500 shares", 500], ["Strongest tenth over 12 months", 50], ["Fresh breakout", 4], ["No earnings due", 3], ["Score +20 or more", 3]] },
+  { k: "cb", name: "Crypto breakout", n: 2, steps: [["Largest coins", 100], ["Strongest fifth over 3 weeks", 20], ["Fresh breakout", 3], ["Score +20 or more", 2]] },
+  { k: "paper", name: "Paper only", sub: "Dips, commodities, forex, all shorts" },
+];
+
+export const WHY_NOT = {
+  idea: ["Too risky for me", "Bad timing", "I own enough like it", "I don't trust the reason", "I don't know it well enough", "I'd rather use the money elsewhere"],
+  pos: ["I still believe in it", "Too soon", "The news will pass", "I'll do it myself, my way", "I don't agree with the rule", "Tax or platform reasons"],
+};
