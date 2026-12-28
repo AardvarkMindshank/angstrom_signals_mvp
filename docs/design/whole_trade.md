@@ -1,6 +1,7 @@
 # The whole trade: where all 61 signals work (29 Dec 2026)
 
-**Status: DRAFT, shown to Angus 29 Dec 2026, just after midnight. Not agreed, nothing built.** Head trader's design.
+**Status: DIRECTION AGREED by Angus, 29 Dec 2026, 00:06 ("I like this direction"). Exact definitions are in section "Exact definitions" below and win over anything above it; they are for him to see, nothing is built.**
+00:09-00:12: he asked whether the seven questions were MECE, then left it to us, wanting a "rich" set of opinions from the signals we have. Now six questions; no signal lost. Head trader's design.
 **Angus, 28 Dec 23:54:** doesn't accept 41 of 61 signals being ignored. **23:57:** funnels that take the open positions as input, with Sets that decide hold, close or partly close; an add "should be found as a
 new opportunity really". Both accepted by the trader and Claude. The fault in our earlier answer: only finding a trade had been designed, one step of five.
 
@@ -43,3 +44,78 @@ Stop 2 daily ranges away; sell when two-thirds of the drop is won back; 20 tradi
 
 ## Still open
 Length of the swing time limit; asking the style of positions opened elsewhere; which questions suit which funnel.
+
+
+# Exact definitions (29 Dec 2026, 00:20). Every number is a judgement or a common convention, not a tested result.
+Units: daily range = ATR(14) on 1D; weekly range = ATR(14) on 1W; 1R = entry to the original stop (swing 2 daily ranges, long-term 3 weekly). Shorts reverse every test unless said.
+
+## A. Find funnels (stages, all 1D)
+| Funnel | Style | Long | Short | Money |
+|---|---|---|---|---|
+| Crypto breakout | Swing | Strongest fifth of the 100 largest coins over 3 weeks; Fresh breakout | Bitcoin below its 10-month average; weakest fifth; Fresh breakdown | long real, short paper |
+| Shares breakout | Long-term | Strongest tenth of the S&P 500 over 12 months without the latest; Fresh breakout; No earnings due | S&P 500 below its 10-month average; weakest tenth; Fresh breakdown; No earnings due | long real, short paper |
+| Shares dip | Swing | Sharp drop: over 5 trading days fell at least 4.5 daily ranges, fell more than the S&P 500 over a month, no report in the past 7 days; No earnings due | none | paper |
+| Commodities trend | Long-term | Last month-end above its own 10-month average; Fresh breakout | reverse | paper |
+| Forex trend | Long-term | Interest rates favour the trade; Fresh breakout | reverse | paper |
+
+## B. The six questions (one Group each with labels, wrapped in one Set; votes use `count_at_least`, which Groups have and Sets don't)
+If For and Against both reach the votes, the answer is Mixed. Unknown never lowers the votes needed. Swing on 1D, long-term on 1W unless said. "Not asked" is shown apart from Unknown.
+| Question | Looks at | Not for |
+|---|---|---|
+| 1 Trend: which way has it gone for months? | price, the long view | |
+| 2 Stage: how far along is the current move? | price, the last few weeks | |
+| 3 Money: is money coming in now? | trading activity | forex |
+| 4 Crowd: is everyone already in? | bets already held | shares |
+| 5 Reason: is there a reason outside the chart? | this asset only | |
+| 6 Surroundings: is the wider market helping? | the same for every asset in its market | commodities, forex, Bitcoin itself |
+Trend and Stage both come from price, and Money partly does: they can't be fully separate.
+
+**1 Trend, 4 of 6** (For / Against): ma.line SMA 200 (43 on 1W) above and rising / below and falling; ma.position standard_score >= +0.3 / <= -0.3; ma.pair EMA 20/50 fast_above / fast_below; ichimoku cloud above / below; trend.direction up / down;
+mtf.alignment set "all" (1D) trend_counts.up >= 3 / down >= 3.
+**2 Stage, first that fits:** Failing = 3 of 5 against; Stretched = RSI(14) >= 70 and Bollinger position >= 1 (shorts <= 30 and <= 0); Starting = 3 of 5 for and macd cross_up_ago <= 5; Under way = 3 of 5 for; otherwise Pausing.
+The five: macd histogram > 0 and rising / < 0 and not rising; momentum.direction up / down; osc.wavetrend rising / falling; sonar.markers band_order rising / falling; structure.swings up / down.
+| Stage | Breakout | Trend | Dip |
+|---|---|---|---|
+| Starting, Under way | For | For | For |
+| Pausing | Mixed | Mixed | Mixed |
+| Stretched | new idea Against, open position Mixed | Mixed | Mixed |
+| Failing | Against | Against | Mixed |
+**3 Money, 3 of 5 (commodities 3 of 4, no mfi):** flow.money up / down; volume.cmf >= +0.05 / <= -0.05; volume.mfi >= 55 / <= 45; obv.balance >= +0.3 / <= -0.3; volume.heavy_candle >= +0.3 / <= -0.3. volume.relative is shown, no vote (no direction).
+**4 Crowd:** crypto 2 of 3: insights.crowding <= -50 / >= +50 (12 large coins); positioning.funding crowded shorts / crowded longs (still held back: its history must pass its checks); positioning.long_short more shorts / more longs than usual.
+Commodities and forex: drivers.positioning <= -60 / >= +60. positioning.oi_price shown, no vote.
+**5 Reason:** News and Facts each answer first; at least one For and none Against = For; the reverse = Against; otherwise Mixed; both unknown = Unknown.
+News, 1 vote and none opposing: news.asset (48 h) good, or bad_news_priced_in / bad, or sell_the_news; sentiment.asset (thin_news = no) >= +30 / <= -30. Facts, shares 2 votes with 3 of 5 known: analyst_momentum >= +20 / <= -20; earnings_drift same;
+target_room >= +30 / <= -30; insider_buying >= 30 / never (short: >= 30 Against); squeeze never / >= 50 (short: no vote). Oil, gasoline, gas: drivers.stocks >= +20 / <= -20. Forex: drivers.rate_gap >= +20 / <= -20. Others: news only. Use `exists` so a missing part doesn't make it all Unknown.
+**6 Surroundings, both, else Mixed:** the benchmark's trend.direction up / down; tides.tide tailwind / headwind. One vote, never a gate.
+
+**Asked:** Crypto breakout 1-6 (Bitcoin not 6); Shares breakout 1 2 3 5 6; Shares dip 1 2 5; Commodities trend 1-5; Forex trend 1 2 4 5.
+**Not enough to judge:** more than half of the asked are Unknown. **Order of new ideas:** fewest Against, then the largest share of asked that are For.
+
+## C. Position funnels (pool: every open position except core holdings; any one reason fires)
+**CLOSE**
+| Reason | Which | Test |
+|---|---|---|
+| Breakout failed | Swing breakout | daily close more than 1 daily range back through the broken 55-day level saved at entry |
+| Chart turned | Swing | two finished 4h candles in a row: structure turned or broke down, and Trend group Bearish |
+| Not working | Swing breakout | 20 trading days (crypto 28 days) held and profit under 1R |
+| Report due | Swing shares | report on or before the next trading day, or overdue |
+| Long trend gone | Long-term shares, commodities | weekly close below the 43-week average, after at least one above it since entry |
+| Rate gap gone | Forex | gap in the trade's favour below 0 |
+| Past its trail | all but dip | the new trailing stop would be at or beyond the price |
+**PART CLOSE**
+| Reason | Which | Test | Action |
+|---|---|---|---|
+| Over the size limit | all | above 22% of capital | sell down to 20% |
+| Target reached | swing, not dip | profit at least 2R, nothing sold yet | sell a third |
+| Tired move | swing, not dip, first third sold | Stage was Stretched, then within 10 daily candles Failing, or a regular divergence against us, or ADX ranging | sell half of what's left, once |
+**RAISE THE STOP**
+| Reason | Which | New stop |
+|---|---|---|
+| No stop set | all | 2 daily or 3 weekly ranges from the price |
+| First third sold | swing | the better of entry and the trail |
+| Trail | swing after the first third, daily close; long-term from entry, weekly close | best close less 3 daily / 3 weekly ranges; only in the trade's favour and by at least a quarter of a range |
+**SHARES DIP** only: close at two-thirds of the drop won back, 20 trading days, or report due; stop 2 daily ranges, never trails; plus size limit and no-stop.
+**HOLD** = nothing fired. Warnings: news, crowd or surroundings newly Against; case weakened; rough or stormy sea; big release within a day; size between 20% and 22%.
+**Case weakened** (warning only): questions known both times, open-position meanings; For to Mixed 1 step, Mixed to Against 1, For to Against 2, improvements subtract; at least 2 net steps down, at least one Against and as many Against as For, on two checks in a row.
+**Row order:** no stop set; Close; Part close; Raise the stop; Hold with a warning; Hold. Ties: most money at risk first. One card per position, with every reason.
+**Making room for a better idea** sits on the new idea's card, only when cash or risk blocks it: offers the weakest case held at least 10 trading days (changes trade.md, which rotated out of the most stretched). Linked positions over 3% risk: adds blocked, no forced sale.
