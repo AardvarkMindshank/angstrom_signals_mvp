@@ -5453,7 +5453,6 @@
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "セーフティエグジットが注文の間か逆側にあります：それより遠い注文は、セーフティエグジットに達した後でしか約定できません。一番深い注文の外側に置いてください。",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "利確1が平均エントリーの逆側にあるため、計画では代わりに{price}を使っています。平均エントリーの外側に置いてください。",
   "Order {n} is past today's price: a limit order there fills straight away, at about the market price.": "注文{n}は今日の価格を越えています：そこに指値を置くとすぐに、ほぼ市場価格で約定します。",
-  "A short on eToro is a CFD, not the coin itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "eToroのショートはCFDで、暗号資産そのものではありません：週末を含め毎晩オーバーナイト手数料がかかります。この手数料はまだ計画に含まれていません。",
   "Over your limit: lower the risk setting or close something first.": "上限を超えています：リスク設定を下げるか、先に何かを決済してください。",
   "Total at risk {before} → {after} of {limit}": "総リスク {before} → {after}（上限 {limit}）",
   "crypto (moves together) {before} → {after} of {limit}": "暗号資産（連動）{before} → {after}（上限 {limit}）",
@@ -6116,5 +6115,7 @@
   "Just past the last swing high": "直近のスイング高値のすぐ外側",
   "Half a daily move past the deepest order": "一番深い注文から日々の値動き半分外側",
   "Safety exit (swing trade)": "セーフティエグジット（スイング取引）",
-  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "セーフティエグジットが注文から50%以上離れているため、送信できません。この銘柄は1日の値動きが大きすぎて、この種の取引には向かないかもしれません。"
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "セーフティエグジットが注文から50%以上離れているため、送信できません。この銘柄は1日の値動きが大きすぎて、この種の取引には向かないかもしれません。",
+  "A short on eToro is a CFD, not the asset itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "eToroのショートはCFDで、資産そのものではありません：週末を含め毎晩オーバーナイト手数料がかかります。この手数料はまだ計画に含まれていません。",
+  "Your safety exit is more than 50% from an order, so this can't be sent. Move it closer.": "セーフティエグジットが注文から50%以上離れているため、送信できません。もっと近づけてください。"
 }

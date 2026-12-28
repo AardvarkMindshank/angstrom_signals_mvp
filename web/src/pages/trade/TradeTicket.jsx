@@ -83,6 +83,14 @@ function PriceBox({ value, onChange, label, clearable }) {
     onChange={(e) => { setTxt(e.target.value); const n = num(e.target.value); if (n > 0) onChange(n); else if (clearable && !e.target.value.trim()) onChange(null); }} />;
 }
 
+// 📱 A finger on a draggable level must not scroll the page. iPhones and Chrome ignore touch-action on a shape inside a
+// drawing, so the touch itself is held (QA, 29 Dec 2026); anywhere else on the chart the page still scrolls.
+function useHoldTouch(svg) {
+  useEffect(() => { const el = svg.current; if (!el) return undefined;
+    const hold = (e) => { if (e.target.closest && e.target.closest("[data-drag]") && e.cancelable) e.preventDefault(); };
+    el.addEventListener("touchstart", hold, { passive: false }); return () => el.removeEventListener("touchstart", hold); });
+}
+
 // The daily price with the plan drawn on it: orders (dashed blue), safety exit (red), take-profit 1 (green), the
 // average if every order fills (dotted), the loss and gain zones shaded at the right
 // The ticket's chart: the price with the plan's ladder, safety exit and take profit beside it (as agreed), drawn as
@@ -90,6 +98,7 @@ function PriceBox({ value, onChange, label, clearable }) {
 // shaded below; taller, so the ladder's spread shows; the price labels sized to fit.
 export function TicketChart({ ctx, p, held, onMove }) {
   const ref = useRef(null), svg = useRef(null);
+  useHoldTouch(svg);
   const [W, setW] = useState(600);
   const [drag, setDrag] = useState(null);       // a level being dragged: {k: "order"|"stop"|"tp1", i, scale, bad}
   useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const ro = new ResizeObserver(() => setW(el.clientWidth || 600)); ro.observe(el); setW(el.clientWidth || 600); return () => ro.disconnect(); }, []);
@@ -137,7 +146,8 @@ export function TicketChart({ ctx, p, held, onMove }) {
     if (!(v > 0)) return T("A price must be above zero.");
     if (k === "order") {
       if (sign * (v - ctx.price) > 0) return p.side === "short" ? T("An order can't sit below today's price: it would fill at once.") : T("An order can't sit above today's price: it would fill at once.");
-      if (stop && sign * (v - (p.stop ?? stop)) <= 0) return T("An order can't sit past the safety exit: it could only fill after the exit is hit.");
+      // the plan's own exit moves with the orders; only an exit the member set holds them back
+      if (stop && (!p.why || p.why === "yours") && sign * (v - (p.stop ?? stop)) <= 0) return T("An order can't sit past the safety exit: it could only fill after the exit is hit.");
       return null;
     }
     if (k === "stop") {
@@ -156,21 +166,22 @@ export function TicketChart({ ctx, p, held, onMove }) {
     if (!near || Math.abs(near.ly - py) > 24) return;
     e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId);
     // labels that would overlap are spread out, away from their lines: keep that gap, so a grab never moves the level by itself
-    setDrag({ k: near.k, i: near.i, scale: { lo, hi, pad }, bad: null, dy: py - y(near.v) });
+    setDrag({ k: near.k, i: near.i, scale: { lo, hi, pad }, bad: null, dy: py - y(near.v), y0: py, moved: false });
   };
   const slide = (e) => {
     if (!drag) return;
     // a drag stays inside the chart: drop at the edge and the chart widens to give more room
+    if (!drag.moved && Math.abs(pointY(e) - drag.y0) < 4) return;         // a tap or a tremble moves nothing
     const py = Math.min(Math.max(pointY(e) - (drag.dy || 0), 8), H - 20), v = Number(yv(py).toPrecision(5)), bad = why(drag.k, drag.i, v);
     if (bad) {                       // stop at the edge of what's allowed (found by halving the gap), not short of it
-      let ok = drag.last ?? (drag.k === "order" ? p.rows[drag.i].price : drag.k === "stop" ? (p.stop ?? stop) : p.tp1), no = v;
+      let ok = drag.last ?? (drag.k === "order" ? p.rows[drag.i].price : drag.k === "stop" ? stop : p.tp1), no = v;
       for (let n = 0; n < 24; n++) { const mid = (ok + no) / 2; if (why(drag.k, drag.i, mid)) no = mid; else ok = mid; }
       const edge = Number(ok.toPrecision(5)), safe = why(drag.k, drag.i, edge) ? ok : edge;
-      setDrag({ ...drag, bad, last: safe });
+      setDrag({ ...drag, bad, last: safe, moved: true });
       onMove(drag.k, drag.i, safe);
       return;
     }
-    setDrag({ ...drag, bad: null, last: v });
+    setDrag({ ...drag, bad: null, last: v, moved: true });
     onMove(drag.k, drag.i, v);
   };
   const drop = () => setDrag(null);
@@ -197,7 +208,7 @@ export function TicketChart({ ctx, p, held, onMove }) {
             {canDrag && l.k && <rect x={pw + 8} y={l.ly - 8} width={gut - 10} height="16" rx="4" fill={on ? l.c : "var(--ang-surface)"} stroke={l.c} strokeWidth="1" opacity={on ? 1 : 0.9} />}
             <text x={pw + 12} y={l.ly + 4} fontSize="11.5" fontWeight={l.b ? 700 : 600} fill={on ? "var(--ang-surface)" : l.c}>{(canDrag && l.k ? "⠿ " : "") + l.t}</text></g>; })}
         {drag && drag.bad && (() => { const l = labels.find((x) => x.k === drag.k && x.i === drag.i); return l ? <text x={pw - 6} y={l.ly + 4} fontSize="14" fontWeight="700" fill="var(--bad)" textAnchor="end">✕</text> : null; })()}
-        {canDrag && <rect x={pw} y="0" width={gut} height={H - 18} fill="transparent" style={{ cursor: drag ? "grabbing" : "ns-resize", touchAction: "none" }} onPointerDown={grab} />}
+        {canDrag && <rect x={pw} y="0" width={gut} height={H - 18} fill="transparent" data-drag="" style={{ cursor: drag ? "grabbing" : "ns-resize", touchAction: "none" }} onPointerDown={grab} />}
         {ticks.map((i) => tick(i) && <text key={i} x={x(i)} y={H - 4} fontSize="11" fill="var(--ang-muted)" textAnchor="middle">{dayMonthOf(tick(i) + "T12:00:00Z")}</text>)}
         <text x={(hx + pw) / 2} y={H - 4} fontSize="11" fill="var(--ang-muted)" textAnchor="middle">{held ? T("position") : T("plan")}</text>
       </svg>
@@ -218,6 +229,7 @@ export function TicketChart({ ctx, p, held, onMove }) {
 // on the profit side for the take profit; letting go asks before anything is sent.
 export function HeldChart({ ctx, holding, onDrop, sel, onSel, locked }) {
   const ref = useRef(null), svg = useRef(null);
+  useHoldTouch(svg);
   const [W, setW] = useState(900);
   // drawn at the inner width (the box has side padding), so it is never shrunk to fit (UI review)
   const inner = (el) => { const cs = getComputedStyle(el); return Math.round(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) || 900; };
@@ -390,7 +402,7 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel, locked }) {
         {!drag && handles.map((h) => { const other = handles.find((o) => o.k !== h.k), gap = other ? Y(h.v) - Y(other.v) : 99;
           const off = Math.abs(gap) < 44 ? (gap >= 0 ? 1 : -1) * (44 - Math.abs(gap)) / 2 : 0;   // two handles close together: pushed apart, each 44px to grab (UI review)
           const yc = Y(h.v) + off, txt = `⠿ ${h.k === "stop" ? T("Safety exit {price}", { price: priceText(h.v) }) : T("Take profit {price}", { price: priceText(h.v) })}`, w = txt.length * 6.9 + 16;
-          return <g key={"h" + h.k} style={{ cursor: "ns-resize", touchAction: "none" }} onPointerDown={grab(h.k)}>
+          return <g key={"h" + h.k} data-drag="" style={{ cursor: "ns-resize", touchAction: "none" }} onPointerDown={grab(h.k)}>
             <rect x={L} y={yc - 22} width={w + 8} height="44" fill="transparent" />
             <rect x={L + 2} y={yc - 10} width={w} height="20" rx="10" fill="var(--ang-surface)" stroke={h.k === "stop" ? "var(--bad)" : "var(--good)"} />
             <text x={L + 10} y={yc + 4} fontSize="12" fontWeight="700" fill={h.k === "stop" ? "var(--bad-ink)" : "var(--good-ink)"}>{txt}</text></g>; })}
@@ -565,10 +577,11 @@ export default function TradeTicket({ assetKey, view: askedView }) {
                 : T("{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).", { platform: pf.name, pct: p.minPct, price: priceText(p.realStop) }))}</>
               : what === "event" ? <><b>{major.name}</b> {T("on {when}, inside this trade's holding time.", { when: moment(major.at) })} {p.halve ? T("Your setting: go smaller, so the size is halved.") : ""}</>
               : what === "bad_stop" ? T("Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.")
+              : what === "far_stop" && p.why === "yours" ? T("Your safety exit is more than 50% from an order, so this can't be sent. Move it closer.")
               : what === "far_stop" ? T("The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.")
               : what === "bad_tp" ? T("Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.", { price: priceText(p.tp1) })
               : what === "ahead" ? T("Order {n} is past today's price: a limit order there fills straight away, at about the market price.", { n: p.ahead + 1 })
-              : what === "cfd" ? T("A short on eToro is a CFD, not the coin itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.")
+              : what === "cfd" ? T("A short on eToro is a CFD, not the asset itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.")
               : what === "limits" ? <>{p.overLimit ? `${T("Over your limit: lower the risk setting or close something first.")} ` : ""}{T("Total at risk {before} → {after} of {limit}", { before: `${p.before.toFixed(1)}%`, after: `${p.after.toFixed(1)}%`, limit: `${p.limits.total_risk}%` })}
                 {p.cAfter != null ? <>; {T("crypto (moves together) {before} → {after} of {limit}", { before: `${p.cBefore.toFixed(1)}%`, after: `${p.cAfter.toFixed(1)}%`, limit: `${p.limits.cluster_risk}%` })}</> : null}.</>
               : what === "cash" ? T("More than your free cash on {platform}.", { platform: pf.name })

@@ -48,9 +48,9 @@ export function plan(ctx, ch) {
     ({ stop, why } = safetyExit(rows, atr, side, side === "long" ? sw.low : sw.high));
   }
   if (ch.stop > 0) {
-    if (sign * (deepest - ch.stop) > 0) { stop = ch.stop; why = "yours"; } else badStop = true;
+    stop = ch.stop; why = "yours";             // kept as typed, even on the wrong side of an order: the warning is about this price
   }
-  if (style === "long" && sign * (deepest - stop) <= 0) stop = deepest - sign * 0.5 * atr;
+  if (style === "long" && why !== "yours" && sign * (deepest - stop) <= 0) stop = deepest - sign * 0.5 * atr;
   if (sign * (deepest - stop) <= 0) badStop = true;            // an edited order sits past the safety exit
   const ahead = rows.findIndex((r) => sign * (r.price - price) > 0);   // a buy above (short: a sell below) today's price
   // The platform's closest allowed safety exit (eToro crypto: 10%), taken from each order's own price, the

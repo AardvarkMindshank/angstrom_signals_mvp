@@ -5453,7 +5453,6 @@
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "Sua saída de segurança está entre as ordens ou do lado errado: uma ordem mais distante só seria executada depois de ela ser atingida. Coloque-a além da ordem mais profunda.",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "O take profit 1 está do lado errado da entrada média, então o plano usa {price}. Coloque-o além da entrada média.",
   "Order {n} is past today's price: a limit order there fills straight away, at about the market price.": "A ordem {n} está além do preço de hoje: uma ordem limitada ali é executada na hora, a cerca do preço de mercado.",
-  "A short on eToro is a CFD, not the coin itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "Uma venda a descoberto na eToro é um CFD, não a cripto em si: paga uma taxa noturna toda noite, fins de semana incluídos. Essa taxa ainda não entra neste plano.",
   "Over your limit: lower the risk setting or close something first.": "Acima do seu limite: reduza a configuração de risco ou feche algo antes.",
   "Total at risk {before} → {after} of {limit}": "Risco total {before} → {after} de {limit}",
   "crypto (moves together) {before} → {after} of {limit}": "cripto (move junto) {before} → {after} de {limit}",
@@ -6116,5 +6115,7 @@
   "Just past the last swing high": "Logo além do último topo de swing",
   "Half a daily move past the deepest order": "Meio movimento diário além da ordem mais profunda",
   "Safety exit (swing trade)": "Saída de segurança (trade de swing)",
-  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "A saída de segurança está a mais de 50% de uma ordem, então isto não pode ser enviado. Este ativo pode se mover demais em um dia para este tipo de trade."
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "A saída de segurança está a mais de 50% de uma ordem, então isto não pode ser enviado. Este ativo pode se mover demais em um dia para este tipo de trade.",
+  "A short on eToro is a CFD, not the asset itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "Uma venda a descoberto na eToro é um CFD, não o ativo em si: paga uma taxa noturna toda noite, fins de semana incluídos. Essa taxa ainda não entra neste plano.",
+  "Your safety exit is more than 50% from an order, so this can't be sent. Move it closer.": "Sua saída de segurança está a mais de 50% de uma ordem, então isto não pode ser enviado. Aproxime-a."
 }

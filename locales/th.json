@@ -5453,7 +5453,6 @@
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "จุดออกปลอดภัยของคุณอยู่ระหว่างคำสั่งหรือผิดด้าน: คำสั่งที่ไกลกว่าจะถูกจับคู่ได้หลังจากแตะจุดนั้นแล้วเท่านั้น ให้วางเลยคำสั่งที่ลึกที่สุด",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "จุดทำกำไร 1 อยู่ผิดด้านของราคาเข้าเฉลี่ย แผนจึงใช้ {price} แทน ให้วางเลยราคาเข้าเฉลี่ย",
   "Order {n} is past today's price: a limit order there fills straight away, at about the market price.": "คำสั่ง {n} เลยราคาวันนี้ไปแล้ว: คำสั่ง limit ที่นั่นจะถูกจับคู่ทันที ราวราคาตลาด",
-  "A short on eToro is a CFD, not the coin itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "Short บน eToro เป็น CFD ไม่ใช่เหรียญจริง: มีค่าธรรมเนียมข้ามคืนทุกคืน รวมวันหยุดสุดสัปดาห์ ค่าธรรมเนียมนี้ยังไม่ได้รวมในแผนนี้",
   "Over your limit: lower the risk setting or close something first.": "เกินขีดจำกัดของคุณ: ลดระดับความเสี่ยงหรือปิดบางสถานะก่อน",
   "Total at risk {before} → {after} of {limit}": "ความเสี่ยงรวม {before} → {after} จาก {limit}",
   "crypto (moves together) {before} → {after} of {limit}": "คริปโต (เคลื่อนไหวพร้อมกัน) {before} → {after} จาก {limit}",
@@ -6116,5 +6115,7 @@
   "Just past the last swing high": "เลยจุดสูงสวิงล่าสุดเล็กน้อย",
   "Half a daily move past the deepest order": "เลยคำสั่งที่ลึกที่สุดครึ่งช่วงรายวัน",
   "Safety exit (swing trade)": "จุดออกปลอดภัย (เทรดแบบสวิง)",
-  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "จุดออกปลอดภัยอยู่ห่างจากคำสั่งเกิน 50% จึงส่งไม่ได้ สินทรัพย์นี้อาจเคลื่อนไหวในหนึ่งวันมากเกินไปสำหรับการเทรดแบบนี้"
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "จุดออกปลอดภัยอยู่ห่างจากคำสั่งเกิน 50% จึงส่งไม่ได้ สินทรัพย์นี้อาจเคลื่อนไหวในหนึ่งวันมากเกินไปสำหรับการเทรดแบบนี้",
+  "A short on eToro is a CFD, not the asset itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "Short บน eToro เป็น CFD ไม่ใช่ตัวสินทรัพย์จริง: มีค่าธรรมเนียมข้ามคืนทุกคืน รวมวันหยุดสุดสัปดาห์ ค่าธรรมเนียมนี้ยังไม่ได้รวมในแผนนี้",
+  "Your safety exit is more than 50% from an order, so this can't be sent. Move it closer.": "จุดออกปลอดภัยของคุณอยู่ห่างจากคำสั่งเกิน 50% จึงส่งไม่ได้ ขยับให้ใกล้ขึ้น"
 }

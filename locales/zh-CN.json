@@ -5453,7 +5453,6 @@
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "你的安全退出位在订单之间或方向错误：更远的订单只能在它被触及后才成交。请放到最深的订单之外。",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "止盈 1 在平均入场价的错误一侧，因此计划改用 {price}。请放到平均入场价之外。",
   "Order {n} is past today's price: a limit order there fills straight away, at about the market price.": "订单 {n} 已越过今日价格：那里的限价单会立即成交，约为市价。",
-  "A short on eToro is a CFD, not the coin itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "eToro 上的做空是差价合约（CFD），不是币本身：每晚都收隔夜费，周末也收。该费用尚未计入此计划。",
   "Over your limit: lower the risk setting or close something first.": "超出你的上限：请降低风险设置，或先平掉一些仓位。",
   "Total at risk {before} → {after} of {limit}": "总风险 {before} → {after}（上限 {limit}）",
   "crypto (moves together) {before} → {after} of {limit}": "加密货币（同涨同跌）{before} → {after}（上限 {limit}）",
@@ -6116,5 +6115,7 @@
   "Just past the last swing high": "刚好在最近的波段高点之外",
   "Half a daily move past the deepest order": "在最深订单之外半个日波动",
   "Safety exit (swing trade)": "安全退出位（波段交易）",
-  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "安全退出位距某个订单超过 50%，因此无法发送。该资产一天的波动可能太大，不适合这类交易。"
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "安全退出位距某个订单超过 50%，因此无法发送。该资产一天的波动可能太大，不适合这类交易。",
+  "A short on eToro is a CFD, not the asset itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "eToro 上的做空是差价合约（CFD），不是资产本身：每晚都收隔夜费，周末也收。该费用尚未计入此计划。",
+  "Your safety exit is more than 50% from an order, so this can't be sent. Move it closer.": "你的安全退出位距某个订单超过 50%，因此无法发送。请把它移近一些。"
 }

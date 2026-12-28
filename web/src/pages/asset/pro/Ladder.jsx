@@ -114,6 +114,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines, t
   if (!c) return null;
   if (!ready) return <p className="sub">{T("The ladder helper needs at least 15 days of prices for this asset.")}</p>;
   const regimeWord = c.regime && c.regime_words[c.regime];
+  const exitLabel = p && p.ok ? <>{T("Safety exit (swing trade)")}<br /><span className="m">{exitWhy(p.why, s, p.rows.length)}</span></> : null;       // on Fibonacci it takes the level's place, so a phone shows it
   const levels = c.fib_sets[String(Math.max(2, Math.min(6, orders)))];
   const seg = (value, set, opts, label, help) => (
     <div className="seg" role="radiogroup" aria-label={label} title={help}>
@@ -159,7 +160,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines, t
             <thead><tr><th>#</th><th>{T("Price")}</th>{place === "fib" && <th>{T("Fibonacci")}</th>}<th>{T("From price")}</th><th>{T("Daily moves")}</th><th>{T("Share")}</th>{amt && <th>{T("Amount")}</th>}</tr></thead>
             <tbody>
               {p.rows.map((r) => <tr key={r.n}><td>{r.n}</td><td><b>{priceText(r.price)}</b></td>{place === "fib" && <td>{fibWords(r.fib)}</td>}<td>{r.pct >= 0 ? "+" : ""}{r.pct.toFixed(2)}%</td><td>{r.moves.toFixed(2)}</td><td>{Math.round(r.share * 100)}%</td>{amt && <td>{r.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>}</tr>)}
-              <tr className="ladstop"><td><Icon n="octagon-x" size={15} /></td><td><b>{priceText(p.stop)}</b></td>{place === "fib" && <td></td>}<td>{p.stopPct >= 0 ? "+" : ""}{p.stopPct.toFixed(2)}%</td><td>{p.stopMoves.toFixed(2)}</td><td colSpan={amt ? 2 : 1}>{T("Safety exit (swing trade)")}<br /><span className="m">{exitWhy(p.why, s, p.rows.length)}</span></td></tr>
+              <tr className="ladstop"><td><Icon n="octagon-x" size={15} /></td><td><b>{priceText(p.stop)}</b></td>{place === "fib" && <td>{exitLabel}</td>}<td>{p.stopPct >= 0 ? "+" : ""}{p.stopPct.toFixed(2)}%</td><td>{p.stopMoves.toFixed(2)}</td><td colSpan={amt ? 2 : 1}>{place !== "fib" && exitLabel}</td></tr>
             </tbody>
           </table></div>
           <p className="sub">{T("If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount")

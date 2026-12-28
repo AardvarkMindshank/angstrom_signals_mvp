@@ -5453,7 +5453,6 @@
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "Güvenlik çıkışınız emirlerin arasında ya da yanlış tarafta: daha uzaktaki bir emir ancak o tetiklendikten sonra gerçekleşebilir. En derin emrin ötesine koyun.",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "Kâr al 1 ortalama girişin yanlış tarafında, bu yüzden plan bunun yerine {price} kullanıyor. Ortalama girişin ötesine koyun.",
   "Order {n} is past today's price: a limit order there fills straight away, at about the market price.": "Emir {n} bugünkü fiyatın ötesinde: oradaki bir limit emir hemen, yaklaşık piyasa fiyatından gerçekleşir.",
-  "A short on eToro is a CFD, not the coin itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "eToro'da açığa satış bir CFD'dir, coinin kendisi değil: hafta sonları dahil her gece gecelik ücret öder. Bu ücret henüz bu plana dahil değil.",
   "Over your limit: lower the risk setting or close something first.": "Limitinizin üstünde: risk ayarını düşürün ya da önce bir şeyi kapatın.",
   "Total at risk {before} → {after} of {limit}": "Toplam risk {before} → {after} / {limit}",
   "crypto (moves together) {before} → {after} of {limit}": "kripto (birlikte hareket eder) {before} → {after} / {limit}",
@@ -6116,5 +6115,7 @@
   "Just past the last swing high": "Son salınım zirvesinin hemen ötesinde",
   "Half a daily move past the deepest order": "En derin emrin yarım günlük hareket ötesinde",
   "Safety exit (swing trade)": "Güvenlik çıkışı (swing işlemi)",
-  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "Güvenlik çıkışı bir emirden %50’den fazla uzakta, bu yüzden gönderilemez. Bu varlık bir günde bu tür bir işlem için fazla hareket ediyor olabilir."
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "Güvenlik çıkışı bir emirden %50’den fazla uzakta, bu yüzden gönderilemez. Bu varlık bir günde bu tür bir işlem için fazla hareket ediyor olabilir.",
+  "A short on eToro is a CFD, not the asset itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.": "eToro'da açığa satış bir CFD'dir, varlığın kendisi değil: hafta sonları dahil her gece gecelik ücret öder. Bu ücret henüz bu plana dahil değil.",
+  "Your safety exit is more than 50% from an order, so this can't be sent. Move it closer.": "Güvenlik çıkışınız bir emirden %50’den fazla uzakta, bu yüzden gönderilemez. Daha yakına taşıyın."
 }
