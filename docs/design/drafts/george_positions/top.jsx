@@ -7,15 +7,16 @@ import { IDEAS, TOTAL, RISK0 } from "./data.js";
 export const $ = (n) => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
 export const STY = { swing: ["Swing", "var(--t-blue)"], long: ["Long-term", "var(--t-teal)"], cash: ["Cash", "var(--t-slate)"] };
 const LAD = {"styles": {"consolidating": {"first": 0.15, "deepest": 0.6, "weights": "equal"}, "trending": {"first": 0.3, "deepest": 0.9, "weights": "rising"}}, "sb": 0.4, "fib": {"2": [0.618, 0.786], "3": [0.5, 0.618, 0.786], "4": [0.5, 0.618, 0.65, 0.786], "5": [0.382, 0.5, 0.618, 0.65, 0.786], "6": [0.236, 0.382, 0.5, 0.618, 0.65, 0.786]}, "fsb": 0.2};      // the app's own ladder settings
-export const CTX = Object.fromEntries(IDEAS.map((x) => {
+export const ctxOf = (x) => {
   let r = x.seed * 9301 + 49297; const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280 - 0.5; };
-  const n = 90, w = [0]; for (let i = 1; i < n; i++) w.push(w[i - 1] + rnd() * 1.7); const c = w.map((v, i) => x.px * (1 + x.trend * (i / (n - 1) - 1) + x.day * (x.kind === "crypto" ? 0.45 : 0.8) * (v - w[n - 1] * (i / (n - 1))))); const top = Math.max(...c.slice(0, -1)), cut = Math.max(0, top - x.px * 0.985); for (let i = 0; i < n - 1; i++) c[i] -= cut; c[n - 1] = x.px;      // a fresh breakout: today is the high
+  const n = 90, w = [0]; for (let i = 1; i < n; i++) w.push(w[i - 1] + rnd() * 1.7); const c = w.map((v, i) => x.px * (1 + x.trend * (i / (n - 1) - 1) + x.day * (x.kind === "crypto" ? 0.45 : 0.8) * (v - w[n - 1] * (i / (n - 1))))); const top = Math.max(...c.slice(0, -1)), cut = x.own ? 0 : Math.max(0, top - x.px * 0.985); for (let i = 0; i < n - 1; i++) c[i] -= cut; c[n - 1] = x.px;      // a fresh breakout: today is the high
   const d0 = Date.UTC(2027, 0, 4), day = []; for (let d = d0; day.length < n; d -= 864e5) { const wd = new Date(d).getUTCDay(); if (x.kind === "crypto" || (wd && wd < 6)) day.unshift(new Date(d).toISOString().slice(0, 10)); }
   const last = c.slice(-45), lo = Math.min(...last), hi = Math.max(...last), code = x.at.toLowerCase();
-  return [x.id, { ok: true, kind: x.kind, name: x.name, price: x.px, atr: x.px * x.day, atr_week: x.px * x.week, regime: "trending_up", styles: LAD.styles, stop_beyond: LAD.sb, fib_sets: LAD.fib, fib_stop_beyond: LAD.fsb,
+  return { ok: true, kind: x.kind, name: x.name, price: x.px, atr: x.px * x.day, atr_week: x.px * x.week, regime: "trending_up", styles: LAD.styles, stop_beyond: LAD.sb, fib_sets: LAD.fib, fib_stop_beyond: LAD.fsb,
     swings: { long: { low: lo, high: hi }, short: { low: lo, high: hi } }, chart: { c, t: day }, events: [], risk_levels: { cautious: 0.5, balanced: 1, bold: 2 }, limits: { total_risk: 5, cluster_risk: 3, position_value: 20 - ((x.held || 0) / TOTAL) * 100 },
-    account: { capital: TOTAL, risk_usd: { total: RISK0, crypto: 640 } }, platforms: [{ code, name: x.at, connected: true, can_short: false, cash: 12000, min_stop_pct: 0, fee_pct: 0.1, fees_known: true }] }];
-}));
+    account: { capital: TOTAL, risk_usd: { total: RISK0, crypto: 640 } }, platforms: [{ code, name: x.at, connected: true, can_short: false, cash: 12000, min_stop_pct: 0, fee_pct: 0.1, fees_known: true }] };
+};
+export const CTX = Object.fromEntries(IDEAS.map((x) => [x.id, ctxOf(x)]));
 export const START = Object.fromEntries(IDEAS.map((x) => [x.id, { side: "long", style: x.style, market: "trending", orders: 3, place: "moves", deepest: null, prices: [], stop: null, tp1: null, risk: "cautious", capital: null, platform: x.at.toLowerCase(), smaller: false }]));
 export const planOf = (x, ch) => makePlan(CTX[x.id], ch);
 export const pf = (v) => { if (v == null) return "–"; const d = v >= 1000 ? 0 : v >= 10 ? 2 : 3; return "$" + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); };

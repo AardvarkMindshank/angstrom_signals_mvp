@@ -127,3 +127,7 @@ strong.m, .p-ans.m { color: color-mix(in srgb, var(--warn) 76%, var(--ang-text))
 .p-mini.wait .p-mv small { color: var(--ang-soft); }
 .p-own { max-width: 62ch; padding: 40px 0 80px; } .p-own h2 { margin: 0 0 10px; } .p-own p { margin: 0 0 10px; }
 @media (max-width: 720px) { .trmodewrap, .trmodewrap .seg.trmodes { width: 100%; } .trmodewrap .seg.trmodes { display: grid; grid-template-columns: 1fr 1fr; } .trmodewrap .seg.trmodes button { width: 100%; justify-content: center; } }
+.p-flo > .page { padding: 0; } .o-eg { margin: 26px 0 14px; font-size: 13.5px; } .p-flo aside.ins > .grp:last-child .it:has(.tested) { display: none; } .o-slot.phone { display: none; }
+.o-view { padding: 4px 0 8px; } .o-view .p-case { padding: 8px 0 2px; } .o-say { margin: 6px 0 4px; font-size: 14px; line-height: 1.45; } .o-why { margin: 0 0 8px; font-size: 13.5px; } .o-foot { display: flex; align-items: center; gap: 10px; } .o-foot small { font-size: 13px; line-height: 1.4; } .o-foot span { display: flex; flex: none; }
+@media (max-width: 860px) { .o-slot.phone { display: block; margin-top: 10px; } .o-slot.desk { display: none; } }
+@media (max-width: 860px) { .o-say, .o-why { min-height: 41px; } }

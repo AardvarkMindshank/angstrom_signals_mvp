@@ -8,13 +8,14 @@ import Icon from "../src/components/Icon.jsx";
 import { QS, POS, ACT, PLAT, PF, FF, QA, SHAPES, M3, IDEAS, FIND, TOTAL, RISK0, WHY_NOT } from "./data.js";
 import { PurposeBox } from "../src/pages/trade/TradeTicket.jsx";
 import { $, STY, CTX, START, planOf, pf, Ladder, Flow } from "./top.jsx";
+import Own from "./own.jsx";
 import Mic from "../src/components/Mic.jsx";
 import { V, Insight, Pop } from "./insight.jsx";
 const Q = new URLSearchParams(location.search);
 applyTheme({ ui_mode: Q.get("mode") || "auto" });
 const fp = (v) => "$" + (Number.isInteger(v) ? v : v.toFixed(2));
 const MODES = [["bareboat", "Bareboat", "sailboat", "On your own: you type every number. Nothing is suggested."], ["flotilla", "Flotilla", "ship", "Your ideas, with George advising at the side."], ["autopilot", "Autopilot", "bot", "George steers. You decide on every trade."], ["ffs", "FFS", "ship-wheel", "Fully Fledged Skipper: George makes the change and tells you."]];
-const Own = ({ mode }) => <div className="p-own"><h2>{mode === "flotilla" ? "Start with your own idea" : "Place your own trade"}</h2><p className="m">Search for any asset, or press Trade on an asset page or watchlist. {mode === "flotilla" ? "The trade ticket opens with a plan filled in, and George advises at the side." : "The trade ticket opens empty, and you fill in every number."}</p><p className="m">Your open positions and saved plans are listed here too, as on today’s Trade page.</p><p className="m">This tab keeps the Trade page you have now, so it isn’t drawn here.</p></div>;
+const Bare = () => <div className="p-own"><h2>Place your own trade</h2><p className="m">The trade ticket opens empty, and you fill in every number. George says nothing here.</p><p className="m">This tab stays as it is in the app now, so it isn’t drawn.</p></div>;
 const WHY = Object.fromEntries(PF.map((f) => [f.k, f.rows]));
 const Ans = ({ v, word }) => <span className={"p-ans " + V[v][2]}><Icon n={V[v][1]} size={13} tone={false} />{word || V[v][0]}</span>;
 const count = (x, i) => { const a = Object.values(x.ans).filter(Boolean).map((r) => r[i]); return { F: a.filter((v) => v === "F").length, A: a.filter((v) => v === "A").length, n: a.length }; };
@@ -221,7 +222,7 @@ function Page() {
   const w = { long: 25210 + live.filter((x) => done[x.id] && x.style === "long").reduce((a, x) => a + usd(x), 0), swing: 13774 - outD + live.filter((x) => done[x.id] && x.style === "swing").reduce((a, x) => a + usd(x), 0) }; w.cash = TOTAL - w.long - w.swing;
   return <>
     <div className="trtop"><h1>Trade</h1><div className="segwrap trmodewrap"><div className="seg trmodes" role="radiogroup" aria-label="How you sail">{MODES.map(([k, n, ic]) => <button key={k} type="button" role="radio" aria-checked={k === mode} disabled={k === "ffs"} title={k === "ffs" ? "Later: George executes by himself, inside your limits" : undefined} className={k === mode ? "on" : ""} onClick={() => setMode(k)}><Icon n={ic} size={15} /> {n}{k === "ffs" && <small>later</small>}</button>)}</div><div className="reason trmodewhy">{MODES.find((m) => m[0] === mode)[3]}</div></div></div>
-    {mode !== "autopilot" ? <Own mode={mode} /> : <>
+    {mode === "bareboat" ? <Bare /> : mode === "flotilla" ? <Own pop={pop} kit={{ say, strong, score, band, Case, Links }} /> : <>
     <div className="p-hero"><p><b>{todo ? `${todo} position${todo > 1 ? "s" : ""} to act on` : "Every position is dealt with"}{news ? `${todo ? " and" : "."} ${news} new idea${news > 1 ? "s" : ""} in the plan.` : "."}</b> <span className="m">Checked Tue 5 Jan, 07:30 Bangkok. Checked again through the day.</span></p><div className="gk-rocks"><Icon n="triangle-exclamation-point" size={16} tone={false} /><span><b>Rocks ahead:</b> US jobs report, Fri 8 Jan, 20:30</span></div></div>
     <div className="g-money"><div><span className="m">Your money</span><b>{$(TOTAL)}</b></div>
       <div className="g-mix"><div className="g-bar">{["long", "swing", "cash"].map((k) => <i key={k} style={{ width: (w[k] / TOTAL) * 100 + "%", background: STY[k][1] }} />)}</div><div className="g-key">{["long", "swing", "cash"].map((k) => <span key={k}><i style={{ background: STY[k][1] }} />{STY[k][0]} {Math.round((w[k] / TOTAL) * 100)}%</span>)}</div></div>

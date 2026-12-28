@@ -51,7 +51,7 @@ export function Votes({ x, q }) {
 export function Insight({ x, q, strength }) {
   const a = x.ans[q], S = QS.find((k) => k.id === q), f = [...a[2]].filter((v) => v === "F").length;
   return <><div className="i-head"><div><b>{S.name}</b><span>{S.q}</span></div><strong className={V[a[1]][2]}>{a[4] || V[a[1]][0]}</strong></div>
-    <Picture x={x} q={q} strength={strength} /><p className="i-say">{SAY[q][q === "stage" ? a[4] : a[1]]}</p>
+    <Picture x={x.raw || x} q={q} strength={x.raw && q !== "crowd" ? -strength : strength} /><p className="i-say">{SAY[q][q === "stage" ? a[4] : (q === "money" && x.raw ? x.raw : x).ans[q][1]]}</p>
     <Votes x={x} q={q} /><p className="i-need">{f} of {a[2].length} signals are for it. {{ trend: "It takes 4 for a clear answer.", stage: "It takes 3 for a clear answer.", money: "It takes 3 for a clear answer.", crowd: "It takes 2 for a clear answer.", reason: "News and facts each answer, and neither may be against.", around: "Both must agree for a clear answer." }[q]}</p></>;
 }
 export function Pop({ pop, setPop, strengthOf, keep, leave }) {
