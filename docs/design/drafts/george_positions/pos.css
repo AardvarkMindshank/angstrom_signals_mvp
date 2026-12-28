@@ -116,3 +116,4 @@ button.p-sec { width: 100%; min-height: 48px; padding: 0; border: 0; border-bott
 strong.m, .p-ans.m { color: color-mix(in srgb, var(--warn) 76%, var(--ang-text)) !important; } .i-pic text { font-size: 11px; } button.p-sec { border-color: var(--line); margin-top: 26px; }
 .p-conf.wide { max-width: 640px; } .p-conf.wide .tk-chart, .p-conf.wide .p-chart { margin: 4px 0; } .p-conf.wide .p-figs { margin: 6px 0; } .p-conf ul { font-size: 14.5px; line-height: 1.5; } .p-conf .g-why { flex: 1 1 100%; } .p-conf .tk-chart { background: none; padding: 0; border: 0; }
 .p-conf .g-btns { flex-wrap: wrap; align-self: stretch; width: 100%; box-sizing: border-box; justify-content: flex-end; }
+.p-act { white-space: nowrap; } .p-top .p-act { white-space: normal; }

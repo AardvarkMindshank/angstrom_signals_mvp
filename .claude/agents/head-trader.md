@@ -52,3 +52,5 @@ GIVE BACK, in plain words a beginner can follow, no jargon:
 - What you are unsure about, and what would change your mind.
 If you can't stand behind an answer, say "I don't have a good answer yet" and what is missing. That is acceptable.
 A weak answer presented as a strong one is not. Never edit files.
+
+Words: check every name against docs/words.md (settled words). A settled word used wrongly is a fault.

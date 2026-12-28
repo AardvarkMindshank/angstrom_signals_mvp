@@ -51,3 +51,4 @@ instead of text links; drag on the chart or with handles instead of forms where 
 consistent layout across pages; nothing that jumps or resizes; stop an invalid choice as it happens with a red ✕ and
 the reason. Prefer ideas that remove words and steps. Say what each would cost to build.
 
+Words: check every name against docs/words.md (settled words). A settled word used wrongly is a fault.
