@@ -144,6 +144,12 @@ Drawing: docs/design/drafts/george_positions (invented positions).
 **Replaces** the "fewest Against" order and the step-count test in C: **Case weakened** = down at least 30 points since entry and below +20 on two checks in a row, comparing only questions known both times.
 Agreement isn't proof: Trend's six signals all read price and nearly always agree. Dips answer three questions, so their scores swing more. Angus, 00:21: test it going forward, and backtest some of it where that can tell us something. Save every vote, strength and score from day one.
 
+## The Trade page's tabs (AGREED, Angus 29 Dec 01:21; matches the ways of sailing agreed 21 Dec, Trade.jsx MODES)
+- **Bareboat:** own trades, every number typed, nothing suggested. **Flotilla:** the member's OWN ideas: search any asset or arrive from an asset page, watchlist or the Pro chart; the ticket has a plan filled in and George advises at the side. Today's Trade page, with search, open positions and saved plans.
+- **Autopilot = the page in G below.** George steers new ideas and existing positions; the captain decides each one. **No search and no own ideas here.** Never call this page Flotilla. **FFS:** later.
+- Trade links from elsewhere open the ticket in Flotilla (or Bareboat, whichever of the two was used last), never Autopilot. George's idea list moves from today's Trade page to Autopilot.
+- Proposed 29 Dec, not yet confirmed: Autopilot covers every open position, however it was opened (one pot of money, one risk limit); positions opened in Flotilla or Bareboat are marked "Your idea". The Flotilla ticket shows the six questions and score, and cash left and total risk after the trade.
+
 ## G. George's whole page (Angus, 29 Dec 00:32 to 00:39: "I like it"; drawing in drafts/george_positions)
 - **Top:** new ideas from the find funnels, highest score first. **Middle:** the money flow, pale = planned, solid = done; it changes with every idea or sale ticked, executed, dismissed or resized. **Below:** positions. A small 3-month chart on every asset.
 - **Execute** on every card, always with a confirmation. A buy that needs a sale first says so ("First sell Solana") and stays off until the sale is done. FFS executes by itself: later.
