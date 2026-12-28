@@ -138,7 +138,9 @@ def test_the_cards_sentence_never_disagrees_with_the_videos_moves():
     import daily_video as dv
     lead = {"why": "Modest declines in Bitcoin and Ether.", "moves": [{"name": "Ether", "change_1d": -0.68}]}
     assert dv.views_at_the_videos_moves({"crypto": {"lead": {**lead, "quiet": True}}}, FACTS)["crypto"]["lead"]["why"] == dv.QUIET_WHY
-    assert dv.views_at_the_videos_moves({"crypto": {"lead": lead}}, FACTS)["crypto"]["lead"]["why"] == ""
+    assert dv.views_at_the_videos_moves({"crypto": {"lead": lead}}, FACTS)["crypto"]["lead"]["quiet"] is True
+    # 28 Dec 2026: "Short Liquidations Spark Crypto Rebound" opened a video in which all five coins fell. The headline goes too.
+    assert dv.top_story(dv.views_at_the_videos_moves({"crypto": {"lead": lead}}, FACTS)) is None
     same = {**lead, "moves": [{"name": "Bitcoin", "change_1d": -1.6}]}
     assert dv.views_at_the_videos_moves({"crypto": {"lead": same}, "stock": None}, FACTS)["crypto"]["lead"]["why"] == lead["why"]
 
@@ -229,3 +231,29 @@ def test_the_forecast_tells_the_index_not_its_fund(monkeypatch):
     except Exception:
         pass                    # only which prices were asked for matters here
     assert "^GSPC" in asked and "^NDX" in asked and "SPY" not in asked
+
+
+def test_a_coins_week_is_the_7_days_to_its_latest_price():
+    """28 Dec 2026, 00:35 UTC: counted in daily closes, "over the week" began 6 days back: Bitcoin +9.0% told, +6.4% true."""
+    import pandas as pd
+
+    import briefing
+
+    closes = [46443, 45048, 48034, 47068, 49213, 49907, 49346, 49282, 49100]
+    c = pd.DataFrame({"close": closes, "forming": [False] * 8 + [True]}, index=pd.date_range("2026-12-20", periods=9, tz="UTC"))
+    at = pd.Timestamp("2026-12-28T00:35:11Z")
+    tick = lambda _a: {"last": 49120, "open": 49390, "at": at}
+    asked = []
+    m = briefing._candle_moves("crypto", "bitcoin", lambda *a: {"candles": c}, ticker=tick, ago=lambda a, t: asked.append(t) or 46178)
+    assert m["change_7d"] == 6.37 and asked == [at] and m["week_closes"][0] == 46178 and m["week_days"][0] == "2026-12-21"
+    m = briefing._candle_moves("crypto", "bitcoin", lambda *a: {"candles": c}, ticker=tick)      # not readable: the nearest close
+    assert m["change_7d"] == 5.76 and len(m["week_closes"]) == 9
+
+
+def test_the_price_at_a_past_minute():
+    import binance_data as bn
+
+    asked = {}
+    get = lambda path, params: asked.update(params) or [[0, "46178.5", "0", "0", "0", "0", "0", "0"]]
+    assert bn.price_at("BTCUSDT", "2026-12-21T00:35:11Z", get) == 46178.5 and asked["startTime"] == 1797813300000
+    assert bn.price_at(None, "2026-12-21", get) is None and bn.price_at("X", "2026-12-21", lambda *a: 1 / 0) is None

@@ -307,6 +307,18 @@ def same_coin(asset_id: str, price: float) -> bool | None:
 _PRICES = _Timed(60)
 
 
+def price_at(pair: str | None, at, get=_get) -> float | None:
+    """The pair's price at a past moment (the open of that minute's candle). None when it can't be read."""
+    if not pair:
+        return None
+    try:
+        rows = get("/api/v3/klines", {"symbol": pair, "interval": "1m", "limit": 1,
+                                      "startTime": int(pd.Timestamp(at).timestamp() // 60 * 60_000)})
+        return float(rows[0][1]) if rows else None
+    except Exception:
+        return None
+
+
 def last_price(pair: str, get=_get) -> float | None:
     def make():
         try:

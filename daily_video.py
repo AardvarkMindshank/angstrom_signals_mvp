@@ -284,8 +284,8 @@ QUIET_WHY = "No single headline explains the latest moves."
 
 def views_at_the_videos_moves(views: dict, facts: dict) -> dict:
     """The cards' story sentences were written on slightly earlier moves (27 Dec 2026: "modest declines in Bitcoin and
-    Ether" beside Ether +0.3%). A quiet day is said without a direction; a story whose market has since turned the other
-    way keeps its headline and loses its sentence."""
+    Ether" beside Ether +0.3%). A quiet day is said without a direction. A story whose market has since turned the other
+    way is dropped, headline and all (28 Dec 2026: "Crypto Rebound" opened a video in which all five coins fell)."""
     now = {**{c["name"]: c.get("change_1d") for c in facts.get("cryptos") or []},
            **{str(k["name"]).split(" (")[0]: k.get("change_1d") for k in facts.get("key_markets") or []}}
     out = {}
@@ -294,8 +294,9 @@ def views_at_the_videos_moves(views: dict, facts: dict) -> dict:
         if lead and lead.get("quiet"):
             v = {**v, "lead": {**lead, "why": QUIET_WHY}}
         elif lead and any(now.get(m.get("name")) is not None and m.get("change_1d") is not None
-                          and float(m["change_1d"]) * float(now[m["name"]]) < 0 for m in lead.get("moves") or []):
-            v = {**v, "lead": {**lead, "why": ""}}
+                          and float(m["change_1d"]) * float(now[m["name"]]) < 0
+                          and abs(float(now[m["name"]])) >= 0.1 for m in lead.get("moves") or []):
+            v = {**v, "lead": {"quiet": True, "title": "", "why": QUIET_WHY, "moves": lead.get("moves")}}
         out[key] = v
     return out
 

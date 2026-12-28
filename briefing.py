@@ -439,6 +439,16 @@ def _day_ticker(asset_id: str) -> dict | None:
     return tick
 
 
+def _week_ago(asset_id: str, at) -> float | None:
+    """A coin's price exactly 7 days before `at`."""
+    try:
+        import binance_data as bn
+
+        return bn.price_at(bn.checked_pair(asset_id), at - timedelta(days=7))
+    except Exception:
+        return None
+
+
 # The index each fund stands for (28 Dec 2026): the forecast says "the S&P 500", so its moves are the index's own, as on
 # the Snapshot. The SPY fund rose 0.8% on 24 December where the index rose 0.7%, and a fund's price also drops on the day
 # it pays its dividend, so its week said 2.9% where the index's said 3.3%.
@@ -469,7 +479,7 @@ def pd_day(at) -> str:
         return ""
 
 
-def _candle_moves(kind: str, asset_id: str, load=None, now: datetime | None = None, ticker=None) -> dict:
+def _candle_moves(kind: str, asset_id: str, load=None, now: datetime | None = None, ticker=None, ago=None) -> dict:
     """Last daily close and its 1-day and 1-week moves, from the chart's candles (Yahoo or Binance). A week is 7
     daily candles for crypto (it trades every day) and 5 for shares (trading days only), so both mean the same week."""
     try:
@@ -507,6 +517,13 @@ def _candle_moves(kind: str, asset_id: str, load=None, now: datetime | None = No
     if len(closes) < 8:
         return {}
     week = -8 if kind == "crypto" else -6
+    if as_of is not None:
+        # A coin's week is the 7 days to its latest price (28 Dec 2026: counted in daily closes it was only 6 just after
+        # midnight UTC, and a video made then said Bitcoin rose 9.0% where 7 days gave 6.4%).
+        week = -9 if as_of.astimezone(timezone.utc).hour < 12 and len(closes) >= 9 else -8
+        was = (ago or (_week_ago if ticker is None else lambda *a: None))(asset_id, as_of)
+        if was:
+            closes[week], days[week] = float(was), pd_day(as_of - timedelta(days=7))
     if kind == "equity":
         start = _week_start(days, now)
         week = week if start is None else start - len(closes)
