@@ -159,3 +159,8 @@ Agreement isn't proof: Trend's six signals all read price and nearly always agre
 - **Words:** as in docs/words.md. "Safety exit" was settled on 11 and 20 Dec for the whole app; this page and drawing had wrongly gone back to "stop" (corrected 29 Dec). Wherever this page says "stop" or "Shares ...", the screen says "safety exit" and "Equity ...".
 - **Fix in the app's TicketChart too:** when two price labels sit close together, dragging one can move the other (UI review, 29 Dec).
 - **Confirmation (Angus, 00:48):** never a text list of ladder orders. It shows the ticket's own draggable ladder chart (the position's chart, with a draggable stop, for sales and stop moves); the total, average and loss change as you drag. The 27 Dec design already asked for this; Execute on a card had skipped it.
+
+## H. Safety exit: what is agreed and what is only proposed (Angus asked, 29 Dec 01:05)
+**Agreed 19 Dec (trade.md section 4), unchanged here:** swing 1.5 to 2 daily ranges (this page uses 2) or just past the swing point; a third sold at twice the risk, then the exit moves to entry and trails 2.5 to 3 ranges (this page 3), once a day; long-term 3 weekly ranges and a weekly close below the 10-month average.
+**Proposed, not agreed one by one:** closing a swing for breakout failed, chart turned, not working after 20 trading (28) days, chart shape failed; closing forex when the rate gap goes; selling half on a tired move (19 Dec made "tired" advice to tighten only); the equity dip's own exit; the 22% size trigger; the
+quarter-range minimum move; replacing the weakest case, not the most stretched. The outline was shown at 00:00, the numbers only in the drawing's tabs. None is to be called a rule until he agrees it.
