@@ -81,6 +81,12 @@ export function plan(ctx, ch) {
   // 4. Exits: take-profit 1 at 2R (a third), the rest trails; long-term: trailing only
   const badTp = ch.tp1 > 0 && sign * (ch.tp1 - avg) <= 0;
   const tp1 = ch.tp1 > 0 && !badTp ? ch.tp1 : TP1_R[style] ? avg + sign * TP1_R[style] * R : null;
+  // what the order service refuses (etoro_demo.send_plan), said here first, with Bareboat's own words
+  const tpSide = tp1 != null && (rows.some((r) => sign * (tp1 - r.price) <= 0) || sign * (tp1 - price) <= 0);
+  const tpNear = tp1 != null && !tpSide && Math.abs(tp1 / price - 1) < 0.002;
+  const farOrder = rows.some((r) => Math.abs(r.price / price - 1) > 0.5);
+  const pastOrder = rows.some((r) => sign * (r.price - price) > 0 && Math.abs(r.price / price - 1) > 0.01);
+  const refused = farStop || tpSide || tpNear || farOrder || pastOrder;
   const share1 = TP1_SHARE[style];
   const fees = total ? total * fee * 2 : null;
   const loss = total ? total * lossPerMoney : null;
@@ -99,7 +105,7 @@ export function plan(ctx, ch) {
   const overLimit = after != null && (after > (ctx.limits || {}).total_risk || (cAfter != null && cAfter > ctx.limits.cluster_risk));
   const cash = pf.cash;
   return {
-    ok: true, style, side, atr, price, rows: legs.map((r) => ({ ...r, amount: total ? total * r.share : null })), avg, stop, why, badStop, badTp, farStop, ahead,
+    ok: true, style, side, atr, price, rows: legs.map((r) => ({ ...r, amount: total ? total * r.share : null })), avg, stop, why, badStop, badTp, farStop, tpSide, tpNear, farOrder, pastOrder, refused, ahead,
     tooClose, realStop, minPct, stopMoves: R / atr, riskPct, riskAmt, halve, events, overLimit,
     units, total, capped, loss, fees, feesKnown: pf.fees_known !== false, costR: loss && fees != null ? (fees + total * slip / avg) / loss : null,
     tp1, share1, gain1, rr, breakEven,
@@ -119,7 +125,8 @@ export function checks(ctx, p) {
   if (p.badStop) out.push(["bad", "ban", "bad_stop"]);
   if (p.farStop) out.push(["bad", "ban", "far_stop"]);
   if (p.badTp) out.push(["bad", "ban", "bad_tp"]);
-  if (p.ahead >= 0) out.push(["warn", "triangle-exclamation-point", "ahead"]);
+  for (const k of ["tpSide", "tpNear", "farOrder", "pastOrder"]) if (p[k]) out.push(["bad", "ban", k]);
+  if (p.ahead >= 0 && !p.pastOrder) out.push(["warn", "triangle-exclamation-point", "ahead"]);
   if (p.side === "short" && (p.platform === "etoro" || p.platform === "etoro_demo")) out.push(["warn", "triangle-exclamation-point", "cfd"]);
   if (p.after != null) out.push([p.overLimit ? "bad" : "good", p.overLimit ? "triangle-exclamation-point" : "circle-check", "limits"]);
   if (p.needsMore > 0) out.push(["warn", "coins", "cash"]);

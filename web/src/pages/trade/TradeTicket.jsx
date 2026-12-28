@@ -580,6 +580,10 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               : what === "far_stop" && p.why === "yours" ? T("Your safety exit is more than 50% from an order, so this can't be sent. Move it closer.")
               : what === "far_stop" ? T("The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.")
               : what === "bad_tp" ? T("Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.", { price: priceText(p.tp1) })
+              : what === "tpSide" ? (p.side === "long" ? T("A take profit for a long sits above every order's price and today's price.") : T("A take profit for a short sits below every order's price and today's price."))
+              : what === "tpNear" ? T("A take profit must sit at least 0.2% past today's price, on the profit side.")
+              : what === "farOrder" ? T("An order more than half today's price away isn't accepted.")
+              : what === "pastOrder" ? (p.side === "long" ? T("An order can't sit above today's price: it would fill at once.") : T("An order can't sit below today's price: it would fill at once."))
               : what === "ahead" ? T("Order {n} is past today's price: a limit order there fills straight away, at about the market price.", { n: p.ahead + 1 })
               : what === "cfd" ? T("A short on eToro is a CFD, not the asset itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.")
               : what === "limits" ? <>{p.overLimit ? `${T("Over your limit: lower the risk setting or close something first.")} ` : ""}{T("Total at risk {before} → {after} of {limit}", { before: `${p.before.toFixed(1)}%`, after: `${p.after.toFixed(1)}%`, limit: `${p.limits.total_risk}%` })}
@@ -667,7 +671,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           <PurposeBox ctx={ctx} side={p.side} style={p.style} value={ch.purpose} onChange={set("purpose")} />
 
           <div className="tk-go">
-            <button type="button" className="primary" onClick={() => setReview(true)} disabled={!p.shortOk || !p.total || p.overLimit || p.badStop || p.farStop || p.badTp || p.needsMore > 0}><Icon n="check" size={16} /> {T("Review the order")}</button>
+            <button type="button" className="primary" onClick={() => setReview(true)} disabled={!p.shortOk || !p.total || p.overLimit || p.badStop || p.refused || p.badTp || p.needsMore > 0}><Icon n="check" size={16} /> {T("Review the order")}</button>
             <a className="ghost back" href={`#asset/${assetKey}/chart`} title={T("Back to the chart")} aria-label={T("Back to the chart")}><Icon n="chart-line" size={16} /> <span className="segt">{T("Back to the chart")}</span></a>
           </div>
         </div>
