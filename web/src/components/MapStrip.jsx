@@ -132,6 +132,7 @@ function nameOf(M, id, focus) {
 
 // A Set the open funnel uses only when it runs short (and the same funnel, seen from that Set)
 const shortOnly = (M, a, b) => [[a, b], [b, a]].some(([x, y]) => ((M.byId[x] || {}).shortonly || []).includes(y));
+const labelOf = (M, id, focus, chain) => nameOf(M, id, focus) + (shortOnly(M, id, chain && chain.centre) ? ` · ${T("short only")}` : "");
 
 export function useMapFocus() {
   const [focus, setFocus] = useState(readFocus);
@@ -176,7 +177,7 @@ function Line({ M, focus, chain, onPick }) {
     <span className="mapline" ref={box}>
       {parts.map(([p, ids, owns, title], i) => {
         const centre = ids.includes(chain.centre);
-        const names = [...ids.map((id) => [id, nameOf(M, id, focus)]), ...owns.map((n) => [null, n])];
+        const names = [...ids.map((id) => [id, labelOf(M, id, focus, chain)]), ...owns.map((n) => [null, n])];
         const shown = level >= 2 && !centre ? [] : centre && level >= 2 ? names.filter(([id]) => id === chain.centre) : names.slice(0, cap);
         const more = names.length - shown.length;
         return (
@@ -248,7 +249,7 @@ function Board({ M, focus, chain, whole, onPick, f }) {
             {list.map((id) => (
               <button key={id} type="button" data-node={id} title={M.byId[id] ? [nameOf(M, id, focus), shortOnly(M, id, chain && chain.centre) ? T("Used only when the funnel runs short") : "", M.byId[id].question, catWords(M, id), M.byId[id].job].filter(Boolean).join(" · ") : ""}
                 className={"mapnode" + (chain && id === chain.centre ? " on" : chain && chain.keep.has(id) ? " in" : "") + (dimmed(M, id, f, chain && chain.centre) ? " dim" : "")}
-                onClick={() => onPick(id)}><Dots M={M} id={id} />{nameOf(M, id, focus)}{shortOnly(M, id, chain && chain.centre) ? ` · ${T("short only")}` : ""}</button>
+                onClick={() => onPick(id)}><Dots M={M} id={id} />{labelOf(M, id, focus, chain)}</button>
             ))}
             {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
             {!list.length && !owns.length && <span className="mapnone">{T("None")}</span>}

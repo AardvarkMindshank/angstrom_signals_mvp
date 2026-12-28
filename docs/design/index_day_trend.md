@@ -7,7 +7,7 @@
 2. Prove the parts FFS needs anyway: live prices, an order sender that never sends twice, limits, a kill switch, a full record.
 The second is the reason to build it. The published rule made 19.6% a year from 2007 to April 2024, borrowing up to four times the money. An independent retest
 (github.com/PazSheimy/spy-intraday-momentum-oos, a public result; it falls in our protected period, so it sets expectations only and never tunes anything) got 4.8% a year,
-same borrowing, from May 2024 to March 2026: the edge has mostly faded.
+same borrowing, from May 2024 to March 2026: much weaker, though under two years is too short to say why.
 
 ## The rule (on SPY, the S&P 500 fund the paper tested; QQQ is recorded beside it, not traded)
 - **Normal range:** for each half hour of the New York day, the average size, in percent, of the move from the open by that time over the last 14 sessions.
