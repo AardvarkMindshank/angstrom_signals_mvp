@@ -1,6 +1,6 @@
 # The provided swing and long-term funnels (28 Dec 2026)
 
-**Status: PROPOSED to Angus, 28 Dec 2026, 22:12. Not agreed, nothing built.** By the head trader, corrected once after Claude's objections. Day funnels are parked until last.
+**Status: the funnel list alone was REJECTED by Angus, 28 Dec 2026, 23:54 ("very immature": 41 of 61 signals ignored). Now one part of docs/design/whole_trade.md. Nothing built.** By the head trader, corrected once after Claude's objections. Day funnels are parked until last.
 These are screens for candidates. In our own tests no Set predicted returns, and those tests could not have detected a modest edge, so they are no reason to keep or drop anything.
 
 | Funnel | Long | Short | Change | Evidence |
