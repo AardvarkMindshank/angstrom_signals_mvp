@@ -63,6 +63,7 @@ export function plan(ctx, ch) {
   const slip = (ctx.kind === "equity" ? 0.2 : 0.1) * ctx.atr;
   const legs = rows.map((r) => { const s = rowStop(r); return { ...r, stop: s, perUnit: Math.abs(r.price - s) + r.price * fee + s * fee + slip, R: Math.abs(r.price - s) }; });
   const tooClose = legs.some((r) => r.stop !== stop);
+  const farStop = legs.some((r) => Math.abs(r.stop / r.price - 1) > 0.5);     // the order service refuses these (etoro_demo.send_plan)
   const realStop = side === "long" ? Math.min(...legs.map((r) => r.stop)) : Math.max(...legs.map((r) => r.stop));
   const lossPerMoney = legs.reduce((a, r) => a + r.share / r.price * r.perUnit, 0);        // loss per 1 put in
   const rPerMoney = legs.reduce((a, r) => a + r.share / r.price * r.R, 0);
@@ -98,7 +99,7 @@ export function plan(ctx, ch) {
   const overLimit = after != null && (after > (ctx.limits || {}).total_risk || (cAfter != null && cAfter > ctx.limits.cluster_risk));
   const cash = pf.cash;
   return {
-    ok: true, style, side, atr, price, rows: legs.map((r) => ({ ...r, amount: total ? total * r.share : null })), avg, stop, why, badStop, badTp, ahead,
+    ok: true, style, side, atr, price, rows: legs.map((r) => ({ ...r, amount: total ? total * r.share : null })), avg, stop, why, badStop, badTp, farStop, ahead,
     tooClose, realStop, minPct, stopMoves: R / atr, riskPct, riskAmt, halve, events, overLimit,
     units, total, capped, loss, fees, feesKnown: pf.fees_known !== false, costR: loss && fees != null ? (fees + total * slip / avg) / loss : null,
     tp1, share1, gain1, rr, breakEven,
@@ -116,6 +117,7 @@ export function checks(ctx, p) {
   if (p.tooClose) out.push(["warn", "triangle-exclamation-point", "too_close"]);
   if (p.events.some((e) => e.major)) out.push(["warn", "triangle-exclamation-point", "event"]);
   if (p.badStop) out.push(["bad", "ban", "bad_stop"]);
+  if (p.farStop) out.push(["bad", "ban", "far_stop"]);
   if (p.badTp) out.push(["bad", "ban", "bad_tp"]);
   if (p.ahead >= 0) out.push(["warn", "triangle-exclamation-point", "ahead"]);
   if (p.side === "short" && (p.platform === "etoro" || p.platform === "etoro_demo")) out.push(["warn", "triangle-exclamation-point", "cfd"]);

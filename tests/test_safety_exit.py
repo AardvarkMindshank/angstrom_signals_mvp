@@ -1,9 +1,16 @@
 """🛟 The swing trade's safety exit (agreed with Angus, 19 and 29 Dec 2026; docs/design/whole_trade.md)."""
+import json
 import random
+import re
+import shutil
+import subprocess
+from pathlib import Path
 
 import pytest
 
 import ladder_helper as L
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _rows(*prices):
@@ -34,3 +41,20 @@ def test_never_nearer_and_always_half_a_move_past_every_order():
         stop = L.safety_exit(rows, atr, side, 100 - sign * r.uniform(-1, 5) * atr)
         assert sign * (avg - stop) >= 1.5 * atr - 1e-9
         assert all(sign * (x["price"] - stop) >= 0.5 * atr - 1e-9 for x in rows)
+
+
+def test_the_app_and_python_give_the_same_exit():
+    """The ticket and the Pro chart use the JavaScript rule: it must match this one on every case."""
+    if not shutil.which("node"):
+        pytest.skip("node isn't installed here")
+    src = (ROOT / "web/src/pages/asset/pro/Ladder.jsx").read_text(encoding="utf-8")
+    rule = re.search(r"export const EXIT = .*?\n}\n", src, re.S).group(0).replace("export ", "")
+    r, cases = random.Random(3), []
+    for _ in range(400):
+        side, atr = r.choice(["long", "short"]), r.uniform(0.5, 8)
+        sign = 1 if side == "long" else -1
+        cases.append([_rows(*[100 - sign * r.uniform(0, 3) * atr for _ in range(r.randint(1, 5))]), atr, side,
+                      r.choice([None, 100 - sign * r.uniform(-1, 5) * atr])])
+    code = rule + "\nconsole.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0)).map((c) => safetyExit(...c).stop)))"
+    out = subprocess.run(["node", "-e", code], input=json.dumps(cases), capture_output=True, text=True, timeout=60, check=True)
+    assert json.loads(out.stdout) == pytest.approx([L.safety_exit(*c) for c in cases])

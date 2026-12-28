@@ -6115,5 +6115,6 @@
   "Just past the last swing low": "Knapp jenseits des letzten Swing-Tiefs",
   "Just past the last swing high": "Knapp jenseits des letzten Swing-Hochs",
   "Half a daily move past the deepest order": "Eine halbe Tagesbewegung jenseits der tiefsten Order",
-  "Safety exit (swing trade)": "Sicherheitsausstieg (Swing-Trade)"
+  "Safety exit (swing trade)": "Sicherheitsausstieg (Swing-Trade)",
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "Der Sicherheitsausstieg liegt mehr als 50 % von einer Order entfernt, daher kann das nicht gesendet werden. Dieses Asset bewegt sich an einem Tag vielleicht zu stark für diese Art von Trade."
 }

@@ -6115,5 +6115,6 @@
   "Just past the last swing low": "刚好在最近的波段低点之外",
   "Just past the last swing high": "刚好在最近的波段高点之外",
   "Half a daily move past the deepest order": "在最深订单之外半个日波动",
-  "Safety exit (swing trade)": "安全退出位（波段交易）"
+  "Safety exit (swing trade)": "安全退出位（波段交易）",
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "安全退出位距某个订单超过 50%，因此无法发送。该资产一天的波动可能太大，不适合这类交易。"
 }

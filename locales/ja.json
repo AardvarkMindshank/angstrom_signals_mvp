@@ -6115,5 +6115,6 @@
   "Just past the last swing low": "直近のスイング安値のすぐ外側",
   "Just past the last swing high": "直近のスイング高値のすぐ外側",
   "Half a daily move past the deepest order": "一番深い注文から日々の値動き半分外側",
-  "Safety exit (swing trade)": "セーフティエグジット（スイング取引）"
+  "Safety exit (swing trade)": "セーフティエグジット（スイング取引）",
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "セーフティエグジットが注文から50%以上離れているため、送信できません。この銘柄は1日の値動きが大きすぎて、この種の取引には向かないかもしれません。"
 }

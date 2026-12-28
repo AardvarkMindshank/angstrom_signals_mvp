@@ -6115,5 +6115,6 @@
   "Just past the last swing low": "Son salınım dibinin hemen ötesinde",
   "Just past the last swing high": "Son salınım zirvesinin hemen ötesinde",
   "Half a daily move past the deepest order": "En derin emrin yarım günlük hareket ötesinde",
-  "Safety exit (swing trade)": "Güvenlik çıkışı (swing işlemi)"
+  "Safety exit (swing trade)": "Güvenlik çıkışı (swing işlemi)",
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "Güvenlik çıkışı bir emirden %50’den fazla uzakta, bu yüzden gönderilemez. Bu varlık bir günde bu tür bir işlem için fazla hareket ediyor olabilir."
 }

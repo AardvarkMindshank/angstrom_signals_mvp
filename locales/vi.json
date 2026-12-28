@@ -6115,5 +6115,6 @@
   "Just past the last swing low": "Ngay ngoài đáy swing gần nhất",
   "Just past the last swing high": "Ngay ngoài đỉnh swing gần nhất",
   "Half a daily move past the deepest order": "Nửa biến động ngày ngoài lệnh sâu nhất",
-  "Safety exit (swing trade)": "Điểm thoát an toàn (giao dịch swing)"
+  "Safety exit (swing trade)": "Điểm thoát an toàn (giao dịch swing)",
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "Điểm thoát an toàn cách một lệnh hơn 50%, nên không thể gửi. Tài sản này có thể biến động quá mạnh trong một ngày cho kiểu giao dịch này."
 }

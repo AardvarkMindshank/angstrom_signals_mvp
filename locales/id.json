@@ -6115,5 +6115,6 @@
   "Just past the last swing low": "Tepat melewati swing low terakhir",
   "Just past the last swing high": "Tepat melewati swing high terakhir",
   "Half a daily move past the deepest order": "Setengah gerak harian melewati order terdalam",
-  "Safety exit (swing trade)": "Exit pengaman (trade swing)"
+  "Safety exit (swing trade)": "Exit pengaman (trade swing)",
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "Exit pengaman berjarak lebih dari 50% dari sebuah order, jadi ini tidak bisa dikirim. Aset ini mungkin bergerak terlalu besar dalam sehari untuk jenis trade ini."
 }

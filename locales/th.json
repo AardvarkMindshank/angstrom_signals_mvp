@@ -6115,5 +6115,6 @@
   "Just past the last swing low": "เลยจุดต่ำสวิงล่าสุดเล็กน้อย",
   "Just past the last swing high": "เลยจุดสูงสวิงล่าสุดเล็กน้อย",
   "Half a daily move past the deepest order": "เลยคำสั่งที่ลึกที่สุดครึ่งช่วงรายวัน",
-  "Safety exit (swing trade)": "จุดออกปลอดภัย (เทรดแบบสวิง)"
+  "Safety exit (swing trade)": "จุดออกปลอดภัย (เทรดแบบสวิง)",
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "จุดออกปลอดภัยอยู่ห่างจากคำสั่งเกิน 50% จึงส่งไม่ได้ สินทรัพย์นี้อาจเคลื่อนไหวในหนึ่งวันมากเกินไปสำหรับการเทรดแบบนี้"
 }

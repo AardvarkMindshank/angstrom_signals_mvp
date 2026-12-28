@@ -565,6 +565,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
                 : T("{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).", { platform: pf.name, pct: p.minPct, price: priceText(p.realStop) }))}</>
               : what === "event" ? <><b>{major.name}</b> {T("on {when}, inside this trade's holding time.", { when: moment(major.at) })} {p.halve ? T("Your setting: go smaller, so the size is halved.") : ""}</>
               : what === "bad_stop" ? T("Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.")
+              : what === "far_stop" ? T("The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.")
               : what === "bad_tp" ? T("Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.", { price: priceText(p.tp1) })
               : what === "ahead" ? T("Order {n} is past today's price: a limit order there fills straight away, at about the market price.", { n: p.ahead + 1 })
               : what === "cfd" ? T("A short on eToro is a CFD, not the coin itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.")
@@ -653,7 +654,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           <PurposeBox ctx={ctx} side={p.side} style={p.style} value={ch.purpose} onChange={set("purpose")} />
 
           <div className="tk-go">
-            <button type="button" className="primary" onClick={() => setReview(true)} disabled={!p.shortOk || !p.total || p.overLimit || p.badStop || p.badTp || p.needsMore > 0}><Icon n="check" size={16} /> {T("Review the order")}</button>
+            <button type="button" className="primary" onClick={() => setReview(true)} disabled={!p.shortOk || !p.total || p.overLimit || p.badStop || p.farStop || p.badTp || p.needsMore > 0}><Icon n="check" size={16} /> {T("Review the order")}</button>
             <a className="ghost back" href={`#asset/${assetKey}/chart`} title={T("Back to the chart")} aria-label={T("Back to the chart")}><Icon n="chart-line" size={16} /> <span className="segt">{T("Back to the chart")}</span></a>
           </div>
         </div>

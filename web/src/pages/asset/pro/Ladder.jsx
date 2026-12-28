@@ -36,6 +36,7 @@ const pivotOf = (c, side) => { const w = (c.exit_swings || {})[side]; return w ?
 function finish(c, price, atr, side, rows, amount) {
   const avg = 1 / rows.reduce((a, r) => a + r.share / r.price, 0);
   const { stop, why } = safetyExit(rows, atr, side, pivotOf(c, side));
+  if (!(stop > 0)) return { ok: false, reason: "too_wild" };          // the daily range is so big that the exit falls below zero
   const lossPct = (stop / avg - 1) * 100 * (side === "long" ? 1 : -1);
   return { ok: true, rows, stop, why, stopPct: (stop / price - 1) * 100, stopMoves: Math.abs(stop - price) / atr, avg,
     avgPct: (avg / price - 1) * 100, lossPct, lossAmount: amount ? amount * lossPct / 100 : null };
@@ -151,6 +152,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines, t
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> <span><Icon n="ruler" size={15} /> {T("Show on chart")}</span></label>
       </div>
       {p && !p.ok && p.reason === "past_levels" && <p className="sub">{T("Price is already past every Fibonacci level of this move on that side. Pick fewer orders, the other side, or draw a new Fibonacci.")}</p>}
+      {p && p.reason === "too_wild" && <p className="sub">{T("No plan can be worked out for this asset just now.")}</p>}
       {p && p.ok && (
         <>
           <div className="latscroll"><table className="lattbl lad">

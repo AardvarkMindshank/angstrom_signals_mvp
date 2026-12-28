@@ -6115,5 +6115,6 @@
   "Just past the last swing low": "최근 스윙 저점 바로 바깥",
   "Just past the last swing high": "최근 스윙 고점 바로 바깥",
   "Half a daily move past the deepest order": "가장 깊은 주문에서 하루 움직임 반 개 바깥",
-  "Safety exit (swing trade)": "안전 청산선 (스윙 거래)"
+  "Safety exit (swing trade)": "안전 청산선 (스윙 거래)",
+  "The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.": "안전 청산선이 주문에서 50% 넘게 떨어져 있어 보낼 수 없습니다. 이 자산은 하루 움직임이 너무 커서 이런 거래에 맞지 않을 수 있습니다."
 }
