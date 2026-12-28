@@ -175,7 +175,7 @@ def deepest(o, c, ts):
 
 
 def crypto(load):
-    share, joint = {k: [] for k in ("28-day", "today", "55-day alone")}, {"28-day": [], "today": []}
+    share, joint = {k: [] for k in ("28-day", "today", "55-day alone")}, {"28-day": [], "today": [], "55-day alone": []}
     btc = cut(load("BTCUSDT"))["close"].astype(float)
     for name, pair in (("Bitcoin", "BTCUSDT"), ("Ether", "ETHUSDT")):
         d = cut(load(pair))
@@ -206,7 +206,8 @@ def crypto(load):
         hold, yrs = base, len(base) / 365
         joint["28-day"].append((base.values, (sum(runs) / 5).loc[live].values, logs, sp))
         joint["today"].append((base.values, now.loc[live].values, logs, sp))
-        for label, ps in (("28-day rule", runs), ("Today's breakout", [now])):
+        joint["55-day alone"].append((base.values, alone.loc[live].values, logs, sp))
+        for label, ps in (("28-day rule", runs), ("Today's breakout", [now]), ("Breakout without the 10-month check", [alone])):
             ts = [[t for t in trades(o, c, p) if t[0] >= first] for p in ps]
             show(f"{label} ({len(ps)} start days pooled, about {sum(map(len, ts)) / len(ps):.0f} trades each)", [t for x in ts for t in x])
             rr = [daily_returns(o, c, p).loc[live] for p in ps]
