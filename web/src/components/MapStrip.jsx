@@ -130,6 +130,9 @@ function nameOf(M, id, focus) {
   return n ? (id.startsWith("t:") && n.key ? `${n.name} (${n.key})` : n.name) : id;
 }
 
+// A Set the open funnel uses only when it runs short (and the same funnel, seen from that Set)
+const shortOnly = (M, a, b) => [[a, b], [b, a]].some(([x, y]) => ((M.byId[x] || {}).shortonly || []).includes(y));
+
 export function useMapFocus() {
   const [focus, setFocus] = useState(readFocus);
   useEffect(() => onFocus(setFocus), []);
@@ -243,9 +246,9 @@ function Board({ M, focus, chain, whole, onPick, f }) {
           <div key={p} className="mapcolumn">
             <div className="maphead"><Icon n={icon} size={14} /> {title()} <span className="mapcount">{list.length + owns.length}</span></div>
             {list.map((id) => (
-              <button key={id} type="button" data-node={id} title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question, catWords(M, id), M.byId[id].job].filter(Boolean).join(" · ") : ""}
+              <button key={id} type="button" data-node={id} title={M.byId[id] ? [nameOf(M, id, focus), shortOnly(M, id, chain && chain.centre) ? T("Used only when the funnel runs short") : "", M.byId[id].question, catWords(M, id), M.byId[id].job].filter(Boolean).join(" · ") : ""}
                 className={"mapnode" + (chain && id === chain.centre ? " on" : chain && chain.keep.has(id) ? " in" : "") + (dimmed(M, id, f, chain && chain.centre) ? " dim" : "")}
-                onClick={() => onPick(id)}><Dots M={M} id={id} />{nameOf(M, id, focus)}</button>
+                onClick={() => onPick(id)}><Dots M={M} id={id} />{nameOf(M, id, focus)}{shortOnly(M, id, chain && chain.centre) ? ` · ${T("short only")}` : ""}</button>
             ))}
             {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
             {!list.length && !owns.length && <span className="mapnone">{T("None")}</span>}

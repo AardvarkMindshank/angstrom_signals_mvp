@@ -2,6 +2,12 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+
+- **28 Dec 2026, funnel descriptions are English only:** the "about" line on the 11 provided funnels (funnel_editor.ABOUT, built from
+  provided.FUNNELS and its notes) isn't in the 11 language files. Register it with i18n_terms and translate when the funnel list is settled.
+- **28 Dec 2026, AGREED by Angus (21:12):** Crypto breakout buys without the 10-month market check; shorts keep it (built the same day). For George, on
+  paper first: new crypto buys at half size while Bitcoin is below its 10-month average (untested; not shown to members, who see facts only).
+- **28 Dec 2026, AGREED by Angus (21:12):** design "Index day trend" for FFS, with the faster prices it needs, and show him the design before building.
 ## DONE 27 Dec: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
 Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 Dec, but the work stopped on 24 Dec for the data fixes.
 - **Done:** the eight crew members' quayside clips (video/avatar_lab/shore_library.json; reports branch run 51276787901), the lamp flicker and

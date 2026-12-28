@@ -84,7 +84,9 @@ for _k in KINDS:                             # what each provided funnel does, f
     _f = ft.provided_funnel(_k, "long")
     ABOUT[_k] = (f"{ft.FUNNEL_STYLE[_k]}. " + " → ".join(s["label"] for s in _f["stages"]) + ". "
                  + (ft.FUNNEL_NOTE[_k] + ". " if ft.FUNNEL_NOTE[_k] else "")
-                 + "Runs long (▲) or short (▼): the direction is a setting, the Sets are the same.")
+                 + ("Runs long (▲) or short (▼): the direction is a setting, the Sets are the same." if len(ft.provided_funnel(_k, "short")["stages"]) == len(_f["stages"])
+                    else "Runs long (▲) or short (▼): the direction is a setting. Short adds a first stage: "
+                    + ft.provided_funnel(_k, "short")["stages"][0]["label"] + "."))
 
 
 def template(market: str, direction: str, kind: str | None = None) -> dict:
@@ -109,7 +111,12 @@ def provenance(f: dict, library: dict) -> str:
     keys = [provided_key(s.get("set_source")) for s in f["stages"]]
     shapes = [tuple(s["timeframe"] for s in made["stages"])] + (
         ft.EARLIER_SHAPES.get(f.get("market") or "crypto", []) if kind == "trend" else [])
-    if all(k and k in library and library[k] == s.get("set_body") for k, s in zip(keys, f["stages"])) and \
+    differs = len(ft.provided_funnel(kind, "long")["stages"]) != len(ft.provided_funnel(kind, "short")["stages"])
+    other = ft.provided_funnel(kind, "short")["stages"]
+    if differs and f["direction"] == "long" and [(s["set_body"], s["timeframe"]) for s in f["stages"]] == \
+            [(s["set_body"], s["timeframe"]) for s in other]:       # made before its two directions differed (28 Dec 2026)
+        return t("Your copy of an earlier version of a provided funnel")
+    if not differs and all(k and k in library and library[k] == s.get("set_body") for k, s in zip(keys, f["stages"])) and \
             tuple(s["timeframe"] for s in f["stages"]) in shapes:
         return t("Your copy of an earlier version of a provided funnel")
     if any(str(k or "").startswith(("demo:", "pv:")) for k in keys):
@@ -294,9 +301,7 @@ def render(st, supabase, user_id: str) -> None:
     if badge.startswith("Your copy of an earlier version"):
         latest = template(market, f["direction"], ft.kind_of(f["stages"]))
         if st.button(t("⬆ Update to the latest provided version"), key=f"fe_latest_{pick}",
-                     help=t("MarketNavi's provided funnel has changed since you made your copy (its daily stage reads "
-                          "WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend "
-                          "stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: "
+                     help=t("MarketNavi's provided funnel has changed since you made your copy. This takes its stages; your name, pool and alerts stay. Then Save and activate: "
                           "every asset starts again from the pool, quietly.")):
             f["stages"] = copy.deepcopy(latest["stages"])
             lattice_panel.rerun(st)
@@ -416,6 +421,16 @@ def change_direction(f: dict, direction: str, library: dict) -> str | None:
     direction = "short" if direction == "short" else "long"
     if direction == "short" and long_only_reason(f):
         return long_only_reason(f)
+    kind = ft.kind_of(f.get("stages") or [])
+    was, new = ft.provided_funnel(kind, f["direction"])["stages"], ft.provided_funnel(kind, direction)["stages"]
+    if len(was) != len(new) and [(s.get("set_body"), s.get("timeframe")) for s in f["stages"]] == \
+            [(s["set_body"], s["timeframe"]) for s in was]:    # an unchanged copy of a funnel whose two directions use different Sets
+        key = lambda s: ((s.get("set_source") or {}).get("provided"), s.get("timeframe"))
+        std = {key(s): s["label"] for s in was}
+        own = {key(s): s.get("label") for s in f["stages"] if s.get("label") and s.get("label") != std.get(key(s))}
+        f["stages"] = copy.deepcopy(new)
+        for s_ in f["stages"]:                # a stage the member named keeps its name
+            s_["label"] = own.get(key(s_), s_["label"])
     f["direction"] = direction
     follow_all(f, library)
     for s_ in f["stages"]:                    # a stage named after its Set takes the Set's name for this direction

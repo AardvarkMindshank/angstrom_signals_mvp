@@ -428,3 +428,39 @@ def test_upside_down_pullback_never_reads_the_same_way():
     d = [(a, b) for a, b in zip(up, down) if a in ("dip_up", "pop_down")]
     assert len(d) >= 30 and not [p for p in d if p[0] == p[1]]
     assert sum(1 for a, b in d if {a, b} == {"dip_up", "pop_down"}) / len(d) >= 0.7
+
+
+def test_crypto_breakout_buys_without_the_10_month_check_and_shorts_with_it():
+    """Angus, 28 Dec 2026: the market's 10-month average made buying late; shorts keep it."""
+    import copy
+
+    import funnel_editor as fe
+    import funnel_templates as ft
+    import prism
+    keys = lambda f: [s["set_source"]["provided"] for s in f["stages"]]
+    long, short = ft.provided_funnel("crypto-breakout", "long"), ft.provided_funnel("crypto-breakout", "short")
+    assert keys(long) == ["pv:C2", "pv:E3"] and keys(short) == ["pv:M1", "pv:C2", "pv:E3"]
+    assert ft.kind_of(long["stages"]) == ft.kind_of(short["stages"]) == "crypto-breakout"
+    assert keys(ft.provided_funnel("crypto-pullback", "long"))[0] == "pv:M1", "only Crypto breakout changed"
+    lib = prism.demo_sets()
+    f = fe.template("crypto", "long", "crypto-breakout")
+    assert fe.provenance(f, lib) == "Your copy of a provided funnel"
+    assert fe.change_direction(f, "short", lib) is None and keys(f) == keys(short) and f["direction"] == "short"
+    assert fe.change_direction(f, "long", lib) is None and keys(f) == keys(long)
+    old = {**copy.deepcopy(fe.template("crypto", "long", "crypto-breakout")), "stages": copy.deepcopy(fe.template("crypto", "short", "crypto-breakout")["stages"])}
+    assert fe.provenance(old, lib) == "Your copy of an earlier version of a provided funnel", "a copy made before offers the update"
+    cut = fe.template("crypto", "short", "crypto-breakout")
+    cut["stages"] = cut["stages"][1:]
+    assert fe.provenance(cut, lib) == "Customised", "a short copy with the 10-month stage taken out is the member's own choice"
+    added = fe.template("crypto", "long", "crypto-breakout")
+    added["stages"].insert(0, copy.deepcopy(fe.template("crypto", "long", "crypto-pullback")["stages"][1]))
+    fe.change_direction(added, "short", lib)
+    assert fe.provenance(added, lib) == "Customised"
+    named = fe.template("crypto", "long", "crypto-breakout")
+    named["stages"][1]["label"] = "My entry"
+    fe.change_direction(named, "short", lib)
+    assert [s["label"] for s in named["stages"]][2] == "My entry", "a stage the member named keeps its name"
+    assert "the Sets are the same" not in fe.ABOUT["crypto-breakout"] and "Short adds a first stage" in fe.ABOUT["crypto-breakout"]
+    import signal_map
+    row = next(x for x in signal_map.data()["funnels"] if x["name"] == "Crypto breakout")
+    assert row["shortonly"] == ["t:M1"] and "weakest stage: 1)" not in row["status"], row["status"]

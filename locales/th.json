@@ -177,7 +177,7 @@
   "Duplicate": "ทำซ้ำ",
   "You already have an unchanged copy: **{mine_0_name}**.": "คุณมีสำเนาที่ยังไม่ได้แก้ไขอยู่แล้ว: **{mine_0_name}**",
   "Your copy runs for your account, with its own places and alerts. You can then change it, pause it or delete it; this provided one stays as it is.": "สำเนาของคุณทำงานในบัญชีของคุณ พร้อมตำแหน่งและการแจ้งเตือนของตัวเอง จากนั้นคุณจะแก้ไข หยุดชั่วคราว หรือลบได้ ส่วนฟันเนลที่เตรียมไว้ให้ยังคงเดิม",
-  "MarketNavi's provided funnel has changed since you made your copy (its daily stage reads WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "ฟันเนลที่ MarketNavi เตรียมไว้ให้มีการเปลี่ยนแปลงตั้งแต่คุณทำสำเนา (ขั้นรายวันอ่าน WaveTrend ที่หันกลับจากจุดสุดขั้ว และฟันเนลคริปโตตอนนี้เริ่มด้วยขั้นแนวโน้มรายวันที่กว้างขึ้น) การนี้จะนำขั้นของฟันเนลนั้นมาใช้ โดยชื่อ กลุ่มตั้งต้น และการแจ้งเตือนของคุณยังคงเดิม จากนั้นกด Save and activate: ทุกสินทรัพย์จะเริ่มใหม่จากกลุ่มตั้งต้นอย่างเงียบๆ",
+  "MarketNavi's provided funnel has changed since you made your copy. This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "ฟันเนลที่ MarketNavi เตรียมไว้ให้มีการเปลี่ยนแปลงตั้งแต่คุณทำสำเนา การนี้จะนำขั้นของฟันเนลนั้นมาใช้ โดยชื่อ กลุ่มตั้งต้น และการแจ้งเตือนของคุณยังคงเดิม จากนั้นกด Save and activate: ทุกสินทรัพย์จะเริ่มใหม่จากกลุ่มตั้งต้นอย่างเงียบๆ",
   "A copy to experiment with; this one keeps running.": "สำเนาไว้ทดลอง ฟันเนลนี้ยังทำงานต่อ",
   "Delete": "ลบ",
   "The funnel and its places are deleted for good.": "ฟันเนลและตำแหน่งของมันจะถูกลบถาวร",
@@ -6110,5 +6110,7 @@
   "Today's markets, every morning": "ตลาดวันนี้ ทุกเช้า",
   "Commodities and currencies, every Sunday": "สินค้าโภคภัณฑ์และสกุลเงิน ทุกวันอาทิตย์",
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "สรุปสัปดาห์ของสินค้าโภคภัณฑ์และสกุลเงิน นำเสนอโดยลูกเรือทุกวันอาทิตย์ เป็นการสรุปราคาและพาดหัวข่าว ไม่ใช่คำแนะนำ",
-  "{day} · prices from {end} · {length}": "{day} · ราคาเมื่อ {end} · {length}"
+  "{day} · prices from {end} · {length}": "{day} · ราคาเมื่อ {end} · {length}",
+  "short only": "เฉพาะ short",
+  "Used only when the funnel runs short": "ใช้เฉพาะเมื่อฟันเนลทำงานฝั่ง short"
 }

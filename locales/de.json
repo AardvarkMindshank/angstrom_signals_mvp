@@ -356,7 +356,7 @@
   "A new funnel: it starts quietly, without alerts for what already qualifies.": "Ein neuer Funnel: er startet still, ohne Alarme für das, was sich bereits qualifiziert.",
   "🔻 A funnel narrows the top coins or equities down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above the crypto and equity tables.": "🔻 Ein Funnel grenzt die größten Coins oder Aktien in Stufen ein, von der längsten Zeitebene bis zur Stunde, und hält die Liste selbst aktuell. Er erscheint als **Dynamischer Funnel** über den Krypto- und Aktientabellen.",
   " · not reviewed or tested by MarketNavi": " · nicht von MarketNavi geprüft oder getestet",
-  "MarketNavi's provided funnel has changed since you made your copy (its daily stage reads WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "Der von MarketNavi bereitgestellte Funnel hat sich geändert, seit du deine Kopie erstellt hast (seine Tagesstufe liest die Wende von WaveTrend aus einem Extrem; Krypto-Funnels starten jetzt mit einer breiteren Tagestrend-Stufe). Dies übernimmt seine Stufen; dein Name, Pool und deine Alarme bleiben. Dann Speichern und aktivieren: jeder Wert beginnt still wieder beim Pool.",
+  "MarketNavi's provided funnel has changed since you made your copy. This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "Der von MarketNavi bereitgestellte Funnel hat sich geändert, seit du deine Kopie erstellt hast. Dies übernimmt seine Stufen; dein Name, Pool und deine Alarme bleiben. Dann Speichern und aktivieren: jeder Wert beginnt still wieder beim Pool.",
   "A copy to experiment with; this one keeps running.": "Eine Kopie zum Ausprobieren; dieser läuft weiter.",
   "The funnel and its places are deleted for good.": "Der Funnel und seine Platzierungen werden endgültig gelöscht.",
   "Delete “{saved_name}”": "„{saved_name}“ löschen",
@@ -6110,5 +6110,7 @@
   "Today's markets, every morning": "Die Märkte von heute, jeden Morgen",
   "Commodities and currencies, every Sunday": "Rohstoffe und Währungen, jeden Sonntag",
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "Die Woche bei Rohstoffen und Währungen, sonntags von der Crew präsentiert. Eine Zusammenfassung von Kursen und Schlagzeilen, keine Beratung.",
-  "{day} · prices from {end} · {length}": "{day} · Kurse vom {end} · {length}"
+  "{day} · prices from {end} · {length}": "{day} · Kurse vom {end} · {length}",
+  "short only": "nur Short",
+  "Used only when the funnel runs short": "Wird nur verwendet, wenn der Funnel Short läuft"
 }

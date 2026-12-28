@@ -356,7 +356,7 @@
   "A new funnel: it starts quietly, without alerts for what already qualifies.": "새 퍼널: 이미 조건을 충족하는 것에 알리지 않고 조용히 시작합니다.",
   "🔻 A funnel narrows the top coins or equities down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above the crypto and equity tables.": "🔻 퍼널은 상위 코인이나 주식을 가장 긴 시간대에서 1시간까지 단계별로 좁히고 목록을 스스로 최신으로 유지합니다. 암호화폐와 주식 표 위에 **동적 퍼널**로 나타납니다.",
   " · not reviewed or tested by MarketNavi": " · MarketNavi이 검토하거나 검증하지 않음",
-  "MarketNavi's provided funnel has changed since you made your copy (its daily stage reads WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "사본을 만든 뒤 MarketNavi의 제공 퍼널이 바뀌었습니다(일봉 단계가 극단에서 돌아서는 WaveTrend를 읽고, 암호화폐 퍼널은 이제 더 넓은 일봉 추세 단계로 시작합니다). 이것은 그 단계를 가져오며, 이름, 풀, 알림은 그대로입니다. 그다음 저장 및 활성화: 모든 자산이 풀에서 조용히 다시 시작합니다.",
+  "MarketNavi's provided funnel has changed since you made your copy. This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "사본을 만든 뒤 MarketNavi의 제공 퍼널이 바뀌었습니다. 이것은 그 단계를 가져오며, 이름, 풀, 알림은 그대로입니다. 그다음 저장 및 활성화: 모든 자산이 풀에서 조용히 다시 시작합니다.",
   "A copy to experiment with; this one keeps running.": "실험용 사본. 이 퍼널은 계속 실행됩니다.",
   "The funnel and its places are deleted for good.": "퍼널과 그 위치가 영구히 삭제됩니다.",
   "Delete “{saved_name}”": "“{saved_name}” 삭제",
@@ -6110,5 +6110,7 @@
   "Today's markets, every morning": "오늘의 시장, 매일 아침",
   "Commodities and currencies, every Sunday": "원자재와 통화, 매주 일요일",
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "원자재와 통화의 한 주를 일요일마다 선원들이 전해 드립니다. 가격과 헤드라인 요약이며 조언이 아닙니다.",
-  "{day} · prices from {end} · {length}": "{day} · {end} 기준 가격 · {length}"
+  "{day} · prices from {end} · {length}": "{day} · {end} 기준 가격 · {length}",
+  "short only": "숏만",
+  "Used only when the funnel runs short": "퍼널이 숏으로 실행될 때만 사용해요"
 }

@@ -356,7 +356,7 @@
   "A new funnel: it starts quietly, without alerts for what already qualifies.": "Un embudo nuevo: empieza en silencio, sin alertas por lo que ya cumple.",
   "🔻 A funnel narrows the top coins or equities down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above the crypto and equity tables.": "🔻 Un embudo reduce las principales criptos o acciones por etapas, del marco temporal más largo a la hora, y mantiene la lista al día por sí solo. Se muestra como **Embudo dinámico** encima de las tablas de cripto y acciones.",
   " · not reviewed or tested by MarketNavi": " · no revisado ni probado por MarketNavi",
-  "MarketNavi's provided funnel has changed since you made your copy (its daily stage reads WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "El embudo proporcionado por MarketNavi ha cambiado desde que hiciste tu copia (su etapa diaria lee el giro de WaveTrend desde un extremo; los embudos cripto ahora empiezan con una etapa de tendencia diaria más amplia). Esto toma sus etapas; tu nombre, universo y alertas se mantienen. Luego Guardar y activar: cada activo empieza de nuevo desde el universo, en silencio.",
+  "MarketNavi's provided funnel has changed since you made your copy. This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "El embudo proporcionado por MarketNavi ha cambiado desde que hiciste tu copia. Esto toma sus etapas; tu nombre, universo y alertas se mantienen. Luego Guardar y activar: cada activo empieza de nuevo desde el universo, en silencio.",
   "A copy to experiment with; this one keeps running.": "Una copia para experimentar; este sigue ejecutándose.",
   "The funnel and its places are deleted for good.": "El embudo y sus posiciones se eliminan para siempre.",
   "Delete “{saved_name}”": "Eliminar “{saved_name}”",
@@ -6110,5 +6110,7 @@
   "Today's markets, every morning": "Los mercados de hoy, cada mañana",
   "Commodities and currencies, every Sunday": "Materias primas y divisas, cada domingo",
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "La semana en materias primas y divisas, presentada por la tripulación los domingos. Un resumen de precios y titulares, no un consejo.",
-  "{day} · prices from {end} · {length}": "{day} · precios del {end} · {length}"
+  "{day} · prices from {end} · {length}": "{day} · precios del {end} · {length}",
+  "short only": "solo en corto",
+  "Used only when the funnel runs short": "Se usa solo cuando el embudo opera en corto"
 }

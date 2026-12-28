@@ -356,7 +356,7 @@
   "A new funnel: it starts quietly, without alerts for what already qualifies.": "新しいファネル：すでに条件を満たすものについて通知せず、静かに始まります。",
   "🔻 A funnel narrows the top coins or equities down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above the crypto and equity tables.": "🔻 ファネルは上位のコインや株式を、最も長い時間足から1時間足まで段階的に絞り込み、リストを自動で最新に保ちます。暗号資産と株式の表の上に**ダイナミックファネル**として表示されます。",
   " · not reviewed or tested by MarketNavi": " · MarketNaviによるレビュー・検証なし",
-  "MarketNavi's provided funnel has changed since you made your copy (its daily stage reads WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "コピーを作成してから、MarketNaviの提供ファネルが変更されました（日足ステージは極端な水準からのWaveTrendの転換を読み、暗号資産のファネルはより広い日足トレンドのステージから始まるようになりました）。これでそのステージを取り込みます。名前、プール、アラートはそのままです。その後、保存して有効化：すべての資産がプールから静かにやり直します。",
+  "MarketNavi's provided funnel has changed since you made your copy. This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "コピーを作成してから、MarketNaviの提供ファネルが変更されました。これでそのステージを取り込みます。名前、プール、アラートはそのままです。その後、保存して有効化：すべての資産がプールから静かにやり直します。",
   "A copy to experiment with; this one keeps running.": "試すためのコピー。このファネルは動き続けます。",
   "The funnel and its places are deleted for good.": "ファネルとその位置は完全に削除されます。",
   "Delete “{saved_name}”": "「{saved_name}」を削除",
@@ -6110,5 +6110,7 @@
   "Today's markets, every morning": "今日の市場を毎朝",
   "Commodities and currencies, every Sunday": "コモディティと為替を毎週日曜日に",
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "コモディティと為替の1週間を、毎週日曜日にクルーがお届けします。価格と見出しのまとめであり、助言ではありません。",
-  "{day} · prices from {end} · {length}": "{day} · 価格は{end}時点 · {length}"
+  "{day} · prices from {end} · {length}": "{day} · 価格は{end}時点 · {length}",
+  "short only": "ショートのみ",
+  "Used only when the funnel runs short": "ファネルがショートで動くときだけ使います"
 }

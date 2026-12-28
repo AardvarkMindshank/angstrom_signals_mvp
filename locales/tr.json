@@ -356,7 +356,7 @@
   "A new funnel: it starts quietly, without alerts for what already qualifies.": "Yeni bir huni: zaten uygun olanlar için uyarı vermeden sessizce başlar.",
   "🔻 A funnel narrows the top coins or equities down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above the crypto and equity tables.": "🔻 Bir huni en büyük coin'leri ya da hisseleri en uzun zaman diliminden saate kadar aşamalar halinde daraltır ve listeyi kendi kendine güncel tutar. Kripto ve hisse tablolarının üstünde **Dinamik huni** olarak görünür.",
   " · not reviewed or tested by MarketNavi": " · MarketNavi tarafından incelenmedi ya da test edilmedi",
-  "MarketNavi's provided funnel has changed since you made your copy (its daily stage reads WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "MarketNavi'nin sağladığı huni, kopyanızı oluşturduğunuzdan beri değişti (günlük aşaması WaveTrend'in bir uç noktadan dönüşünü okur; kripto huniler artık daha geniş bir günlük trend aşamasıyla başlar). Bu, onun aşamalarını alır; adınız, havuzunuz ve uyarılarınız kalır. Ardından Kaydet ve etkinleştir: her varlık havuzdan yeniden, sessizce başlar.",
+  "MarketNavi's provided funnel has changed since you made your copy. This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.": "MarketNavi'nin sağladığı huni, kopyanızı oluşturduğunuzdan beri değişti. Bu, onun aşamalarını alır; adınız, havuzunuz ve uyarılarınız kalır. Ardından Kaydet ve etkinleştir: her varlık havuzdan yeniden, sessizce başlar.",
   "A copy to experiment with; this one keeps running.": "Denemek için bir kopya; bu çalışmaya devam eder.",
   "The funnel and its places are deleted for good.": "Huni ve konumları kalıcı olarak silinir.",
   "Delete “{saved_name}”": "“{saved_name}” sil",
@@ -6110,5 +6110,7 @@
   "Today's markets, every morning": "Bugünün piyasaları, her sabah",
   "Commodities and currencies, every Sunday": "Emtialar ve dövizler, her pazar",
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "Emtia ve dövizlerde haftanın özeti, pazar günleri mürettebatın sunumuyla. Fiyatların ve manşetlerin özetidir, tavsiye değildir.",
-  "{day} · prices from {end} · {length}": "{day} · fiyatlar: {end} · {length}"
+  "{day} · prices from {end} · {length}": "{day} · fiyatlar: {end} · {length}",
+  "short only": "yalnızca short",
+  "Used only when the funnel runs short": "Yalnızca huni short çalışırken kullanılır"
 }

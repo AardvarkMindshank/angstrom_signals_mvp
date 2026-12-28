@@ -309,7 +309,8 @@ FORWARD_ONLY_SETS = {"pv:D1", "pv:D2", "pv:D3"}
 # name, style, market, [(Set key, chart)], note
 FUNNELS = [
     ("Crypto trend follower", "Position", "crypto", [("pv:M1", "1D"), ("pv:B1", "1D"), ("pv:B5", "1D")], ""),
-    ("Crypto breakout", "Swing", "crypto", [("pv:M1", "1D"), ("pv:C2", "1D"), ("pv:E3", "1D")], ""),
+    ("Crypto breakout", "Swing", "crypto", [("pv:M1", "1D"), ("pv:C2", "1D"), ("pv:E3", "1D")],
+     "Buying doesn't wait for Bitcoin to be above its 10-month average; shorting still waits for it to be below"),
     ("Crypto pullback", "Swing", "crypto", [("pv:M1", "1D"), ("pv:C1", "1D"), ("pv:C4", "4h")], ""),
     ("Crypto day", "Day", "crypto", [("pv:B2", "1D"), ("pv:B2", "1h"), ("pv:D2", "15m")],
      "Forward only. eToro charges 1% each way on crypto; most moves over a few hours are smaller than that"),
@@ -325,6 +326,19 @@ FUNNELS = [
     ("Commodities trend", "Position", "commodity", [("pv:B1", "1D"), ("pv:C2", "1D"), ("pv:F2", "1D")],
      "Held back: we don't have futures history yet"),
 ]
+# Sets a funnel uses only when it runs short (Angus, 28 Dec 2026: "checking the market is above its 10 month average for longs doesn't make
+# sense to me"). Followed through Bitcoin and Ether, 2018 to 2024, the check made this funnel buy later or not at all in 8 of 18 big rises; without
+# it the funnel also buys in falling markets (docs/research/two_funnels_check_2026-12-28.md).
+FUNNEL_SHORT_ONLY_SETS = {"Crypto breakout": ("pv:M1",)}
+
+
+def funnel_stages(name: str, direction: str) -> list[tuple[str, str]]:
+    """A provided funnel's (Set key, chart) stages for a direction."""
+    stages = next(s for n, _st, _m, s, _no in FUNNELS if n == name)
+    skip = FUNNEL_SHORT_ONLY_SETS.get(name, ()) if direction == "long" else ()
+    return [(k, ch) for k, ch in stages if k not in skip]
+
+
 # The name a funnel shows when it runs short, where "<name> ▼" would mislead (trader and quant, 19 Dec 2026)
 FUNNEL_SHORT_NAMES = {"Crypto breakout": "Crypto breakdown", "Crypto pullback": "Crypto bounce fade",
                       "Crypto flush": "Crypto squeeze", "Shares market leaders": "Shares market laggards",

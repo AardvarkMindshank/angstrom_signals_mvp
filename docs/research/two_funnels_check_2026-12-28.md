@@ -145,3 +145,5 @@ http.https://github.com/.extraheader
 
 **Added after the results above (28 Dec, 20:57), at the head trader's request:** the yearly result, worst fall and 2022 of the breakout *without* the 10-month check. The first run
 showed only its timing. It is one more try on the same years, so it is weaker evidence than the rules fixed beforehand. Nothing else is changed or tried.
+
+**Decision (Angus, 28 Dec 2026, 21:12):** neither new funnel is built. Crypto breakout's buying side drops the 10-month check; shorts keep it.
