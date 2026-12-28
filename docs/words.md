@@ -1,0 +1,22 @@
+# Settled words
+
+One name for one thing, everywhere: app, mock-ups, emails, videos, help, messages to Angus. **Read this before writing any screen or proposing a name.** Don't reopen a word here;
+if one seems wrong, say it is settled, when, and why it should change. Add a line whenever a word is decided.
+
+| Say | Not | Decided |
+|---|---|---|
+| **Safety exit** ("Safety exit (stop-loss)" at first mention or in help) | stop, stop loss, "wrong if" | 11 Dec 2026 (backlog), 20 Dec 2026 (docs/design/trade.md section 0, "Naming": the whole app). Exceptions: a platform's own label ("On eToro the safety exit is called Stop Loss"), and "Trailing stop" as an order type |
+| **Equities**, "equity" in names (Equity breakout) | shares, stocks, for the market or in names. "16 shares" as a quantity is fine | 10 Nov 2026 ("equities, never shares"). The funnels provided since 19 Dec say "Shares ..." and break this: rename when they are rebuilt |
+| **Crypto** in names; coins for a count | | 10 Nov 2026 |
+| **Take profit** | target, for the order | Trade ticket, 21 Dec 2026. A shape's "target" is a marker on the chart |
+| **Community** (our members) | crowd | 17 Nov 2026. George's "Crowd" question is about traders' positions in the market, not members |
+| **Outlook** | forecast | 24 Nov 2026 |
+| **Sentiment** | mood | 5 Dec 2026 |
+| **AI Navigator** | assistant, advisor | Nov 2026 |
+| **Candidate** (a funnel's last stage) | ready, trade now | Nov 2026 |
+| **Communities** (social) | groups: a Group is a Group of signals | Nov 2026 |
+| **Today's course** | daily plan | 30 Nov 2026 |
+| Rocks ahead, Tide, Sea state | | Tides |
+| **Context** (George's sixth question: is the wider market helping?) | surroundings | 29 Dec 2026, 01:42 |
+| No member's name in the product's own text | | 18 Nov 2026 |
+| The star is for favourites only | | Nov 2026 |

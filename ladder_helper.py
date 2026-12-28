@@ -9,11 +9,11 @@ Two styles, after a beta tester's practice:
 
 📐 Orders can also go on Fibonacci levels (20 Nov 2026, as a beta tester ladders into the golden pocket): measured
 from the member's own Fibonacci drawing on that asset, or else from the last swing low to the high since (a long; the
-mirror for a short) on the chart's candles, with the stop a little past the swing (the 100% level).
+mirror for a short) on the chart's candles.
 
 Defaults come from the hourly research (30 coins, 2021 to Oct 2024): within a day of a bottom signal price dipped a
 typical 0.4 daily moves further, 1 time in 4 about 0.75, 1 time in 10 about 1.3. So the deepest order sits at 0.6 daily
-moves (consolidating) or 0.9 (trending), and the stop 0.4 beyond it.
+moves (consolidating) or 0.9 (trending). The safety exit has its own rule: safety_exit().
 """
 
 from __future__ import annotations
@@ -22,12 +22,29 @@ import html
 
 STYLES = {"consolidating": {"first": 0.15, "deepest": 0.6, "weights": "equal"},
           "trending": {"first": 0.3, "deepest": 0.9, "weights": "rising"}}
-STOP_BEYOND = 0.4                          # daily moves past the deepest order
+EXIT = {"away": 2.0, "near": 1.5, "past": 0.5, "swing": 0.25}   # the safety exit, in daily moves: see safety_exit()
+STOP_BEYOND = 0.4                          # old rule: only sent to pages loaded before 29 Dec 2026
 PLACES = ("moves", "fib")                  # orders spaced by daily moves, or on Fibonacci levels
 FIB_SETS = {2: (0.618, 0.786), 3: (0.5, 0.618, 0.786), 4: (0.5, 0.618, 0.65, 0.786),
             5: (0.382, 0.5, 0.618, 0.65, 0.786), 6: (0.236, 0.382, 0.5, 0.618, 0.65, 0.786)}
-FIB_STOP_BEYOND = 0.2                      # daily moves past the swing (the 100% level) for the stop
+FIB_STOP_BEYOND = 0.2                      # old rule, as STOP_BEYOND
 SWING = 5                                  # candles each side that make a swing low or high
+
+
+def safety_exit(rows: list[dict], atr: float, side: str = "long", pivot: float | None = None) -> float:
+    """A swing trade's safety exit, the same rule as web Ladder.jsx safetyExit (agreed 19 and 29 Dec 2026): 2 daily
+    moves from the average entry if every order fills; just past the last daily swing point when that lands 1.5 to 2
+    moves away; always at least half a move past the deepest order."""
+    s = 1 if side == "long" else -1
+    avg = 1 / sum(r["share"] / r["price"] for r in rows)
+    prices = [r["price"] for r in rows]
+    floor = (min(prices) if side == "long" else max(prices)) - s * EXIT["past"] * atr
+    base = avg - s * EXIT["away"] * atr
+    if pivot:
+        at = pivot - s * EXIT["swing"] * atr
+        if EXIT["near"] * atr <= s * (avg - at) <= EXIT["away"] * atr and s * (floor - at) >= 0:
+            return at
+    return min(base, floor) if side == "long" else max(base, floor)
 
 
 def plan(price: float, atr: float, side: str = "long", style: str = "consolidating", orders: int = 3,
@@ -49,8 +66,8 @@ def plan(price: float, atr: float, side: str = "long", style: str = "consolidati
         p = price + sign * d * atr
         rows.append({"n": i, "price": p, "pct": (p / price - 1) * 100, "moves": d, "share": s, "fib": None,
                      "amount": amount * s if amount else None})
-    stop_moves = deep + STOP_BEYOND
-    stop = price + sign * stop_moves * atr
+    stop = safety_exit(rows, atr, side)
+    stop_moves = abs(stop - price) / atr
     avg = 1 / sum(r["share"] / r["price"] for r in rows)       # the average price paid for the whole amount
     loss_pct = (stop / avg - 1) * 100 * (1 if side == "long" else -1)
     return {"ok": True, "rows": rows, "stop": stop, "stop_pct": (stop / price - 1) * 100, "stop_moves": stop_moves,
@@ -79,8 +96,7 @@ def fib_plan(price: float, atr: float, low: float, high: float, side: str = "lon
              orders: int = 3, amount: float | None = None) -> dict:
     """Orders on Fibonacci retracement levels of the move from `low` to `high` (a long buys the pullback from the high:
     level r = high - (high - low) x r; a short sells the bounce from the low: low + (high - low) x r). Only levels on
-    the right side of the price are used (below it for a long). The stop sits FIB_STOP_BEYOND daily moves past the
-    100% level. ok False, with a reason, when the swing is unusable or no level is left."""
+    the right side of the price are used (below it for a long). ok False, with a reason, when the swing is unusable or no level is left."""
     if not price or not atr or not low or not high or high <= low or atr <= 0:
         return {"ok": False, "reason": "no_swing"}
     levels = FIB_SETS[max(2, min(6, int(orders)))]
@@ -91,7 +107,7 @@ def fib_plan(price: float, atr: float, low: float, high: float, side: str = "lon
         return {"ok": False, "reason": "past_levels"}
     prices = [p for _r, p in picked]
     rows = _rows(price, prices, [r for r, _p in picked], [abs(p - price) / atr for p in prices], style, amount, sign)
-    stop = (low - FIB_STOP_BEYOND * atr) if side == "long" else (high + FIB_STOP_BEYOND * atr)
+    stop = safety_exit(rows, atr, side)
     return {**_finish(price, atr, side, rows, stop, amount), "low": low, "high": high}
 
 
@@ -289,7 +305,7 @@ def render(st, t, price: float | None, atr: float | None, name: str, key: str, s
         f"<td>{r['share'] * 100:.0f}%</td>" + (f"<td>{r['amount']:,.2f}</td>" if amount else "") + "</tr>"
         for r in p["rows"])
     stop_row = (f"<tr class='lad-stop'><td>🛑</td><td><b>{_price(p['stop'])}</b></td>"
-                + (f"<td>{html.escape(t('past 100%'))}</td>" if fib else "")
+                + ("<td></td>" if fib else "")
                 + f"<td>{p['stop_pct']:+.2f}%</td>"
                 f"<td>{p['stop_moves']:.2f}</td><td colspan='{2 if amount else 1}'>{html.escape(t('Stop'))}</td></tr>")
     st.html(

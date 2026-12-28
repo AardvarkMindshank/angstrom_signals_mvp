@@ -263,7 +263,7 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
         return {"ok": True, "key": key, "kind": kind, "symbol": symbol, "name": name, "logo": row.get("logo_url") or "",
                 "price": ladder["price"], "price_at": row.get("prices_updated_at"),
                 "atr": ladder["atr"], "atr_week": _weekly_atr(frame) if frame is not None else None,
-                "regime": ladder.get("regime"), "regime_words": ladder.get("regime_words"), "swings": ladder.get("swings"),
+                "regime": ladder.get("regime"), "regime_words": ladder.get("regime_words"), "swings": ladder.get("swings"), "exit_swings": ladder.get("exit_swings"),
                 "styles": ladder.get("styles"), "stop_beyond": ladder.get("stop_beyond"), "fib_sets": ladder.get("fib_sets"),
                 "fib_stop_beyond": ladder.get("fib_stop_beyond"), "chart": chart, "held_chart": held_chart,
                 "readings": {k: _num(fields.get(k)) for k in ("trend", "stretch", "flow", "atr_pct", "change_1d")},

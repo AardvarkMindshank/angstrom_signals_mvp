@@ -317,15 +317,19 @@ def ladder(db, asset_type: str, aid: str, interval: str, range_key: str) -> dict
     except Exception:
         label = None
     chart = candles_with_indicators(db, asset_type, aid, interval, range_key) if interval != "1D" or range_key != "1Y" else daily
-    swings = {}
-    if not chart.get("error"):
+    def last(frame) -> dict:
+        out = {}
         for side in ("long", "short"):
             try:
-                swings[side] = lh.last_swing(chart["frame"], side)
+                out[side] = lh.last_swing(frame, side)
             except Exception:
-                swings[side] = None
+                out[side] = None
+        return out
+
+    swings = last(chart["frame"]) if not chart.get("error") else {}
+    exit_swings = last(frame)           # the safety exit's swing point: always the daily chart, never the one on screen
     return {"ok": True, "price": price, "atr": atr, "regime": label,
-            "regime_words": {k: i18n.t(v) for k, v in lh.REGIME_WORDS.items()}, "swings": swings,
+            "regime_words": {k: i18n.t(v) for k, v in lh.REGIME_WORDS.items()}, "swings": swings, "exit_swings": exit_swings,
             "styles": lh.STYLES, "stop_beyond": lh.STOP_BEYOND, "fib_sets": {str(k): v for k, v in lh.FIB_SETS.items()},
             "fib_stop_beyond": lh.FIB_STOP_BEYOND}
 
