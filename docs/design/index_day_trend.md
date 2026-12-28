@@ -1,6 +1,6 @@
 # Index day trend: a day-trading rule for FFS, pretend money first
 
-**Status: DRAFT for Angus (28 Dec 2026). Nothing is built.** He agreed at 21:12 that this is designed and shown to him before building.
+**Status: PARKED by Angus, 28 Dec 2026, 21:45: day trading comes last, after the swing and long-term funnels and George. Nothing is built.** He agreed at 21:12 that this is designed and shown to him before building.
 
 ## What it is for
 1. Find out whether one published day-trading rule still works, going forward only (public retests already cover the past; we run no backtest).
