@@ -22,4 +22,12 @@ jobs:
               print("COIN", n, "said", said, "24h", round((a/b-1)*100, 2), "7d", round((a/c-1)*100, 2), round(a, 2))
           for a in ("^GSPC", "^NDX"):
               m = briefing._candle_moves("equity", a); print("INDEX", a, m.get("change_1d"), m.get("change_7d"))
+          import yfinance as yf, futures_rolls as f, tides, os
+          from supabase import create_client
+          st = tides.latest(create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])) or {}
+          for k in ("dollar", "gold", "oil", "vix"):
+              c = (st.get("currents") or {}).get(k) or {}; print("TIDE", k, c.get("change_7"), c.get("as_of"))
+          for t in ("GC=F", "CL=F", "DX-Y.NYB", "^VIX", "GCG27.CMX", "CLG27.NYM"):
+              h = yf.Ticker(t).history(period="1mo")["Close"].dropna(); d = [x.strftime("%m-%d") for x in h.index]
+              print("RAW", t, "last", d[-1], {k: round((h.iloc[-1] / h.iloc[d.index(k)] - 1) * 100, 2) if not t.startswith("^") else round(h.iloc[-1] - h.iloc[d.index(k)], 2) for k in ("12-18", "12-21", "12-22") if k in d})
           P
