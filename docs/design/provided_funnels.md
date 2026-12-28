@@ -24,3 +24,16 @@ ranges, no target. Shares dip: stop 2.5 daily ranges away; out when half the dro
 
 **Known weak points.** Shares dip can't tell a temporary drop from lasting bad news except for earnings; it needs a news check before buying. No individual trades were followed through (no dated share prices).
 The Bitcoin and Ether check says nothing about smaller coins or the narrowed crypto funnel. Share shorts switch on after market falls, which is when sharp rebounds are most common.
+
+## Added 28 Dec 2026, 23:50 (head trader; proposed, not agreed)
+**Lock.** Once built this is version 1. It changes only for a fault, or at one review on 30 June 2027, which asks whether each funnel finds too many, too few or the same assets. Not judged on profit then: six
+months is too short. Reason: our tests can't rank funnels, so every new opinion produced a new list (7, then 11, then 9, then 4, then 5 in December).
+**News on the asset** goes into Shares dip as a warning (the stories to read), never an automatic block. It looks back 48 hours.
+
+**Signals in no funnel today: 41 of 61** (counted from signal_map.py).
+- Repeat a question already asked (18): Candle, Candle pressure, Momentum direction, Sonar dot build-up, Sonar markers, Stoch RSI, WaveTrend momentum, Market structure, Multi-timeframe alignment, Trend
+  direction, Two moving averages, Chaikin Money Flow, Money Flow Index, Divergence, Stochastic, Regime (ADX), On-balance volume, Volume-backed candle.
+- Help place a trade (7): Liquidation levels, Options max pain, Chart shapes, Fair value gaps, Support and resistance zones, Volume profile, Room to target.
+- Background (9): Crowding, Liquidations, Long/short account ratio, Open interest and price, Funding rate, Tides (two), Seasonal tendency, Stocks against normal.
+- Could help find trades (7): Price change (goes into Sharp drop), News on the asset (above); not used: Asset headline sentiment (same problem as news, watchlist only), Analyst momentum (turns negative after a
+  fall), Short interest (about two weeks late), Insider buying (our records only began this month; first candidate for the review), Earnings drift (Shares dip avoids recent reports).
