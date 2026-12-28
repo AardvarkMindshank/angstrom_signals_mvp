@@ -153,3 +153,8 @@ Agreement isn't proof: Trend's six signals all read price and nearly always agre
   Dismissals go to the Journal as trades not taken, with price, score and reason, so they can be compared later with the trades taken. New store needed for dismissals: architecture-reviewer first.
 - Only real-money ideas are on this page; paper funnels are named but not listed.
 - **To settle before building:** the ticket's ladder puts the stop nearer than this page's rules (about 1.3 daily ranges in the Ethereum example, against 2 for a swing); one of them must change. An add must be sized so the whole holding stays within 20%.
+- **The six icons (Angus, 00:41: "excellent"):** hover or tap opens one small picture per question (price line, wave, flow bars, people, balance, boat), one plain sentence, and every signal's vote; on a phone it is a sheet from the bottom, and the other questions are one tap away.
+- **Look (00:40):** modern, clean, clear, no Streamlit-style coloured boxes. Colour only where it means something.
+- **Voice (00:46):** Dismiss and the sale confirmation use the app's own "Why?" box with the microphone (components/Mic.jsx), exactly as on the ticket.
+- **Words to settle:** the app says "safety exit", this page says "stop"; use one across the whole app.
+- **Fix in the app's TicketChart too:** when two price labels sit close together, dragging one can move the other (UI review, 29 Dec).
