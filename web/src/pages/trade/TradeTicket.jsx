@@ -4,6 +4,7 @@ import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { usd, moment, dayMonthOf, dayOf, when as whenText } from "../../lib/format.js";
 import { saveSettings, currentSettings } from "../../lib/account.js";
+import { exitWhy } from "../asset/pro/Ladder.jsx";
 import { plan as makePlan, checks as makeChecks } from "../../lib/ticket.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
 import { KINDS, PURPOSE, PurposeIcon, outLabel } from "../journal/Purpose.jsx";
@@ -621,7 +622,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
             <div className="latscroll"><table className="lattbl cards exits">
               <thead><tr><th>{T("What")}</th><th className="r">{T("Price")}</th><th className="r">{T("Share")}</th></tr></thead>
               <tbody>
-                <tr><td><b className="bad">{T("Safety exit")}</b><span className="why">{{ deepest: T("Just past the deepest order"), swing: T("Past the last swing point"), weekly: T("3 weekly moves past your average"), yours: T("Your price") }[p.why]
+                <tr><td><b className="bad">{T("Safety exit")}</b><span className="why">{exitWhy(p.why, p.side, p.rows.length) || { weekly: T("3 weekly moves past your average"), yours: T("Your price") }[p.why]
                   }{p.tooClose ? ` · ${T("Closer than {platform} allows: each order's safety exit sits {pct}% from its own price (shown in the orders above), and the size is worked out on those.", { platform: pf.name, pct: p.minPct })}` : ""}</span></td>
                   <td className="r" data-l={T("Price")}><PriceBox value={p.stop} label={T("Safety exit price")} onChange={(v) => setCh((c) => ({ ...c, stop: v }))} /></td><td className="r" data-l={T("Share")}>{T("all")}</td></tr>
                 {p.tp1 && <tr><td><b>{T("Take profit 1")}</b><span className="why">{T("{r}R from the average entry (R = the amount at risk)", { r: p.rr.toFixed(1) })}</span></td>

@@ -157,7 +157,14 @@ Agreement isn't proof: Trend's six signals all read price and nearly always agre
 - News and sentiment only behind a tap (agreed 19 Dec: no live headlines at the click). Save the score and answers with the trade. Bareboat shows none of it.
 - Later: the Manage view gets the same panel for a holding: score now, and when bought for trades opened after this is built; same suggested step as Autopilot; ask the style once for positions opened elsewhere.
 
-**Trade ticket's safety exit (AGREED, Angus 29 Dec 01:33):** a swing's safety exit moves to 2 daily ranges from the average entry (was about 0.6 for a three-order ladder). Being built on work/rolls; head-trader sets the exact rule for each way of placing orders.
+## The swing safety exit on the ticket and the Pro chart ladder (AGREED, Angus 29 Dec 01:33; exact rule by head-trader)
+A = daily range; average and deepest from the order prices, as if all fill; a short is the mirror. One rule for every way of placing orders: `safetyExit` in web Ladder.jsx, `safety_exit` in ladder_helper.py.
+- **Exit = 2 A from the average entry**, or further if needed to stay **half an A past the deepest order**.
+- **Last daily swing point instead** (a quarter of an A past it) only when that exit lands 1.5 to 2 A from the average and still clears the orders by half an A.
+- Dragging an order works it out again. A price the member sets is never moved. Unfilled orders: the exit stays put. Long-term (3 weekly ranges) and open positions: unchanged.
+- Known effects: same planned loss, smaller position; take profit 1 (twice the risk) sits further away, so it is reached less often. The distances are judgement, not tested.
+
+**"Count it in the money flow" (AGREED, Angus 29 Dec 01:36; was "In the plan"):** a what-if tick. It adds the idea to the money flow, cash left and total risk; it sends nothing, and Execute works without it. George's starting ticks: highest score first, each idea that still fits the cash (planned sales included) and the 5% risk limit.
 
 ## G. George's whole page (Angus, 29 Dec 00:32 to 00:39: "I like it"; drawing in drafts/george_positions)
 - **Top:** new ideas from the find funnels, highest score first. **Middle:** the money flow, pale = planned, solid = done; it changes with every idea or sale ticked, executed, dismissed or resized. **Below:** positions. A small 3-month chart on every asset.
@@ -167,7 +174,7 @@ Agreement isn't proof: Trend's six signals all read price and nearly always agre
 - **Journal, automatic:** every execution goes in by itself, with the plan, score, six answers and the quick questions. Buys use the ticket's own PurposeBox (what's it for, out by, how sure, why); sales and stop moves ask "Do you agree with George's reason?" (yes, partly, no) and a note; all optional.
   Dismissals go to the Journal as trades not taken, with price, score and reason, so they can be compared later with the trades taken. New store needed for dismissals: architecture-reviewer first.
 - Only real-money ideas are on this page; paper funnels are named but not listed.
-- **To settle before building:** the ticket's ladder puts the stop nearer than this page's rules (about 1.3 daily ranges in the Ethereum example, against 2 for a swing); one of them must change. An add must be sized so the whole holding stays within 20%.
+- **Settled 29 Dec:** the ticket's ladder uses the same safety exit as this page (see above). An add must be sized so the whole holding stays within 20%.
 - **The six icons (Angus, 00:41: "excellent"):** hover or tap opens one small picture per question (price line, wave, flow bars, people, balance, boat), one plain sentence, and every signal's vote; on a phone it is a sheet from the bottom, and the other questions are one tap away.
 - **Look (00:40):** modern, clean, clear, no Streamlit-style coloured boxes. Colour only where it means something.
 - **Voice (00:46):** Dismiss and the sale confirmation use the app's own "Why?" box with the microphone (components/Mic.jsx), exactly as on the ticket.

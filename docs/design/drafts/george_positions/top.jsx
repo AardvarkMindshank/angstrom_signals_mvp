@@ -13,7 +13,7 @@ export const ctxOf = (x) => {
   const d0 = Date.UTC(2027, 0, 4), day = []; for (let d = d0; day.length < n; d -= 864e5) { const wd = new Date(d).getUTCDay(); if (x.kind === "crypto" || (wd && wd < 6)) day.unshift(new Date(d).toISOString().slice(0, 10)); }
   const last = c.slice(-45), lo = Math.min(...last), hi = Math.max(...last), code = x.at.toLowerCase();
   return { ok: true, kind: x.kind, name: x.name, price: x.px, atr: x.px * x.day, atr_week: x.px * x.week, regime: "trending_up", styles: LAD.styles, stop_beyond: LAD.sb, fib_sets: LAD.fib, fib_stop_beyond: LAD.fsb,
-    swings: { long: { low: lo, high: hi }, short: { low: lo, high: hi } }, chart: { c, t: day }, events: [], risk_levels: { cautious: 0.5, balanced: 1, bold: 2 }, limits: { total_risk: 5, cluster_risk: 3, position_value: 20 - ((x.held || 0) / TOTAL) * 100 },
+    swings: { long: { low: lo, high: hi }, short: { low: lo, high: hi } }, exit_swings: {}, chart: { c, t: day }, events: [], risk_levels: { cautious: 0.5, balanced: 1, bold: 2 }, limits: { total_risk: 5, cluster_risk: 3, position_value: 20 - ((x.held || 0) / TOTAL) * 100 },
     account: { capital: TOTAL, risk_usd: { total: RISK0, crypto: 640 } }, platforms: [{ code, name: x.at, connected: true, can_short: false, cash: 12000, min_stop_pct: 0, fee_pct: 0.1, fees_known: true }] };
 };
 export const CTX = Object.fromEntries(IDEAS.map((x) => [x.id, ctxOf(x)]));

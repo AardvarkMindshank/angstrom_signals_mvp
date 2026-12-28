@@ -130,7 +130,7 @@ order. Whether George's own picks are scored alongside the funnels' is an open d
 George and the Pro chart share one ladder engine (Pro chart Ladder.jsx and the server's ladder context); George
 works out every price himself. The regime sets the shape (trending: smallest step nearest, biggest furthest;
 ranging: equal steps close to the price); steps go where Sonar zones, Fibonacci levels of the last move and liquidation
-clusters line up; the safety exit sits just past the last step or the swing (about 2–2.5 daily moves). Exits: take
+clusters line up; the safety exit sits just past the last step or the swing (a swing: 2 daily moves from the average entry; exact rule in whole_trade.md). Exits: take
 profit in steps, trailing stop, Fibonacci extensions; trail rather than sell at resistance. Plain words: "Safety exit
 (stop-loss)", never "wrong if". Known fault to fix: George's old first target sat one daily move away against a stop
 up to 2.5 away, needing a 60–70% hit rate just to break even.

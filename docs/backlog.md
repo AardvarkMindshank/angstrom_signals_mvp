@@ -10,9 +10,7 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
 - **28 Dec 2026, 21:45, ORDER OF WORK (Angus):** 1. finish the swing and long-term funnels, long and short; 2. agree any signals or Sets they still need, and build them;
   3. agree the plan for George, then build him; 4. day trading, right at the end ("for sure the most difficult"). Don't bring day-trading work forward.
   Working page for steps 1 to 3: docs/design/whole_trade.md (draft, 29 Dec; the short funnel list alone was rejected 28 Dec 23:54).
-- **Trade ticket's safety exit breaks the 19 Dec agreement (found 29 Dec; waiting for Angus):** on a laddered swing it sits about 0.6 daily ranges below the average entry (1.3 below today's price when trending), a leftover from the
-  Nov ladder calculator (ladder_helper.STOP_BEYOND). Agreed: 1.5 to 2 daily ranges, or just past the swing point. Fix, head trader: 2 ranges from the average entry if every order fills, still beyond the deepest order. Same planned loss,
-  position about a third of the size. trade.md section 4 also says 2 to 2.5 in its text and 1.5 to 2 in its table: make it one.
+- **Swing safety exit at 2 daily ranges (AGREED 29 Dec 01:33): built on work/rolls, not live yet.** Ticket and Pro chart ladder share one rule; exact wording in docs/design/whole_trade.md. Goes live only when Angus names the push.
 - **PARKED until step 4:** "Index day trend" for FFS. Designed 28 Dec, not built, building refused for now (docs/design/index_day_trend.md).
 ## DONE 27 Dec: "Shore Leave", the weekly commodities and currencies video (Angus, 23-24 Dec 2026)
 Sundays; the daily video doesn't cover these markets. The mock-up was dated 27 Dec, but the work stopped on 24 Dec for the data fixes.

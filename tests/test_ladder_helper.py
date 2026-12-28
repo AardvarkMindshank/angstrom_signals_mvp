@@ -17,7 +17,7 @@ def test_chart_lines_only_when_switched_on():
     assert L.chart_lines(_St({}), "k", 100, 5) == []
     lines = L.chart_lines(_St({"ladder_show_k": True}), "k", 100, 5)
     assert [x["style"] for x in lines] == ["dashed"] * 3 + ["solid", "dotted"]
-    assert lines[3]["label"] == "Stop" and lines[3]["price"] == 95.0
+    assert lines[3]["label"] == "Stop" and abs(lines[3]["price"] - (lines[4]["price"] - 10)) < 1e-6
 
 
 def test_short_trending_lines_go_up_and_thicken():
@@ -32,12 +32,12 @@ def test_fib_plan_long_orders_on_retracement_levels():
     assert p["ok"]
     # 50% = 110 is not below the price, so 61.8, 65 and 78.6 are used
     assert [r["fib"] for r in p["rows"]] == [0.618, 0.65, 0.786]
-    assert abs(p["rows"][0]["price"] - 107.64) < 1e-9 and abs(p["stop"] - (100 - 0.4)) < 1e-9
+    assert abs(p["rows"][0]["price"] - 107.64) < 1e-9 and abs(p["stop"] - (p["avg"] - 4)) < 1e-9
 
 
 def test_fib_plan_short_and_past_levels():
     p = L.fib_plan(101, 2, low=100, high=120, side="short", orders=3)
-    assert p["ok"] and all(r["price"] > 101 for r in p["rows"]) and p["stop"] > 120
+    assert p["ok"] and all(r["price"] > 101 for r in p["rows"]) and p["stop"] > max(r["price"] for r in p["rows"]) + 0.5 * 2 - 1e-9
     assert L.fib_plan(99, 2, low=100, high=120, side="long")["reason"] == "past_levels"
 
 

@@ -1548,7 +1548,6 @@
   "Measured on {where}: low {low}, high {high}.": "{where}で計測:安値 {low}、高値 {high}。",
   "No swing found on these candles. Draw a Fibonacci on the chart, or pick a longer range.": "このローソク足ではスイングが見つかりません。チャートにフィボナッチを描くか、期間を長くしてください。",
   "Price is already past every Fibonacci level of this move on that side. Pick fewer orders, the other side, or draw a new Fibonacci.": "価格はこの値動きのその側のフィボナッチ水準をすべて超えています。注文数を減らすか、反対側にするか、新しいフィボナッチを描いてください。",
-  "past 100%": "100%の先",
   "By daily move": "1日の値幅で",
   "On Fibonacci levels": "フィボナッチ水準で",
   "Fibonacci": "フィボナッチ",
@@ -5414,7 +5413,6 @@
   "A safety exit {p}% away would be within an ordinary day's noise.": "{p}%離れたセーフティエグジットは、普通の1日のノイズの範囲内です。",
   "Unusually wild for this asset: wider swings need wider safety exits.": "この銘柄としては異例の荒さです：値動きが大きいほど、セーフティエグジットも広く取る必要があります。",
   "Safety exit": "セーフティエグジット",
-  "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "日々の値動きで：この銘柄の典型的な1日の値幅で間隔を空けます。フィボナッチで：直近の値動きのリトレースメント水準に置きます。この銘柄に自分で描いた📐フィボナッチがあればそれを、なければ直近のスイング安値からその後の高値まで（ショートは直近のスイング高値からその後の安値まで）を使い、セーフティエグジットはスイングのすぐ外側に置きます。",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "注文（青、比率が大きいほど太線）、セーフティエグジット（赤）、全注文約定時の平均価格（灰）を上のチャートに線で描きます。この価格からの計画で、実際の注文ではありません。",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "全注文が約定すると平均価格は{avg}（{avg_pct:+.2f}%）。そこでのセーフティエグジットでは金額の{loss:.1f}%を失います",
   "For a short, the safety exit sits above the entry.": "ショートでは、セーフティエグジットはエントリーより上にあります。",
@@ -5487,8 +5485,6 @@
   "suggested for a long-term trade · change any": "長期トレード向けの提案 · どれも変更可",
   "suggested for a swing trade · change any": "スイングトレード向けの提案 · どれも変更可",
   "What": "内容",
-  "Just past the deepest order": "一番深い注文のすぐ外側",
-  "Past the last swing point": "直近のスイングポイントの外側",
   "3 weekly moves past your average": "平均から週の値動き3つ分外側",
   "Your price": "あなたの価格",
   "Closer than {platform} allows: each order's safety exit sits {pct}% from its own price (shown in the orders above), and the size is worked out on those.": "{platform}の許容より近すぎます：各注文のセーフティエグジットはその注文の価格から{pct}%の位置になり（上の注文に表示）、サイズはそれに基づいて計算されます。",
@@ -6112,5 +6108,12 @@
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "コモディティと為替の1週間を、毎週日曜日にクルーがお届けします。価格と見出しのまとめであり、助言ではありません。",
   "{day} · prices from {end} · {length}": "{day} · 価格は{end}時点 · {length}",
   "short only": "ショートのみ",
-  "Used only when the funnel runs short": "ファネルがショートで動くときだけ使います"
+  "Used only when the funnel runs short": "ファネルがショートで動くときだけ使います",
+  "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since).": "日々の値動きで：この銘柄の典型的な1日の値幅で間隔を空けます。フィボナッチで：直近の値動きのリトレースメント水準に置きます。この銘柄に自分で描いた📐フィボナッチがあればそれを、なければ直近のスイング安値からその後の高値まで（ショートは直近のスイング高値からその後の安値まで）を使います。",
+  "2 daily moves from the average entry": "平均エントリーから日々の値動き2つ分",
+  "2 daily moves from your entry": "エントリーから日々の値動き2つ分",
+  "Just past the last swing low": "直近のスイング安値のすぐ外側",
+  "Just past the last swing high": "直近のスイング高値のすぐ外側",
+  "Half a daily move past the deepest order": "一番深い注文から日々の値動き半分外側",
+  "Safety exit (swing trade)": "セーフティエグジット（スイング取引）"
 }

@@ -1548,7 +1548,6 @@
   "Measured on {where}: low {low}, high {high}.": "Gemessen an {where}: Tief {low}, Hoch {high}.",
   "No swing found on these candles. Draw a Fibonacci on the chart, or pick a longer range.": "Kein Swing auf diesen Kerzen gefunden. Zeichne ein Fibonacci im Chart oder wähle eine längere Spanne.",
   "Price is already past every Fibonacci level of this move on that side. Pick fewer orders, the other side, or draw a new Fibonacci.": "Der Preis liegt auf dieser Seite schon jenseits aller Fibonacci-Niveaus dieser Bewegung. Wähle weniger Orders, die andere Seite oder zeichne ein neues Fibonacci.",
-  "past 100%": "jenseits 100 %",
   "By daily move": "Nach Tagesbewegung",
   "On Fibonacci levels": "Auf Fibonacci-Niveaus",
   "Fibonacci": "Fibonacci",
@@ -5414,7 +5413,6 @@
   "A safety exit {p}% away would be within an ordinary day's noise.": "Ein Sicherheitsausstieg {p}% entfernt läge im Rauschen eines gewöhnlichen Tages.",
   "Unusually wild for this asset: wider swings need wider safety exits.": "Ungewöhnlich wild für dieses Asset: größere Schwankungen brauchen weitere Sicherheitsausstiege.",
   "Safety exit": "Sicherheitsausstieg",
-  "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "Nach Tagesbewegung: verteilt nach der typischen Tagesspanne dieses Assets. Auf Fibonacci-Niveaus: auf den Retracement-Niveaus der letzten Bewegung, aus deiner eigenen 📐 Fibonacci-Zeichnung für dieses Asset oder sonst vom letzten Swing-Tief zum Hoch seitdem (Short: vom letzten Swing-Hoch zum Tief seitdem), mit dem Sicherheitsausstieg knapp jenseits des Swings.",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "Zeichnet die Orders (blau, dicker für einen größeren Anteil), den Sicherheitsausstieg (rot) und den Durchschnittskurs bei Ausführung aller Orders (grau) als Linien über den Chart oben. Ein Plan vom Kurs hier, keine Live-Orders.",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "Werden alle Orders ausgeführt, ist der Durchschnittskurs {avg} ({avg_pct:+.2f}%); ein Sicherheitsausstieg dort verliert {loss:.1f}% des Betrags",
   "For a short, the safety exit sits above the entry.": "Bei einem Short liegt der Sicherheitsausstieg über dem Einstieg.",
@@ -5487,8 +5485,6 @@
   "suggested for a long-term trade · change any": "vorgeschlagen für einen langfristigen Trade · alles änderbar",
   "suggested for a swing trade · change any": "vorgeschlagen für einen Swing-Trade · alles änderbar",
   "What": "Was",
-  "Just past the deepest order": "Knapp jenseits der tiefsten Order",
-  "Past the last swing point": "Jenseits des letzten Swing-Punkts",
   "3 weekly moves past your average": "3 Wochenbewegungen jenseits deines Durchschnitts",
   "Your price": "Dein Kurs",
   "Closer than {platform} allows: each order's safety exit sits {pct}% from its own price (shown in the orders above), and the size is worked out on those.": "Näher, als {platform} erlaubt: Der Sicherheitsausstieg jeder Order liegt {pct}% von ihrem eigenen Kurs (in den Orders oben gezeigt), und die Größe wird darauf berechnet.",
@@ -6112,5 +6108,12 @@
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "Die Woche bei Rohstoffen und Währungen, sonntags von der Crew präsentiert. Eine Zusammenfassung von Kursen und Schlagzeilen, keine Beratung.",
   "{day} · prices from {end} · {length}": "{day} · Kurse vom {end} · {length}",
   "short only": "nur Short",
-  "Used only when the funnel runs short": "Wird nur verwendet, wenn der Funnel Short läuft"
+  "Used only when the funnel runs short": "Wird nur verwendet, wenn der Funnel Short läuft",
+  "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since).": "Nach Tagesbewegung: verteilt nach der typischen Tagesspanne dieses Assets. Auf Fibonacci-Niveaus: auf den Retracement-Niveaus der letzten Bewegung, aus deiner eigenen 📐 Fibonacci-Zeichnung für dieses Asset oder sonst vom letzten Swing-Tief zum Hoch seitdem (Short: vom letzten Swing-Hoch zum Tief seitdem).",
+  "2 daily moves from the average entry": "2 Tagesbewegungen vom Durchschnittseinstieg",
+  "2 daily moves from your entry": "2 Tagesbewegungen von deinem Einstieg",
+  "Just past the last swing low": "Knapp jenseits des letzten Swing-Tiefs",
+  "Just past the last swing high": "Knapp jenseits des letzten Swing-Hochs",
+  "Half a daily move past the deepest order": "Eine halbe Tagesbewegung jenseits der tiefsten Order",
+  "Safety exit (swing trade)": "Sicherheitsausstieg (Swing-Trade)"
 }

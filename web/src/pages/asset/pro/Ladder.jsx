@@ -4,8 +4,8 @@ import { call } from "../../../lib/service.js";
 import Icon from "../../../components/Icon.jsx";
 
 // 🪜 Ladder helper: plan a ladder of limit orders below the price (or above it, for a short) instead of buying all at
-// once, spaced by the asset's own typical daily move (ATR 14) or on Fibonacci levels, with a stop beyond the last
-// order. A planning calculator: nothing is placed or sent. The same rules as the classic app (ladder_helper.py); the
+// once, spaced by the asset's own typical daily move (ATR 14) or on Fibonacci levels, with one safety exit past them
+// all. A planning calculator: nothing is placed or sent. The same rules as the classic app (ladder_helper.py); the
 // data service sends the price, ATR, regime and last swings (service/pro_chart.ladder), the plan is worked out here.
 const fibWords = (r) => `${(r * 100).toFixed(1).replace(/\.0$/, "")}%`;
 const priceText = (v) => { const a = Math.abs(v); const d = a >= 100 ? 2 : a >= 1 ? 3 : a >= 0.01 ? 5 : 8; return v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); };
@@ -15,10 +15,29 @@ function shares(n, styleCfg) {
   const sum = raw.reduce((a, b) => a + b, 0);
   return raw.map((w) => w / sum);
 }
-function finish(price, atr, side, rows, stop, amount) {
+// 🛟 The safety exit of a swing trade: the one rule for the trade ticket and this ladder (agreed with Angus on 19 and 29 Dec
+// 2026; docs/design/whole_trade.md). 2 daily ranges from the average entry if every order fills; or just past the last
+// swing point on the daily chart when that lands 1.5 to 2 ranges away; and always half a range past the deepest order.
+export const EXIT = { away: 2, near: 1.5, past: 0.5, swing: 0.25 };
+export function safetyExit(rows, atr, side, pivot) {
+  const s = side === "long" ? 1 : -1;
   const avg = 1 / rows.reduce((a, r) => a + r.share / r.price, 0);
+  const deepest = side === "long" ? Math.min(...rows.map((r) => r.price)) : Math.max(...rows.map((r) => r.price));
+  const base = avg - s * EXIT.away * atr, floor = deepest - s * EXIT.past * atr;
+  if (pivot > 0) {
+    const at = pivot - s * EXIT.swing * atr, far = s * (avg - at);
+    if (far >= EXIT.near * atr && far <= EXIT.away * atr && s * (floor - at) >= 0) return { stop: at, why: "swing" };
+  }
+  return s * (base - floor) > 0 ? { stop: floor, why: "beyond" } : { stop: base, why: "average" };
+}
+export const exitWhy = (why, side, n) => ({ average: n > 1 ? T("2 daily moves from the average entry") : T("2 daily moves from your entry"),
+  swing: side === "short" ? T("Just past the last swing high") : T("Just past the last swing low"), beyond: T("Half a daily move past the deepest order") }[why]);
+const pivotOf = (c, side) => { const w = (c.exit_swings || {})[side]; return w ? (side === "long" ? w.low : w.high) : null; };
+function finish(c, price, atr, side, rows, amount) {
+  const avg = 1 / rows.reduce((a, r) => a + r.share / r.price, 0);
+  const { stop, why } = safetyExit(rows, atr, side, pivotOf(c, side));
   const lossPct = (stop / avg - 1) * 100 * (side === "long" ? 1 : -1);
-  return { ok: true, rows, stop, stopPct: (stop / price - 1) * 100, stopMoves: Math.abs(stop - price) / atr, avg,
+  return { ok: true, rows, stop, why, stopPct: (stop / price - 1) * 100, stopMoves: Math.abs(stop - price) / atr, avg,
     avgPct: (avg / price - 1) * 100, lossPct, lossAmount: amount ? amount * lossPct / 100 : null };
 }
 export function planByMoves(c, price, atr, side, style, orders, deepest, amount) {
@@ -31,7 +50,7 @@ export function planByMoves(c, price, atr, side, style, orders, deepest, amount)
     const d = first + (deep - first) * i / (n - 1), p = price + sign * d * atr;
     return { n: i + 1, price: p, pct: (p / price - 1) * 100, moves: d, share: sh[i], fib: null, amount: amount ? amount * sh[i] : null };
   });
-  return finish(price, atr, side, rows, price + sign * (deep + c.stop_beyond) * atr, amount);
+  return finish(c, price, atr, side, rows, amount);
 }
 export function planOnFib(c, price, atr, low, high, side, style, orders, amount) {
   if (!low || !high || high <= low) return { ok: false, reason: "no_swing" };
@@ -41,8 +60,7 @@ export function planOnFib(c, price, atr, low, high, side, style, orders, amount)
   if (!picked.length) return { ok: false, reason: "past_levels" };
   const cfg = c.styles[style] || c.styles.consolidating, sh = shares(picked.length, cfg);
   const rows = picked.map(([r, p], i) => ({ n: i + 1, price: p, pct: (p / price - 1) * 100, moves: Math.abs(p - price) / atr, share: sh[i], fib: r, amount: amount ? amount * sh[i] : null }));
-  const stop = side === "long" ? low - c.fib_stop_beyond * atr : high + c.fib_stop_beyond * atr;
-  return { ...finish(price, atr, side, rows, stop, amount), low, high };
+  return { ...finish(c, price, atr, side, rows, amount), low, high };
 }
 // The newest Fibonacci among the member's drawings on this asset: {low, high}.
 function drawnFib(items) {
@@ -87,7 +105,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines, t
     if (!show || !p || !p.ok) { onLines([]); return; }
     const lines = p.rows.map((r) => ({ price: r.price, color: "#2563eb", width: Math.max(1, Math.min(4, Math.round(r.share * p.rows.length * 2))), style: "dashed",
       label: `${T("Order")} ${r.n} · ${Math.round(r.share * 100)}%` + (r.fib != null ? ` · ${fibWords(r.fib)}` : "") }));
-    lines.push({ price: p.stop, color: "#dc2626", width: 2, style: "solid", label: T("Safety exit") });
+    lines.push({ price: p.stop, color: "#dc2626", width: 2, style: "solid", label: T("Safety exit (swing trade)") });
     lines.push({ price: p.avg, color: "#64748b", width: 1, style: "dotted", label: T("Average if all fill") });
     onLines(lines);
   }, [show, p]);
@@ -116,7 +134,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines, t
         <label className="funfield"><span className="m">{T("Orders")}</span><input type="number" min={2} max={6} value={orders} onChange={(e) => setOrders(Math.max(2, Math.min(6, Number(e.target.value) || 3)))} /></label>
         <div className="funfield"><span className="m">{T("Place the orders")}</span>
           {seg(place, setPlace, [["moves", "ruler", T("By daily move")], ["fib", "shapes", T("On Fibonacci levels")]], T("Place the orders"),
-            T("By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing."))}
+            T("By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since)."))}
           {place === "fib" && <span className="m">{swing ? T("Measured on {where}: low {low}, high {high}.", { where: swing.origin === "drawing" ? T("your Fibonacci drawing") : T("the last swing on these candles"), low: priceText(swing.low), high: priceText(swing.high) }) : T("No swing found on these candles. Draw a Fibonacci on the chart, or pick a longer range.")}</span>}
         </div>
         <label className="funfield" title={T("The latest close; change it to plan from another price.")}><span className="m">{T("From price")}</span>
@@ -139,7 +157,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines, t
             <thead><tr><th>#</th><th>{T("Price")}</th>{place === "fib" && <th>{T("Fibonacci")}</th>}<th>{T("From price")}</th><th>{T("Daily moves")}</th><th>{T("Share")}</th>{amt && <th>{T("Amount")}</th>}</tr></thead>
             <tbody>
               {p.rows.map((r) => <tr key={r.n}><td>{r.n}</td><td><b>{priceText(r.price)}</b></td>{place === "fib" && <td>{fibWords(r.fib)}</td>}<td>{r.pct >= 0 ? "+" : ""}{r.pct.toFixed(2)}%</td><td>{r.moves.toFixed(2)}</td><td>{Math.round(r.share * 100)}%</td>{amt && <td>{r.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>}</tr>)}
-              <tr className="ladstop"><td><Icon n="octagon-x" size={15} /></td><td><b>{priceText(p.stop)}</b></td>{place === "fib" && <td>{T("past 100%")}</td>}<td>{p.stopPct >= 0 ? "+" : ""}{p.stopPct.toFixed(2)}%</td><td>{p.stopMoves.toFixed(2)}</td><td colSpan={amt ? 2 : 1}>{T("Safety exit")}</td></tr>
+              <tr className="ladstop"><td><Icon n="octagon-x" size={15} /></td><td><b>{priceText(p.stop)}</b></td>{place === "fib" && <td></td>}<td>{p.stopPct >= 0 ? "+" : ""}{p.stopPct.toFixed(2)}%</td><td>{p.stopMoves.toFixed(2)}</td><td colSpan={amt ? 2 : 1}>{T("Safety exit (swing trade)")}<br /><span className="m">{exitWhy(p.why, s, p.rows.length)}</span></td></tr>
             </tbody>
           </table></div>
           <p className="sub">{T("If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount")

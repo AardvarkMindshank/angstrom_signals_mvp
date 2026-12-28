@@ -1548,7 +1548,6 @@
   "Measured on {where}: low {low}, high {high}.": "{where} 기준: 저점 {low}, 고점 {high}.",
   "No swing found on these candles. Draw a Fibonacci on the chart, or pick a longer range.": "이 캔들에서 스윙을 찾지 못했습니다. 차트에 피보나치를 그리거나 더 긴 기간을 선택하세요.",
   "Price is already past every Fibonacci level of this move on that side. Pick fewer orders, the other side, or draw a new Fibonacci.": "가격이 이미 그쪽의 모든 피보나치 레벨을 지났습니다. 주문 수를 줄이거나, 반대쪽을 고르거나, 새 피보나치를 그리세요.",
-  "past 100%": "100% 너머",
   "By daily move": "일일 변동폭 기준",
   "On Fibonacci levels": "피보나치 레벨",
   "Fibonacci": "피보나치",
@@ -5414,7 +5413,6 @@
   "A safety exit {p}% away would be within an ordinary day's noise.": "{p}% 떨어진 안전 청산선은 평범한 하루의 잡음 범위 안입니다.",
   "Unusually wild for this asset: wider swings need wider safety exits.": "이 자산치고 유난히 거칩니다: 흔들림이 클수록 안전 청산선도 넓어야 합니다.",
   "Safety exit": "안전 청산선",
-  "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "하루 움직임 기준: 이 자산의 일반적인 하루 변동폭만큼 간격을 둡니다. 피보나치 기준: 최근 움직임의 되돌림 수준에 두며, 이 자산에 직접 그린 📐 피보나치가 있으면 그것을, 없으면 최근 스윙 저점부터 이후 고점까지(숏: 최근 스윙 고점부터 이후 저점까지)를 쓰고, 안전 청산선은 스윙 바로 바깥에 둡니다.",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "주문(파란색, 비중이 클수록 굵게), 안전 청산선(빨간색), 모든 주문 체결 시 평균가(회색)를 위 차트에 선으로 그립니다. 이 가격에서 세운 계획이며 실제 주문이 아닙니다.",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "모든 주문이 체결되면 평균가는 {avg}({avg_pct:+.2f}%)이고, 거기서의 안전 청산선은 금액의 {loss:.1f}%를 잃습니다",
   "For a short, the safety exit sits above the entry.": "숏에서는 안전 청산선이 진입가보다 위에 있습니다.",
@@ -5487,8 +5485,6 @@
   "suggested for a long-term trade · change any": "장기 거래용 제안 · 무엇이든 변경 가능",
   "suggested for a swing trade · change any": "스윙 거래용 제안 · 무엇이든 변경 가능",
   "What": "항목",
-  "Just past the deepest order": "가장 깊은 주문 바로 바깥",
-  "Past the last swing point": "최근 스윙 지점 바깥",
   "3 weekly moves past your average": "평균에서 주간 움직임 3개 바깥",
   "Your price": "내 가격",
   "Closer than {platform} allows: each order's safety exit sits {pct}% from its own price (shown in the orders above), and the size is worked out on those.": "{platform}이 허용하는 것보다 가깝습니다: 각 주문의 안전 청산선은 그 주문 가격에서 {pct}% 위치에 놓이며(위 주문에 표시), 크기는 그것으로 계산합니다.",
@@ -6112,5 +6108,12 @@
   "The week in commodities and currencies, presented by the crew on Sundays. A summary of prices and headlines, not advice.": "원자재와 통화의 한 주를 일요일마다 선원들이 전해 드립니다. 가격과 헤드라인 요약이며 조언이 아닙니다.",
   "{day} · prices from {end} · {length}": "{day} · {end} 기준 가격 · {length}",
   "short only": "숏만",
-  "Used only when the funnel runs short": "퍼널이 숏으로 실행될 때만 사용해요"
+  "Used only when the funnel runs short": "퍼널이 숏으로 실행될 때만 사용해요",
+  "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since).": "하루 움직임 기준: 이 자산의 일반적인 하루 변동폭만큼 간격을 둡니다. 피보나치 기준: 최근 움직임의 되돌림 수준에 두며, 이 자산에 직접 그린 📐 피보나치가 있으면 그것을, 없으면 최근 스윙 저점부터 이후 고점까지(숏: 최근 스윙 고점부터 이후 저점까지)를 씁니다.",
+  "2 daily moves from the average entry": "평균 진입가에서 하루 움직임 2개 거리",
+  "2 daily moves from your entry": "진입가에서 하루 움직임 2개 거리",
+  "Just past the last swing low": "최근 스윙 저점 바로 바깥",
+  "Just past the last swing high": "최근 스윙 고점 바로 바깥",
+  "Half a daily move past the deepest order": "가장 깊은 주문에서 하루 움직임 반 개 바깥",
+  "Safety exit (swing trade)": "안전 청산선 (스윙 거래)"
 }

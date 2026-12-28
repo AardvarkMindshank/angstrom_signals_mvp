@@ -2,7 +2,7 @@
 // ticket calls plan() with the server's context (service/trade_ticket.py) and the member's choices, and draws what
 // comes back. The entry ladder is the Pro chart Ladder's own engine (planByMoves / planOnFib), so both always agree.
 // The server re-checks every number before any order is sent (the executor, trade.md section 7).
-import { planByMoves, planOnFib } from "../pages/asset/pro/Ladder.jsx";
+import { planByMoves, planOnFib, safetyExit } from "../pages/asset/pro/Ladder.jsx";
 
 export const STYLES = ["day", "swing", "long"];
 export const HOLD_DAYS = { swing: 10, long: 90 };         // a style's typical holding time, for events and costs
@@ -24,8 +24,7 @@ export function plan(ctx, ch) {
   let lad;
   if (ch.place === "single") {
     const p = ch.prices && ch.prices[0] > 0 ? ch.prices[0] : price;
-    lad = { ok: true, rows: [{ n: 1, price: p, share: 1, moves: Math.abs(p - price) / atr }], avg: p,
-      stop: p - sign * (ctx.stop_beyond + 1.5) * atr };
+    lad = { ok: true, rows: [{ n: 1, price: p, share: 1, moves: Math.abs(p - price) / atr }], avg: p };
   } else if (ch.place === "fib") {
     const sw = (ctx.swings || {})[side] || {};
     lad = planOnFib(ctx, price, atr, sw.low, sw.high, side, ch.market, ch.orders);
@@ -39,16 +38,14 @@ export function plan(ctx, ch) {
   });
   const avg = 1 / rows.reduce((a, r) => a + r.share / r.price, 0);
   const deepest = side === "long" ? Math.min(...rows.map((r) => r.price)) : Math.max(...rows.map((r) => r.price));
-  // 2. The safety exit: the engine's (just past the deepest order), past the last swing when that sits within
-  // reach and still past every order, or 3 weekly ranges for a long-term trade; the member can move it, but never
-  // to the wrong side of an order (it would be hit before that order could fill)
-  let stop = lad.stop, why = "deepest", badStop = false;
+  // 2. The safety exit. Swing: the engine's one rule (Ladder.jsx safetyExit), worked out again whenever an order's price
+  // changes. Long-term: 3 weekly ranges. The member can move it, but never to the wrong side of an order (it would be
+  // hit before that order could fill); a price the member set is never moved by the plan
+  let stop, why, badStop = false;
   if (style === "long") { stop = avg - sign * 3 * atr; why = "weekly"; }
   else {
-    const sw = (ctx.swings || {})[side] || {};
-    const pivot = side === "long" ? sw.low : sw.high;
-    const at = pivot ? pivot - sign * (ctx.fib_stop_beyond || 0.2) * atr : null;
-    if (at && sign * (at - stop) > 0 && sign * (deepest - at) > 0 && Math.abs(avg - pivot) <= 2.5 * atr) { stop = at; why = "swing"; }
+    const sw = (ctx.exit_swings || {})[side] || {};
+    ({ stop, why } = safetyExit(rows, atr, side, side === "long" ? sw.low : sw.high));
   }
   if (ch.stop > 0) {
     if (sign * (deepest - ch.stop) > 0) { stop = ch.stop; why = "yours"; } else badStop = true;
