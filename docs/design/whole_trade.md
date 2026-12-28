@@ -119,3 +119,19 @@ target_room >= +30 / <= -30; insider_buying >= 30 / never (short: >= 30 Against)
 **Case weakened** (warning only): questions known both times, open-position meanings; For to Mixed 1 step, Mixed to Against 1, For to Against 2, improvements subtract; at least 2 net steps down, at least one Against and as many Against as For, on two checks in a row.
 **Row order:** no stop set; Close; Part close; Raise the stop; Hold with a warning; Hold. Ties: most money at risk first. One card per position, with every reason.
 **Making room for a better idea** sits on the new idea's card, only when cash or risk blocks it: offers the weakest case held at least 10 trading days (changes trade.md, which rotated out of the most stretched). Linked positions over 3% risk: adds blocked, no forced sale.
+
+## D. Chart shapes (Angus, 00:15: "commonly used inferences ... included in the best way")
+Found today (shape.classic): head and shoulders, its inverse, double top, double bottom; forming, confirmed (close through the neckline) or failed.
+- **Case:** inside Stage. A shape confirmed within 10 daily (4 weekly) candles moves the answer one step: with the trade, Mixed to For (Against stays); against it, For to Mixed, Mixed to Against. Newest wins; a tie, none, forming, failed or too little history changes nothing and is never Unknown.
+- **Plan (swing, shape with the trade):** enter after a close through the neckline, at most 1 daily range past it; stop a quarter range beyond the last low if that is 1.5 to 2 ranges from entry, else the normal stop; the measured target is a marker, with a warning if nearer than 2R. Shares dip keeps its own plan.
+- **Positions:** forming or confirmed against = warning; confirmed within 10 daily candles after Stretched also counts as a Tired move. Never closes or moves a stop by itself. Entered because of a shape that has `failed` = Close (save the shape at entry).
+- **No shape funnel yet:** Lo, Mamaysky and Wang (NBER w7613) find some information; head and shoulders alone made no money in S&P 500 shares (Savin et al.), and worked for two of six currencies, where simpler rules did better (Osler and Chang, NY Fed sr42). Record every shape; decide 30 June.
+- **Build next, in order:** triangles, rectangles, flags and pennants, wedges, cup and handle. Skip triple tops, diamonds, rounded tops.
+
+## E. What has to be built (architecture review, 29 Dec 00:14)
+Works today: vote counting in Group labels, the benchmark's trend for shares and crypto, 12-month momentum without the latest month. Small: an "is known" test for labels (an early unknown rule ends the answer, `exists` doesn't help); one labelled "case" step that
+combines two Groups and counts For and Against; use `tides.tide`'s `wind`. Real work: a nightly ranking table (strongest tenth or fifth; no 3-week change exists); a position runner of its own, keyed by member, connection and position (funnel stages are "and" only and kept per
+asset); a record saved at entry (original stop, level broken, shape, the six answers; best close from stored prices). **Biggest risk: stale or missing positions.** Sync is daily, `_save_open` deletes before inserting, and a failure is only printed: make the swap atomic, report
+failures, show "can't check" when stale. Binance, Coinbase and Kraken stops are not read today, so "No stop set" can't be judged there. Member rows stay out of the shared answer store and public logs.
+Order: 1. safe sync and entry record; 2. "is known" and the case step; 3. ranking table and find funnels; 4. position runner, warnings only; 5. making room.
+Drawing: docs/design/drafts/george_positions (invented positions).
