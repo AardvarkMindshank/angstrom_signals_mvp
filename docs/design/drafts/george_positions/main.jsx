@@ -15,12 +15,16 @@ const MODES = [["flotilla", "Flotilla", "ship", "George suggests. You change any
 const WHY = Object.fromEntries(PF.map((f) => [f.k, f.rows]));
 const Ans = ({ v, word }) => <span className={"p-ans " + V[v][2]}><Icon n={V[v][1]} size={13} tone={false} />{word || V[v][0]}</span>;
 const count = (x, i) => { const a = Object.values(x.ans).filter(Boolean).map((r) => r[i]); return { F: a.filter((v) => v === "F").length, A: a.filter((v) => v === "A").length, n: a.length }; };
+const score = (x, i) => { const v = Object.values(x.sc).map((a) => a[i]); return Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100); };
+const known = (x) => { const a = Object.values(x.ans).filter(Boolean); return `${a.filter((r) => r[1] !== "U").length} of ${a.length} questions answered`; };
+const sg = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+const BANDS = [[50, "Strong case", "var(--good)"], [20, "Fair case", "var(--good)"], [-19, "Split", "var(--warn)"], [-49, "Weak case", "var(--bad)"], [-101, "Case against", "var(--bad)"]], band = (n) => BANDS.find((b) => n >= b[0]);
+const Gauge = ({ now, was, small, none }) => <span className={"p-gauge" + (small ? " sm" : "")} role="img" aria-label={`Score ${sg(now)}, ${band(now)[1]}. ${sg(was)} when you bought.`}><i className="z" /><i className="fill" style={{ "--c": band(now)[2], left: Math.min(50, 50 + now / 2) + "%", width: Math.abs(now) / 2 + "%" }} /><i className="was" style={{ left: 50 + was / 2 + "%" }} />{!none && <i className="now" style={{ "--c": band(now)[2], left: 50 + now / 2 + "%" }} />}</span>;
 const R = (x) => (x.px - x.entry) / (x.entry - x.orig);
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const Act = ({ k, t }) => <span className="p-act" style={{ "--c": ACT[k][2] }}><Icon n={ACT[k][1]} size={14} tone={false} />{t || ACT[k][0]}</span>;
 
 function Card({ x, open, pick }) {
-  const c = count(x, 1);
   return (
     <button type="button" className={"g-card p-card" + (open ? " open" : "")} style={{ "--c": ACT[x.act][2] }} aria-expanded={open} onClick={pick}>
       <span className="g-band" />
@@ -28,7 +32,9 @@ function Card({ x, open, pick }) {
       <span className="g-from"><Icon n="funnel" size={14} tone={false} /><span>{x.from}</span><em>{x.at} · {STY[x.style][0]}</em></span>
       <span className="g-big"><span><b>{$(x.usd)}</b><small className={x.px < x.entry ? "bad" : "good"}>{x.px < x.entry ? "−" : "+"}{Math.abs((x.px / x.entry - 1) * 100).toFixed(0)}%</small></span></span>
       <span className="g-why2"><b>{x.head}</b> {x.act === "hold" ? x.warn[0] : x.why}</span>
-      <span className="p-six" aria-label={`${c.F} for, ${c.A} against, of ${c.n} questions`}>{QS.map((q) => { const a = x.ans[q.id]; return <i key={q.id} className={a ? V[a[1]][2] : "none"} title={`${q.name}: ${a ? (a[4] || V[a[1]][0]) : "not asked for this funnel"}`}><Icon n={q.icon} size={15} tone={false} /></i>; })}</span><span className="p-cnt m">{c.F} for, {c.A} against, of {c.n} questions</span>
+      <span className="p-sc"><b style={{ "--c": band(score(x, 1))[2] }}>{sg(score(x, 1))}</b><span>{band(score(x, 1))[1]}</span><em className="m">{sg(score(x, 0))} when bought</em></span>
+      <Gauge small now={score(x, 1)} was={score(x, 0)} />
+      <span className="p-six">{QS.map((q) => { const a = x.ans[q.id]; return <i key={q.id} className={a ? V[a[1]][2] : "none"} title={`${q.name}: ${a ? (a[4] || V[a[1]][0]) : "not asked for this funnel"}`}><Icon n={q.icon} size={15} tone={false} /></i>; })}</span>
     </button>);
 }
 
@@ -62,14 +68,17 @@ function Chart({ x, stop, setStop }) {
 }
 
 function Six({ x }) {
-  const [o, setO] = useState(Q.get("q")), a = count(x, 0), b = count(x, 1);
+  const [o, setO] = useState(Q.get("q")), a = score(x, 0), b = score(x, 1);
   return (
-    <div className="p-six-t"><div className="p-sh"><h4>The case for keeping it</h4><span className="m">{a.F} for when you bought, <b>{b.F} now</b></span></div>
-      <div className="p-qh"><span>Question</span><span>Bought</span><span>Now</span></div>
+    <div className="p-six-t"><div className="p-sh"><h4>The case for keeping it</h4><span className="m">{known(x)}</span></div>
+      <div className="p-big"><b style={{ "--c": band(b)[2] }}>{sg(b)}</b><span>{band(b)[1]}<small className="m">It was {sg(a)} when you bought</small></span></div>
+      <Gauge now={b} was={a} /><div className="p-ends m"><span>−100 against</span><span>0</span><span>+100 for</span></div>
+      <p className="p-one m">How strongly our signals agree with this trade. It is not the chance of making money, and it never closes a trade by itself.</p>
+      <div className="p-qh"><span>Question</span><span><i className="p-tick" /> when bought</span><span>Now</span></div>
       {QS.map((q) => { const r = x.ans[q.id], on = o === q.id; if (!r) return <div key={q.id} className="p-q off"><Icon n={q.icon} size={17} tone={false} /><span className="p-qn"><b>{q.name}</b><small>Not asked for shares</small></span></div>;
-        const f = [...r[2]].filter((v) => v === "F").length, g = [...r[2]].filter((v) => v === "A").length;
-        return <React.Fragment key={q.id}><button type="button" className="p-q" aria-expanded={on} onClick={() => setO(on ? null : q.id)}><Icon n={q.icon} size={17} tone={false} /><span className="p-qn"><b>{q.name}</b><small>{q.q}</small></span><Ans v={r[0]} word={r[3]} /><Ans v={r[1]} word={r[4]} /><Icon n={on ? "chevron-up" : "chevron-down"} size={16} /></button>
-          {on && <div className="p-votes"><p>{f} for, {g} against, {r[2].length - f - g} neither. {QA[q.id].need}</p><ul>{[...r[2]].map((v, i) => <li key={i}><span className={"p-dotv " + V[v][2]}><Icon n={V[v][1]} size={11} tone={false} /></span>{q.sig[i]}<em>{V[v][0]}</em></li>)}</ul>{r[5] && <p>{r[5]}.</p>}</div>}</React.Fragment>; })}
+        const f = [...r[2]].filter((v) => v === "F").length, g = [...r[2]].filter((v) => v === "A").length, u = [...r[2]].filter((v) => v === "U").length;
+        return <React.Fragment key={q.id}><button type="button" className="p-q" aria-expanded={on} onClick={() => setO(on ? null : q.id)}><Icon n={q.icon} size={17} tone={false} /><span className="p-qn"><b>{q.name}</b><small>{q.q}</small></span><Gauge small none={r[1] === "U"} now={Math.round(x.sc[q.id][1] * 100)} was={Math.round(x.sc[q.id][0] * 100)} /><Ans v={r[1]} word={r[4]} /><Icon n={on ? "chevron-up" : "chevron-down"} size={16} /></button>
+          {on && <div className="p-votes"><p>{f} for, {g} against, {r[2].length - f - g - u} neither{u ? `, ${u} unknown` : ""}. Strength {sg(Math.round(x.sc[q.id][1] * 100))}. {QA[q.id].need}</p><ul>{[...r[2]].map((v, i) => <li key={i}><span className={"p-dotv " + V[v][2]}><Icon n={V[v][1]} size={11} tone={false} /></span>{q.sig[i]}<em>{V[v][0]}</em></li>)}</ul>{r[5] && <p>{r[5]}.</p>}</div>}</React.Fragment>; })}
     </div>);
 }
 
@@ -77,13 +86,14 @@ function Detail({ x, mode }) {
   const [stop, setStop] = useState(x.next || x.stop); useEffect(() => setStop(x.next || x.stop), [x.id]);
   const kept = (stop - x.entry) * x.size, half = x.act === "part" ? 55 : x.size, moved = stop !== (x.next || x.stop);
   const applies = (k) => WHY[k].filter(([n, w]) => (w === "All" || w === "All but dips" || (x.style === "swing" ? w === "Swing" : w === "Long-term")));
-  const main = { close: "Sell all 35", part: "Sell 55", raise: `Move the stop to ${fp(stop)}`, hold: moved ? `Move the stop to ${fp(stop)}` : null }[x.act];
+  const then = { close: x.then, part: `Sell 55 of your 110 at about $38.40, a gain of about $462. Keep 55 with the stop at ${fp(stop)}.`, raise: `Move the stop from $252 to ${fp(stop)}. If it sells there, you keep about ${$(kept)} of profit.`, hold: `The stop ${moved ? "moves up to" : "stays at"} ${fp(stop)}. The next report is in 24 days.` }[x.act];
+  const main = { close: "Sell all 35", part: moved ? `Sell 55, stop to ${fp(stop)}` : "Sell 55", raise: `Move the stop to ${fp(stop)}`, hold: moved ? `Move the stop to ${fp(stop)}` : null }[x.act];
   return (
     <div className="g-drop p-drop" style={{ "--c": ACT[x.act][2] }}>
-      <div className="p-top"><div><h3>{x.name}</h3><p><b>{x.head}</b> {x.why} {x.then}</p></div><Act k={x.act} t={x.say} /></div>
+      <div className="p-top"><div><h3>{x.name}</h3><p><b>{x.head}</b> {x.why} {then}</p></div><Act k={x.act} t={x.say} /></div>
       <div className="p-grid">
         <div><Chart x={x} stop={stop} setStop={setStop} />
-          <div className="g-figs p-figs"><div><span className="m">You hold</span><b>{x.size} {x.unit}</b></div><div><span className="m">Profit or loss now</span><b className={x.px < x.entry ? "bad" : "good"}>{$((x.px - x.entry) * x.size)}</b></div><div><span className="m">Against the risk taken</span><b>{R(x) < 0 ? "−" : "+"}{Math.abs(R(x)).toFixed(1)} times</b></div><div><span className="m">If the stop is hit</span><b className={kept < 0 ? "bad" : "good"}>{$((stop - x.entry) * (x.act === "part" ? 55 : x.size))}</b></div></div>
+          <div className="g-figs p-figs"><div><span className="m">You hold</span><b>{x.size} {x.unit}</b></div><div><span className="m">Profit or loss now</span><b className={x.px < x.entry ? "bad" : "good"}>{$((x.px - x.entry) * x.size)}</b></div><div><span className="m">Against the risk taken</span><b>{R(x) < 0 ? "−" : "+"}{Math.abs(R(x)).toFixed(1)} times</b></div><div><span className="m">{x.act === "part" ? "Stop hit, on the 55 kept" : "If the stop is hit"}</span><b className={kept < 0 ? "bad" : "good"}>{$((stop - x.entry) * (x.act === "part" ? 55 : x.size))}</b></div></div>
           <div className="p-do">{mode === "ffs" ? <span className="g-done"><Icon n="ship-wheel" size={16} /> {x.act === "hold" ? "George leaves this alone and watches the news." : x.at === "eToro" ? "George does this at tonight's US open, 21:30." : "George does this at 08:30."}</span> : <>{x.act !== "hold" && <button type="button" className="ghost bordered">{mode === "autopilot" ? "Reject" : "Not now"}</button>}{main ? <button type="button" className="primary">{mode === "autopilot" ? "Accept: " + main.charAt(0).toLowerCase() + main.slice(1) : main}</button> : <button type="button" className="ghost bordered">Read the news</button>}</>}</div>
         </div>
         <Six x={x} />
@@ -104,6 +114,7 @@ function Page() {
     <div className="p-pipe"><button type="button" className={"p-pool" + (f === "all" ? " on" : "")} aria-pressed={f === "all"} onClick={() => setF("all")}><b>7</b><span>positions checked<small>2 core holdings left out</small></span></button><Icon n="chevron-right" size={20} className="p-arr" />
       <div className="p-outs">{Object.keys(ACT).map((k) => <button key={k} type="button" className={"p-out" + (f === k ? " on" : "")} style={{ "--c": ACT[k][2] }} aria-pressed={f === k} onClick={() => setF(f === k ? "all" : k)}><Icon n={ACT[k][1]} size={18} tone={false} /><b>{N[k]}</b><span>{ACT[k][0]}{k === "hold" && <small>1 with a warning</small>}</span></button>)}</div></div>
     <div className="g-row p-row">{P.map((x) => <Card key={x.id} x={x} open={pos === x.id} pick={() => setPos(pos === x.id ? null : x.id)} />)}</div>
+    {(f === "all" || f === "hold") && <p className="p-more m"><Icon n="check" size={15} tone={false} /> 3 more need nothing: Gold, Ethereum and Chainlink.</p>}
     {po && <Detail x={po} mode={mode} />}
     <div className="g-threads">{PLAT.map(([n, cash, rows]) => { const o = !!pf[n]; return <div key={n}><button type="button" className="p-pl" aria-expanded={o} onClick={() => setPf((q) => ({ ...q, [n]: !o }))}><Icon n={o ? "chevron-down" : "chevron-right"} size={18} /><b>{n}</b><span className="m">{rows.length} position{rows.length > 1 ? "s" : ""}, {$(cash)} cash</span><b>{$(rows.reduce((a, r) => a + r[1], cash))}</b></button>
       {o && <ul className="p-all">{rows.map((r) => { const x = POS.find((p) => p.id === r[3]); return <li key={r[0]}><b>{r[0]}</b><span>{$(r[1])}</span><span className={r[2] < 0 ? "bad" : "good"}>{r[2] < 0 ? "−" : "+"}{Math.abs(r[2])}%</span>{x ? <button type="button" className="linkish" onClick={() => { setF("all"); setPos(x.id); }}>{x.say}</button> : <span className="m">{r[3] === "core" ? "Core: left alone" : "Hold: nothing to do"}</span>}</li>; })}</ul>}</div>; })}</div>
@@ -114,12 +125,15 @@ const Rules = () => <><h1>The position funnels</h1><p className="p-lead">Every o
   <div className="p-note"><b>Shares dip has its own exit.</b> Sell when two-thirds of the drop is won back, after 20 trading days, or before earnings. Its stop sits two usual daily ranges below what you paid and never moves. The size limit and No stop set still apply.</div>
   <div className="p-note"><b>Adding to a position is a new idea.</b> A find funnel has to find it again. It shows as "you already hold this", and only if the position is in profit and within your size limit, or it is a planned ladder step.</div>
   <div className="p-note"><b>If several apply,</b> you see one card with every reason. No stop set comes first, then Close, Part close and Raise the stop. A day trade is never closed just because the day ended.</div></>;
-const Find = () => <><h1>The find funnels</h1><p className="p-lead">These put new ideas on the list. The six questions then build the case for and against each one. George lists the ideas with the fewest answers against first.</p>
+const Find = () => <><h1>The find funnels</h1><p className="p-lead">These put new ideas on the list. The six questions then build the case for and against each one. George lists the highest score first, and doesn't put forward anything below +20.</p>
   <div className="p-find">{FF.map(([n, s, m, l, sh, ask]) => <section key={n}><header><h3>{n}</h3><span className="g-sty" style={{ "--c": STY[s][1] }}>{STY[s][0]}</span><span className="m">{m}</span></header><div className="p-ls"><div><b className="good">Long</b><ol>{l.map((t) => <li key={t}>{t}</li>)}</ol></div><div><b className="bad">Short</b>{sh ? <ol>{sh.map((t) => <li key={t}>{t}</li>)}</ol> : <p className="m">None. Sharp rises fade more slowly than sharp falls bounce.</p>}</div></div><div className="p-asks"><span className="m">Then asks</span>{QS.map((q, i) => <span key={q.id} className={ask[i] === "1" ? "" : "off"}><Icon n={q.icon} size={14} tone={false} />{q.name}</span>)}</div></section>)}</div></>;
-const Quest = () => <><h1>The six questions</h1><p className="p-lead">Each question looks at something different, and gets one vote however many signals feed it. The answer is For, Against, Mixed or Unknown. These are the tests for a long; a short reverses them.</p>
+const Quest = () => <><h1>The six questions</h1><p className="p-lead">Each question looks at something different, and counts once however many signals feed it. The answer is For, Against, Mixed or Unknown. These are the tests for a long; a short reverses them.</p>
   <div className="p-pairs"><span><b>Price</b>Trend, Stage</span><span><b>Trading</b>Money, Crowd</span><span><b>The world outside</b>Reason, Surroundings</span></div>
+  <section className="p-qa"><header><h3>How the score works</h3></header><p>Each question gets a strength from −100 to +100: the signals for, less the signals against, as a share of all the signals asked. If 5 of 6 agree and 1 is neither, that is +83. A signal we don't know counts as zero, so missing data makes the answer weaker.</p><p>The score is the plain average of the questions asked. Research on combining opinions finds that equal weights hold up well against cleverer ones.</p>
+    <div className="p-bands">{[["+50 or more", "Strong case", "good"], ["+20 to +49", "Fair case", "good"], ["−19 to +19", "Split", "warn"], ["−20 to −49", "Weak case", "bad"], ["−50 or less", "Case against", "bad"]].map(([n, w, c]) => <span key={n} style={{ "--c": `var(--${c})` }}><b>{w}</b>{n}</span>)}</div>
+    <p><b>It is used for</b> putting new ideas in order, and for warning you when the case for a position has weakened. <b>It never</b> closes a trade, moves a stop or sets the size. If more than half the questions are Unknown, there is no score.</p></section>
   {QS.map((q) => <section key={q.id} className="p-qa"><header><Icon n={q.icon} size={20} tone={false} /><h3>{q.name}</h3><span>{q.q}</span></header><p>{QA[q.id].need}</p><div className="p-tw"><div className="p-tr h"><span>Signal</span><span>For</span><span>Against</span></div>{QA[q.id].rows.map(([a, b, c]) => <div key={a} className="p-tr"><b>{a}</b><span className="good">{b}</span><span className="bad">{c}</span></div>)}</div>{QA[q.id].note && <p>{QA[q.id].note}</p>}</section>)}
-  <div className="p-note"><b>What these can't promise.</b> The cut-offs are judgement and common convention, not tested results. Every answer is saved from the first day, so we can later drop any question that never helps.</div></>;
+  <div className="p-note"><b>What these can't promise.</b> The cut-offs are judgement and common convention, not tested results. Every answer and score is saved from the first day, so we can see which questions help.</div></>;
 const Shape = ({ s: [n, dir, live, t, pts, neck, low] }) => <section className={"p-shp " + dir}><svg viewBox="0 0 100 60" role="img" aria-label={n}>{[neck, low].filter(Boolean).map((l, i) => <line key={i} x1={l[0][0]} y1={l[0][1]} x2={l[1][0]} y2={l[1][1]} />)}<polyline points={pts.map((p) => p.join(",")).join(" ")} /></svg><h3>{n}</h3><p>{t}</p></section>;
 const Shapes = () => <><h1>Chart shapes</h1><p className="p-lead">These are the inferences traders commonly draw. Research finds that shapes add some information, but don't make money on their own, so a shape is one voice in the case and never decides alone.</p>
   <h2 className="p-h2">The app finds these now</h2><div className="p-shapes">{SHAPES.filter((s) => s[2]).map((s) => <Shape key={s[0]} s={s} />)}</div>

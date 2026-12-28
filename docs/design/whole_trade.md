@@ -135,3 +135,11 @@ asset); a record saved at entry (original stop, level broken, shape, the six ans
 failures, show "can't check" when stale. Binance, Coinbase and Kraken stops are not read today, so "No stop set" can't be judged there. Member rows stay out of the shared answer store and public logs.
 Order: 1. safe sync and entry record; 2. "is known" and the case step; 3. ranking table and find funnels; 4. position runner, warnings only; 5. making room.
 Drawing: docs/design/drafts/george_positions (invented positions).
+
+## F. The score (Angus, 29 Dec 00:19: strength from the coherence of the signals, added into one score; trader agrees and withdraws "never one score")
+**Strength** = (For votes - Against votes) / votes asked in that market, dividing by at least 2; -1 to +1; Unknown signal counts 0. Votes face the trade, so shorts use the same sum. Reason = average of its known parts (News, Facts). Unknown question = 0.
+**Stage:** its five votes; if Stretched, -0.5 for a new breakout idea, else 0; on a dip any negative becomes 0; confirmed shape with the trade +0.5 unless the answer is Against, against it -0.5; keep within -1 and +1.
+**Score** = average of the asked questions x 100, equal weights, whole number, shown with "5 of 6 known". Bands: +50 Strong case; +20 Fair case; -19 to +19 Split; -20 Weak case; -50 Case against (judgement).
+**Used for:** order of new ideas (highest first; below +20 George doesn't put it forward, but it stays in the funnel), and position warnings. **Never** closes, part closes, moves a stop, sets size or is shown as a chance of winning. More than half Unknown: no score, listed last.
+**Replaces** the "fewest Against" order and the step-count test in C: **Case weakened** = down at least 30 points since entry and below +20 on two checks in a row, comparing only questions known both times.
+Agreement isn't proof: Trend's six signals all read price and nearly always agree. Dips answer three questions, so their scores swing more. Angus, 00:21: test it going forward, and backtest some of it where that can tell us something. Save every vote, strength and score from day one.
