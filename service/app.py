@@ -1912,6 +1912,25 @@ def george_case(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)\|
         return _george_cases.put(ask, out)
 
 
+_george_ideas = Cache(300, 1)
+
+
+@app.get("/george/ideas")
+def george_ideas_row(who: Member = Depends(member)):
+    """🧭 New ideas from the find funnels (george_ideas.py; the private george bucket, the same for everyone)."""
+    _georges_owner(who)
+    from service import george
+
+    hit = _george_ideas.get("all")
+    if hit is not None:
+        return hit
+    try:
+        return _george_ideas.put("all", george.ideas(crowding._db()))
+    except Exception as exc:
+        print(f"George ideas: not read ({type(exc).__name__})")
+        raise HTTPException(502, "ideas")
+
+
 @app.get("/asset/drivers")
 def asset_drivers(key: str = Query(..., max_length=90), lang: str = Query("en", max_length=8), who: Member = Depends(member)):
     """🧭 The Drivers tab of a commodity or currency (cf_drivers_view.py): positioning, rates, stocks, seasonality,

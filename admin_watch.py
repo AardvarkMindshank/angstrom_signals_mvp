@@ -260,9 +260,31 @@ def report(db, now: datetime | None = None) -> list[str]:
                    f", {len(conns)} working connections")
     except Exception as exc:
         out.append(f"OPEN POSITIONS: not read ({type(exc).__name__})")
+    out += idea_lines(db, now)
     # queues waiting for an admin (counts only)
     out.append(f"WAITING IN ADMIN: reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
                f"beta requests {_count(db, 'beta_requests', 'status', ['pending'])}")
+    return out
+
+
+def idea_lines(db, now: datetime) -> list[str]:
+    """🧭 George's new ideas (george_ideas.py), a line per market: the close held against the close expected, and the counts."""
+    import george_ideas
+    import price_health
+
+    try:
+        if getattr(db.storage.get_bucket(george_ideas.BUCKET), "public", True):
+            return ["GEORGE IDEAS: PROBLEM, the bucket is public"]
+        doc = george_ideas.read(db)
+    except Exception as exc:
+        return [f"GEORGE IDEAS: not read ({type(exc).__name__})"]
+    out = []
+    for market in ("equity", "crypto"):
+        b = doc["markets"].get(market) or {}
+        want, c = price_health.last_finished("Crypto" if market == "crypto" else "Stock", now).isoformat(), b.get("counts") or {}
+        late = b.get("as_of") != want and (market == "equity" and now.hour not in (21, 22, 23) or market == "crypto" and now.hour >= 3)
+        bad = b.get("status") == "failed" or c.get("set_differs") or c.get("faults") or c.get("report_unknown")
+        out.append(f"GEORGE IDEAS {market}: {'LATE' if late else 'PROBLEM' if bad else 'ok'}, close {b.get('as_of') or 'none'} (expected {want}), {json.dumps(c)}")
     return out
 
 

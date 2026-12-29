@@ -37,7 +37,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Why that often | A finished day's prices as traded never change, except for splits and corrections; only the dividend-adjusted close kept beside them does |
 | From, in order | Shares: Yahoo, in the nightly share-list job. A share missing from the file: one live download, 25 a job at most |
 | Kept in | Private storage bucket: prices/daily (10 years, one file per market, and a list of each asset's newest day) |
-| Read by | Funnels' daily and weekly share stages, which wait for the night's file |
+| Read by | Funnels' daily and weekly share stages, which wait for the night's file; George's new ideas |
 | Checked by | admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current; SHARE PRICE BASIS reads it |
 | Still to change | A paid source before members are charged |
 | Code | price_store.py, equity_universe.py, funnel_runner.py |
@@ -266,6 +266,19 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Checked by | The page shows the last sync; admin_watch.py OPEN POSITIONS counts connections whose positions are old or were never read |
 | Code | tradelog.py, tradelog_sync.py, tradelog_spot.py, service/etoro_demo.py, service/app.py |
 
+### George's new ideas and the strength ranking behind them
+
+| | |
+|---|---|
+| How often | Once after each daily close per market, tried again until complete |
+| Why that often | The funnels judge finished daily candles, so nothing changes in between |
+| From, in order | Made here: equities from the saved daily prices, coins from the funnels' own candles (Binance) |
+| Kept in | Private storage bucket: george (ideas.json; strength and history, one file per market and close, never overwritten) |
+| Read by | George's page (Trade, Autopilot) |
+| Checked by | admin_watch.py GEORGE IDEAS, a line per market; the job fails when a market fails; a market without its prices keeps its earlier ideas, dated |
+| Still to change | A stored table and a signal for the ranking, then a Strongest Set members' funnels can use |
+| Code | george_ideas.py, strength.py, service/george.py |
+
 ### Old raw price files for research and certification (Yahoo, Binance), up to Oct 2026
 
 | | |
@@ -301,6 +314,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | social-post.yml | Daily 08:00 Bangkok; Sundays once Shore Leave is made | Posts the videos | 30 h |
 | training-post.yml | Tuesdays and Fridays | Posts a training video | 130 h |
 | spread-sampler.yml | Every 3 hours until 29 Dec 2026 | Spread samples for research | - |
+| george-ideas.yml | After each daily close (coins 01:35 UTC, equities 22:55 UTC), tried again through the night | George's new ideas and the strength ranking | 30 h |
 
 ## Addresses that aren't data
 

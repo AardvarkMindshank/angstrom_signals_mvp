@@ -62,6 +62,11 @@ jobs:
           if [ "$d" -le 5 ] && [ "$h" -eq 22 ] && [ "$m" -ge 40 ]; then start_if_quiet equity-universe.yml 600; fi
           # Tried again through the night and morning (Saturday too) in case Yahoo was late or refused; it stops at once when the night is complete
           if [ "$d" -ge 2 ] && [ "$d" -le 6 ] && { [ "$h" -eq 0 ] || [ "$h" -eq 2 ] || [ "$h" -eq 4 ] || [ "$h" -eq 8 ] || [ "$h" -eq 12 ]; } && [ "$m" -ge 30 ]; then start_if_quiet equity-universe.yml 80; fi
+          # 30 Dec 2026: George's new ideas (george_ideas.py), once the coin list and once the night's share prices are in; tried
+          # again after each price retry, and it stops at once when both markets are complete
+          if [ "$h" -eq 1 ] && [ "$m" -ge 35 ]; then start_if_quiet george-ideas.yml 60; fi
+          if [ "$d" -le 5 ] && [ "$h" -eq 22 ] && [ "$m" -ge 55 ]; then start_if_quiet george-ideas.yml 60; fi
+          if { [ "$h" -eq 0 ] || [ "$h" -eq 2 ] || [ "$h" -eq 4 ] || [ "$h" -eq 8 ] || [ "$h" -eq 12 ]; } && [ "$m" -ge 50 ]; then start_if_quiet george-ideas.yml 60; fi
           # 14 Dec 2026 (Angus): the jobs that had only GitHub's own timer, which skips many runs. Their timers stay as
           # a backup; each job is safe to run twice. The short waits let a test run by hand earlier not block the real one.
           if [ "$d" -le 5 ] && [ "$h" -eq 23 ] && [ "$m" -ge 41 ]; then start_if_quiet futures-recorder.yml 30; fi

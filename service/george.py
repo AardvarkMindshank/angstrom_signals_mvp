@@ -176,7 +176,9 @@ def pictures(ctx, weekly: bool, every_day: bool = False) -> dict:
     return out
 
 
-def case(db, key: str, side: str, style: str | None) -> dict:
+def case(db, key: str, side: str, style: str | None, trade: str = "open", candles=None) -> dict:
+    """trade: "open" for a holding, "breakout" for a new idea (george_ideas.py): the same questions, but a stretched move
+    counts against buying and not against holding. candles: the job's own loader; the page reads the stored prices."""
     import cf_markets
     import signal_library as sl
     import trade_case
@@ -186,16 +188,16 @@ def case(db, key: str, side: str, style: str | None) -> dict:
     ctx_kind = "crypto" if head == "Crypto" else "equity"
     kind = "crypto" if ctx_kind == "crypto" else cf_markets.market_of(aid) or "equity"
     weekly = style in ("long", "hold")
-    stored = loaders.stored_candle_loader(db)
+    stored = candles or loaders.stored_candle_loader(db)
     make = lambda a: sl.DataContext(ctx_kind, a, candle_loader=stored, derivatives_loader=loaders.derivatives_loader(db), news_loader=loaders.news_loader(db),      # noqa: E731
                                     sentiment_loader=loaders.sentiment_loader(db), options_loader=loaders.options_loader(db))
     ctx = make(aid)
     market = make("bitcoin" if kind == "crypto" else "SPY") if kind in ("crypto", "equity") else None
-    trade = "trend" if kind in ("commodity", "forex") else "open"
+    trade = "trend" if kind in ("commodity", "forex") else trade
     if style is None:                              # never guessed: the page asks how it's held; the pictures need no style
         return {"ok": True, "key": key, "style": None, "case": None, "pictures": pictures(ctx, False, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
     out = trade_case.build(ctx, side, trade, kind, market_ctx=market, fund=broad_fund(aid) if kind == "equity" else False, weekly=weekly)
-    return {"ok": True, "key": key, "style": style, "case": out, "market": "Bitcoin" if kind == "crypto" else "S&P 500", "pictures": pictures(ctx, weekly, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
+    return {"ok": True, "key": key, "style": style, "trade": trade, "case": out, "market": "Bitcoin" if kind == "crypto" else "S&P 500", "pictures": pictures(ctx, weekly, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
 
 
 # Funds that hold a whole market: no crowd of their own to read and no single company's news or facts
@@ -204,3 +206,19 @@ BROAD = {"SPY", "VOO", "IVV", "VTI", "QQQ", "DIA", "IWM", "VT", "VWRL.L", "VWRA.
 
 def broad_fund(aid: str) -> bool:
     return aid.upper() in BROAD
+
+
+# ---- new ideas (george_ideas.py writes them after each daily close; no member data in the file)
+def ideas(db, now: datetime | None = None) -> dict:
+    """The newest ideas, each market with its close and whether a newer one is due."""
+    import george_ideas
+    import price_health
+
+    now = now or datetime.now(timezone.utc)
+    doc = george_ideas.read(db)
+    out = {}
+    for market in ("equity", "crypto"):
+        block = doc["markets"].get(market) or {"market": market, "status": "never", "ideas": [], "counts": {}}
+        want = price_health.last_finished("Crypto" if market == "crypto" else "Stock", now).isoformat()
+        out[market] = {**block, "ideas": block.get("ideas") or [], "late": block.get("as_of") != want, "want": want}
+    return {"ok": True, "markets": out, "min_score": george_ideas.MIN_SCORE}

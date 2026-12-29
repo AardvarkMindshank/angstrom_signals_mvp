@@ -47,7 +47,7 @@
    "store": "Private storage bucket: prices/daily (10 years, one file per market, and a list of each asset's newest day)",
    "refresh": "Weekday nights after New York closes, with the share list; tried again every two hours until complete",
    "why": "A finished day's prices as traded never change, except for splits and corrections; only the dividend-adjusted close kept beside them does",
-   "readers": "Funnels' daily and weekly share stages, which wait for the night's file",
+   "readers": "Funnels' daily and weekly share stages, which wait for the night's file; George's new ideas",
    "check": "admin_watch.py SAVED SHARE PRICES; the nightly job fails when under 98% of shares are current; SHARE PRICE BASIS reads it",
    "planned": "A paid source before members are charged"
   },
@@ -477,6 +477,24 @@
    "planned": ""
   },
   {
+   "id": "george-ideas",
+   "what": "George's new ideas and the strength ranking behind them",
+   "hosts": [],
+   "yahoo": false,
+   "files": [
+    "george_ideas.py",
+    "strength.py",
+    "service/george.py"
+   ],
+   "order": "Made here: equities from the saved daily prices, coins from the funnels' own candles (Binance)",
+   "store": "Private storage bucket: george (ideas.json; strength and history, one file per market and close, never overwritten)",
+   "refresh": "Once after each daily close per market, tried again until complete",
+   "why": "The funnels judge finished daily candles, so nothing changes in between",
+   "readers": "George's page (Trade, Autopilot)",
+   "check": "admin_watch.py GEORGE IDEAS, a line per market; the job fails when a market fails; a market without its prices keeps its earlier ideas, dated",
+   "planned": "A stored table and a signal for the ranking, then a Strongest Set members' funnels can use"
+  },
+  {
    "id": "research-price-files",
    "what": "Old raw price files for research and certification (Yahoo, Binance), up to Oct 2026",
    "hosts": [],
@@ -707,6 +725,12 @@
    "when": "Every 3 hours until 29 Dec 2026",
    "makes": "Spread samples for research",
    "late_after_hours": null
+  },
+  {
+   "file": "george-ideas.yml",
+   "when": "After each daily close (coins 01:35 UTC, equities 22:55 UTC), tried again through the night",
+   "makes": "George's new ideas and the strength ranking",
+   "late_after_hours": 30
   }
  ]
 }
