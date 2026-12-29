@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./george.css";
 import Icon from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
-import { price, moment } from "../../lib/format.js";
+import { moment } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
 import { names as platformNames } from "../tradelog/Connections.jsx";
 import { currentSettings, saveSettings } from "../../lib/account.js";
@@ -20,6 +20,7 @@ const STYLES = () => [["swing", T("Swing"), T("Days to weeks")], ["long", T("Lon
 const BANDS = () => ({ "Strong case": T("Strong case"), "Fair case": T("Fair case"), Split: T("Split"), "Weak case": T("Weak case"), "Case against": T("Case against") });
 const SHAPES = () => ({ "Inverse head and shoulders": T("Inverse head and shoulders"), "Double bottom": T("Double bottom"), "Head and shoulders": T("Head and shoulders"), "Double top": T("Double top") });
 const usd = (v) => (v == null ? "–" : (Math.round(v * 100) < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", Math.abs(v) < 10 && Math.round(v * 100) ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 }));
+const exact = (v) => Number(v).toLocaleString("en-US", { maximumFractionDigits: 8 });     // the price that was set, uncut
 const sg = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 
 // ---- the cases: two at a time, each kept for 15 minutes, as the service does
@@ -84,7 +85,7 @@ function MoneyPic({ flow, weekly, short, say }) {
 function CrowdPic({ row, say }) {
   const n = row.answer === "U" ? 0 : Math.round(5 - row.strength * 4);
   return <><Svg say={say}>{Array.from({ length: 10 }, (_, i) => <g key={i} className={i < n ? "i-in2" : "i-off"} transform={`translate(${26 + i * 29.8} 72)`}><circle cx="0" cy="-17" r="8" /><path d="M-12 15c0-13 5-18 12-18s12 5 12 18z" /></g>)}</Svg>
-    <Cap a={row.answer === "U" ? T("not known") : T("filled: on your side")} b={T("a sketch, not a count")} /></>;
+    <Cap a={row.answer === "U" ? T("not known") : T("filled: on your side")} b={T("a sketch: half filled = no clear crowd")} /></>;
 }
 function ReasonPic({ row }) {
   return <div className="i-rails">{Object.entries(row.parts || {}).map(([k, p]) => { const s = p.strength; return <React.Fragment key={k}><b>{k === "news" ? T("News") : T("Facts")}</b>
@@ -96,14 +97,14 @@ function ContextPic({ row, short, market, say }) {
   return <><Svg say={say}><path d={`M20 ${50 + up * 18} C110 ${50 + up * 18} 180 ${50 - up * 22} 300 ${50 - up * 30}`} className={"i-main " + (m && m.vote === "F" ? "f" : m && m.vote === "A" ? "a" : "m")} />
     <g transform="translate(150 88)" className="i-boat"><path d="M-24 4h48l-9 13h-30z" /><path d="M2 -34v34h-20z" /><path d="M6 -28v28h15z" /></g><path d={sea(4)} className="i-sea" /><path d={sea(13)} className="i-sea two" />
     {wind !== 0 && [0, 1, 2].map((i) => <path key={i} d={wind > 0 ? `M${40 + i * 22} 84h14m-5-5 5 5-5 5` : `M${294 - i * 22} 84h-14m5-5-5 5 5 5`} className="i-wind" />)}</Svg>
-    <Cap a={`${market}: ${!m || m.vote === "U" ? T("not known") : up > 0 ? T("rising") : up < 0 ? T("falling") : T("no clear direction")}`} b={`${T("Tide")}: ${!t || t.vote === "U" ? T("not known") : wind > 0 ? T("tailwind") : wind < 0 ? T("headwind") : T("neither way")}`} /></>;
+    <Cap a={`${market}: ${!m || m.vote === "U" ? T("not known") : up > 0 ? T("rising") : up < 0 ? T("falling") : T("no clear direction")}`} b={`${T("Tide")}: ${!t || t.vote === "U" ? T("not known") : wind > 0 ? T("helping you") : wind < 0 ? T("against you") : T("neither way")}`} /></>;
 }
 // Every sentence is true for a long and a short, on daily and weekly signals (head-trader, 30 Dec 2026)
 const SAY = (market) => ({
   trend: { F: T("Most of the trend signals point your way."), A: T("Most of the trend signals point against you."), M: T("The trend signals show no clear direction.") },
   stage: { Starting: T("Momentum has recently turned your way."), "Under way": T("Momentum is with you."), Pausing: T("Short-term signals show no clear direction."), Stretched: T("It has run a long way, fast."), Failing: T("Momentum is against you.") },
   money: { F: T("Most of the money signals are on your side."), A: T("Most of the money signals are against you."), M: T("The money signals show no clear side.") },
-  crowd: { F: T("More traders than usual are on the other side."), A: T("More traders than usual are already on your side, so fewer are left to join."), M: T("There's no clear crowd on either side.") },
+  crowd: { F: T("Traders are leaning to the other side more than usual."), A: T("Traders are already leaning your way more than usual, so fewer are left to join."), M: T("There's no clear crowd on either side.") },
   reason: { F: T("Something outside the chart supports it."), A: T("Something outside the chart is against it."), M: T("What's outside the chart points no clear way.") },
   context: { F: T("{market} and the Tide are both helping.", { market }), A: T("{market} and the Tide are both against you.", { market }), M: T("The wider market gives no clear help or harm.") } });
 const NEED = { trend: 4, stage: 3, money: 3, context: 2 };
@@ -178,9 +179,9 @@ function Styles({ now, saving, onPick, onClose }) {
 function Facts({ h, platform }) {
   const short = h.side === "short", risky = h.style !== "hold" || short || h.leverage > 1, out = [], shield = "shield", warn = "triangle-exclamation-point";
   if (h.no_stop > 0 && risky) out.push([h.style ? "warn" : "", shield, h.no_stop === h.parts ? T("You haven't set a safety exit") : T("No safety exit on {n} of {m} parts", { n: h.no_stop, m: h.parts })]);
-  else if (h.stops.length && !h.no_stop) out.push(["", shield, h.stops.length === 1 ? T("Safety exit at {p}", { p: price(h.stops[0]) }) : T("Safety exits from {a} to {b}", { a: price(h.stops[0]), b: price(h.stops[h.stops.length - 1]) })]);
+  else if (h.stops.length && !h.no_stop) out.push(["", shield, h.stops.length === 1 ? T("Safety exit at {p}", { p: exact(h.stops[0]) }) : T("Safety exits from {a} to {b}", { a: exact(h.stops[0]), b: exact(h.stops[h.stops.length - 1]) })]);
   else if (h.no_stop == null && risky) out.push(["", shield, T("Safety exits on {platform} can't be read here", { platform })]);
-  if (h.size && !(h.fund && h.style === "hold" && !(h.leverage > 1))) out.push(["warn", warn, h.size === "too_big" ? T("Over 22% in one asset: well past the 20% limit") : T("Over the 20% limit for one asset")]);
+  if (h.size && !(h.fund && h.style === "hold" && !(h.leverage > 1))) out.push(["warn", warn, h.size === "too_big" ? (h.share > 22 ? T("Over 22% in one asset: well past the 20% limit") : T("Over 22% in one asset, counting leverage: well past the 20% limit")) : h.share > 20 ? T("Over the 20% limit for one asset") : T("Over the 20% limit for one asset, counting leverage")]);
   return <ul className="ge-facts">{out.map(([k, i, t]) => <li key={t} className={k}><Icon n={i} size={15} tone={false} />{t}</li>)}</ul>;
 }
 function Holding({ h, platform, label, pop, onStyle }) {
@@ -206,7 +207,7 @@ function Holding({ h, platform, label, pop, onStyle }) {
             <p className="ge-sc">{c.score == null ? <span>{T("Not enough known to score")}</span> : <><b style={{ "--c": BAND[c.band] }}>{sg(c.score)}</b><span>{BANDS()[c.band]}</span></>}<small>{T("{k} of {n} answered", { k: c.known, n: c.asked })}</small></p>
             <div className="ge-six" role="group" aria-label={T("Six questions about {name}", { name: h.name })}>{QS().map(([q, icon, n]) => { const r = c.questions[q]; return <button key={q} type="button" disabled={!r} className={(r ? v[r.answer][2] : "none") + (pop.pop && pop.pop.h.id === h.id && pop.pop.q === q ? " on" : "")} aria-label={`${n}: ${r ? (q === "stage" && stageWord(r.word)) || v[r.answer][0] : T("not asked")}`} title={r ? undefined : T("{question}: not asked for this asset", { question: n })}
               onPointerEnter={(e) => r && e.pointerType === "mouse" && !small() && pop.over(h, d, q, e.currentTarget)} onPointerLeave={(e) => e.pointerType === "mouse" && pop.leave()} onClick={(e) => pop.pin(h, d, q, e.currentTarget)}><Icon n={icon} size={18} tone={false} /></button>; })}</div>
-            <p className="ge-at">{c.faults ? <>{T("Some signals couldn't be read.")} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></> : T("Signals read {when}", { when: moment(d.at) })}</p>
+            <p className="ge-at">{c.faults ? <>{T("Signals read {when}. Some couldn't be read.", { when: moment(d.at) })} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></> : T("Signals read {when}", { when: moment(d.at) })}</p>
           </>}
       </div>
       <Facts h={h} platform={label} />
