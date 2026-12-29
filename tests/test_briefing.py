@@ -97,7 +97,7 @@ def test_script_from_the_ai_reply(monkeypatch):
 
     monkeypatch.setattr(ai_providers, "available", lambda p: True)
     monkeypatch.setattr(ai_providers, "app_choice", lambda db, use: "grok")
-    words = "This is the MarketNavi morning forecast. " + "Gold was flat. " * 40
+    words = "This is the MarketNavi morning forecast. " + "Calm seas. " * 40
     text, who = briefing.write_script(None, {}, briefing.settings_of({}), datetime(2026, 11, 20),
                                       chat=lambda *a, **k: (words + "\n\nFair winds.", True))
     assert who == "grok" and text.startswith("This is") and not text.startswith("(") and "True" not in text

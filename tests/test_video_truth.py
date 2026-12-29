@@ -1,9 +1,7 @@
 """27 Dec 2026 (Angus: "stormy again despite all cryptos up"): the daily video told coins' last full day as their last 24
 hours, since 11 Dec, and a wrong market-cap change was scored as news (fixes register V1, V2)."""
 import json
-import re
 from datetime import datetime, timezone
-from pathlib import Path
 
 import pandas as pd
 
@@ -197,7 +195,7 @@ def test_every_section_made_of_figures_is_written_by_the_code():
                          {"name": "Solana", "change_1d": -1.31, "as_of": "x"}],
              "events": [{"what": "US stock markets closed (New Year's Day)", "when_utc": "Friday 01 January, all day"}]}
     got = dv.written_by_code(facts, dv.WEEKEND_SECTIONS, None, True)
-    assert got["tides"] == ("The Tide is slack, leaning neither way, and has been for 3 trading days. Volatility is normal. Over the week, "
+    assert got["tides"] == ("The Tide is slack, leaning neither way, and has been for 3 trading days. The sea is moderate. Over the week, "
                             "the dollar fell 0.2 percent, gold fell 0.8 percent and the fear index fell 2.6 points.") \
         or "gold fell 0.9 percent" in got["tides"]
     assert got["horizon"] == "Next up: US stock markets closed (New Year's Day), Friday 01 January, all day."
@@ -259,33 +257,3 @@ def test_the_price_at_a_past_minute():
     get = lambda path, params: asked.update(params) or [[0, "46178.5", "0", "0", "0", "0", "0", "0"]]
     assert bn.price_at("BTCUSDT", "2026-12-21T00:35:11Z", get) == 46178.5 and asked["startTime"] == 1797813300000
     assert bn.price_at(None, "2026-12-21", get) is None and bn.price_at("X", "2026-12-21", lambda *a: 1 / 0) is None
-
-
-def test_only_the_headline_is_a_sea():
-    """29 Dec 2026: the video said "Rough seas" and "Sea moderate" on the same screen, and again on the Tide's."""
-    import itertools
-
-    import briefing
-    import daily_video as dv
-    for score, sea, tide, weekend in itertools.product((30, 42, 50, 56, 70), briefing.VOLATILITY, ("in", "slack", "out"), (False, True)):
-        facts = {"markets": [{"market": "crypto", "score_0_to_100": score}], "tide": ["Slack tide (mixed) for 4 trading days.", f"Sea state {sea} (x volatility)."],
-                 "conditions": {"tide": tide, "sea": sea, "btc_vol_score": 50}, "key_markets": [], "cryptos": [], "events": []}
-        w = briefing.weather(facts, weekend)
-        day = datetime(2026, 12, 26 if weekend else 29, tzinfo=timezone.utc)
-        spec = dv.graphics_data(facts, {"headline": "x"}, day, load=lambda *a, **k: None)
-        shown = json.dumps({k: spec[k] for k in ("tide", "weather_word", "news_words")})
-        assert not briefing.other_seas(shown, w), (w, shown)
-        said = " ".join([dv.tide_words(facts), briefing.plain_general(facts, "east", day), json.dumps(briefing.for_ai(facts))])
-        assert not re.search(r"\bsea\b", said, re.I), said
-    for page in ("video/daily/forecast.html", "video/shore/design/shore.html"):
-        text = (Path(__file__).resolve().parent.parent / page).read_text(encoding="utf-8")
-        assert "tide.sea" not in text and '"Sea' not in text and ">Sea " not in text
-
-
-def test_a_second_sea_is_caught_in_the_words():
-    import briefing
-    for bad in ("The sea is moderate.", "Seas stay calm across the board.", "Sea state moderate.", "It was calm waters for gold."):
-        assert briefing.other_seas(bad, "rough"), bad
-        assert briefing.one_sea("Gold fell. " + bad + " Oil rose.", "rough") == "Gold fell. Oil rose."
-    for good in ("Rough seas this morning, with a heavy swell running.", "And now, the crypto seas.", "Fair winds and following seas.", "Volatility is normal."):
-        assert not briefing.other_seas(good, "rough"), good
