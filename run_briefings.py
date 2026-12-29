@@ -526,6 +526,10 @@ def main() -> int:
         return sample(sys.argv[i + 1], sys.argv[i + 2] if len(sys.argv) > i + 2 else "general")
     db, url = _client()
     now = datetime.now(timezone.utc)
+    if "--remake" in sys.argv:                        # one edition again, in place of the one in the app (a fault in it)
+        edition = sys.argv[sys.argv.index("--remake") + 1]
+        _at, eid = briefing.edition_slot(edition, now)
+        return 0 if make_general(db, url, edition, eid, now) else 1
     rows = due_rows(db, now)
     editions = general_due(db, now)
     if "--check" in sys.argv:
