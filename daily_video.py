@@ -326,7 +326,7 @@ TIDE_SAID = {"in": "The Tide is coming in, the risk-on side", "out": "The Tide i
 
 
 def tide_words(facts: dict) -> str:
-    """The Tide's section from the readings on screen: which way, for how long, the sea, and the week's moves in the dollar,
+    """The Tide's section from the readings on screen: which way, for how long, the volatility, and the week's moves in the dollar,
     gold, oil and the fear index. Written by this code (27 Dec 2026: the AI said the dollar rose in a week it fell)."""
     cond = facts.get("conditions") or {}
     if cond.get("tide") not in TIDE_SAID:
@@ -336,7 +336,7 @@ def tide_words(facts: dict) -> str:
     if cond.get("tide_pending") and cond["tide_pending"] != cond["tide"]:
         out.append(f"The latest readings point to a change, to {'slack' if cond['tide_pending'] == 'slack' else 'a tide going ' + cond['tide_pending']}.")
     if cond.get("sea"):
-        out.append(f"The sea is {({'storm': 'stormy'}).get(cond['sea'], cond['sea'])}.")
+        out.append(f"Volatility is {briefing.VOLATILITY[cond['sea']]}.")         # never a second sea (29 Dec 2026)
     moves = []
     for m in facts.get("key_markets") or []:
         if "session_day" in m or m.get("change_7d") is None:
@@ -463,8 +463,8 @@ def strip_svg(report: dict | None, width: int) -> str:
 # ------------------------------------------------------------------------------------------------ the script
 
 ASK = {
-    "tides": "\"tides\": about %d words on the Tide over recent weeks: risk-on or defensive and for how long, the sea "
-             "state and the strongest currents (dollar, gold, oil, fear index), each by its change_7d, the 1-week move shown on "
+    "tides": "\"tides\": about %d words on the Tide over recent weeks: risk-on or defensive and for how long, the "
+             "volatility and the strongest currents (dollar, gold, oil, fear index), each by its change_7d, the 1-week move shown on "
              "screen (never its 1-day move). These are weeks-long readings: say "
              "\"over the past month\" or \"this week\", never \"today\". If conditions.tide_pending is set, the "
              "Tide's label is waiting to change: say it has been going out (or coming in) but the latest readings "
@@ -506,7 +506,7 @@ def system_prompt(sections: dict, weekend: bool) -> str:
         "out for 25 trading days\", not \"Tide out, 25 days\"). Use only the facts given; never invent "
         "prices, news or events. Describe; never tell anyone to buy, sell or hold. Each 1-day change covers exactly "
         "the period in its one_day_change_covers: name that period (\"on Monday\", \"over the last 24 hours\") and "
-        "never call it today's move unless it says today. "
+        "never call it today's move unless it says today. The overall weather given is the only sea or weather you describe: never call the sea, the waters or the weather anything else. Tell volatility in plain words (\"volatility is normal\"), never as a sea. "
         + ("It is the weekend: stock markets are shut, so do not talk about today's stock moves. " if weekend else "")
         + "Reply with JSON only: {\"headline\": a punchy headline of at most 7 words about the story of the day "
         "(it opens the video and the story section follows it up), " + parts + "}."
@@ -735,10 +735,10 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
         why = briefing.weather_reasons(facts, weekend)
         data["overall_weather"] = why["weather"]
         data["what_sets_the_weather"] = {"news_mood_words": why["news"], "tide": why["tide"],
-                                         "sea_state": why["sea"], "sea_is_bitcoin_only": why["crypto_sea"]}
+                                         "volatility": briefing.VOLATILITY.get(why["sea"]), "volatility_is_bitcoin_only": why["crypto_sea"]}
         if why["crypto_sea"]:        # shown, but it moved nothing (briefing.weather_reasons, 27 Dec 2026)
             data["what_sets_the_weather"]["note"] = ("The weather comes from the news mood and the Tide. Bitcoin's own swings "
-                                                     "are told as the crypto sea; they did not set the weather.")
+                                                     "are told as Bitcoin volatility; they did not set the weather.")
         data["story_of_the_day"] = ({k: story.get(k) for k in ("market", "title", "source", "why", "moves")}
                                     if story else None)
         for kind, key in MOOD_KINDS.items():
@@ -779,6 +779,10 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
             numbers = script_numbers_problems(out, known)
             turned = direction_problems(out.get("tides") or "", data.get("key_markets") or [])
             against = contradictions(out, facts)
+            for k, v in out.items():               # one sea: the headline's (29 Dec 2026)
+                said = " ".join(str(v.get(x) or "") for x in ("title", "text")) if isinstance(v, dict) else str(v)
+                if briefing.other_seas(said, why["weather"]):
+                    against.setdefault(k, []).extend(f'"{x}", but the weather is {why["weather"]}' for x in briefing.other_seas(said, why["weather"]))
             if not wrong and not numbers and not turned and not against:
                 return {**out, **own}, provider
             ask = []
@@ -903,9 +907,10 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
         "date": day.strftime("%A %d %B %Y").replace(" 0", " "), "weather": w, "weather_icon": icon,
         "weather_word": word, "headline": sections["headline"],
         # The weather screen says why (20 Dec 2026): the news mood's words, the Tide (turning while a change is
-        # pending) and the sea the weather used (Bitcoin's alone at the weekend).
-        "tide": {"state": cond.get("tide") or "", "pending": cond.get("tide_pending") or "", "sea": cond.get("sea") or "",
-                 "weather_sea": why["sea"] or "", "crypto_sea": why["crypto_sea"], "days": int(days.group(1)) if days else None},
+        # pending) and high or low volatility when it counted. Only the headline is a sea (29 Dec 2026).
+        "tide": {"state": cond.get("tide") or "", "pending": cond.get("tide_pending") or "", "volatility": briefing.VOLATILITY.get(cond.get("sea")) or "",
+                 # on the weather screen only when it moved the weather: normal, or Bitcoin alone at the weekend, moves nothing
+                 "weather_volatility": (briefing.VOLATILITY.get(why["sea"]) if why["sea"] != "moderate" and not why["crypto_sea"] else None) or "", "days": int(days.group(1)) if days else None},
         "news_words": why["news"] or "",
         "currents": currents, "stocks": stocks, "stock_mood": moods.get("stock market"),
         "coins": coins, "crypto_mood": moods.get("crypto"), "events": events,

@@ -362,12 +362,47 @@ def news_mood(score) -> dict:
     return {"news_mood": shown, "news_mood_words": words}
 
 
+# 🌊 One sea (29 Dec 2026, Angus): the Outlook's headline calls the day's weather a sea ("Rough seas", from the news mood),
+# and the Tides page's sea state is something else, how much prices swing. Shown together they contradicted each other
+# ("Rough seas" beside "Sea moderate"). In the Outlook and the videos only the headline is a sea; swings are "volatility".
+VOLATILITY = {"calm": "low", "moderate": "normal", "rough": "high", "storm": "extreme"}
+_SEA_STATE_LINE = re.compile(r"\bSea state (calm|moderate|rough|storm) \([^)]*\)\.?", re.I)
+_SEA_WORD = {"calm": 0, "flat": 0, "smooth": 0, "gentle": 0, "quiet": 0, "steady": 1, "slight": 1, "moderate": 2, "changeable": 2,
+             "mixed": 2, "choppy": 3, "rough": 3, "rougher": 3, "heavy": 3, "stormy": 4, "storm": 4, "violent": 4}
+_SEA_FITS = {"sunny": {0, 1}, "fair": {0, 1}, "changeable": {2}, "rough": {3}, "stormy": {3, 4}}
+_WORDS = "|".join(_SEA_WORD)
+_SEAS = r"(?:sea state|seas?|waters?|swell|waves)"
+_SEA_SAID = re.compile(rf"\b({_WORDS})(?:\s+[\w-]+)?\s+{_SEAS}\b|\b{_SEAS}\b[^.;!?]{{0,24}}?\b({_WORDS})\b", re.I)
+
+
+def in_plain_volatility(text: str) -> str:
+    return _SEA_STATE_LINE.sub(lambda m: f"Volatility is {VOLATILITY[m[1].lower()]}.", text or "")
+
+
+def other_seas(text: str, weather_: str) -> list[str]:
+    """The seas a text describes that aren't the headline's weather: ["The sea is moderate"] on a rough day."""
+    return [m[0] for m in _SEA_SAID.finditer(text or "") if _SEA_WORD[(m[1] or m[2]).lower()] not in _SEA_FITS.get(weather_, {2})]
+
+
+def one_sea(text: str, weather_: str) -> str:
+    """The text without any sentence that describes another sea than the headline's."""
+    keep = [s for s in re.split(r"(?<=[.!?])\s+", text or "") if not other_seas(s, weather_)]
+    return " ".join(keep)
+
+
 def for_ai(facts: dict) -> dict:
     """The facts as the AI sees them: the markets' mood only as the app shows it (the stored 0..100 score is left
     out, so it is never spoken)."""
     out = dict(facts)
     if out.get("markets"):
         out["markets"] = [{k: v for k, v in m.items() if k != "score_0_to_100"} for m in out["markets"]]
+    if out.get("conditions"):
+        cond = dict(out["conditions"])
+        cond["volatility"] = VOLATILITY.get(cond.pop("sea", None))
+        cond.pop("btc_vol_score", None)
+        out["conditions"] = cond
+    if out.get("tide"):
+        out["tide"] = [in_plain_volatility(str(x)) for x in out["tide"]]
     return out
 
 
@@ -680,7 +715,7 @@ GENERAL_SYSTEM = (
     "You write the script for the MarketNavi Morning Outlook, a short spoken market briefing that every member "
     "of the app hears, the same for everyone. MarketNavi is a market-signals app whose market-conditions feature "
     "is called Tides. Style it like the shipping forecast sailors listen to at dawn: calm, measured, a steady rhythm, "
-    "each area of the market given in turn (the tide, the sea state, the winds, rocks ahead on the route), with a "
+    "each area of the market given in turn (the tide, how much prices are swinging, the winds, rocks ahead on the route), with a "
     "light nautical flavour that stays perfectly clear to a newcomer. Never let the metaphor hide a fact: say plainly "
     "what moved and by how much. It is read aloud by a text-to-speech voice and also shown as text, so write for the ear in short "
     "sentences and plain words, but write every number as a figure, the way a reader expects (\"about 3%\", "
@@ -693,7 +728,7 @@ GENERAL_SYSTEM = (
     "stretch and flow readings run from minus 100 to plus 100 (above zero leans up). A market's news sentiment is given as "
     "news_mood, from minus 100 to plus 100 (0 is mixed), with its words; say it that way, and call it sentiment, never mood. Asset news sentiment runs "
     "from 0 to 100, with 50 neutral. The overall weather given (sunny, fair, changeable, rough or stormy) sets the tone of the "
-    "opening line. Open with \"This is the MarketNavi Morning Outlook, {edition}, for\" the day and date, follow "
+    "opening line. The overall weather given is the only sea or weather you describe: never call the sea, the waters or the weather anything else. Tell volatility in plain words (\"volatility is normal\"), never as a sea. Open with \"This is the MarketNavi Morning Outlook, {edition}, for\" the day and date, follow "
     "the sections in the order given with a short spoken link between them, and close with one line saying this is a "
     "summary of the app's readings, not advice, then end with exactly \"Fair winds and following seas.\" Write about {words} "
     "words. Reply with the script text only."
@@ -722,7 +757,7 @@ def plain_general(facts: dict, edition: str, day: datetime) -> str:
         if move is not None:
             span = move_span(a) if a.get("change_1d") is not None else "over the week"
             out.append(f"{a['name']} moved {move:+.1f}% {span}.")
-    out += [str(x) for x in (facts.get("tide") or [])[:3]]
+    out += [in_plain_volatility(str(x)) for x in (facts.get("tide") or [])[:3]]
     for e in (facts.get("events") or [])[:4]:
         out.append(f"{e['what']}, {e['when_utc']}.")
     out.append("That's the outlook. It summarises the app's readings and is not advice. Fair winds and following seas.")
@@ -740,7 +775,7 @@ def write_general(supabase, facts: dict, edition: str, day: datetime, chat=None)
             reply = (chat or ai_providers.chat)(provider, system, messages, max_tokens=1500)
             if isinstance(reply, (tuple, list)):
                 reply = reply[0]
-            text = clean(reply.get("text") if isinstance(reply, dict) else str(reply))
+            text = one_sea(clean(reply.get("text") if isinstance(reply, dict) else str(reply)), weather(facts, day.weekday() >= 5))
             if len(text.split()) >= 80:
                 return text, provider
         except Exception as exc:
@@ -934,7 +969,7 @@ def weather(facts: dict, weekend: bool = False) -> str:
 SYSTEM = (
     "You write the script for a short spoken morning briefing for one member of MarketNavi, a market-signals "
     "app whose market-conditions feature is called Tides. Style it like the shipping forecast sailors listen to at "
-    "dawn: calm, measured, a steady rhythm, each area of the market given in turn (the tide, the sea state, the "
+    "dawn: calm, measured, a steady rhythm, each area of the market given in turn (the tide, how much prices are swinging, the "
     "winds, rocks ahead on the route), with a light nautical flavour that stays perfectly clear to a newcomer. "
     "Never let the metaphor hide a fact: say plainly what moved and by how much. It will be read aloud by a "
     "text-to-speech voice, so write for the ear: short sentences, plain words, numbers rounded and said naturally "
@@ -946,7 +981,7 @@ SYSTEM = (
     "never call it today's move unless it says today. A market's news mood is given as news_mood, "
     "from minus 100 to plus 100 (0 is mixed), with its words; say it that way. Asset news sentiment runs from 0 to "
     "100, with 50 neutral. The overall weather given (sunny, fair, changeable, rough or stormy) sets the tone of the "
-    "opening line. Open with \"This is the MarketNavi Morning Outlook for\" the day and date, follow the sections "
+    "opening line. The overall weather given is the only sea or weather you describe: never call the sea, the waters or the weather anything else. Tell volatility in plain words (\"volatility is normal\"), never as a sea. Open with \"This is the MarketNavi Morning Outlook for\" the day and date, follow the sections "
     "in the order given with a short spoken link between them, and close with one line saying this is a summary of "
     "the app's readings, not advice, then end with exactly \"Fair winds and following seas.\" Write about {words} words. Reply "
     "with the script text only."
@@ -957,7 +992,7 @@ def prompt(facts: dict, b: dict, day: datetime, name: str = "") -> tuple[str, li
     order = [s for s in b["sections"] if facts.get({"tides": "tide"}.get(s, s))]
     words = b["minutes"] * WORDS_PER_MINUTE
     user = {"listener_first_name": name or None, "date": day.strftime("%A %d %B %Y"),
-            "overall_weather_from_market_mood": weather(facts),
+            "overall_weather_from_market_mood": weather(facts, day.weekday() >= 5),
             "sections_in_order": order, "facts": {s: for_ai(facts).get({"tides": "tide"}.get(s, s)) for s in order}}
     return SYSTEM.format(words=words), [{"role": "user", "content": json.dumps(user, ensure_ascii=False, default=str)}]
 
@@ -969,7 +1004,7 @@ def plain_script(facts: dict, b: dict, day: datetime) -> str:
         out.append(mood_line(m))
         if m.get("summary"):
             out.append(m["summary"])
-    out += [str(x) for x in (facts.get("tide") or [])[:3]]
+    out += [in_plain_volatility(str(x)) for x in (facts.get("tide") or [])[:3]]
     for a in facts.get("watchlist") or []:
         bits = [a["name"]]
         if a.get("change_1d") is not None:
@@ -1023,7 +1058,7 @@ def write_script(supabase, facts: dict, b: dict, day: datetime, name: str = "", 
             reply = (chat or ai_providers.chat)(provider, system, messages, max_tokens=1500)
             if isinstance(reply, (tuple, list)):          # ai_providers.chat gives (text, finished)
                 reply = reply[0]
-            text = clean(reply.get("text") if isinstance(reply, dict) else str(reply))
+            text = one_sea(clean(reply.get("text") if isinstance(reply, dict) else str(reply)), weather(facts, day.weekday() >= 5))
             if len(text.split()) >= 60:
                 return text, provider
         except Exception as exc:
