@@ -143,3 +143,20 @@ def test_probe_ranges_reports_each_try_and_survives_errors():
     assert len(lines) == len(PROBE_RANGES) + 6
     assert "1 rows" in lines[0] and "2 rows" in lines[len(PROBE_RANGES) - 1]
     assert any("CCG27.NYB: ValueError" in line for line in lines)
+
+
+def test_an_exchange_abroad_keeps_its_own_holidays():
+    # 29 Dec 2026: Siemens (SIE.DE) was reported missing 24 and 25 December, days Xetra was shut. Xetra's own calendar
+    # is used now; a weekday it did trade (23 Dec) is still reported, and a listing with no known calendar says so.
+    now = datetime(2026, 12, 29, 6, 21, tzinfo=timezone.utc)
+    assert ph.exchange_calendar("Stock|SIE.DE") == "XETR" and ph.exchange_calendar("Stock|AAPL") is None
+    weekdays = [d.isoformat() for d in ph.expected_days("Stock", date(2026, 12, 28), us=False)]
+    held = [d for d in weekdays if d not in ("2026-12-24", "2026-12-25")]
+    row = {"asset_key": "Stock|SIE.DE", "kind": "Stock", "days": held, "as_of": "2026-12-28",
+           "prices_updated_at": "2026-12-29T06:00:00+00:00"}
+    assert ph.check(row, now) == []
+    row["days"] = [d for d in held if d != "2026-12-23"]
+    assert any("missing 2026-12-23" in x and "calendar" not in x for x in ph.check(row, now))
+    row["asset_key"], row["days"] = "Stock|ABC.XX", held                # unknown suffix: weekdays, and it says so
+    issues = ph.check(row, now)
+    assert any("missing 2026-12-24, 2026-12-25" in x and "SUFFIX_CALENDARS" in x for x in issues)

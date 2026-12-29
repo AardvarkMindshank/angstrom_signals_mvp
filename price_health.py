@@ -91,11 +91,48 @@ def last_finished(kind: str, now: datetime) -> date:
     return d
 
 
-def expected_days(kind: str, last: date, window: int = WINDOW_DAYS, us: bool = True) -> list[date]:
-    """The days a history should hold: every day for crypto; New York trading days for US stocks; weekdays for other
-    exchanges (their own holidays may show as a gap: the report says so)."""
+def expected_days(kind: str, last: date, window: int = WINDOW_DAYS, us: bool = True,
+                  calendar: str | None = None) -> list[date]:
+    """The days a history should hold: every day for crypto; New York trading days for US stocks; another exchange's
+    own trading days when its calendar is known (calendar: an exchange_calendars name, see exchange_calendar), else
+    weekdays (that exchange's holidays then show as gaps, and the report says no calendar is known)."""
     days = [last - timedelta(days=i) for i in range(window)]
+    if kind != "Crypto" and not us and calendar:
+        sessions = _sessions(calendar, days[-1], last)
+        if sessions is not None:
+            return sorted(d for d in days if d in sessions)
     return sorted(d for d in days if kind == "Crypto" or (trading_day(d) if us else d.weekday() < 5))
+
+
+# Exchanges abroad (29 Dec 2026): Yahoo's suffix -> exchange_calendars name, so an exchange's own holidays (Xetra's
+# 24 and 31 December, London's Boxing Day) are not reported as missing prices. The same library gives New York,
+# CME and ICE their sessions in signal_library/sessions.py.
+SUFFIX_CALENDARS = {
+    "DE": "XETR", "F": "XFRA", "L": "XLON", "IL": "XLON", "PA": "XPAR", "AS": "XAMS", "BR": "XBRU", "MI": "XMIL",
+    "MC": "XMAD", "SW": "XSWX", "ST": "XSTO", "CO": "XCSE", "OL": "XOSL", "HE": "XHEL", "VI": "XWBO", "LS": "XLIS",
+    "IR": "XDUB", "TO": "XTSE", "AX": "XASX", "HK": "XHKG", "T": "XTKS", "KS": "XKRX", "SS": "XSHG", "NS": "XBOM",
+    "BO": "XBOM", "SI": "XSES", "TW": "XTAI", "NZ": "XNZE", "SA": "BVMF", "MX": "XMEX", "JO": "XJSE", "WA": "XWAR",
+    "IS": "XIST", "BK": "XBKK", "KL": "XKLS", "JK": "XIDX", "TA": "XTAE", "PR": "XPRA", "BD": "XBUD", "AT": "ASEX",
+}
+
+
+def exchange_calendar(asset_key: str) -> str | None:
+    """The exchange_calendars name for a share listed abroad (by its Yahoo suffix), or None when unknown."""
+    t = str(asset_key).split("|", 1)[-1].upper()
+    return SUFFIX_CALENDARS.get(t.rsplit(".", 1)[-1]) if "." in t else None
+
+
+def _sessions(name: str, first: date, last: date) -> set[date] | None:
+    """That exchange's trading days between two dates, or None when the calendar can't be read (weekdays then)."""
+    try:
+        import exchange_calendars as xc
+
+        cal = xc.get_calendar(name, start=(first - timedelta(days=7)).isoformat(),
+                              end=(last + timedelta(days=7)).isoformat())
+        return {d.date() for d in cal.sessions_in_range(first.isoformat(), last.isoformat())}
+    except Exception as exc:
+        print(f"  calendar {name} not read: {type(exc).__name__}: {str(exc)[:120]}")
+        return None
 
 
 # Days the price source has no bars for and never will, so they aren't reported every day for a month.
@@ -133,12 +170,16 @@ def check(row: dict, now: datetime) -> list[str]:
     if not us:                                   # another exchange: its last weekday, not New York's session
         last = max(d for d in days if d <= now.date()) if any(d <= now.date() for d in days) else last
     known = KNOWN_GAPS.get(str(row.get("asset_key", "")), {})
-    missing = [d for d in expected_days(kind, last, us=us) if d >= first_held and d not in days and d.isoformat() not in known]
+    calendar = None if us else exchange_calendar(row.get("asset_key", ""))
+    missing = [d for d in expected_days(kind, last, us=us, calendar=calendar)
+               if d >= first_held and d not in days and d.isoformat() not in known]
     if last not in days and last not in missing and last >= first_held:
         missing.append(last)
     if missing:
         problems.append("missing " + ", ".join(sorted(d.isoformat() for d in missing)[:6])
-                        + (f" and {len(missing) - 6} more" if len(missing) > 6 else ""))
+                        + (f" and {len(missing) - 6} more" if len(missing) > 6 else "")
+                        + ("" if us or calendar else " (no exchange calendar known for this listing: weekdays assumed;"
+                           " add its suffix to price_health.SUFFIX_CALENDARS)"))
     as_of = str(row.get("as_of") or "")[:10]
     if as_of and as_of < last.isoformat() and last in days:
         problems.append(f"readings dated {as_of}, prices reach {last.isoformat()}")
