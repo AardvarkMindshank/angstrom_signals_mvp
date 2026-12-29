@@ -89,8 +89,8 @@ def tides_context(snap: dict | None, now: datetime | None = None) -> str:
                 if t.get("pending") else "") + ".",
              "Family pulls: " + ", ".join(f"{td.FAMILIES[f][0]} {v:+.2f}" for f, v in (t.get("families") or {}).items())]
     if sea.get("status") == "ok":
-        lines.append(f"Sea state: {sea['state']} ({sea['plain']}), score {sea['score']:.0f}/100 (VIX score "
-                     f"{sea.get('vix_score') or 0:.0f}, Bitcoin volatility score {sea.get('btc_vol_score') or 0:.0f}).")
+        each = ", ".join(f"{m} {r['state']}" for m, r in (sea.get("markets") or {}).items())
+        lines.append(f"Sea state: {sea['state']} ({sea['plain']}), the rougher of shares and crypto now" + (f": {each}." if each else "."))
     for w in (snap.get("winds") or {}).values():
         lines.append(f"Wind for {w['name']}: {w['wind']} (score {w['score']:+.2f}), led by "
                      + ", ".join(td.SPEC[k]["name"] for k in w["drivers"])

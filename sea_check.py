@@ -50,21 +50,21 @@ for name, start in (("shares", "1993-01-29"), ("crypto", "2018-01-01")):
              "crypto": ["2020-03", "2021-05", "2022-06", "2022-11", "2024-08"]}[name]
     for m in cases:
         print(f"{m}: largest size {size[m].max():.2f}, days {b[m].value_counts().to_dict()}")
-def mark(label, ok):
+def verdict(label, ok):
     print(("PASS " if ok else "FAIL ") + label)
 
 
 print("\n## marks")
 sh, cr = out["shares"], out["crypto"]
 for m in ("2008-10", "2011-08", "2015-08", "2018-02", "2020-03"):
-    mark(f"shares stormy in {m}", (sh[m] == "stormy").any())
+    verdict(f"shares stormy in {m}", (sh[m] == "stormy").any())
 for m in ("2008-10", "2020-03"):
-    mark(f"shares stormy on half of {m}", (sh[m] == "stormy").mean() >= .5)
-mark("shares 2017: stormy under 2%, calm over 60%", (sh["2017"] == "stormy").mean() < .02 and (sh["2017"] == "calm").mean() > .6)
+    verdict(f"shares stormy on half of {m}", (sh[m] == "stormy").mean() >= .5)
+verdict("shares 2017: stormy under 2%, calm over 60%", (sh["2017"] == "stormy").mean() < .02 and (sh["2017"] == "calm").mean() > .6)
 for m in ("2020-03", "2021-05", "2022-11"):
-    mark(f"crypto stormy in {m}", (cr[m] == "stormy").any())
+    verdict(f"crypto stormy in {m}", (cr[m] == "stormy").any())
 for n, b in out.items():
-    mark(f"{n}: stormy 1-6%, calm 45-75%", .01 <= (b == "stormy").mean() <= .06 and .45 <= (b == "calm").mean() <= .75)
+    verdict(f"{n}: stormy 1-6%, calm 45-75%", .01 <= (b == "stormy").mean() <= .06 and .45 <= (b == "calm").mean() <= .75)
 both = pd.concat({"shares": out["shares"], "crypto": out["crypto"]}, axis=1).sort_index()
 both = both.asfreq("D")
 both["shares"] = both["shares"].ffill()                    # shares keep their last session while shut

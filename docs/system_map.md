@@ -99,11 +99,11 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 |---|---|
 | How often | Every 6 hours; one daily record |
 | Why that often | Macro series update once a day at most |
-| From, in order | Yahoo, and FRED through fred.py (the service, then the public CSV) |
+| From, in order | Yahoo, and FRED through fred.py (the service, then the public CSV). Bitcoin's nine-day volatility: Deribit's options book (max_pain._deribit_rows) |
 | Kept in | Database: tides_snapshots, tides_daily |
-| Read by | Tides page, signals, briefings |
-| Checked by | Admin freshness watch; admin_watch.py TIDES: every missing or stopped input |
-| Code | tides.py, tides_history.py, credit_levels.py, fred.py |
+| Read by | Tides page, signals, briefings, the Morning Outlook and the daily video (conditions.py: one sea, one outlook) |
+| Checked by | Admin freshness watch; admin_watch.py TIDES: every missing or stopped input; a stopped or missing SPY, BTC-USD, VIX9D or Deribit reading is listed there too |
+| Code | tides.py, tides_history.py, credit_levels.py, fred.py, max_pain.py, sea_check.py |
 | Also read by | sentiment.py: a link to FRED on the market mood, no data read |
 
 ### Each currency pair's real Friday close (17:00 New York)
@@ -188,7 +188,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Why that often | Open interest updates once a day |
 | From, in order | Shares: Yahoo. Bitcoin and Ether: Deribit |
 | Kept in | Database: options_pain |
-| Read by | Max pain signal, options pages |
+| Read by | Max pain signal, options pages, Tides (Bitcoin's nine-day expected swing) |
 | Checked by | admin_watch.py OPTIONS: age of the newest row |
 | Still to change | Later, on its own: one option-chain loader (four today) |
 | Code | options_snapshots.py, options_levels.py, max_pain.py, asset_insights.py, credit_levels.py, funding.py, service/app.py |
