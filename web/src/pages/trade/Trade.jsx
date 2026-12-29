@@ -9,7 +9,7 @@ import { supabase } from "../../lib/supabase.js";
 import { universe, watchlists, keyFor, match } from "../../lib/assets.js";
 import { connections } from "../../lib/api.js";
 import { saveSettings, currentSettings } from "../../lib/account.js";
-import { tradeMode } from "../../lib/trademode.js";
+import { modeChoice, pageMode } from "../../lib/trademode.js";
 import { PURPOSE, PurposeIcon } from "../journal/Purpose.jsx";
 import OpenNow from "../tradelog/OpenNow.jsx";
 import { names } from "../tradelog/Connections.jsx";
@@ -236,8 +236,8 @@ export default function Trade() {
     watchlists().then((w) => setWatched(new Set([...Object.keys(w.crypto || {}).map((id) => keyFor("crypto", id)), ...Object.keys(w.equity || {}).map((id) => keyFor("equity", id))]))).catch(() => {});
   }, []);
   const logos = useLogos([...watched]);
-  const [mode, setMode] = useState(tradeMode());
-  const pick = (k) => { setMode(k); saveSettings({ trade_mode: k }).catch(() => {}); };
+  const [mode, setMode] = useState(pageMode());
+  const pick = (k) => { setMode(k); saveSettings(modeChoice(k)).catch(() => {}); };
   return (
     <div className="page trade"><div className="tk trfront">
       <div className="trtop"><h1>{T("Trade")}</h1><Modes mode={mode} onPick={pick} /></div>

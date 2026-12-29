@@ -13,10 +13,10 @@ import math
 from datetime import datetime, timezone
 
 STYLES = ("swing", "long", "hold")
-PURPOSE_STYLE = {"hold": "hold", "swing": "swing", "dip": "swing", "punt": "swing", "trend": "long"}     # the Journal's answer
+PURPOSE_STYLE = {"hold": "hold", "swing": "swing", "dip": "swing", "punt": "swing"}     # the Journal's purpose, when it settles it
 COLS = ("connection_id,platform,position_id,asset_key,symbol,name,asset_class,direction,opened_at,entry_price,current_price,units,"
         "invested_usd,value_usd,pnl_usd,leverage,copied,stop_loss,take_profit,read_at")
-CONN = "id,platform,label,status,cash_usd,portfolio_at,refresh_requested_at"
+CONN = "id,platform,label,status,cash_usd,portfolio_at,refresh_requested_at,created_at"
 BIG, TOO_BIG = 20.0, 22.0                      # % of all the money in one asset (whole_trade.md C)
 
 
@@ -38,55 +38,78 @@ def _pages(query) -> list:
 
 
 def _styles(db, uid: str) -> dict:
-    """{(connection, position): style}: from the ticket's plan it was opened with, else the Journal's own answer."""
+    """{(connection, position): style}: the ticket's plan it was opened with, else what the Journal's purpose settles (a
+    trend trade or a hedge can be any length: the page asks)."""
     out: dict = {}
     for r in db.table("trade_plans").select("connection_id,position_id,kind").eq("user_id", uid).limit(5000).execute().data or []:
         if r.get("kind") in PURPOSE_STYLE:
             out[(r["connection_id"], str(r["position_id"]))] = PURPOSE_STYLE[r["kind"]]
     for r in db.table("trade_ticket_plans").select("connection_id,style,links").eq("user_id", uid).eq("account", "real").limit(2000).execute().data or []:
         for p in (r.get("links") or {}).get("positions") or []:
-            if out.get((r.get("connection_id"), str(p))) != "hold":
-                out[(r.get("connection_id"), str(p))] = r.get("style")
+            if r.get("style") in STYLES:                   # the ticket suggests "Long hold" for every long-term trade
+                out[(r.get("connection_id"), str(p))] = r["style"]
     return out
 
 
-def holdings(rows: list[dict], styles: dict, total: float) -> list[dict]:
+def _chosen(db, uid: str) -> dict:
+    """The member's own answers on this page: {holding: {"s": style, "p": [positions]}} in their settings. They win, for as
+    long as one of the positions they were given for is still open. The Journal's purpose is never touched."""
+    rows = db.table("user_preferences").select("settings").eq("user_id", uid).limit(1).execute().data or []
+    got = ((rows[0] if rows else {}).get("settings") or {}).get("george_styles")
+    return got if isinstance(got, dict) else {}
+
+
+def _add(values: list) -> float | None:
+    """A total, or None when any part of it is unknown."""
+    return None if any(v is None for v in values) else sum(values)
+
+
+def _exposure(r: dict) -> float:
+    """What a position controls: the money in it times its leverage, and its profit or loss."""
+    value, inv, lev = _num(r.get("value_usd")) or 0, _num(r.get("invested_usd")), _num(r.get("leverage")) or 1
+    return value if inv is None or lev <= 1 else inv * lev + (_num(r.get("pnl_usd")) or 0)
+
+
+def holdings(rows: list[dict], styles: dict, total: float, chosen: dict | None = None) -> list[dict]:
     """One holding per platform, asset and side. Pure (tested on its own)."""
     groups: dict = {}
     for r in rows:
         if not r.get("copied"):
             groups.setdefault((r["connection_id"], r.get("asset_key") or f"?{r.get('symbol')}", r.get("direction")), []).append(r)
-    by_asset: dict = {}
+    by_asset, controls = {}, {}
     for r in rows:
         k = r.get("asset_key") or f"?{r.get('symbol')}"
         by_asset[k] = by_asset.get(k, 0) + (_num(r.get("value_usd")) or 0)
+        controls[k] = controls.get(k, 0) + _exposure(r)
     out = []
     for (conn, key, side), rs in groups.items():
         units = sum(_num(r.get("units")) or 0 for r in rs)
         costed = [r for r in rs if _num(r.get("entry_price")) and _num(r.get("units"))]
         n = sum(_num(r["units"]) for r in costed)
         entry = sum(_num(r["entry_price"]) * _num(r["units"]) for r in costed) / n if n else None
-        value = sum(_num(r.get("value_usd")) or 0 for r in rs)
-        known = [_num(r.get("pnl_usd")) for r in rs]
-        invested = sum(_num(r.get("invested_usd")) or 0 for r in rs)
-        pnl = sum(known) if all(v is not None for v in known) else None
+        value, invested, pnl = (_add([_num(r.get(c)) for r in rs]) for c in ("value_usd", "invested_usd", "pnl_usd"))
         got = {styles.get((conn, str(r["position_id"]))) for r in rs}
         stops = [_num(r.get("stop_loss")) for r in rs]
         have = [s for s in stops if s]
         first = rs[0]
-        share = round(by_asset[key] / total * 100, 1) if total > 0 else None
+        share = round(by_asset[key] / total * 100, 1) if total > 0 and value is not None else None
+        size = controls[key] / total * 100 if total > 0 else 0
+        hid = f"{conn}|{key}|{side}"
+        own = (chosen or {}).get(hid) or {}
+        said = own.get("s") if own.get("s") in STYLES and {str(p) for p in own.get("p") or []} & {str(r["position_id"]) for r in rs} else None
         out.append({
-            "id": f"{conn}|{key}|{side}", "connection": conn, "platform": first.get("platform"), "key": first.get("asset_key"),
+            "id": hid, "connection": conn, "platform": first.get("platform"), "key": first.get("asset_key"),
             "name": first.get("name") or first.get("symbol"), "symbol": first.get("symbol"), "class": first.get("asset_class"),
             "side": side, "parts": len(rs), "positions": [str(r["position_id"]) for r in rs], "units": units, "entry": entry, "price": _num(first.get("current_price")),
-            "value": round(value, 2), "invested": round(invested, 2), "pnl": None if pnl is None else round(pnl, 2),
-            "pnl_pct": round(pnl / invested * 100, 1) if pnl is not None and invested > 0 else None,
+            "value": None if value is None else round(value, 2), "invested": None if invested is None else round(invested, 2), "pnl": None if pnl is None else round(pnl, 2),
+            "pnl_pct": round(pnl / invested * 100, 1) if pnl is not None and invested else None,
             "leverage": max((_num(r.get("leverage")) or 1) for r in rs), "opened_at": min((str(r["opened_at"]) for r in rs if r.get("opened_at")), default=None),
             # one style only when every part agrees; otherwise the page asks
-            "style": next(iter(got)) if len(got) == 1 and None not in got else None,
+            "style": said or (next(iter(got)) if len(got) == 1 and None not in got else None),
             "stops": sorted(set(have)), "no_stop": len(rs) - len(have) if first.get("platform") == "etoro" else None,
-            "share": share, "size": "too_big" if share and share > TOO_BIG else "big" if share and share >= BIG else None})
-    out.sort(key=lambda h: -h["value"])
+            "share": share, "size": "too_big" if size > TOO_BIG else "big" if size > BIG else None,
+            "fund": broad_fund(str(first.get("asset_key") or "").partition("|")[2])})
+    out.sort(key=lambda h: -(h["value"] or 0))
     return out
 
 
@@ -109,11 +132,13 @@ def positions(db, uid: str, now: datetime | None = None) -> dict:
     value = sum(_num(r.get("value_usd")) or 0 for r in rows)
     copied = [r for r in rows if r.get("copied")]
     return {"ok": True, "money": {"total": round(cash + value, 2), "cash": round(cash, 2), "invested": round(value, 2),
-                                  "copied": round(sum(_num(r.get("value_usd")) or 0 for r in copied), 2), "copied_n": len(copied)},
+                                  "copied": round(sum(_num(r.get("value_usd")) or 0 for r in copied), 2), "copied_n": len(copied),
+                                  # a value or a cash balance we don't have: the totals are too low, and the page says so
+                                  "partial": any(_num(r.get("value_usd")) is None for r in rows) or any(_num(c.get("cash_usd")) is None for c in conns)},
             "platforms": [{"id": c["id"], "platform": c["platform"], "label": c.get("label"), "status": c.get("status"), "at": c.get("portfolio_at"),
                            "cash": _num(c.get("cash_usd")), "state": tradelog_sync.positions_state(c, now), "reading": bool(c.get("refresh_requested_at"))}
                           for c in conns],
-            "holdings": holdings(rows, _styles(db, uid), cash + value), "updating": half(), "at": now.isoformat()}
+            "holdings": holdings(rows, _styles(db, uid), cash + value, _chosen(db, uid)), "updating": half(), "at": now.isoformat()}
 
 
 def _closed(frame):
@@ -133,9 +158,15 @@ def pictures(ctx, weekly: bool, every_day: bool = False) -> dict:
     if year and year[-1] != len(c) - 1:
         year.append(len(c) - 1)
     r = lambda v: None if v != v else float(f"{v:.6g}")                    # noqa: E731
-    out = {"price": r(c.iloc[-1]), "days": [str(t.date()) for t in c.index[-a_quarter:]], "three_months": [r(v) for v in c.iloc[-a_quarter:]],
-           "year": [[r(c.iloc[i]), r(avg.iloc[i])] for i in year]}
+    span = lambda idx: (idx[-1] - idx[0]).days if len(idx) > 1 else 0        # noqa: E731  a new asset has less than the label says
+    out = {"price": r(c.iloc[-1]), "three_months": [r(v) for v in c.iloc[-a_quarter:]], "three_months_days": span(c.index[-a_quarter:]),
+           "year": [[r(c.iloc[i]), r(avg.iloc[i])] for i in year], "year_days": span(c.index[year]) if year else 0}
     f = (ctx.candles("1W") or {}).get("frame") if weekly else daily
+    if weekly and f is not None and len(f):                                  # the average the weekly signals use
+        w = f["close"].dropna()
+        slow = w.rolling(43).mean()
+        out["year"] = [[r(w.iloc[i]), r(slow.iloc[i])] for i in range(max(0, len(w) - 53), len(w))]
+        out["year_days"] = span(w.index[-53:])
     f = _closed(f).tail(16) if f is not None else None
     if f is not None and len(f) and float(f["volume"].fillna(0).sum()) > 0:
         span = (f["high"] - f["low"]).where(lambda s: s > 0)
@@ -164,7 +195,7 @@ def case(db, key: str, side: str, style: str | None) -> dict:
     if style is None:                              # never guessed: the page asks how it's held; the pictures need no style
         return {"ok": True, "key": key, "style": None, "case": None, "pictures": pictures(ctx, False, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
     out = trade_case.build(ctx, side, trade, kind, market_ctx=market, fund=broad_fund(aid) if kind == "equity" else False, weekly=weekly)
-    return {"ok": True, "key": key, "style": style, "case": out, "pictures": pictures(ctx, weekly, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
+    return {"ok": True, "key": key, "style": style, "case": out, "market": "Bitcoin" if kind == "crypto" else "S&P 500", "pictures": pictures(ctx, weekly, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
 
 
 # Funds that hold a whole market: no crowd of their own to read and no single company's news or facts

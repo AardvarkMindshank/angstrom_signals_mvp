@@ -105,21 +105,21 @@ def _pid(p: dict):
     return p.get("positionId") or p.get("positionID") or id(p)
 
 
-def fetch_instruments(session, keys: dict, ids) -> dict[int, dict]:
+def fetch_instruments(session, keys: dict, ids, **how) -> dict[int, dict]:
     """Display names, symbols and types for these instrument ids, in chunks."""
     ids = sorted({int(i) for i in ids if i is not None})
     found: dict[int, dict] = {}
     for start in range(0, len(ids), 50):
         chunk = ids[start:start + 50]
-        body = _get(session, "/market-data/instruments", keys, {"instrumentIds": ",".join(map(str, chunk))})
+        body = _get(session, "/market-data/instruments", keys, {"instrumentIds": ",".join(map(str, chunk))}, **how)
         for item in (body or {}).get("instrumentDisplayDatas") or []:
             if isinstance(item, dict) and item.get("instrumentID") is not None:
                 found[int(item["instrumentID"])] = item
     return found
 
 
-def fetch_instrument_types(session, keys: dict) -> dict[int, str]:
-    body = _get(session, "/market-data/instrument-types", keys)
+def fetch_instrument_types(session, keys: dict, **how) -> dict[int, str]:
+    body = _get(session, "/market-data/instrument-types", keys, **how)
     return {int(t["instrumentTypeID"]): str(t.get("instrumentTypeDescription") or "")
             for t in (body or {}).get("instrumentTypes") or [] if isinstance(t, dict) and "instrumentTypeID" in t}
 
@@ -398,6 +398,9 @@ def fetch_portfolio(session, keys: dict, tries: int = 4, timeout: int = 60) -> d
     if not isinstance(cp, dict) or not isinstance(cp.get("positions"), list) or not isinstance(cp.get("mirrors") or [], list):
         # an odd reply is not "nothing open" (30 Dec 2026: it would have cleared every saved position)
         raise EtoroError("eToro's list of open positions could not be read.")
+    lists = [cp["positions"]] + [m.get("positions") or [] if isinstance(m, dict) else None for m in cp.get("mirrors") or []]
+    if any(not isinstance(ps, list) or any(not isinstance(p, dict) or p.get("positionID") is None for p in ps) for ps in lists):
+        raise EtoroError("eToro's list of open positions could not be read.")          # a position we can't name isn't a closed one
     positions = [dict(p, _copied=bool(_num(p.get("mirrorID")))) for p in cp.get("positions") or []
                  if isinstance(p, dict)]
     for m in cp.get("mirrors") or []:

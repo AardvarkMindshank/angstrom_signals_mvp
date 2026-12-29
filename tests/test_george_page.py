@@ -36,7 +36,7 @@ def test_an_unknown_profit_stays_unknown():
 def test_the_page_says_how_old_each_platform_is(monkeypatch):
     tables = {"trade_connections": [{"id": "c1", "platform": "etoro", "status": "ok", "cash_usd": 80, "portfolio_at": (NOW - timedelta(minutes=5)).isoformat()},
                                     {"id": "c2", "platform": "etoro", "status": "failing", "cash_usd": 0, "portfolio_at": (NOW - timedelta(days=1)).isoformat()}],
-              "trade_open_positions": [row("1"), row("2", conn="c2", copied=True), row("9", conn="gone")], "trade_plans": [], "trade_ticket_plans": []}
+              "trade_open_positions": [row("1"), row("2", conn="c2", copied=True), row("9", conn="gone")], "trade_plans": [], "trade_ticket_plans": [], "user_preferences": []}
 
     class Q:
         def __init__(self, t): self.t, self.r = t, None
@@ -50,5 +50,35 @@ def test_the_page_says_how_old_each_platform_is(monkeypatch):
 
     db = type("D", (), {"table": lambda _s, t: Q(t)})()
     got = george.positions(db, "u", NOW)
-    assert got["money"] == {"total": 320.0, "cash": 80.0, "invested": 240.0, "copied": 120.0, "copied_n": 1}
+    assert got["money"] == {"total": 320.0, "cash": 80.0, "invested": 240.0, "copied": 120.0, "copied_n": 1, "partial": False}
     assert [p["state"] for p in got["platforms"]] == ["fresh", "old"] and len(got["holdings"]) == 1
+
+
+def test_the_members_own_answer_wins_while_a_position_it_was_for_is_open():
+    rows, hid = [row("1"), row("2")], "c1|Crypto|solana|long"
+    pick = lambda c: george.holdings(rows, {("c1", "1"): "swing", ("c1", "2"): "swing"}, 0, c)[0]["style"]     # noqa: E731
+    assert pick({hid: {"s": "long", "p": ["2"]}}) == "long"
+    assert pick({hid: {"s": "long", "p": ["77"]}}) == "swing"                     # an earlier holding of the same asset
+    assert pick({hid: {"s": "nonsense", "p": ["1"]}}) == "swing"
+
+
+def test_a_tickets_style_beats_its_suggested_purpose_and_a_trend_is_asked():
+    tables = {"trade_plans": [{"connection_id": "c", "position_id": 1, "kind": "hold"}, {"connection_id": "c", "position_id": 2, "kind": "trend"}, {"connection_id": "c", "position_id": 3, "kind": "hedge"}],
+              "trade_ticket_plans": [{"connection_id": "c", "style": "long", "links": {"positions": [1]}}]}
+
+    class Q:
+        def __init__(self, t): self.t = t
+        def __getattr__(self, _n): return lambda *a, **k: self
+        def execute(self): return type("R", (), {"data": tables[self.t]})
+
+    assert george._styles(type("D", (), {"table": lambda _s, t: Q(t)})(), "u") == {("c", "1"): "long"}
+
+
+def test_a_value_we_dont_have_is_never_nought():
+    h = george.holdings([row("1"), row("2", value_usd=None, invested_usd=None)], {}, 1000)[0]
+    assert h["value"] is None and h["share"] is None and h["pnl_pct"] is None
+
+
+def test_leverage_counts_to_the_size():
+    h = george.holdings([row("1", invested_usd=50, value_usd=50, pnl_usd=0, leverage=5)], {}, 1000)[0]
+    assert h["share"] == 5.0 and h["size"] == "too_big"

@@ -311,12 +311,12 @@ def refresh_open(supabase, conn: dict, session, now: datetime) -> str:
             return "failed"
         try:
             portfolio = tradelog.fetch_portfolio(session, keys, tries=1, timeout=15)
-            held = _pages(lambda: supabase.table("trade_open_positions").select("position_id," + KNOWN)
+            held = _pages(lambda: supabase.table("trade_open_positions").select("position_id,copied," + KNOWN)
                           .eq("connection_id", conn["id"]).order("position_id"))
             known = {str(r.get("instrument_id")): r for r in held if r.get("instrument_id") and r.get("symbol")}
             new = {i for i in {p.get("instrumentID") for p in portfolio["positions"]} - {None} if str(i) not in known}
-            instruments = tradelog.fetch_instruments(session, keys, new) if new else {}
-            types = tradelog.fetch_instrument_types(session, keys) if new else {}
+            instruments = tradelog.fetch_instruments(session, keys, new, tries=1, timeout=15) if new else {}
+            types = tradelog.fetch_instrument_types(session, keys, tries=1, timeout=15) if new else {}
         finally:
             keys = None
         rows = tradelog.etoro_open_positions(portfolio["positions"], instruments, types,
@@ -326,7 +326,7 @@ def refresh_open(supabase, conn: dict, session, now: datetime) -> str:
                 r.update({k: known[r["instrument_id"]].get(k) for k in ("symbol", "name", "asset_class", "asset_key")})
         if not _save_open(supabase, conn, portfolio, rows, now):
             return "failed"
-        return "closed" if {str(r["position_id"]) for r in held} - {r["position_id"] for r in rows} else "saved"
+        return "closed" if {str(r["position_id"]) for r in held if not r.get("copied")} - {r["position_id"] for r in rows} else "saved"
     except Exception as exc:  # noqa: BLE001
         print(f"Trade Log open positions not read: {type(exc).__name__}")
         return "failed"
@@ -636,7 +636,7 @@ def run_from_worker(supabase, session=None, budget_seconds: float = PASS_BUDGET_
     inputs = Inputs(supabase, session)
     synced = trades = snaps = failed = reread = unread = 0
     progressed: set = set()
-    conns.sort(key=lambda c: str(c.get("portfolio_at") or ""))                  # the oldest read first
+    conns.sort(key=lambda c: (not is_due(c, now), str(c.get("portfolio_at") or "")))      # full syncs first, then the oldest read
     for conn in conns:
         if time.monotonic() > deadline:
             break

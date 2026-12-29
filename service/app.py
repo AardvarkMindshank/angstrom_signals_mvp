@@ -1865,7 +1865,7 @@ def trade_george(lang: str = Query("en", max_length=8), who: Member = Depends(me
 
 _george_cases = Cache(900, 300)            # one asset's case, 15 minutes: the same for everyone
 _george_build = threading.Semaphore(2)     # two assets at a time: each reads five charts
-_george_locks: dict = {}                   # one build per asset, however many ask
+_george_locks = [threading.Lock() for _ in range(64)]
 
 
 def _georges_owner(who: Member) -> None:
@@ -1896,7 +1896,7 @@ def george_case(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)\|
     from service import george
 
     ask = (key, side, style)
-    with _george_locks.setdefault(ask, threading.Lock()):
+    with _george_locks[hash(ask) % 64]:
         hit = _george_cases.get(ask)
         if hit is not None:
             return hit

@@ -293,3 +293,12 @@ def test_one_members_failure_never_stops_the_pass():
             raise TimeoutError("slow")
     db = _Db({"api_key": "A", "user_key": "U"})
     assert sync.refresh_open(db, {**CONN, "status": "ok"}, S(), NOW) == "failed"
+
+
+def test_a_position_we_cannot_name_is_a_fault_not_a_closed_one(monkeypatch):
+    import pytest
+
+    for cp in ({"positions": [{"id": 5}]}, {"positions": [], "mirrors": [{"positions": [{"id": 5}]}]}, {"positions": [], "mirrors": ["x"]}):
+        monkeypatch.setattr(tradelog, "_get", lambda *a, _cp=cp, **k: {"clientPortfolio": _cp})
+        with pytest.raises(tradelog.EtoroError):
+            tradelog.fetch_portfolio(None, {})
