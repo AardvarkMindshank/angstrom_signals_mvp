@@ -69,7 +69,9 @@ const stored = (key, price) => {
   const orders = Number.isInteger(s.orders) && s.orders >= 2 && s.orders <= 5 ? s.orders : null;
   const prices = Array.isArray(s.prices) && s.prices.length === orders && s.prices.every((v) => ok(v) && Math.abs(v / price - 1) <= 0.5) ? s.prices : null;
   return { side: ["long", "short"].includes(s.side) ? s.side : null, market: ["trending", "consolidating"].includes(s.market) ? s.market : null,
-    place: ["moves", "fib"].includes(s.place) ? (prices ? "moves" : s.place) : null, orders, deepest: ok(s.deepest) && s.deepest <= 3 ? s.deepest : null, prices };
+    place: ["moves", "fib", "single"].includes(s.place) ? (prices ? "moves" : s.place) : null, orders, deepest: ok(s.deepest) && s.deepest <= 3 ? s.deepest : null, prices,
+    // from George's new ideas (30 Dec 2026): the same plan his card shows
+    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold"].includes(s.risk) ? s.risk : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null };
 };
 
 // A price box that keeps what is typed until it's a number, then hands it up
@@ -483,9 +485,9 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       const trending = String(c.regime || "").startsWith("trending");
       const pfs = c.platforms || [];
       const platform = from.platform || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
-      setCh({ fromLadder: !!from.prices, side: from.side || "long", style: "swing", market: from.market || (trending ? "trending" : "consolidating"),
+      setCh({ fromLadder: !!from.prices, side: from.side || "long", style: from.style || "swing", market: from.market || (trending ? "trending" : "consolidating"),
         orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: null, tp1: null,
-        risk: c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: true });
+        risk: from.risk || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
     };
     const fail = () => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") });
     if (round) {                    // a reload after sending or closing: the full context, choices kept

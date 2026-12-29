@@ -75,7 +75,10 @@ export function plan(ctx, ch) {
   const riskAmt = capital ? capital * riskPct / 100 * (halve ? 0.5 : 1) : null;
   let total = riskAmt && lossPerMoney > 0 ? riskAmt / lossPerMoney : null;
   let capped = false;
-  if (total && capital && total > capital * (ctx.limits || {}).position_value / 100) { total = capital * ctx.limits.position_value / 100; capped = true; }
+  // the limit is for the whole holding, so what is held already counts (agreed 29 Dec 2026)
+  const mine = ((ctx.account || {}).holding || []).reduce((a, h) => a + (Number(h.value) || 0), 0);
+  const room = capital ? Math.max(0, capital * (ctx.limits || {}).position_value / 100 - mine) : null;
+  if (total && capital && total > room) { total = room; capped = true; }
   const units = total ? total / avg : null;
   const R = rPerMoney * avg;                                   // the move to the safety exits, per unit at the average
   // 4. Exits: take-profit 1 at 2R (a third), the rest trails; long-term: trailing only

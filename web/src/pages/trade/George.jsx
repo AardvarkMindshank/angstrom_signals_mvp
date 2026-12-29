@@ -9,6 +9,7 @@ import { moment } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
 import { names as platformNames } from "../tradelog/Connections.jsx";
 import { currentSettings, saveSettings } from "../../lib/account.js";
+import Ideas from "./GeorgeIdeas.jsx";
 
 const QS = () => [["trend", "trending-up", T("Trend"), T("Which way has it gone for months?")], ["stage", "gauge", T("Stage"), T("How far along is the current move?")],
   ["money", "dollar-sign", T("Money"), T("Is the money on your side?")], ["crowd", "users", T("Crowd"), T("Is everyone already in?")],
@@ -19,7 +20,7 @@ const BAND = { "Strong case": "var(--good)", "Fair case": "var(--good)", Split: 
 const STYLES = () => [["swing", T("Swing"), T("Days to weeks")], ["long", T("Long-term"), T("Months")], ["hold", T("HODL"), T("Hold for years")]];
 const BANDS = () => ({ "Strong case": T("Strong case"), "Fair case": T("Fair case"), Split: T("Split"), "Weak case": T("Weak case"), "Case against": T("Case against") });
 const SHAPES = () => ({ "Inverse head and shoulders": T("Inverse head and shoulders"), "Double bottom": T("Double bottom"), "Head and shoulders": T("Head and shoulders"), "Double top": T("Double top") });
-const usd = (v) => (v == null ? "–" : (Math.round(v * 100) < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", Math.abs(v) < 10 && Math.round(v * 100) ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 }));
+export const usd = (v) => (v == null ? "–" : (Math.round(v * 100) < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", Math.abs(v) < 10 && Math.round(v * 100) ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 }));
 const exact = (v) => Number(v).toLocaleString("en-US", { maximumFractionDigits: 8 });     // the price that was set, uncut
 const sg = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 
@@ -29,24 +30,25 @@ const fresh = (k) => (kept[k] && Date.now() - kept[k].t < KEEP ? kept[k].x : nul
 function next() {
   while (busy < 2 && waiting.length) {
     const [k, url, done] = waiting.shift(); busy++;
-    call(url, { timeout: 120000 }).then((x) => { if (!(x.case && x.case.faults)) kept[k] = { x, t: Date.now() }; done(x); }, () => done({ error: true })).finally(() => { busy--; next(); });
+    call(url, { timeout: 120000 }).then((x) => { if (!(x.case && x.case.faults) && x.ok !== false) kept[k] = { x, t: Date.now() }; done(x); }, () => done({ error: true })).finally(() => { busy--; next(); });
   }
 }
-function useCase(h, on) {
-  const k = h.key ? `${h.key}|${h.side}|${h.style || ""}` : null, [got, setGot] = useState({ k, x: k ? fresh(k) : null }), [n, again] = useState(0);
+export function useCall(url, on) {
+  const [got, setGot] = useState({ url, x: url ? fresh(url) : null }), [n, again] = useState(0);
   useEffect(() => {
-    if (!k || !on) return undefined;
+    if (!url || !on) return undefined;
     let live = true;
-    const put = (x) => live && setGot((was) => (x.error && was.k === k && was.x && !was.x.error ? was : { k, x })), old = fresh(k);     // a failed re-read keeps the last answer, with its time
+    const put = (x) => live && setGot((was) => (x.error && was.url === url && was.x && !was.x.error ? was : { url, x })), old = fresh(url);     // a failed re-read keeps the last answer, with its time
     if (old) put(old);
-    const job = old ? null : [k, `/george/case?key=${encodeURIComponent(h.key)}&side=${h.side}${h.style ? `&style=${h.style}` : ""}`, put];
+    const job = old ? null : [url, url, put];
     if (job) { waiting.push(job); next(); }
     const t = setTimeout(() => again((v) => v + 1), KEEP + 1000);
     return () => { live = false; clearTimeout(t); const i = waiting.indexOf(job); if (i >= 0) waiting.splice(i, 1); };
-  }, [k, on, n]);
-  return [got.k === k ? got.x : null, () => { setGot({ k, x: null }); again((v) => v + 1); }];
+  }, [url, on, n]);
+  return [got.url === url ? got.x : null, () => { setGot({ url, x: null }); again((v) => v + 1); }];
 }
-function useSeen() {                                         // a card asks for its case when it comes near the screen
+const useCase = (h, on) => useCall(h.key ? `/george/case?key=${encodeURIComponent(h.key)}&side=${h.side}${h.style ? `&style=${h.style}` : ""}` : null, on);
+export function useSeen() {                                         // a card asks for its case when it comes near the screen
   const ref = useRef(null), [seen, set] = useState(false);
   useEffect(() => {
     if (!ref.current || seen) return undefined;
@@ -160,18 +162,45 @@ function usePop() {
     pin: (h, d, q, el) => { stay(); setPop((p) => (p && p.pin && p.h.id === h.id && p.q === q ? null : { h, d, q, el, pin: true })); } }];
 }
 
-function Spark({ d, days, paid, short, name }) {
-  if (!d || d.length < 2) return <div className="ge-spark" />;
+export function Spark({ d, days, paid, short, name, bare }) {
+  if (!d || d.length < 2) return <div className={"ge-spark" + (bare ? " bare" : "")} />;
   const lo = Math.min(...d, paid ?? d[0]), hi = Math.max(...d, paid ?? d[0]), far = paid != null && (paid > Math.max(...d) * 1.6 || paid < Math.min(...d) / 1.6);     // what you paid, unless it would flatten the line
   const a = far ? Math.min(...d) : lo, b = far ? Math.max(...d) : hi, y = (v) => 4 + ((b - v) / (b - a || 1)) * 64, ch = d[d.length - 1] / d[0] - 1, p = d.map((v, i) => `${((i / (d.length - 1)) * 300).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const span = period(days || 0, 90, T("3 months"));
   const id = "ge" + name.replace(/\W/g, "") + d.length;
-  return <div className={"ge-spark " + (ch > 0.005 ? "up" : ch < -0.005 ? "dn" : "flat")}><svg viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label={T("{name}, {period}: {n}%", { name, period: span, n: sg(Math.round(ch * 100)) })}>
+  return <div className={"ge-spark " + (ch > 0.005 ? "up" : ch < -0.005 ? "dn" : "flat") + (bare ? " bare" : "")}><svg viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label={T("{name}, {period}: {n}%", { name, period: span, n: sg(Math.round(ch * 100)) })}>
     <defs><linearGradient id={id} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--k)" stopOpacity=".28" /><stop offset="1" stopColor="var(--k)" stopOpacity="0" /></linearGradient></defs>
     <polygon points={`0,72 ${p} 300,72`} style={{ fill: `url(#${id})` }} />{paid != null && !far && <line x1="0" x2="300" y1={y(paid)} y2={y(paid)} />}<polyline points={p} /></svg>
-    <small>{span} {sg(Math.round(ch * 100))}%{paid != null && !far ? ` · ${short ? T("dashed: your entry price") : T("dashed: what you paid")}` : ""}</small></div>;
+    {!bare && <small>{span} {sg(Math.round(ch * 100))}%{paid != null && !far ? ` · ${short ? T("dashed: your entry price") : T("dashed: what you paid")}` : ""}</small>}</div>;
 }
 
+export function CaseView({ h, d, pop, again }) {
+  const c = d.case, v = V();
+  return <>
+    <p className="ge-sc">{c.score == null ? <span>{T("Not enough known to score")}</span> : <><b style={{ "--c": BAND[c.band] }}>{sg(c.score)}</b><span>{BANDS()[c.band]}</span></>}<small>{T("{k} of {n} answered", { k: c.known, n: c.asked })}</small></p>
+    <div className="ge-six" role="group" aria-label={T("Six questions about {name}", { name: h.name })}>{QS().map(([q, icon, n]) => { const r = c.questions[q]; return <button key={q} type="button" disabled={!r} className={(r ? v[r.answer][2] : "none") + (pop.pop && pop.pop.h.id === h.id && pop.pop.q === q ? " on" : "")} aria-label={`${n}: ${r ? (q === "stage" && stageWord(r.word)) || v[r.answer][0] : T("not asked")}`} title={r ? undefined : T("{question}: not asked for this asset", { question: n })}
+      onPointerEnter={(e) => r && e.pointerType === "mouse" && !small() && pop.over(h, d, q, e.currentTarget)} onPointerLeave={(e) => e.pointerType === "mouse" && pop.leave()} onClick={(e) => pop.pin(h, d, q, e.currentTarget)}><Icon n={icon} size={18} tone={false} /></button>; })}</div>
+    <p className="ge-at">{c.faults ? <>{T("Signals read {when}. Some couldn't be read.", { when: moment(d.at) })}{again && <> <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></>}</> : T("Signals read {when}", { when: moment(d.at) })}</p>
+  </>;
+}
+// A section that folds to what matters; open or shut is remembered. First visit: only the first is open
+export function Fold({ name, icon, title, note, summary, first, children }) {
+  const saved = (currentSettings().george_open || {})[name], [open, setOpen] = useState(saved === undefined ? !!first : !!saved);
+  const flip = () => { setOpen(!open); saveSettings({ george_open: { ...(currentSettings().george_open || {}), [name]: !open } }).catch(() => {}); };
+  return <section className={"ge-fold" + (open ? "" : " shut")}><button type="button" className="ge-fh" aria-expanded={open} onClick={flip}><Icon n={icon} size={18} /><h2>{title}</h2><span className="ge-note">{note}</span><span className="ge-tog"><span>{open ? T("Close") : T("Open")}</span><Icon n={open ? "chevron-up" : "chevron-down"} size={18} tone={false} /></span></button>{open ? children : summary}</section>;
+}
+function Mini({ h, old }) {
+  const [ref, seen] = useSeen(), [d] = useCase(h, seen && !old), c = h.style && d && d.case;
+  return <span ref={ref} className="gi-mini"><span><b>{h.name}</b><small>{usd(h.value)}{h.pnl_pct != null && <em className={h.pnl_pct < 0 ? "bad" : h.pnl_pct > 0 ? "good" : ""}> {h.pnl_pct > 0 ? "+" : h.pnl_pct < 0 ? "−" : ""}{Math.abs(h.pnl_pct).toFixed(0)}%</em>}</small></span><Spark d={d && d.pictures && d.pictures.three_months} days={90} name={h.name + "m"} bare /><strong style={{ "--c": c && c.score != null ? BAND[c.band] : undefined }}>{c && c.score != null ? sg(c.score) : "–"}</strong></span>;
+}
+const MIX = () => [["long", T("Long-term"), "var(--t-teal)"], ["swing", T("Swing"), "var(--t-blue)"], ["hold", T("HODL"), "var(--t-gold)"], ["none", T("Not said yet"), "color-mix(in srgb, var(--ang-muted) 38%, transparent)"], ["copied", T("Copied"), "var(--t-purple)"], ["cash", T("Cash"), "var(--t-slate)"]];
+function Mix({ d }) {                                        // the money by how it is held
+  const w = { cash: d.money.cash, copied: d.money.copied };
+  for (const h of d.holdings) { const k = h.style || "none"; w[k] = (w[k] || 0) + (h.value || 0); }
+  const all = Object.values(w).reduce((a, v) => a + Math.max(0, v), 0), rows = MIX().filter(([k]) => w[k] > 0);
+  if (!(all > 0)) return null;
+  return <div className="ge-mix"><div className="ge-bar" aria-hidden="true">{rows.map(([k, , c]) => <i key={k} style={{ width: `${(w[k] / all) * 100}%`, background: c }} />)}</div><ul>{rows.map(([k, n, c]) => <li key={k}><i style={{ background: c }} />{n} {w[k] / all < 0.01 ? "<1" : Math.round((w[k] / all) * 100)}%</li>)}</ul></div>;
+}
 function Styles({ now, saving, onPick, onClose }) {
   return <div className="ge-ask"><p><span>{T("How are you holding this?")}</span>{now && <button type="button" className="i-x" aria-label={T("Cancel")} onClick={onClose}><Icon n="x" size={16} tone={false} /></button>}</p>
     <div>{STYLES().map(([k, n, w]) => <button key={k} type="button" className={k === now ? "on" : ""} aria-pressed={k === now} disabled={saving === true} onClick={() => onPick(k)}><b>{n}</b><small>{w}</small></button>)}</div>{saving === "failed" && <p className="ge-warn">{T("That couldn't be saved. Please try again.")}</p>}</div>;
@@ -204,10 +233,7 @@ function Holding({ h, platform, label, pop, onStyle }) {
           : !d ? <div className="ge-wait" role="status">{T("George is reading the signals…")}</div>
           : d.error || !c ? <p className="ge-warn">{T("The signals couldn't be read just now.")} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></p>
           : <>
-            <p className="ge-sc">{c.score == null ? <span>{T("Not enough known to score")}</span> : <><b style={{ "--c": BAND[c.band] }}>{sg(c.score)}</b><span>{BANDS()[c.band]}</span></>}<small>{T("{k} of {n} answered", { k: c.known, n: c.asked })}</small></p>
-            <div className="ge-six" role="group" aria-label={T("Six questions about {name}", { name: h.name })}>{QS().map(([q, icon, n]) => { const r = c.questions[q]; return <button key={q} type="button" disabled={!r} className={(r ? v[r.answer][2] : "none") + (pop.pop && pop.pop.h.id === h.id && pop.pop.q === q ? " on" : "")} aria-label={`${n}: ${r ? (q === "stage" && stageWord(r.word)) || v[r.answer][0] : T("not asked")}`} title={r ? undefined : T("{question}: not asked for this asset", { question: n })}
-              onPointerEnter={(e) => r && e.pointerType === "mouse" && !small() && pop.over(h, d, q, e.currentTarget)} onPointerLeave={(e) => e.pointerType === "mouse" && pop.leave()} onClick={(e) => pop.pin(h, d, q, e.currentTarget)}><Icon n={icon} size={18} tone={false} /></button>; })}</div>
-            <p className="ge-at">{c.faults ? <>{T("Signals read {when}. Some couldn't be read.", { when: moment(d.at) })} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></> : T("Signals read {when}", { when: moment(d.at) })}</p>
+            <CaseView h={h} d={d} pop={pop} again={again} />
           </>}
       </div>
       <Facts h={h} platform={label} />
@@ -235,12 +261,15 @@ export default function George() {
     <div className="ge">
       <section className="ge-top" aria-label={T("Your money")}>
         <div><small>{T("Your money")}</small><b>{usd(m.total)}</b></div><div><small>{T("In positions")}</small><b>{usd(m.invested)}</b></div><div><small>{T("Cash")}</small><b>{usd(m.cash)}</b></div>
+        <Mix d={d} />
         <p>{d.platforms.map((p) => <span key={p.id} className={p.state === "fresh" ? "" : "ge-warn"}>{label[p.id]}: {p.at ? T("read {when}", { when: moment(p.at) }) : T("not read yet")}</span>)}{d.updating && <span>{T("Updating now…")}</span>}{m.partial && <span className="ge-warn">{T("Some values aren't known, so these totals are too low.")}</span>}</p>
       </section>
-      <div className="ge-h"><h2>{T("Your positions")}</h2><span className="ge-note">{show.length === 1 ? T("1 holding") : T("{n} holdings", { n: show.length })}</span></div>
+      <Ideas holdings={d.holdings} pop={pop} />
+      <Fold name="positions" icon="briefcase" title={T("Your positions")} note={d.holdings.length === 1 ? T("1 holding") : T("{n} holdings", { n: d.holdings.length })} summary={d.holdings.length > 0 && <div className="gi-sum">{d.holdings.slice(0, 4).map((h) => <Mini key={h.id} h={h} old={(byId[h.connection] || {}).state !== "fresh"} />)}{d.holdings.length > 4 && <span className="gi-mini gi-more">{T("{n} more", { n: d.holdings.length - 4 })}</span>}</div>}>
       {tabs.length > 2 && <nav className="tabs" aria-label={T("Platforms")}>{tabs.map(([k, n]) => <button key={k} type="button" className={on === k ? "on" : ""} aria-current={on === k ? "page" : undefined} onClick={() => { setAt(k); saveSettings({ george_platform: k }).catch(() => {}); }}>{n}</button>)}</nav>}
       {show.length ? <div className="ge-grid">{show.map((h) => <Holding key={h.id} h={h} platform={byId[h.connection]} label={label[h.connection]} pop={pop} onStyle={style} />)}</div> : <p className="sub">{d.platforms.some((p) => (on === "all" || p.id === on) && p.state !== "never") ? T("Nothing open here.") : T("Not read yet.")}</p>}
       {m.copied_n > 0 && <p className="ge-note">{T("Copied trades, {v} in {n} positions, are counted in your money but not judged: they are the copied trader's to manage.", { v: usd(m.copied), n: m.copied_n })}</p>}
+      </Fold>
       <p className="ge-note ge-foot">{T("The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.")}</p>
       {pop.pop && <Pop key={pop.pop.h.id + (pop.pop.pin ? "" : pop.pop.q)} pop={pop.pop} setPop={pop.setPop} stay={pop.stay} leave={pop.leave} />}
     </div>);
