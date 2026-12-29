@@ -221,7 +221,7 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
       </div>
       {sc && sc.earlier && (
         <button type="button" className="ghost bordered" onClick={() => apply({ op: "latest" })}
-          title={T("MarketNavi's provided funnel has changed since you made your copy (its daily stage reads WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.")}>
+          title={T("MarketNavi's provided funnel has changed since you made your copy. This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.")}>
           <Icon n="arrow-up-right" size={16} /> {T("⬆ Update to the latest provided version")}</button>
       )}
       {f.paused && <p className="m">{T("⏸ Paused: not checked until resumed on the Dynamic funnel page.")}</p>}

@@ -734,7 +734,8 @@ def provided_funnel(kind: str, direction: str, market: str | None = None) -> dic
     import provided
     table = _table()
     kind = kind if kind in table else next(iter(table))
-    name, _style, own, stages, _note = table[kind]
+    name, _style, own, _stages, _note = table[kind]
+    stages = provided.funnel_stages(name, direction)
     sets = provided.sets()
     shown = provided.FUNNEL_SHORT_NAMES.get(name, name) if direction == "short" else name
     return {"name": f"{shown} {'▲' if direction == 'long' else '▼'}", "direction": direction, "market": own,
@@ -749,10 +750,12 @@ def provided_funnel(kind: str, direction: str, market: str | None = None) -> dic
 def kind_of(stages: list[dict]) -> str:
     """Which provided funnel a funnel's stages came from: the one with the same Sets on the same charts, else the one
     sharing most of them (a customised copy), else the first."""
+    import provided
+
     got = [(str((s.get("set_source") or {}).get("provided") or ""), s.get("timeframe")) for s in stages]
     table = _table()
-    for k, (_n, _s, _m, st, _no) in table.items():
-        if got == list(st):
+    for k, (n, _s, _m, st, _no) in table.items():
+        if got in (list(st), provided.funnel_stages(n, "long")):
             return k
     best = max(table, key=lambda k: len(set(got) & set(table[k][3])))
     return best if set(got) & set(table[best][3]) else next(iter(table))
