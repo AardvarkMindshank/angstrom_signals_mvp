@@ -2,7 +2,10 @@ import { currentSettings } from "./account.js";
 
 // ⛵ How the member sails (Angus, 21 Dec 2026): "bareboat" (on your own) or "flotilla" (set-ups and guidance at the
 // side); Autopilot and the Fully Fledged Skipper are George's and come later. Saved per member as settings.trade_mode.
-export const tradeMode = () => (currentSettings().trade_mode === "bareboat" ? "bareboat" : "flotilla");
+// Autopilot is George's page (30 Dec 2026); a ticket opened from there keeps the way used last (ticket_mode).
+export const pageMode = () => (["bareboat", "autopilot"].includes(currentSettings().trade_mode) ? currentSettings().trade_mode : "flotilla");
+export const tradeMode = () => ((pageMode() === "autopilot" ? currentSettings().ticket_mode : pageMode()) === "bareboat" ? "bareboat" : "flotilla");
+export const modeChoice = (k) => ({ trade_mode: k, ticket_mode: k === "autopilot" ? tradeMode() : k });
 
 // 🎯 Two trade settings, saved per member in Settings › Trading (Angus, 23 Dec 2026; trader and compliance reviews):
 // - what happens at take profit 1: "third" (a third closes there, the rest trails: the default), "all" (it all closes

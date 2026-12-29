@@ -229,14 +229,15 @@ def _upsert_trips(supabase, rows: list[dict]) -> None:
                 level += 1
 
 
-def insert_without_missing(supabase, table: str, batch: list[dict], newer: tuple) -> None:
-    """Insert a batch; when the database says one of the newer columns isn't there yet (its SQL not run), insert it
-    again without that column. Any other error is raised: data is never dropped for a blip (security review)."""
+def insert_without_missing(supabase, table: str, batch: list[dict], newer: tuple, on_conflict: str | None = None) -> None:
+    """Insert a batch (or upsert it, with on_conflict); when the database says one of the newer columns isn't there yet
+    (its SQL not run), do it again without that column. Any other error is raised: data is never dropped for a blip
+    (security review)."""
     batch = list(batch)
     for _ in range(len(newer) + 1):
         try:
             table_ = supabase.table(table)
-            table_.insert(batch).execute()
+            (table_.upsert(batch, on_conflict=on_conflict) if on_conflict else table_.insert(batch)).execute()
             return
         except Exception as exc:  # noqa: BLE001
             text = str(exc)
@@ -248,25 +249,87 @@ def insert_without_missing(supabase, table: str, batch: list[dict], newer: tuple
 
 
 def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: datetime) -> bool:
-    """Replace this connection's open positions and note its cash. Quietly skipped until the SQL is run. True when
-    they were saved (shared trades are only posted from what is open now)."""
+    """This connection's open positions and its cash, as just read. True when they were saved (shared trades are only
+    posted from what is open now).
+
+    The new rows are written first, over the old ones by position, and only then are positions that are gone removed (30
+    Dec 2026, George's first step: deleting first left a member with no positions when the write failed). portfolio_at
+    moves only when all of it worked, so its age says how old the positions are (positions_state)."""
+    stamp = now.isoformat()
+    rows = [{**r, "user_id": conn["user_id"], "connection_id": conn["id"], "read_at": stamp}
+            for r in {str(r["position_id"]): r for r in rows}.values()]
     try:
-        table = supabase.table("trade_open_positions")
-        table.delete().eq("connection_id", conn["id"]).execute()
-        rows = [{**r, "user_id": conn["user_id"], "connection_id": conn["id"], "read_at": now.isoformat()}
-                for r in rows]
         for start in range(0, len(rows), 200):
             insert_without_missing(supabase, "trade_open_positions", rows[start:start + 200],
-                                   ("take_profit", "stop_loss", "overnight_fees_usd"))
-        _update(supabase, conn["id"], cash_usd=portfolio.get("cash"), open_pnl_usd=portfolio.get("pnl"),
-                portfolio_at=now.isoformat())
+                                   ("take_profit", "stop_loss", "overnight_fees_usd"), on_conflict="connection_id,position_id")
+        supabase.table("trade_open_positions").delete().eq("connection_id", conn["id"]).lt("read_at", stamp).execute()
+        _update(supabase, conn["id"], cash_usd=portfolio.get("cash"), open_pnl_usd=portfolio.get("pnl"), portfolio_at=stamp)
+    except Exception as exc:
+        print(f"Trade Log open positions NOT saved; the last ones are kept: {type(exc).__name__}")
+        return False
+    try:
         import tradelog_purpose                            # 🎫 the ticket's saved plans, and the no-purpose reminder
 
         tradelog_purpose.after_sync(supabase, conn, rows, now)
-        return True
     except Exception as exc:
-        print(f"Trade Log open positions skipped: {type(exc).__name__}")
+        print(f"Trade Log purposes skipped: {type(exc).__name__}")
+    return True
+
+
+# ---- how old the positions are (George judges nothing he can't see) --------------------------------------------------
+OPEN_EVERY = timedelta(minutes=30)                         # eToro's open positions, one request; the exchanges with the daily sync
+OLD_AFTER = {"etoro": timedelta(hours=2)}
+OLD_DAILY = timedelta(hours=26)
+
+
+def positions_state(conn: dict, now: datetime) -> str:
+    """"fresh", "old" (shown with their time, but not judged) or "never" for one connection's open positions."""
+    at = _when(conn.get("portfolio_at"))
+    if at is None:
+        return "never"
+    return "fresh" if now - at <= OLD_AFTER.get(conn.get("platform"), OLD_DAILY) else "old"
+
+
+def open_due(conn: dict, now: datetime) -> bool:
+    """Between the daily syncs, a working eToro connection's open positions are read again every half hour."""
+    if conn.get("platform") != "etoro" or conn.get("status") != "ok":
         return False
+    at = _when(conn.get("portfolio_at"))
+    return at is None or now - at >= OPEN_EVERY
+
+
+KNOWN = "instrument_id,symbol,name,asset_class,asset_key"
+
+
+def refresh_open(supabase, conn: dict, session, now: datetime) -> str:
+    """Read one eToro connection's open positions and cash again, nothing else: "saved", "closed" (saved, and a position
+    has gone, so its closed trade should be read now) or "failed". One short try: it comes round again next pass, the last
+    positions are kept, and the daily sync decides whether the key itself is failing. Never stops the other members."""
+    try:
+        keys = connection_keys(supabase, conn["id"])
+        if not isinstance(keys, dict) or not keys.get("api_key") or not keys.get("user_key"):
+            return "failed"
+        try:
+            portfolio = tradelog.fetch_portfolio(session, keys, tries=1, timeout=15)
+            held = _pages(lambda: supabase.table("trade_open_positions").select("position_id,copied," + KNOWN)
+                          .eq("connection_id", conn["id"]).order("position_id"))
+            known = {str(r.get("instrument_id")): r for r in held if r.get("instrument_id") and r.get("symbol")}
+            new = {i for i in {p.get("instrumentID") for p in portfolio["positions"]} - {None} if str(i) not in known}
+            instruments = tradelog.fetch_instruments(session, keys, new, tries=1, timeout=15) if new else {}
+            types = tradelog.fetch_instrument_types(session, keys, tries=1, timeout=15) if new else {}
+        finally:
+            keys = None
+        rows = tradelog.etoro_open_positions(portfolio["positions"], instruments, types,
+                                             asset_keys_for(supabase, instruments, types) if new else {})
+        for r in rows:                                     # an asset already held keeps the name and key it was given
+            if r["instrument_id"] in known:
+                r.update({k: known[r["instrument_id"]].get(k) for k in ("symbol", "name", "asset_class", "asset_key")})
+        if not _save_open(supabase, conn, portfolio, rows, now):
+            return "failed"
+        return "closed" if {str(r["position_id"]) for r in held if not r.get("copied")} - {r["position_id"] for r in rows} else "saved"
+    except Exception as exc:  # noqa: BLE001
+        print(f"Trade Log open positions not read: {type(exc).__name__}")
+        return "failed"
 
 
 def mask_in_ci_logs(values) -> None:
@@ -312,7 +375,8 @@ def sync_connection(supabase, conn: dict, session, inputs: Inputs, deadline: flo
         positions = tradelog.fetch_closed_positions(session, keys, stop_before=stop, workers=2)
         try:                                               # what is open now (26 Nov 2026)
             portfolio = tradelog.fetch_portfolio(session, keys)
-        except tradelog.EtoroError:
+        except tradelog.EtoroError as exc:                 # the last ones are kept, and their age shows (positions_state)
+            print(f"Trade Log open positions not read: {str(exc)[:80]}")
             portfolio = None
         ids = {p.get("instrumentId") for p in positions} | {p.get("instrumentID") for p in
                                                            (portfolio or {}).get("positions", [])}
@@ -570,12 +634,19 @@ def run_from_worker(supabase, session=None, budget_seconds: float = PASS_BUDGET_
     except Exception as exc:                                  # the tables not added yet
         return f"not set up ({str(exc)[:80]})"
     inputs = Inputs(supabase, session)
-    synced = trades = snaps = failed = 0
+    synced = trades = snaps = failed = reread = unread = 0
     progressed: set = set()
+    conns.sort(key=lambda c: (not is_due(c, now), str(c.get("portfolio_at") or "")))      # full syncs first, then the oldest read
     for conn in conns:
         if time.monotonic() > deadline:
             break
-        if is_due(conn, now):
+        due = is_due(conn, now)
+        if not due and open_due(conn, now):
+            got = refresh_open(supabase, conn, session, now)
+            reread += got != "failed"
+            unread += got == "failed"
+            due = got == "closed"                          # its closed trade is read in the same pass (the last seven days)
+        if due:
             s = sync_connection(supabase, conn, session, inputs, deadline, now)
             synced += 1
             trades += s["trades"]
@@ -594,4 +665,5 @@ def run_from_worker(supabase, session=None, budget_seconds: float = PASS_BUDGET_
         tradelog_insights.refresh_stale(supabase, conns, inputs, now, progressed)
     except Exception as exc:                                  # never let the summaries stop the worker
         print(f"Trade Log insights skipped: {type(exc).__name__}: {str(exc)[:120]}")
-    return f"{len(conns)} connections, {synced} synced ({failed} failing), {trades} trades, {snaps} new snapshots"
+    return (f"{len(conns)} connections, {synced} synced ({failed} failing), {trades} trades, {snaps} new snapshots, "
+            f"open positions read again for {reread}, not read for {unread}")

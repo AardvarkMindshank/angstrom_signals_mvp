@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { T, lang } from "../../lib/i18n.js";
 import { price, moment, dayOf, when as whenOf } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
@@ -9,10 +9,12 @@ import { supabase } from "../../lib/supabase.js";
 import { universe, watchlists, keyFor, match } from "../../lib/assets.js";
 import { connections } from "../../lib/api.js";
 import { saveSettings, currentSettings } from "../../lib/account.js";
-import { tradeMode } from "../../lib/trademode.js";
+import { modeChoice, pageMode } from "../../lib/trademode.js";
 import { PURPOSE, PurposeIcon } from "../journal/Purpose.jsx";
 import OpenNow from "../tradelog/OpenNow.jsx";
 import { names } from "../tradelog/Connections.jsx";
+
+const GeorgePage = lazy(() => import("./George.jsx"));
 
 // ⛵ Trade › George, the autopilot (10 Dec 2026, Angus and Drew; mock-up "AI Analyst mock-up", desktop
 // "Opportunities"). "Beautiful and simple": George and his one-paragraph read of the markets at the top, a storm
@@ -71,7 +73,7 @@ const LINK_DAYS = { swing: 3, long: 14 };              // a saved plan expires (
 const MODES = () => [
   ["bareboat", T("Bareboat"), "sailboat", null, T("On your own: you type every number. Nothing is suggested. Every trade goes in your Journal.")],
   ["flotilla", T("Flotilla"), "ship", null, T("The ticket is filled in from MarketNavi's standard set-ups; you change any number and place it.")],
-  ["autopilot", T("Autopilot"), "bot", T("Comes with George: he proposes each trade and each change; you accept or reject every one."), null],
+  ["autopilot", T("Autopilot"), "bot", null, T("George's page: what you own and how strong the case for each is. His ideas come here next.")],
   ["ffs", T("Fully Fledged Skipper (FFS)"), "ship-wheel", T("Comes last: George trades inside your limits and tells you after each order."), null],
 ];
 
@@ -234,16 +236,17 @@ export default function Trade() {
     watchlists().then((w) => setWatched(new Set([...Object.keys(w.crypto || {}).map((id) => keyFor("crypto", id)), ...Object.keys(w.equity || {}).map((id) => keyFor("equity", id))]))).catch(() => {});
   }, []);
   const logos = useLogos([...watched]);
-  const [mode, setMode] = useState(tradeMode());
-  const pick = (k) => { setMode(k); saveSettings({ trade_mode: k }).catch(() => {}); };
+  const [mode, setMode] = useState(pageMode());
+  const pick = (k) => { setMode(k); saveSettings(modeChoice(k)).catch(() => {}); };
   return (
     <div className="page trade"><div className="tk trfront">
       <div className="trtop"><h1>{T("Trade")}</h1><Modes mode={mode} onPick={pick} /></div>
+      {mode === "autopilot" ? <Suspense fallback={<p className="sub">{T("Loading…")}</p>}><GeorgePage /></Suspense> : <>
       <StartTrade list={list} watched={watched} logos={logos} />
       <OpenBoth />
       <Plans list={list} logos={logos} />
       {mode !== "bareboat" && <GeorgeWatch />}
-      {mode !== "bareboat" && <p className="inp m">{T("George describes which assets fit the funnels' rules and where conditions change. It is not financial advice. New trades are only sent from the trade ticket, after you confirm them. On the eToro demo, MarketNavi can move safety exits and close positions for you (Settings › Trading).")}</p>}
+      {mode !== "bareboat" && <p className="inp m">{T("George describes which assets fit the funnels' rules and where conditions change. It is not financial advice. New trades are only sent from the trade ticket, after you confirm them. On the eToro demo, MarketNavi can move safety exits and close positions for you (Settings › Trading).")}</p>}</>}
     </div></div>
   );
 }

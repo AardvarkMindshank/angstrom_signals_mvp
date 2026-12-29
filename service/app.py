@@ -1863,6 +1863,55 @@ def trade_george(lang: str = Query("en", max_length=8), who: Member = Depends(me
         return {"available": False}
 
 
+_george_cases = Cache(900, 300)            # one asset's case, 15 minutes: the same for everyone
+_george_build = threading.Semaphore(2)     # two assets at a time: each reads five charts
+_george_locks = [threading.Lock() for _ in range(64)]
+
+
+def _georges_owner(who: Member) -> None:
+    """George's page is the owner's while it is being built (30 Dec 2026)."""
+    try:
+        ok = bool(who.db.rpc("is_admin").execute().data)
+    except Exception:
+        ok = False
+    if not ok:
+        raise HTTPException(403, "admin")
+
+
+@app.get("/george/positions")
+def george_positions(who: Member = Depends(member)):
+    """🧭 What the member owns on every connected real account (service/george.py)."""
+    _georges_owner(who)
+    from service import george
+
+    return george.positions(who.db, who.id)
+
+
+@app.get("/george/case")
+def george_case(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$"),
+                side: str = Query("long", pattern="^(long|short)$"), style: str | None = Query(None, pattern="^(swing|long|hold)$"),
+                who: Member = Depends(member)):
+    """🧭 The six questions and the score for one asset now (trade_case.py)."""
+    _georges_owner(who)
+    from service import george
+
+    ask = (key, side, style)
+    with _george_locks[hash(ask) % 64]:
+        hit = _george_cases.get(ask)
+        if hit is not None:
+            return hit
+        try:
+            with _george_build:
+                out = george.case(who.db, key, side, style)
+        except Exception as exc:
+            print(f"George case: failed ({type(exc).__name__})")
+            raise HTTPException(502, "case")
+        if (out["case"] or {}).get("faults"):              # a signal that failed is asked again next time, not kept
+            print(f"George case: {out['case']['faults']} signals failed")
+            return out
+        return _george_cases.put(ask, out)
+
+
 @app.get("/asset/drivers")
 def asset_drivers(key: str = Query(..., max_length=90), lang: str = Query("en", max_length=8), who: Member = Depends(member)):
     """🧭 The Drivers tab of a commodity or currency (cf_drivers_view.py): positioning, rates, stocks, seasonality,

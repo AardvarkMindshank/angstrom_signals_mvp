@@ -38,6 +38,14 @@ class _Query:
         self.window = (start, end)
         return self
 
+    def delete(self):
+        self.op = "delete"
+        return self
+
+    def lt(self, col, val):
+        self.before = (col, val)
+        return self
+
     def upsert(self, rows, on_conflict=None, **_k):
         self.op, self.payload, self.conflict = "upsert", rows if isinstance(rows, list) else [rows], on_conflict
         return self
@@ -59,6 +67,12 @@ class _Query:
                 if match(r):
                     r.update(self.payload)
             return _Result(None)
+        if self.op == "delete":
+            c, v = self.before
+            rows[:] = [r for r in rows if not (match(r) and str(r.get(c)) < v)]
+            return _Result(None)
+        if getattr(self.db, "refuse", None) == self.table:
+            raise RuntimeError("the database is away")
         keys = self.conflict.split(",")
         for new in self.payload:
             old = next((r for r in rows if all(r.get(k) == new.get(k) for k in keys)), None)
@@ -195,3 +209,96 @@ def test_a_share_on_another_exchange_links_when_marketnavi_follows_that_symbol()
             3: {"symbolFull": "SCCO", "instrumentTypeID": 5}}
     out = tsync.asset_keys_for(DB(), inst, {5: "Stocks"})
     assert out == {("stocks", "SIE.DE"): "Stock|SIE.DE", ("stocks", "SCCO"): "Stock|SCCO"}
+
+
+# ---- open positions George can rely on (30 Dec 2026) -----------------------------------------------------------------
+
+def _row(pid, **k):
+    return {"position_id": pid, "instrument_id": "1001", "symbol": "NVDA", "name": "NVIDIA", "asset_class": "stocks",
+            "asset_key": "Stock|NVDA", "opened_at": "2026-01-01T00:00:00Z", **k}
+
+
+def _open(db):
+    return sorted(r["position_id"] for r in db.tables.get("trade_open_positions", []))
+
+
+def test_open_positions_are_swapped_without_a_gap_and_a_failed_write_keeps_the_last_ones():
+    db = _Db({})
+    db.tables["trade_connections"] = [dict(CONN)]
+    assert sync._save_open(db, CONN, {"cash": 5, "pnl": 1}, [_row("1"), _row("2")], NOW) and _open(db) == ["1", "2"]
+    later = NOW + timedelta(hours=1)
+    db.refuse = "trade_open_positions"
+    assert not sync._save_open(db, CONN, {"cash": 9, "pnl": 1}, [_row("2"), _row("3")], later)
+    conn = db.tables["trade_connections"][0]
+    assert _open(db) == ["1", "2"] and conn["portfolio_at"] == NOW.isoformat() and conn["cash_usd"] == 5
+    db.refuse = None
+    assert sync._save_open(db, CONN, {"cash": 9, "pnl": 1}, [_row("2"), _row("3")], later) and _open(db) == ["2", "3"]
+    assert conn["portfolio_at"] == later.isoformat()
+    assert sync._save_open(db, CONN, {"cash": 9, "pnl": 0}, [], later + timedelta(hours=1)) and _open(db) == []
+
+
+def test_another_connections_positions_are_never_touched():
+    db = _Db({})
+    db.tables["trade_connections"] = [dict(CONN), {**CONN, "id": "c2"}]
+    sync._save_open(db, {**CONN, "id": "c2"}, {"cash": 0, "pnl": 0}, [_row("9")], NOW)
+    sync._save_open(db, CONN, {"cash": 0, "pnl": 0}, [_row("1")], NOW + timedelta(hours=1))
+    assert _open(db) == ["1", "9"]
+
+
+def test_an_odd_reply_from_etoro_is_not_nothing_open():
+    import pytest
+
+    for body in ({}, [], None, {"clientPortfolio": None}, {"clientPortfolio": {"credit": 5}}, {"message": "busy"}):
+        class S:
+            def get(self, *_a, **_k):
+                return _Resp(200, body)
+        with pytest.raises(tradelog.EtoroError):
+            tradelog.fetch_portfolio(S(), {"api_key": "A", "user_key": "U"})
+
+
+def test_open_positions_are_read_again_every_half_hour():
+    ok = {**CONN, "status": "ok", "portfolio_at": (NOW - timedelta(minutes=31)).isoformat()}
+    assert sync.open_due(ok, NOW) and not sync.open_due({**ok, "portfolio_at": NOW.isoformat()}, NOW)
+    assert not sync.open_due({**ok, "status": "failing"}, NOW) and not sync.open_due({**ok, "platform": "binance"}, NOW)
+    assert sync.positions_state(ok, NOW) == "fresh" and sync.positions_state({**ok, "portfolio_at": None}, NOW) == "never"
+    old = (NOW - timedelta(hours=3)).isoformat()
+    assert sync.positions_state({**ok, "portfolio_at": old}, NOW) == "old"
+    assert sync.positions_state({**ok, "platform": "binance", "portfolio_at": old}, NOW) == "fresh"
+
+
+def test_a_reread_asks_only_for_assets_it_does_not_know():
+    asked = []
+
+    class S(_Session):
+        def get(self, url, **k):
+            asked.append(url)
+            if "real/pnl" in url:
+                return _Resp(200, {"clientPortfolio": {"credit": 10, "unrealizedPnL": 1, "positions": [
+                    {"positionID": 1, "instrumentID": 1001, "isBuy": True, "amount": 100, "openRate": 10, "units": 10}]}})
+            return super().get(url, **k)
+    db = _Db({"api_key": "A", "user_key": "U"})
+    db.tables["trade_connections"] = [{**CONN, "status": "ok"}]
+    assert sync.refresh_open(db, {**CONN, "status": "ok"}, S(), NOW) == "saved" and len(asked) == 3       # portfolio, instrument, types
+    asked.clear()
+    assert sync.refresh_open(db, {**CONN, "status": "ok"}, S(), NOW + timedelta(hours=1)) == "saved" and len(asked) == 1
+    [row] = db.tables["trade_open_positions"]
+    assert row["asset_key"] == "Stock|NVDA" and row["name"] == "NVIDIA"
+    db.tables["trade_open_positions"].append({**row, "position_id": "2"})
+    assert sync.refresh_open(db, {**CONN, "status": "ok"}, S(), NOW + timedelta(hours=2)) == "closed"      # its closed trade is due
+
+
+def test_one_members_failure_never_stops_the_pass():
+    class S:
+        def get(self, *_a, **_k):
+            raise TimeoutError("slow")
+    db = _Db({"api_key": "A", "user_key": "U"})
+    assert sync.refresh_open(db, {**CONN, "status": "ok"}, S(), NOW) == "failed"
+
+
+def test_a_position_we_cannot_name_is_a_fault_not_a_closed_one(monkeypatch):
+    import pytest
+
+    for cp in ({"positions": [{"id": 5}]}, {"positions": [], "mirrors": [{"positions": [{"id": 5}]}]}, {"positions": [], "mirrors": ["x"]}):
+        monkeypatch.setattr(tradelog, "_get", lambda *a, _cp=cp, **k: {"clientPortfolio": _cp})
+        with pytest.raises(tradelog.EtoroError):
+            tradelog.fetch_portfolio(None, {})

@@ -48,6 +48,8 @@ plan in one trade ticket.
 | Autopilot | George | You approve each order |
 | FFS (Fully Fledged Skipper) | George | George, inside your limits |
 
+**Updated 29 Dec (agreed):** Flotilla is for the member's own ideas with George advising at the side; Autopilot is where George proposes new ideas and changes to positions and the member decides each one. Separate tabs; see whole_trade.md. This replaces the Flotilla row above and "Flotilla adds George's lanes" below.
+
 All four end at the same ticket. Flotilla adds George's lanes (new ideas, your positions); Autopilot changes the
 button to Approve; FFS sends an alert after every order, with one tap to take the wheel back. Members without George
 (lower plans, or countries where his opinions can't be offered) get Bareboat. Names and story: docs (story series
@@ -128,7 +130,7 @@ order. Whether George's own picks are scored alongside the funnels' is an open d
 George and the Pro chart share one ladder engine (Pro chart Ladder.jsx and the server's ladder context); George
 works out every price himself. The regime sets the shape (trending: smallest step nearest, biggest furthest;
 ranging: equal steps close to the price); steps go where Sonar zones, Fibonacci levels of the last move and liquidation
-clusters line up; the safety exit sits just past the last step or the swing (about 2–2.5 daily moves). Exits: take
+clusters line up; the safety exit sits just past the last step or the swing (a swing: 2 daily moves from the average entry; exact rule in whole_trade.md). Exits: take
 profit in steps, trailing stop, Fibonacci extensions; trail rather than sell at resistance. Plain words: "Safety exit
 (stop-loss)", never "wrong if". Known fault to fix: George's old first target sat one daily move away against a stop
 up to 2.5 away, needing a 60–70% hit rate just to break even.

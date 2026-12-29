@@ -258,12 +258,12 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 
 | | |
 |---|---|
-| How often | Daily and when asked |
+| How often | Closed trades daily and when asked; eToro's open positions every 30 minutes |
 | Why that often | Member data, never shared or logged |
 | From, in order | Each member's own platform |
 | Kept in | Database: trade tables |
-| Read by | Trade log, Trade page |
-| Checked by | The page shows the last sync |
+| Read by | Trade log, Trade page, George |
+| Checked by | The page shows the last sync; admin_watch.py OPEN POSITIONS counts connections whose positions are old or were never read |
 | Code | tradelog.py, tradelog_sync.py, tradelog_spot.py, service/etoro_demo.py, service/app.py |
 
 ### Old raw price files for research and certification (Yahoo, Binance), up to Oct 2026

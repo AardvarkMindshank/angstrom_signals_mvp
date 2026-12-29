@@ -248,6 +248,18 @@ def report(db, now: datetime | None = None) -> list[str]:
                    f"{unknown} Unknown ({share:.0%}), {notapply} not applicable, {noteval} not evaluated")
     except Exception as exc:
         out.append(f"FUNNEL STAGES: not read ({type(exc).__name__})")
+    try:                                                   # 🧭 how old members' open positions are (30 Dec 2026)
+        import tradelog_sync
+
+        conns = db.table("trade_connections").select("platform,status,portfolio_at").eq("status", "ok").limit(5000).execute().data or []
+        states: dict = {}
+        for c in conns:
+            states.setdefault(c.get("platform"), []).append(tradelog_sync.positions_state(c, now))
+        bad = {p: sum(s != "fresh" for s in v) for p, v in states.items() if any(s != "fresh" for s in v)}
+        out.append(f"OPEN POSITIONS: {'PROBLEM, old or never read: ' + ', '.join(f'{p} {n} of {len(states[p])}' for p, n in sorted(bad.items())) if bad else 'ok'}"
+                   f", {len(conns)} working connections")
+    except Exception as exc:
+        out.append(f"OPEN POSITIONS: not read ({type(exc).__name__})")
     # queues waiting for an admin (counts only)
     out.append(f"WAITING IN ADMIN: reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
                f"beta requests {_count(db, 'beta_requests', 'status', ['pending'])}")

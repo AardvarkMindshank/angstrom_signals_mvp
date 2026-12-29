@@ -613,8 +613,7 @@ def compute_for(supabase, user_id: str, conns: list[dict], inputs, now: datetime
 
 
 def refresh_stale(supabase, conns: list[dict], inputs, now: datetime, progressed: set | None = None) -> int:
-    """Work the documents out again for members whose data changed since they were last worked out: a sync or new
-    open positions, or (at most every 30 minutes) snapshots or price moves filled in this pass; and once a day.
+    """Work the documents out again for members whose data changed since they were last worked out: a sync, or (at most every 30 minutes) snapshots or price moves filled in this pass; and once a day.
     Nothing until the insights SQL has been run (the table is checked first, so the worker doesn't read every trade
     each pass for nothing)."""
     try:
@@ -628,7 +627,8 @@ def refresh_stale(supabase, conns: list[dict], inputs, now: datetime, progressed
     written = 0
     for user_id, cs in by_user.items():
         last = min((_when(c.get("insights_at")) for c in cs), default=None, key=lambda x: x or datetime.min.replace(tzinfo=timezone.utc))
-        changed = max((_when(c.get(k)) for c in cs for k in ("last_sync_at", "portfolio_at") if c.get(k)), default=None)
+        # a full sync only: open positions are also read again every half hour (30 Dec 2026), which would redo all of this
+        changed = max((_when(c["last_sync_at"]) for c in cs if c.get("last_sync_at")), default=None)
         due = last is None or (changed and changed > last) \
             or (user_id in progressed and now - last >= timedelta(minutes=30)) or now - last >= timedelta(hours=24)
         if not due or not any(c.get("status") == "ok" for c in cs):
