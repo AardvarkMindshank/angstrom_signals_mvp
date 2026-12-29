@@ -839,6 +839,7 @@ def _say_numbers(text: str) -> str:
     text = re.sub(r"(?<![\w.])\+(?=\d)", "plus ", text)
     text = re.sub(r"(?<![\w.])[-−–](?=\d)", "minus ", text)
     text = re.sub(r"(\d)\s*/\s*100\b", r"\1 out of 100", text)
+    text = re.sub(r"\$(\d[\d,]*(?:\.\d+)?)\s+(thousand|million|billion|trillion)\b", r"\1 \2 dollars", text)   # "$37.7 million"
     text = text.replace("%", " percent").replace("→", " to ").replace("≈", "about ").replace("&", " and ")
     text = re.sub(r"\be\.g\.", "for example", text)
     text = re.sub(r"\bi\.e\.", "that is", text)
