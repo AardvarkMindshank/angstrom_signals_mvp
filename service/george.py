@@ -78,7 +78,7 @@ def holdings(rows: list[dict], styles: dict, total: float) -> list[dict]:
         out.append({
             "id": f"{conn}|{key}|{side}", "connection": conn, "platform": first.get("platform"), "key": first.get("asset_key"),
             "name": first.get("name") or first.get("symbol"), "symbol": first.get("symbol"), "class": first.get("asset_class"),
-            "side": side, "parts": len(rs), "units": units, "entry": entry, "price": _num(first.get("current_price")),
+            "side": side, "parts": len(rs), "positions": [str(r["position_id"]) for r in rs], "units": units, "entry": entry, "price": _num(first.get("current_price")),
             "value": round(value, 2), "invested": round(invested, 2), "pnl": None if pnl is None else round(pnl, 2),
             "pnl_pct": round(pnl / invested * 100, 1) if pnl is not None and invested > 0 else None,
             "leverage": max((_num(r.get("leverage")) or 1) for r in rs), "opened_at": min((str(r["opened_at"]) for r in rs if r.get("opened_at")), default=None),
@@ -120,7 +120,7 @@ def _closed(frame):
     return frame[~frame["forming"].astype(bool)] if "forming" in frame else frame
 
 
-def pictures(ctx, weekly: bool) -> dict:
+def pictures(ctx, weekly: bool, every_day: bool = False) -> dict:
     """The real numbers the pictures draw: a year's closes with their 200-day average, three months for the card, and the
     last 16 candles' buying or selling (where each closed in its range, times its volume; the biggest is 1)."""
     daily = (ctx.candles("1D") or {}).get("frame")
@@ -128,11 +128,12 @@ def pictures(ctx, weekly: bool) -> dict:
         return {}
     c = daily["close"].dropna()
     avg = c.rolling(200).mean()
-    year = list(range(max(0, len(c) - 250), len(c), 5))
+    a_year, a_quarter = (365, 91) if every_day else (252, 63)          # crypto trades every day, markets don't
+    year = list(range(max(0, len(c) - a_year), len(c), 5))
     if year and year[-1] != len(c) - 1:
         year.append(len(c) - 1)
     r = lambda v: None if v != v else float(f"{v:.6g}")                    # noqa: E731
-    out = {"price": r(c.iloc[-1]), "days": [str(t.date()) for t in c.index[-64:]], "three_months": [r(v) for v in c.iloc[-64:]],
+    out = {"price": r(c.iloc[-1]), "days": [str(t.date()) for t in c.index[-a_quarter:]], "three_months": [r(v) for v in c.iloc[-a_quarter:]],
            "year": [[r(c.iloc[i]), r(avg.iloc[i])] for i in year]}
     f = (ctx.candles("1W") or {}).get("frame") if weekly else daily
     f = _closed(f).tail(16) if f is not None else None
@@ -161,9 +162,9 @@ def case(db, key: str, side: str, style: str | None) -> dict:
     market = make("bitcoin" if kind == "crypto" else "SPY") if kind in ("crypto", "equity") else None
     trade = "trend" if kind in ("commodity", "forex") else "open"
     if style is None:                              # never guessed: the page asks how it's held; the pictures need no style
-        return {"ok": True, "key": key, "style": None, "case": None, "pictures": pictures(ctx, False), "at": datetime.now(timezone.utc).isoformat()}
+        return {"ok": True, "key": key, "style": None, "case": None, "pictures": pictures(ctx, False, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
     out = trade_case.build(ctx, side, trade, kind, market_ctx=market, fund=broad_fund(aid) if kind == "equity" else False, weekly=weekly)
-    return {"ok": True, "key": key, "style": style, "case": out, "pictures": pictures(ctx, weekly), "at": datetime.now(timezone.utc).isoformat()}
+    return {"ok": True, "key": key, "style": style, "case": out, "pictures": pictures(ctx, weekly, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
 
 
 # Funds that hold a whole market: no crowd of their own to read and no single company's news or facts
