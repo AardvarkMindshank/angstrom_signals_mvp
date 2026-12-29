@@ -816,6 +816,24 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
 GENERIC_HEADLINE = "Your Morning Outlook"
 
 
+def in_our_words(sections: dict, facts: dict, plan: dict, views: dict, cond: dict) -> dict:
+    """A news title or summary with seas or weather of its own ("Bitcoin faces rough seas") gives way to plain words, whoever
+    wrote the script, so the news can neither contradict the day's conditions nor stop the video (29 Dec 2026)."""
+    out = dict(sections)
+    if not conditions.fits(cond, out.get("headline")):
+        out["headline"] = GENERIC_HEADLINE
+    st = out.get("story")
+    if isinstance(st, dict) and not conditions.fits(cond, f"{st.get('title')}. {st.get('text')}"):
+        out["story"] = _template(facts, plan)["story"]
+    for kind, key in MOOD_KINDS.items():
+        v = views.get(key) or {}
+        if kind in out and not conditions.fits(cond, out[kind]):
+            out[kind] = f"{'Stock-market' if key == 'stock' else 'Crypto'} news reads {v.get('words')}, {v.get('score') or 0:+d}."
+    if "since" in out and not conditions.fits(cond, out["since"]):
+        out["since"] = " ".join(f"{e['what']}, {e['when_utc']} UTC." for e in facts.get("recent_events") or [])
+    return out
+
+
 def story_headline(story: dict | None) -> str:
     """A short headline from the story of the day's own title, for when the AI's can't be used: the part after a
     "Crypto Market Today, Nov. 24:" style lead-in, cut to about ten words. The generic headline when there's no story."""
@@ -906,19 +924,20 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
         "swing_days": conditions.OUTLOOK_DAYS, "gales": bool(cond.get("gales")),
         "currents": currents, "stocks": stocks, "stock_mood": moods.get("stock market"),
         "coins": coins, "crypto_mood": moods.get("crypto"), "events": events,
-        "since": [{"what": e["what"], "when": e["when_utc"], "headline": e["headlines"][0]} for e in facts.get("recent_events") or []],
+        "since": [{"what": e["what"], "when": e["when_utc"], "headline": e["headlines"][0] if not cond.get("said") or conditions.fits(cond, e["headlines"][0]) else ""} for e in facts.get("recent_events") or []],
         "story": {"title": story.get("title", ""), "asset": None if story_lead else hit},
         "lead": ({k: story_lead.get(k) for k in ("market", "title", "source", "why", "moves")} if story_lead else None),
         # Each Market sentiment card as the app shows it: score, words, colour, its strip and its summary.
         "cards": {key: ({"score": v["score"], "words": v["words"], "colour": v["colour"], "bg": v["bg"],
                          "arrow": v["arrow"],
-                         "summary": "" if cond.get("said") and conditions.other_sea(cond, v["summary"]) else v["summary"],
+                         "summary": v["summary"] if not cond.get("said") or conditions.fits(cond, v["summary"]) else "",
                          # Drawn at the app's scale and enlarged on the page (zoom), so the dots and the
                          # agree/mixed/split word stay in proportion.
                          "strip": strip_svg(reports.get(key), 300),
                          "strip_port": strip_svg(reports.get(key), 210),
                          "lead": ({k: v["lead"].get(k) for k in ("title", "source", "why", "quiet")}
-                                  if v.get("lead") else None)} if v else None)
+                                  if v.get("lead") and (not cond.get("said") or conditions.fits(cond, f"{v['lead'].get('title')}. {v['lead'].get('why')}"))
+                                  else None)} if v else None)
                   for key, v in views.items()},
         "weekend": day.weekday() >= 5,
         "brand": {"show": bool(brand.SHOW_IN_VIDEO), "name": brand.NAME, "domain": brand.DOMAIN,
@@ -1293,7 +1312,7 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
     for i, s in enumerate(caps):
         who = Path(s["clip"]).name.split("_")[0]
         gain = s["gain"] if "gain" in s else GUEST_GAIN if who in GUESTS else PRESENTERS.get(who, {}).get("gain", 1.0)   # the Cat's clips: 10% louder
-        f.append(f"[{2 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
+        f.append(f"[{2 + i}:a]atrim=0:{s['end'] - s['start']:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
                  f"adelay={int(s['start'] * 1000)}:all=1[ac{i}]")
         voices.append(f"[ac{i}]")
     base = 2 + n_caps
@@ -1362,8 +1381,12 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
         plan = {"since": SINCE_LEN * len(facts["recent_events"]), **plan}
     print(f"Since yesterday: {len(facts['recent_events'])} event(s) with headlines", flush=True)
     lead = with_the_videos_moves(top_story(views, weekend), facts)
+    if lead and not conditions.fits(cond, f"{lead.get('title')}. {lead.get('why')}"):
+        print("The story of the day's own title has seas or weather in it: told without it.")
+        lead = None
     t0 = time.time()
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)
+    sections = in_our_words(sections, facts, plan, views, cond)
     print(f"Stage: script written by {writer} in {time.time() - t0:.0f} s", flush=True)
     spec = graphics_data(facts, sections, day, views=views, story_lead=lead, reports=reports)
     spec["told_24h"] = told_24h(facts)

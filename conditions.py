@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 import re
+from datetime import date
 
 import sea_size
 
@@ -51,7 +52,7 @@ def now(snap: dict | None) -> dict | None:
     shares = ahead.get("shares") or {}
     gales = state != "storm" and (shares.get("reading") or 0) >= GALE_LEVEL and (shares.get("rise_5") or 0) >= GALE_RISE
     return {"sea": state, "said": SAID[state], "set_by": list(sea["set_by"]), "markets": {k: SAID[m["state"]] for k, m in markets.items()},
-            "tide": flow, "pending": pending, "weather": weather, "lines": list(lines), "whole": whole, "gales": gales,
+            "shares_day": (markets.get("shares") or {}).get("as_of"), "tide": flow, "pending": pending, "weather": weather, "lines": list(lines), "whole": whole, "gales": gales,
             "swings": {k: v["move"] for k, v in ahead.items() if (v or {}).get("move")}}
 
 
@@ -70,22 +71,25 @@ def screen_words(c: dict) -> str:
 def sea_words(c: dict, weekend: bool = False) -> str:
     """The sea in words, always naming both markets: said straight after the crew's line."""
     m, said = c["markets"], c["said"]
-    closed = " at Friday's close" if weekend else ""
+    try:                                                # shares keep their last session while shut: say which (1 January is a Friday)
+        closed = f" at {date.fromisoformat(str(c.get('shares_day'))):%A}'s close" if weekend else ""
+    except ValueError:
+        closed = " at the last close"
     if len(m) < 2:
         only = next(iter(m))
-        return f"The sea is {said}, from {NAMES[only]} alone: {'crypto' if only == 'shares' else 'shares'} couldn't be read."
+        return f"The sea is {said}, from {NAMES[only]}{closed if only == 'shares' else ''} alone: {'crypto' if only == 'shares' else 'shares'} couldn't be read."
     if m["shares"] == m["crypto"]:
         out = f"The sea is {said}, in shares{closed} and in crypto alike."
     else:
         other = "crypto" if c["set_by"][0] == "shares" else "shares"
         verb = "were" if other == "shares" and weekend else "are" if other == "shares" else "is"
-        out = f"The sea is {said} because of {NAMES[c['set_by'][0]]}. {NAMES[other].capitalize()} {verb} {m[other]}{closed if other == 'shares' else ''}."
+        out = f"The sea is {said} because of {NAMES[c['set_by'][0]]}{closed if other == 'crypto' else ''}. {NAMES[other].capitalize()} {verb} {m[other]}{closed if other == 'shares' else ''}."
     if c["weather"] == "changeable":
         out += " And the Tide may be changing."
     elif c["weather"] == "rough" and c["lines"] == [2]:
-        out += f" Prices have been moving against the Tide, which is {'coming in' if c['tide'] == 'in' else 'going out'}."
+        out += f" {NAMES[c['set_by'][0]].capitalize()} {'have' if c['set_by'][0] == 'shares' else 'has'} been moving against the Tide, which is {'coming in' if c['tide'] == 'in' else 'going out'}."
     elif said == "calm":
-        out += " Calm means small moves, not a direction."
+        out += " Calm means small daily moves for each market, not a direction."
     return out
 
 
@@ -127,6 +131,14 @@ def other_sea(c: dict, text: str) -> list[str]:
     return [{"storm": "stormy"}.get(g, g) for g in got if {"storm": "stormy"}.get(g, g) != c["said"]]
 
 
+_WEATHER = re.compile(r"\b(?:rough|heavy|stormy|fair|fine|foul|calm|changeable) weather\b", re.I)
+
+
+def fits(c: dict, text: str) -> bool:
+    """Whether words from outside (a news title, a stored summary) say nothing against the one result."""
+    return not other_sea(c, text) and not _WEATHER.search(str(text or ""))
+
+
 def clashes(c: dict, said: dict[str, str], shown: list[str], clips: list[str]) -> list[str]:
     """What disagrees with the result, in plain words; empty when all agrees. said: {part: words spoken}, "sea" being the
     sentence about the sea; shown: every screen's words about the sea; clips: the crew clips' names."""
@@ -146,7 +158,7 @@ def clashes(c: dict, said: dict[str, str], shown: list[str], clips: list[str]) -
             continue
         for got in other_sea(c, text):
             bad.append(f"{part} says the sea is {got}; it is {right}")
-        if re.search(r"\b(?:rough|heavy|stormy|fair|fine|foul|calm|changeable) weather\b", text, re.I):
+        if _WEATHER.search(text):
             bad.append(f"{part} gives the weather a second time")
     for clip in clips:
         hit = re.search(r"_weather_([a-z]+)_([12])_", clip)

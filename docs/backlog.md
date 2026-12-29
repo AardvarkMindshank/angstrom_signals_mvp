@@ -643,3 +643,9 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Check whether Yahoo dates forex daily bars at the 17:00 New York close or at midnight (affects the forex close used by the plan watcher).
 - After deploy: run the signed-in check on the demo account with one open plan and one waiting order (TrailAll, Snooze, the plan card) on desktop and iPhone SE/13, portrait and landscape.
 - 🎫 Plans on real platforms (21 Dec 2026): step scoring needs each platform's order history; eToro real has daily stop data (trade_open_positions.stop_loss) that could judge "never widened" once a day. Purpose answers for real trades sent from the ticket arrive with the real-money executor (M3).
+
+## AGREED 29 Dec 2026: the one sea (docs/design/conditions.md) — what is left
+- The signal `tides.tide@1` (Canvas, Sets) still gives the old sea (VIX and Bitcoin's 30-day volatility averaged) from the saved daily
+  history. Next: a version 2 that reads sea_size, the history rebuilt, certified once.
+- "Gales on the horizon" plays for US shares only until Bitcoin's nine-day figure has enough history of its own.
+- The asset page falls back to that saved daily history only when the live Tides record can't be read.

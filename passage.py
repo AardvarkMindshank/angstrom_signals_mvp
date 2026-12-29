@@ -17,6 +17,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 import briefing
+import conditions
 import price_basis
 
 SPOKEN_WORDS = 380                      # about 2.5 minutes
@@ -57,7 +58,7 @@ def _tide(snap: dict | None) -> dict:
     out = {"tide": tides.TIDE_WORDS[t["label"]][0], "tide_plain": tides.TIDE_WORDS[t["label"]][1],
            "held_trading_days": t.get("held_days")}
     if sea.get("status") == "ok":
-        out["sea"] = f"{sea['state']} ({sea['plain']})"
+        out["sea"] = f"{conditions.SAID.get(sea['state'], sea['state'])} ({sea['plain']})"
     out["wind"] = {m: {"wind": w.get("wind"), "led_by": [tides.SPEC[k]["name"] for k in w.get("drivers") or []]}
                    for m, w in (snap.get("winds") or {}).items()}
     return out

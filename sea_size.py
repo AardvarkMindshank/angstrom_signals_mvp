@@ -56,6 +56,10 @@ def read(market: str, closes: pd.Series | None, now: datetime | None = None) -> 
     over = datetime(last.year, last.month, last.day, tzinfo=timezone.utc) + (timedelta(hours=21, minutes=30) if market == "shares"
                                                                              else timedelta(days=1))
     r, n = moves(s), NORMAL[market]
+    if market == "crypto":                             # a coin trades every day: a move across a missing day isn't one day's
+        r = r[pd.Series(s.index, index=s.index).diff().reindex(r.index) <= pd.Timedelta(days=1)]
+        if len(r) < DAYS + 1:
+            return None
     full = r if now >= over else r.iloc[:-1]
     size = max(float(np.sqrt((full.iloc[-DAYS:] ** 2).mean())), abs(float(full.iloc[-1])), abs(float(r.iloc[-1]))) / n
     return {"state": band(size), "size": round(size, 2), "week": round(float(r.iloc[-DAYS:].sum()) / (n * DAYS ** 0.5), 2),
@@ -69,4 +73,6 @@ def sea(raw: dict, now: datetime | None = None) -> dict:
         return {"status": "missing"}
     state = max((r["state"] for r in got.values()), key=ORDER.index)
     by = sorted((m for m in got if got[m]["state"] == state), key=lambda m: -got[m]["size"])     # the larger first
-    return {"status": "ok", "state": state, "plain": plain(state), "set_by": by, "markets": got}
+    size = got[by[0]]["size"]
+    return {"status": "ok", "state": state, "plain": plain(state), "set_by": by, "markets": got,
+            "score": round(min(size / BANDS[2][0], 1) * 85, 1)}       # 0-100 for a server still on the version before this one

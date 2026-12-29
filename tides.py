@@ -3,7 +3,7 @@ Tides: the macro layer (first built 12 Nov 2026; brief https://claude.ai/artifac
 
 Twelve currents, each read from public daily data, give two separate readings:
 - the Tide: how supportive or defensive conditions are for risk-taking (coming in, slack, going out);
-- the Sea state: how turbulent they are (calm, moderate, rough, storm).
+- the Sea state: how turbulent they are (calm, moderate, rough, stormy).
 
 Every rule below is fixed and written down before any testing (decisions 4 and 9 of the review):
 - Each current: its latest value, 7- and 30-day change, a 0-100 score against its own last 5 years of daily
@@ -15,8 +15,8 @@ Every rule below is fixed and written down before any testing (decisions 4 and 9
 - Each family averages its voting currents; the Tide is the weighted sum of the families (weights below, declared,
   to be reviewed against what we learn). Above +0.20 coming in, below -0.20 going out, else slack. A new label
   counts only once it has held for 5 daily closes (no whipsaw).
-- Sea state: the average of the VIX's and Bitcoin's 30-day volatility scores against their own 5 years:
-  under 40 calm, 40 to 65 moderate, 65 to 85 rough, 85 and over storm.
+- Sea state: the rougher of shares and crypto now, never averaged (sea_size.py): how much each has moved in the
+  last day and five days, in its own long-run normal daily moves. The outlook: what options price for the next nine days.
 - Headwind or tailwind for a market: the average contribution of the currents declared relevant to it.
 - Crypto Fear & Greed is shown on its own and never votes (it already sits inside the sentiment score).
 

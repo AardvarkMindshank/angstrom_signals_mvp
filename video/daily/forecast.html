@@ -325,7 +325,7 @@ function narrContent(seg) {
     const cards = (d.since || []).map((e) =>
       `<div class="it card" style="padding:${z("30px 36px", "40px 44px")};border-left:14px solid var(--amber)"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">✅ ${esc(e.when)}${/UTC|all day/.test(e.when || "") ? "" : " UTC"}</div>
        <div style="font-size:${z(60, 80)}px;font-weight:800;margin-top:12px;line-height:1.05">${esc(e.what)}</div>
-       <div class="sub" style="font-size:${z(40, 50)}px;margin-top:16px;color:#fff">“${esc(e.headline)}”</div></div>`).join("");
+       ${e.headline ? `<div class="sub" style="font-size:${z(40, 50)}px;margin-top:16px;color:#fff">“${esc(e.headline)}”</div>` : ""}</div>`).join("");
     return `<div class="it kicker" style="font-size:${z(96, 116)}px;margin-bottom:36px">Since yesterday</div><div class="grid" style="gap:28px">${cards}</div>`;
   }
   if (seg.kind === "horizon") {

@@ -11,7 +11,7 @@ import sea_size as ss
 
 
 def snap(shares="calm", crypto="calm", tide="slack", raw=None, week=(0.0, 0.0), outlook=None, sizes=(1.0, 1.0)):
-    m = {"shares": {"state": shares, "size": sizes[0], "week": week[0]}, "crypto": {"state": crypto, "size": sizes[1], "week": week[1]}}
+    m = {"shares": {"state": shares, "size": sizes[0], "week": week[0], "as_of": "2026-12-31"}, "crypto": {"state": crypto, "size": sizes[1], "week": week[1]}}
     state = max(shares, crypto, key=ss.ORDER.index)
     by = sorted((k for k in m if m[k]["state"] == state), key=lambda k: -m[k]["size"])
     return {"sea": {"status": "ok", "state": state, "set_by": by, "markets": m},
@@ -102,3 +102,30 @@ def test_bitcoins_nine_day_volatility_lies_between_the_expiries():
     w = (40 ** 2 * 6 + (50 ** 2 * 13 - 40 ** 2 * 6) * 3 / 7) / 9
     assert got == round(w ** 0.5, 2)
     assert max_pain.implied_volatility(rows[:2], "BTC", 9, at) is None and max_pain.implied_volatility([], "BTC", 9, at) is None
+
+
+def test_a_news_title_with_seas_of_its_own_gives_way_and_never_stops_the_video():
+    import daily_video as dv
+
+    c = cn.now(snap(crypto="moderate"))
+    facts = {"conditions": c, "cryptos": [{"name": "Bitcoin", "change_1d": 1.2, "change_7d": 2.0, "latest_price": 50000, "as_of": "x"}], "recent_events": []}
+    for title in ("Bitcoin faces rough seas as ETF outflows grow", "Stocks sail into calm seas", "Stormy weather hits airlines"):
+        story = {"title": title, "why": "", "market": "crypto"}
+        got = {**dv._template(facts, dv.SECTIONS, {}, story), "headline": dv.story_headline(story)}
+        assert not cn.fits(c, got["headline"])
+        out = dv.in_our_words(got, facts, dv.SECTIONS, {}, c)
+        assert out["headline"] == dv.GENERIC_HEADLINE and "Bitcoin" in out["story"]["text"]
+        said = {k: v["text"] if isinstance(v, dict) else v for k, v in out.items() if k not in ("tides", "horizon")}
+        assert cn.clashes(c, {**said, "sea": cn.sea_words(c)}, [cn.screen_words(c)], []) == []
+
+
+def test_the_weekend_says_which_close():
+    c = cn.now(snap(shares="rough", crypto="calm"))
+    assert cn.sea_words(c, True) == "The sea is rough because of shares at Thursday's close. Crypto is calm."
+
+
+def test_a_missing_day_is_not_one_big_move():
+    s = closes([1.5, -1.5] * 6)
+    at = datetime(2024, 6, 15, 1, tzinfo=timezone.utc)
+    trend = closes([1.5] * 12)
+    assert ss.read("crypto", trend.drop(trend.index[-2]), at)["size"] == ss.read("crypto", trend, at)["size"] and ss.read("crypto", s, at)
