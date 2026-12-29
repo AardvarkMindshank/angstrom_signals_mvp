@@ -135,7 +135,7 @@ def positions(db, uid: str, now: datetime | None = None) -> dict:
                                   "copied": round(sum(_num(r.get("value_usd")) or 0 for r in copied), 2), "copied_n": len(copied),
                                   # a value or a cash balance we don't have: the totals are too low, and the page says so
                                   "partial": any(_num(r.get("value_usd")) is None for r in rows) or any(_num(c.get("cash_usd")) is None for c in conns)},
-            "platforms": [{"id": c["id"], "platform": c["platform"], "label": c.get("label"), "status": c.get("status"), "at": c.get("portfolio_at"),
+            "platforms": [{"id": c["id"], "platform": c["platform"], "label": c.get("label"), "created_at": c.get("created_at"), "status": c.get("status"), "at": c.get("portfolio_at"),
                            "cash": _num(c.get("cash_usd")), "state": tradelog_sync.positions_state(c, now), "reading": bool(c.get("refresh_requested_at"))}
                           for c in conns],
             "holdings": holdings(rows, _styles(db, uid), cash + value, _chosen(db, uid)), "updating": half(), "at": now.isoformat()}
