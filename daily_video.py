@@ -70,9 +70,9 @@ BLOOPERS = {      # not_with: presenters it never plays beside (the Rat keeps ou
     "blooper_rat_pocket_1.mp4": {"caption": ["Outtake", "Meanwhile, in the galley"], "not_with": ("cat",)},
     "blooper_admiral_cheese_1.mp4": {"caption": ["Outtake", "Who's been at the cheese?"], "not_with": ("cat",)},
     "blooper_cat_chase_1.mp4": {"caption": ["Outtake", "Meanwhile, on the chart table"], "not_with": ()},
-    "blooper_rat_wave_1.mp4": {"caption": ["Outtake", "Hold tight, below decks"], "not_with": ("cat",),
+    "blooper_rat_wave_1.mp4": {"caption": ["Outtake", "Rough seas below decks"], "not_with": ("cat",),
                                "weather": ROUGH},
-    "blooper_cook_wave_1.mp4": {"caption": ["Outtake", "Hold tight, in the galley"], "not_with": (), "weather": ROUGH},
+    "blooper_cook_wave_1.mp4": {"caption": ["Outtake", "Rough seas in the galley"], "not_with": (), "weather": ROUGH},
 }
 BLOOPER_CHANCE = 0.10              # rare on purpose (Angus, 23 Nov 2026)
 BLOOPER_AFTER = ("story", "tides", "equities", "crypto")             # it plays after one of these sections
@@ -909,9 +909,8 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
         # The weather screen says why (20 Dec 2026): the news mood's words, the Tide (turning while a change is
         # pending) and high or low volatility when it counted. Only the headline is a sea (29 Dec 2026).
         "tide": {"state": cond.get("tide") or "", "pending": cond.get("tide_pending") or "", "volatility": briefing.VOLATILITY.get(cond.get("sea")) or "",
-                 # on the weather screen only as a reason for that weather: high on a rough day, low on a fair one
-                 "weather_volatility": (briefing.VOLATILITY.get(why["sea"]) if not why["crypto_sea"] and (
-                     (why["sea"] in ("rough", "storm") and w in ROUGH) or (why["sea"] == "calm" and w in ("sunny", "fair"))) else None) or "", "days": int(days.group(1)) if days else None},
+                 # on the weather screen only when it moved the weather: normal, or Bitcoin alone at the weekend, moves nothing
+                 "weather_volatility": (briefing.VOLATILITY.get(why["sea"]) if why["sea"] != "moderate" and not why["crypto_sea"] else None) or "", "days": int(days.group(1)) if days else None},
         "news_words": why["news"] or "",
         "currents": currents, "stocks": stocks, "stock_mood": moods.get("stock market"),
         "coins": coins, "crypto_mood": moods.get("crypto"), "events": events,
@@ -1066,10 +1065,8 @@ def captain_clips(weather: str, rng: random.Random, weekend: bool = False, who: 
            ("sign_tides", pick("sign_tides")), ("sign_story", story)]
     if not weekend:
         out.append(("sign_equities", pick("sign_equities")))
-    crypto = [("sign_crypto", pick("sign_crypto"))]
-    if who == "admiral" and weather not in ROUGH:      # both his crypto lines call the seas lively: never after calm ones
-        crypto = []
-    return out + crypto + [("sign_horizon", pick("sign_horizon")), ("signoff", pick("signoff"))]
+    return out + [("sign_crypto", pick("sign_crypto")), ("sign_horizon", pick("sign_horizon")),
+                  ("signoff", pick("signoff"))]
 
 
 def _logo_uri() -> str:
@@ -1385,10 +1382,6 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
                                      else (crew["voice"], crew["speed"], crew.get("pitch", 0), crew.get("gain", 1.0)))
         narr[kind] = {"file": str(path), "seconds": speak(text, path, models, voice, speed, pitch, gain), "text": text}
     print(f"Stage: narration spoken in {time.time() - t0:.0f} s from the start", flush=True)
-    second = briefing.other_seas(" ".join([*texts.values(), str(spec["story"].get("title")), json.dumps([(c or {}).get("summary") for c in spec["cards"].values()],
-                                                                                        ensure_ascii=False)]), spec["weather"])
-    if second:                                         # the last look at everything said and shown: told in the "ready to post" email
-        notes.append(f"The video's weather is {spec['weather']}, but its words also say: {', '.join(second)}")
     rng = random.Random(day.date().isoformat())
     caps = {}
     for kind, clip in captain_clips(spec["weather"], rng, weekend, who):
