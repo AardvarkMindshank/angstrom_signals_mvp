@@ -282,10 +282,41 @@ def test_only_the_headline_is_a_sea():
         assert "tide.sea" not in text and '"Sea' not in text and ">Sea " not in text
 
 
-def test_a_second_sea_is_caught_in_the_words():
+def test_a_second_sea_is_caught_and_real_news_kept():
     import briefing
-    for bad in ("The sea is moderate.", "Seas stay calm across the board.", "Sea state moderate.", "It was calm waters for gold."):
+    for bad in ("The sea is moderate.", "Seas stay calm across the board.", "Sea state moderate.", "It was calm waters for gold.",
+                "Placid waters and clear skies.", "The seas are still calm."):
         assert briefing.other_seas(bad, "rough"), bad
-        assert briefing.one_sea("Gold fell. " + bad + " Oil rose.", "rough") == "Gold fell. Oil rose."
-    for good in ("Rough seas this morning, with a heavy swell running.", "And now, the crypto seas.", "Fair winds and following seas.", "Volatility is normal."):
-        assert not briefing.other_seas(good, "rough"), good
+    for good in ("Rough seas this morning, with a heavy swell running.", "And now, the crypto seas.", "Fair winds and following seas.",
+                 "Volatility is normal.", "Red Sea shipping remains quiet, so oil fell 2.1%.", "North Sea output was flat.", "North Sea flat.",
+                 "Waves of heavy selling hit chips.", "It was anything but calm seas.", "Not the calmest of seas, I'm told."):
+        for w in briefing.WEATHERS[3:]:
+            assert not briefing.other_seas(good, w), good
+
+
+def test_a_second_sea_is_rewritten_never_cut(monkeypatch):
+    import ai_providers
+    import briefing
+    monkeypatch.setattr(ai_providers, "available", lambda p: True)
+    monkeypatch.setattr(ai_providers, "app_choice", lambda db, use: "grok")
+    facts, day = {"markets": [{"market": "crypto", "score_0_to_100": 42}]}, datetime(2026, 12, 29)
+    first = "Gold fell 2% while the sea is moderate.\n\n" + "Oil was flat. " * 40
+    asked = []
+
+    def chat(_p, _s, messages, **_k):
+        asked.append(messages)
+        return (first if len(asked) == 1 else first.replace(" while the sea is moderate", ""), True)
+    text, who = briefing.write_general(None, facts, "east", day, chat=chat)
+    assert who != "template" and len(asked) == 2 and "Gold fell 2%." in text and "\n" in text
+    text, who = briefing.write_general(None, facts, "east", day, chat=lambda *a, **k: (first, True))
+    assert who == "template"
+
+
+def test_the_admiral_never_calls_calm_seas_lively():
+    import random
+
+    import daily_video as dv
+    for w in ("sunny", "fair", "changeable"):
+        assert "sign_crypto" not in dict(dv.captain_clips(w, random.Random(1), False, "admiral"))
+    assert "sign_crypto" in dict(dv.captain_clips("rough", random.Random(1), False, "admiral"))
+    assert "sign_crypto" in dict(dv.captain_clips("fair", random.Random(1), False, "cap"))

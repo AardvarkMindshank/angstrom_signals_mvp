@@ -367,12 +367,16 @@ def news_mood(score) -> dict:
 # ("Rough seas" beside "Sea moderate"). In the Outlook and the videos only the headline is a sea; swings are "volatility".
 VOLATILITY = {"calm": "low", "moderate": "normal", "rough": "high", "storm": "extreme"}
 _SEA_STATE_LINE = re.compile(r"\bSea state (calm|moderate|rough|storm) \([^)]*\)\.?", re.I)
-_SEA_WORD = {"calm": 0, "flat": 0, "smooth": 0, "gentle": 0, "quiet": 0, "steady": 1, "slight": 1, "moderate": 2, "changeable": 2,
-             "mixed": 2, "choppy": 3, "rough": 3, "rougher": 3, "heavy": 3, "stormy": 4, "storm": 4, "violent": 4}
+_SEA_WORD = {"calm": 0, "calmer": 0, "flat": 0, "smooth": 0, "smoother": 0, "gentle": 0, "quiet": 0, "placid": 0, "glassy": 0,
+             "tranquil": 0, "clear": 0, "sunny": 0, "blue": 0, "steady": 1, "slight": 1, "moderate": 2, "changeable": 2, "mixed": 2,
+             "choppy": 3, "rough": 3, "rougher": 3, "heavy": 3, "stormy": 4, "storm": 4}
 _SEA_FITS = {"sunny": {0, 1}, "fair": {0, 1}, "changeable": {2}, "rough": {3}, "stormy": {3, 4}}
-_WORDS = "|".join(_SEA_WORD)
-_SEAS = r"(?:sea state|seas?|waters?|swell|waves)"
-_SEA_SAID = re.compile(rf"\b({_WORDS})(?:\s+[\w-]+)?\s+{_SEAS}\b|\b{_SEAS}\b[^.;!?]{{0,24}}?\b({_WORDS})\b", re.I)
+_WORDS = "|".join(sorted(_SEA_WORD, key=len, reverse=True))
+_SEAS = r"(?:sea state|seas?|waters|skies)"
+_SEA_SAID = re.compile(rf"\b({_WORDS})\s+{_SEAS}\b|\b{_SEAS}\s+(?:(?:is|are|was|were|stays?|stayed|remains?|remained|looks?|looked)\s+)?"
+                       rf"(?:(?:still|fairly|quite|mostly|rather)\s+)?({_WORDS})\b", re.I)
+_NAMED_SEA = re.compile(r"\b(?:Red|North|Black|Baltic|Caspian|Mediterranean|South China|East China|Arabian|Caribbean)\s+(?:the\s+)?$", re.I)
+_NEGATED = re.compile(r"\b(?:not|never|no|hardly|anything but|far from)\s+(?:the\s+|exactly\s+)?$", re.I)
 
 
 def in_plain_volatility(text: str) -> str:
@@ -380,14 +384,29 @@ def in_plain_volatility(text: str) -> str:
 
 
 def other_seas(text: str, weather_: str) -> list[str]:
-    """The seas a text describes that aren't the headline's weather: ["The sea is moderate"] on a rough day."""
-    return [m[0] for m in _SEA_SAID.finditer(text or "") if _SEA_WORD[(m[1] or m[2]).lower()] not in _SEA_FITS.get(weather_, {2})]
+    """The seas or skies a text describes that aren't the headline's weather: ["sea is moderate"] on a rough day. Real seas
+    ("Red Sea shipping") and "anything but calm seas" are left alone."""
+    out = []
+    for m in _SEA_SAID.finditer(text or ""):
+        before = text[:m.start()]
+        if _NAMED_SEA.search(before) or _NEGATED.search(before):
+            continue
+        if _SEA_WORD[(m[1] or m[2]).lower()] not in _SEA_FITS.get(weather_, {2}):
+            out.append(m[0])
+    return out
 
 
-def one_sea(text: str, weather_: str) -> str:
-    """The text without any sentence that describes another sea than the headline's."""
-    keep = [s for s in re.split(r"(?<=[.!?])\s+", text or "") if not other_seas(s, weather_)]
-    return " ".join(keep)
+def ask_for_one_sea(send, messages: list[dict], text: str, weather_: str) -> str:
+    """The AI's script, asked once more when it describes a second sea; "" when it does again (the plain script is used).
+    Nothing is ever cut out of a sentence: a real price move could go with it."""
+    bad = other_seas(text, weather_)
+    if not bad:
+        return text
+    print(f"Outlook script: a second sea ({', '.join(bad)}) on a {weather_} day, asking again", flush=True)
+    again = send(messages + [{"role": "assistant", "content": text}, {"role": "user", "content":
+                 f"The weather is {weather_}, but you also wrote: {'; '.join(bad)}. Describe no other sea or weather; keep every "
+                 "fact and number. Write the whole script again, script text only."}])
+    return "" if other_seas(again, weather_) else again
 
 
 def for_ai(facts: dict) -> dict:
@@ -772,10 +791,13 @@ def write_general(supabase, facts: dict, edition: str, day: datetime, chat=None)
     if ai_providers.available(provider):
         system, messages = general_prompt(facts, edition, day)
         try:
-            reply = (chat or ai_providers.chat)(provider, system, messages, max_tokens=1500)
-            if isinstance(reply, (tuple, list)):
-                reply = reply[0]
-            text = one_sea(clean(reply.get("text") if isinstance(reply, dict) else str(reply)), weather(facts, day.weekday() >= 5))
+            def send(msgs):
+                reply = (chat or ai_providers.chat)(provider, system, msgs, max_tokens=1500)
+                if isinstance(reply, (tuple, list)):          # ai_providers.chat gives (text, finished)
+                    reply = reply[0]
+                return clean(reply.get("text") if isinstance(reply, dict) else str(reply))
+
+            text = ask_for_one_sea(send, messages, send(messages), weather(facts, day.weekday() >= 5))
             if len(text.split()) >= 80:
                 return text, provider
         except Exception as exc:
@@ -1055,10 +1077,13 @@ def write_script(supabase, facts: dict, b: dict, day: datetime, name: str = "", 
     if ai_providers.available(provider):
         system, messages = prompt(facts, b, day, name)
         try:
-            reply = (chat or ai_providers.chat)(provider, system, messages, max_tokens=1500)
-            if isinstance(reply, (tuple, list)):          # ai_providers.chat gives (text, finished)
-                reply = reply[0]
-            text = one_sea(clean(reply.get("text") if isinstance(reply, dict) else str(reply)), weather(facts, day.weekday() >= 5))
+            def send(msgs):
+                reply = (chat or ai_providers.chat)(provider, system, msgs, max_tokens=1500)
+                if isinstance(reply, (tuple, list)):          # ai_providers.chat gives (text, finished)
+                    reply = reply[0]
+                return clean(reply.get("text") if isinstance(reply, dict) else str(reply))
+
+            text = ask_for_one_sea(send, messages, send(messages), weather(facts, day.weekday() >= 5))
             if len(text.split()) >= 60:
                 return text, provider
         except Exception as exc:
