@@ -515,8 +515,6 @@ def system_prompt(sections: dict, weekend: bool) -> str:
 
 def _template(facts: dict, sections: dict = SECTIONS, views: dict | None = None, story: dict | None = None) -> dict:
     """The sections without AI, from the facts and the cards alone."""
-    if story and briefing.other_seas(f"{story.get('title')}. {story.get('why') or ''}", briefing.weather(facts, "equities" not in sections)):
-        story = None                                   # its own words tell another sea than the headline's: the day's biggest mover instead
     views = views or {}
     km = {a["name"]: a for a in facts.get("key_markets") or []}
     coins = facts.get("cryptos") or []

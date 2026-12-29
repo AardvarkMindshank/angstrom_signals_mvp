@@ -367,16 +367,16 @@ def news_mood(score) -> dict:
 # ("Rough seas" beside "Sea moderate"). In the Outlook and the videos only the headline is a sea; swings are "volatility".
 VOLATILITY = {"calm": "low", "moderate": "normal", "rough": "high", "storm": "extreme"}
 _SEA_STATE_LINE = re.compile(r"\bSea state (calm|moderate|rough|storm) \([^)]*\)\.?", re.I)
-_SEA_WORD = {"calm": 0, "calmed": 0, "calmer": 0, "flat": 0, "smooth": 0, "smoother": 0, "gentle": 0, "quiet": 0, "placid": 0, "glassy": 0,
+_SEA_WORD = {"calm": 0, "calmer": 0, "flat": 0, "smooth": 0, "smoother": 0, "gentle": 0, "quiet": 0, "placid": 0, "glassy": 0,
              "tranquil": 0, "clear": 0, "sunny": 0, "blue": 0, "steady": 1, "slight": 1, "moderate": 2, "changeable": 2, "mixed": 2,
              "choppy": 3, "rough": 3, "rougher": 3, "heavy": 3, "stormy": 4, "storm": 4}
 _SEA_FITS = {"sunny": {0, 1}, "fair": {0, 1}, "changeable": {2}, "rough": {3}, "stormy": {3, 4}}
 _WORDS = "|".join(sorted(_SEA_WORD, key=len, reverse=True))
 _SEAS = r"(?:sea state|seas?|waters|skies)"
-_SEA_SAID = re.compile(rf"\b({_WORDS})\s+{_SEAS}\b|\b{_SEAS}\s+(?:(?:is|are|was|were|has|have|had|been|stays?|stayed|remains?|remained|looks?|looked|"
-                       rf"turns?|turned|still|now|fairly|quite|very|mostly|rather|relatively|largely|a|little|bit)\s+){{0,4}}({_WORDS}|calmed)\b", re.I)
-_NAMED_SEA = re.compile(r"\b(?!The\b|Crypto\b|Our\b|These\b|And\b)[A-Z][a-z]+\s+$")          # "Red Sea", "Strait waters": real places
-_NEGATED = re.compile(r"\b(?:not|never|no|no longer|hardly|anything but|far from)\s+(?:the\s+|exactly\s+)?$", re.I)
+_SEA_SAID = re.compile(rf"\b({_WORDS})\s+{_SEAS}\b|\b{_SEAS}\s+(?:(?:is|are|was|were|stays?|stayed|remains?|remained|looks?|looked)\s+)?"
+                       rf"(?:(?:still|fairly|quite|mostly|rather)\s+)?({_WORDS})\b", re.I)
+_NAMED_SEA = re.compile(r"\b(?:Red|North|Black|Baltic|Caspian|Mediterranean|South China|East China|Arabian|Caribbean)\s+(?:the\s+)?$", re.I)
+_NEGATED = re.compile(r"\b(?:not|never|no|hardly|anything but|far from)\s+(?:the\s+|exactly\s+)?$", re.I)
 
 
 def in_plain_volatility(text: str) -> str:
@@ -389,7 +389,7 @@ def other_seas(text: str, weather_: str) -> list[str]:
     out = []
     for m in _SEA_SAID.finditer(text or ""):
         before = text[:m.start()]
-        if (not m[1] and _NAMED_SEA.search(before)) or _NEGATED.search(before):
+        if _NAMED_SEA.search(before) or _NEGATED.search(before):
             continue
         if _SEA_WORD[(m[1] or m[2]).lower()] not in _SEA_FITS.get(weather_, {2}):
             out.append(m[0])
