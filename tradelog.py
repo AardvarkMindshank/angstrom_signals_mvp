@@ -36,12 +36,12 @@ def _headers(keys: dict) -> dict:
             "Accept": "application/json"}
 
 
-def _get(session, path: str, keys: dict, params: dict | None = None):
-    for attempt in range(4):         # 504: eToro's own server timed out; 429: too fast. Wait and ask again.
+def _get(session, path: str, keys: dict, params: dict | None = None, tries: int = 4, timeout: int = 60):
+    for attempt in range(tries):         # 504: eToro's own server timed out; 429: too fast. Wait and ask again.
         if attempt:
             time.sleep(10 * attempt)
         url = ETORO_API.rsplit("/v1", 1)[0] + path if path.startswith("/v2/") else ETORO_API + path
-        r = session.get(url, headers=_headers(keys), params=params or {}, timeout=60)
+        r = session.get(url, headers=_headers(keys), params=params or {}, timeout=timeout)
         if r.status_code not in (504, 429):
             break
     if r.status_code in (401, 403):
@@ -390,11 +390,14 @@ def trade_moves(trip: dict, candles: list) -> dict:
     return {"kept_pct": kept, "after20_pct": later}
 
 
-def fetch_portfolio(session, keys: dict) -> dict:
+def fetch_portfolio(session, keys: dict, tries: int = 4, timeout: int = 60) -> dict:
     """The account as it is now: {"cash": USD, "pnl": open profit or loss, "positions": [raw open positions]}.
     Positions inside copy-trading funds are marked "_copied". eToro's trade history has closed trades only."""
-    body = _get(session, "/trading/info/real/pnl", keys) or {}
-    cp = body.get("clientPortfolio") or {} if isinstance(body, dict) else {}
+    body = _get(session, "/trading/info/real/pnl", keys, tries=tries, timeout=timeout)
+    cp = body.get("clientPortfolio") if isinstance(body, dict) else None
+    if not isinstance(cp, dict) or not isinstance(cp.get("positions"), list) or not isinstance(cp.get("mirrors") or [], list):
+        # an odd reply is not "nothing open" (30 Dec 2026: it would have cleared every saved position)
+        raise EtoroError("eToro's list of open positions could not be read.")
     positions = [dict(p, _copied=bool(_num(p.get("mirrorID")))) for p in cp.get("positions") or []
                  if isinstance(p, dict)]
     for m in cp.get("mirrors") or []:
