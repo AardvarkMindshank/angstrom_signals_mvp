@@ -1,0 +1,192 @@
+{
+ "conditions": {
+  "sea": "calm",
+  "said": "calm",
+  "set_by": [
+   "crypto",
+   "shares"
+  ],
+  "markets": {
+   "crypto": "calm",
+   "shares": "calm"
+  },
+  "shares_day": "2026-12-28",
+  "tide": "slack",
+  "pending": null,
+  "weather": "sunny",
+  "lines": [
+   1
+  ],
+  "whole": true,
+  "gales": false,
+  "swings": {
+   "crypto": 9.0,
+   "shares": 2.1
+  }
+ },
+ "markets": [
+  {
+   "market": "crypto",
+   "score_0_to_100": 42.75,
+   "news_mood": -14,
+   "news_mood_words": "mildly bearish",
+   "summary": "Headlines are dominated by geopolitical shocks, security incidents, and regulatory or technical developments, while current readings show extreme fear (Fear & Greed at 12), modest ETF inflows, and stable liquidity measures. Bitcoin dominance at 55.2 % and slightly positive funding rates coexist with $37.7 M in liquidations and only marginal M2 and Fed balance-sheet growth."
+  },
+  {
+   "market": "stock market",
+   "score_0_to_100": 47.666666666666664,
+   "news_mood": -5,
+   "news_mood_words": "mixed",
+   "summary": "Headlines show mixed equity action with modest downside pressure from geopolitical headlines and some offsetting strength in tech names. Current readings place the market in neutral territory: Fear & Greed at 52, VIX near 16, and the S&P 500 fractionally lower."
+  }
+ ],
+ "tide": [
+  "Slack tide (mixed) for 5 trading days.",
+  "Sea state calm (low volatility).",
+  "Strongest currents. Fear (VIX) falling: fear easing (risk-supportive). US dollar rising: a stronger dollar, usually a weight on crypto, gold and global equities (risk-defensive). Crypto rotation rising: money moving from Bitcoin towards altcoins (risk-supportive)."
+ ],
+ "events": [
+  {
+   "what": "US stock markets closed (New Year's Day)",
+   "when_utc": "Friday 01 January, all day",
+   "why": "US stock exchanges are shut for a holiday; crypto trades on, often on thinner volume."
+  }
+ ],
+ "key_markets": [
+  {
+   "name": "S&P 500 (the SPY fund)",
+   "one_day_change_covers": "the US trading session of Monday 28 December (not today)",
+   "change_1d": -0.16,
+   "change_7d": 0.95,
+   "rsi": 55.9,
+   "flow": 24,
+   "trend": -6,
+   "stretch": 68,
+   "as_of": null,
+   "session_day": "2026-12-28"
+  },
+  {
+   "name": "Nasdaq 100 (the QQQ fund)",
+   "one_day_change_covers": "the US trading session of Monday 28 December (not today)",
+   "change_1d": -0.28,
+   "change_7d": 0.1,
+   "rsi": 55.7,
+   "flow": 24,
+   "trend": 8,
+   "stretch": 65,
+   "as_of": null,
+   "session_day": "2026-12-28"
+  },
+  {
+   "name": "US dollar",
+   "value": 106.36499786376953,
+   "change_7d": 0.2403140627190714,
+   "change_30d": 1.8919422221176374,
+   "direction_30d": "rising",
+   "band_against_5_years": "very high",
+   "last_day": "2026-12-29",
+   "unit_of_changes": "percent"
+  },
+  {
+   "name": "Gold",
+   "value": 3600.300048828125,
+   "change_7d": -0.19405094960908142,
+   "change_30d": -1.7867859437925127,
+   "direction_30d": "falling",
+   "band_against_5_years": "high",
+   "last_day": "2026-12-29",
+   "unit_of_changes": "percent"
+  },
+  {
+   "name": "Oil",
+   "value": 80.31999969482422,
+   "change_7d": -4.766417853471472,
+   "change_30d": -2.5242740200695613,
+   "direction_30d": "falling",
+   "band_against_5_years": "normal",
+   "last_day": "2026-12-29",
+   "unit_of_changes": "percent"
+  },
+  {
+   "name": "Fear (VIX)",
+   "value": 16.020000457763672,
+   "change_7d": -1.3299999237060547,
+   "change_30d": -5.939998626708984,
+   "direction_30d": "falling",
+   "band_against_5_years": "low",
+   "last_day": "2026-12-29",
+   "unit_of_changes": "points"
+  }
+ ],
+ "cryptos": [
+  {
+   "name": "Bitcoin",
+   "one_day_change_covers": "the last 24 hours, to the latest price at 19:12 Bangkok time on Tuesday",
+   "latest_price": 48342.04,
+   "change_1d": 0.33,
+   "change_7d": 6.59,
+   "rsi": 44.6,
+   "flow": -7,
+   "trend": -62,
+   "stretch": 49,
+   "news_sentiment_0_to_100": 48.125,
+   "news_summary": "Headlines show a split between state-level adoption in Kazakhstan and ongoing price weakness tied to geopolitical and regulatory pressures. Most price-related items point lower, while policy and infrastructure news lean supportive.",
+   "as_of": "2026-12-29T12:12:11.008000+00:00"
+  },
+  {
+   "name": "Ether",
+   "one_day_change_covers": "the last 24 hours, to the latest price at 19:12 Bangkok time on Tuesday",
+   "latest_price": 1549.64,
+   "change_1d": 1.11,
+   "change_7d": 5.3,
+   "rsi": 48.8,
+   "flow": 1,
+   "trend": -24,
+   "stretch": 49,
+   "news_sentiment_0_to_100": 43.75,
+   "news_summary": "Headlines mix technical optimism for Ethereum\u2019s 2027 upgrades with immediate selling pressure tied to geopolitical events and reduced staking activity. Overall sentiment leans cautious as near-term risks outweigh longer-term positives.",
+   "as_of": "2026-12-29T12:12:12.996000+00:00"
+  },
+  {
+   "name": "Solana",
+   "one_day_change_covers": "the last 24 hours, to the latest price at 19:12 Bangkok time on Tuesday",
+   "latest_price": 59.52,
+   "change_1d": 1.62,
+   "change_7d": 3.62,
+   "rsi": 44.2,
+   "flow": 9,
+   "trend": -54,
+   "stretch": 34,
+   "news_sentiment_0_to_100": 55.0,
+   "news_summary": "Headlines mix neutral listings and questions with positive adoption and revenue signals, offset by a transfer-alert concern. Overall sentiment leans slightly positive due to ecosystem strength and institutional use cases.",
+   "as_of": "2026-12-29T12:12:13.768000+00:00"
+  },
+  {
+   "name": "XRP",
+   "one_day_change_covers": "the last 24 hours, to the latest price at 19:12 Bangkok time on Tuesday",
+   "latest_price": 0.7539,
+   "change_1d": -1.53,
+   "change_7d": 1.11,
+   "rsi": 38.5,
+   "flow": 4,
+   "trend": -57,
+   "stretch": 17,
+   "news_sentiment_0_to_100": 41.875,
+   "news_summary": "Headlines show a split between technical progress on quantum security and immediate price weakness. Recent market moves dominate the tone, with XRP underperforming peers.",
+   "as_of": "2026-12-29T12:12:15.316000+00:00"
+  },
+  {
+   "name": "BNB",
+   "one_day_change_covers": "the last 24 hours, to the latest price at 19:12 Bangkok time on Tuesday",
+   "latest_price": 459.8,
+   "change_1d": 1.1,
+   "change_7d": 3.82,
+   "rsi": 28.4,
+   "flow": -11,
+   "trend": -81,
+   "stretch": -21,
+   "as_of": "2026-12-29T12:12:17.057000+00:00"
+  }
+ ],
+ "recent_events": []
+}
