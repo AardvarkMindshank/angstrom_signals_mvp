@@ -285,11 +285,12 @@ def test_only_the_headline_is_a_sea():
 def test_a_second_sea_is_caught_and_real_news_kept():
     import briefing
     for bad in ("The sea is moderate.", "Seas stay calm across the board.", "Sea state moderate.", "It was calm waters for gold.",
-                "Placid waters and clear skies.", "The seas are still calm."):
+                "Placid waters and clear skies.", "The seas are still calm.", "The sea is very calm.", "The sea has been calm.",
+                "The seas are a little calmer.", "The seas have calmed.", "Calm seas return for Bitcoin."):
         assert briefing.other_seas(bad, "rough"), bad
     for good in ("Rough seas this morning, with a heavy swell running.", "And now, the crypto seas.", "Fair winds and following seas.",
                  "Volatility is normal.", "Red Sea shipping remains quiet, so oil fell 2.1%.", "North Sea output was flat.", "North Sea flat.",
-                 "Waves of heavy selling hit chips.", "It was anything but calm seas.", "Not the calmest of seas, I'm told."):
+                 "Waves of heavy selling hit chips.", "It was anything but calm seas.", "These are no longer calm seas.", "Strait waters remain quiet.", "Not the calmest of seas, I'm told."):
         for w in briefing.WEATHERS[3:]:
             assert not briefing.other_seas(good, w), good
 
@@ -320,3 +321,10 @@ def test_the_admiral_never_calls_calm_seas_lively():
         assert "sign_crypto" not in dict(dv.captain_clips(w, random.Random(1), False, "admiral"))
     assert "sign_crypto" in dict(dv.captain_clips("rough", random.Random(1), False, "admiral"))
     assert "sign_crypto" in dict(dv.captain_clips("fair", random.Random(1), False, "cap"))
+
+
+def test_the_plain_story_never_brings_a_second_sea():
+    import daily_video as dv
+    facts = {"markets": [{"market": "crypto", "score_0_to_100": 30}], "cryptos": [{"name": "Bitcoin", "change_1d": -3.0}], "key_markets": [], "events": []}
+    got = dv._template(facts, dv.SECTIONS, {}, {"title": "Calm seas return for Bitcoin", "why": "x"})
+    assert "Calm seas" not in json.dumps(got) and "Bitcoin" in got["story"]["text"]
