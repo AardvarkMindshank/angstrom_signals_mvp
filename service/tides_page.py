@@ -47,7 +47,7 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
                               td_tide_words_t_raw_labe=t(td.TIDE_WORDS[tide["raw_label"]][0]).lower())
                             if tide.get("pending") else ""),
                 "score": t("score {s:+.2f}", s=tide["score"]),
-                "sea": (t("Sea {state}", state=t(sea["state"])), t(sea["plain"])) if sea.get("status") == "ok" else None,
+                "sea": (t("Sea {state}", state=t({"storm": "stormy"}.get(sea["state"], sea["state"]))), t(sea["plain"])) if sea.get("status") == "ok" else None,
                 "winds": [], "warning": None,
                 # for the drawn header (10 Dec 2026): the Tide as a number (-1 out … +1 in), the sea's state and when
                 "value": round(float(tide.get("score") or 0.0), 3), "state": state,

@@ -373,9 +373,9 @@ It describes conditions; it does not time trades and it never says buy or sell.
   such as crypto and growth equities), **slack** = *mixed*, **going out** = *risk-defensive* (conditions favour
   caution and safe havens). A new Tide counts only once the readings have pointed that way for **5 daily closes**,
   so it doesn't flip on one noisy day; until then the panel says it is *turning*.
-- **⛵ The Sea state** is how rough the water is, separately from its direction: **calm, moderate, rough, storm**
-  = low, normal, high, extreme volatility. It averages the VIX's and Bitcoin's 30-day volatility, each scored
-  against its last 5 years. A rising tide in a rough sea means a helpful backdrop with big swings.
+- **⛵ The Sea state** is how rough the water is, separately from its direction: **calm, moderate, rough, stormy**
+  = low, normal, high, extreme volatility. It is the rougher of shares and crypto now: how much each
+  has moved over the last day and the last five days, against its own long-run normal. A rising tide in a rough sea means a helpful backdrop with big swings.
 - **🧭 Winds** apply the currents to each market: a **tailwind** helps that market and direction, a **headwind**
   works against it. Hover a wind for the currents behind it and those pushing the other way.
 - **🪨 Rocks ahead** marks scheduled events from the official calendars: 🪨🪨 Fed decisions, CPI (inflation) and

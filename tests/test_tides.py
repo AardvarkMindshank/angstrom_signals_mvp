@@ -76,7 +76,7 @@ def test_missing_sources_degrade_honestly():
     snap = td.snapshot(raw)
     assert snap["currents"]["short_rates"]["status"] == "missing" and snap["currents"]["fear"]["status"] == "missing"
     assert snap["tide"]["status"] == "ok"                   # the other families still vote
-    assert snap["sea"]["status"] == "ok" and snap["sea"]["vix_score"] is None   # Bitcoin's volatility alone
+    assert snap["sea"]["status"] == "ok" and set(snap["sea"]["markets"]) == {"shares", "crypto"}
 
 
 def test_calendar_and_storm_warning():

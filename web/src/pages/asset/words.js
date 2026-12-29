@@ -20,7 +20,7 @@ export const HORIZON = () => ({ "weeks to months": T("weeks to months"), "1 to 4
 
 export const TIDE = () => ({ in: T("Tide coming in"), slack: T("Slack tide"), out: T("Tide going out") });
 export const TIDE_PLAIN = () => ({ in: T("risk-supportive"), slack: T("mixed"), out: T("risk-defensive") });
-export const SEA = () => ({ calm: T("calm"), moderate: T("moderate"), rough: T("rough"), storm: T("storm") });
+export const SEA = () => ({ calm: T("calm"), moderate: T("moderate"), rough: T("rough"), storm: T("stormy") });
 export const SEA_PLAIN = () => ({ calm: T("low volatility"), moderate: T("normal volatility"), rough: T("high volatility"), storm: T("extreme volatility") });
 export const WIND = () => ({ headwind: T("Headwind"), tailwind: T("Tailwind"), neither: T("Neither") });
 

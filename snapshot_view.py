@@ -62,7 +62,7 @@ def tides_card(snap: dict | None, now: datetime | None = None, min_height: int =
     tiles = []
     sea = (snap or {}).get("sea") or {}
     if sea.get("status") == "ok":
-        tiles.append(("⛵ " + t("Sea"), t(str(sea["state"]).capitalize()), t(str(sea.get("plain") or "").capitalize())))
+        tiles.append(("⛵ " + t("Sea"), t({"storm": "Stormy"}.get(sea["state"], str(sea["state"]).capitalize())), t(str(sea.get("plain") or "").capitalize())))
     fear = ((snap or {}).get("currents") or {}).get("fear") or {}
     if fear.get("status") == "ok" and fear.get("value") is not None:
         week = fear.get("change_7")
@@ -125,7 +125,7 @@ def tides_line(snap: dict | None, now: datetime | None = None) -> str:
             + (f", {t_.get('held_days')} days" if t_.get("held_days") else "") + "</span>"]
     sea = (snap or {}).get("sea") or {}
     if sea.get("status") == "ok":
-        bits.append(f"<span>⛵ Sea {_e(sea['state'])}</span>"
+        bits.append(f"<span>⛵ Sea {_e({'storm': 'stormy'}.get(sea['state'], sea['state']))}</span>"
                     f"<span class='ang-kicker' style='margin:0;'>&nbsp;{_e(sea.get('plain', ''))}</span>")
     e = next_event(now)
     if e:

@@ -195,7 +195,7 @@ def test_every_section_made_of_figures_is_written_by_the_code():
                          {"name": "Solana", "change_1d": -1.31, "as_of": "x"}],
              "events": [{"what": "US stock markets closed (New Year's Day)", "when_utc": "Friday 01 January, all day"}]}
     got = dv.written_by_code(facts, dv.WEEKEND_SECTIONS, None, True)
-    assert got["tides"] == ("The Tide is slack, leaning neither way, and has been for 3 trading days. The sea is moderate. Over the week, "
+    assert got["tides"] == ("The Tide is slack, leaning neither way, and has been for 3 trading days. Over the week, "
                             "the dollar fell 0.2 percent, gold fell 0.8 percent and the fear index fell 2.6 points.") \
         or "gold fell 0.9 percent" in got["tides"]
     assert got["horizon"] == "Next up: US stock markets closed (New Year's Day), Friday 01 January, all day."

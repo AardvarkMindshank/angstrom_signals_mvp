@@ -12,7 +12,6 @@ def _no_live_prices(monkeypatch):
     monkeypatch.setattr(briefing, "_day_ticker", lambda asset_id: None)
 
 
-
 def test_settings_defaults_and_cleaning():
     b = briefing.settings_of({"digest_tz": "Asia/Bangkok", "briefing": {"minutes": 7, "sections": ["bogus", "events"],
                                                                          "voice": "nope", "hour": 30}})
@@ -83,15 +82,6 @@ def test_chunks_and_mix_command(tmp_path):
     assert "amix=inputs=1" in " ".join(cmd) and cmd[-1] == "o.mp3"
 
 
-def test_weather_from_market_mood():
-    assert briefing.weather({"markets": [{"score_0_to_100": 70}, {"score_0_to_100": 66}]}) == "sunny"
-    assert briefing.weather({"markets": [{"score_0_to_100": 30}]}) == "stormy"
-    # a scheduled release no longer forces rough weather (11 Dec 2026): the weather follows the readings
-    assert briefing.weather({"markets": [{"score_0_to_100": 60}], "tide": ["Storm warning: CPI"]}) == \
-        briefing.weather({"markets": [{"score_0_to_100": 60}]})
-    assert briefing.weather({}) == "changeable"
-
-
 def test_script_from_the_ai_reply(monkeypatch):
     import ai_providers
 
@@ -101,53 +91,6 @@ def test_script_from_the_ai_reply(monkeypatch):
     text, who = briefing.write_script(None, {}, briefing.settings_of({}), datetime(2026, 11, 20),
                                       chat=lambda *a, **k: (words + "\n\nFair winds.", True))
     assert who == "grok" and text.startswith("This is") and not text.startswith("(") and "True" not in text
-
-
-def test_weather_counts_the_tide_and_the_sea():
-    # 20 Dec 2026 (trader review): the backdrop moves the weather one step at most, so mildly bullish news on a
-    # Tide going out and a rough sea is changeable, not stormy (ten stormy videos in a row before this).
-    today = {"markets": [{"score_0_to_100": 54}, {"score_0_to_100": 55}], "conditions": {"tide": "out", "sea": "rough"}}
-    assert briefing.weather(today) == "changeable"
-    assert briefing.weather({"markets": [{"score_0_to_100": 46}, {"score_0_to_100": 44}],
-                             "conditions": {"tide": "out", "sea": "rough"}}) == "rough"       # mildly bearish news: never lightning
-    assert briefing.weather({"markets": [{"score_0_to_100": 61}], "conditions": {"tide": "in", "sea": "calm"}}) == "sunny"
-    assert briefing.weather({"markets": [{"score_0_to_100": 38}], "conditions": {"tide": "in", "sea": "calm"}}) == "rough"
-    assert briefing.weather({"markets": [{"score_0_to_100": 50}], "conditions": {"tide": "slack", "sea": "moderate"}}) \
-        == "changeable"
-    # a sea in storm is real stress: no better than rough, but never lightning on its own
-    assert briefing.weather({"markets": [{"score_0_to_100": 61}], "conditions": {"sea": "storm"}}) == "rough"
-    assert briefing.weather({"markets": [{"score_0_to_100": 61}], "conditions": {"tide": "in", "sea": "storm"}}) == "rough"
-
-
-def test_weather_uses_the_app_mood_words():
-    # the bands are the app's own words: 53 and up mildly bullish (fair), 60 and up bullish (sunny)
-    assert briefing.weather({"markets": [{"score_0_to_100": 54}]}) == "fair"
-    assert briefing.weather({"markets": [{"score_0_to_100": 60}]}) == "sunny"
-    assert briefing.weather({"markets": [{"score_0_to_100": 47}]}) == "changeable"
-    assert briefing.weather({"markets": [{"score_0_to_100": 41}]}) == "rough"
-    assert briefing.weather({"markets": [{"score_0_to_100": 39}]}) == "stormy"
-
-
-def test_weekend_weather_is_crypto_only():
-    facts = {"markets": [{"market": "stock market", "score_0_to_100": 30}, {"market": "crypto", "score_0_to_100": 54}],
-             "conditions": {"tide": "slack", "sea": "rough", "btc_vol_score": 30}}
-    r = briefing.weather_reasons(facts, weekend=True)
-    assert r == {"weather": "fair", "news": "mildly bullish", "tide": "slack", "sea": "calm", "crypto_sea": True}
-    facts["conditions"]["btc_vol_score"] = 99.6     # Bitcoin alone in storm moves nothing (27 Dec 2026) ...
-    assert briefing.weather(facts, weekend=True) == "fair"
-    facts["markets"][1]["score_0_to_100"] = 70      # ... but rules out sunny
-    assert briefing.weather(facts, weekend=True) == "fair"
-    facts["markets"][1]["score_0_to_100"] = 54
-    assert briefing.weather(facts) == "rough"    # weekdays: both markets (42, mildly bearish) and the rough sea
-
-
-def test_the_weekend_of_26_and_27_december():
-    """Angus, 27 Dec 2026: stormy on a day of ETF inflows, with crypto news at -7 and Bitcoin's swings at an extreme."""
-    def told(score):
-        return briefing.weather({"markets": [{"market": "crypto", "score_0_to_100": score}],
-                                 "conditions": {"tide": "slack", "sea": "moderate", "btc_vol_score": 99.9}}, weekend=True)
-    assert told(34.06) == "stormy" and told(46.56) == "rough" and told(48.5) == "changeable"
-
 
 
 # ---- the Morning forecast's editions, and the spoken Passage Plan (20 Nov 2026)
@@ -321,7 +264,6 @@ def test_a_session_missing_from_the_daily_candles_comes_from_the_hourly_ones(mon
     assert facts["key_markets"][0]["session_day"] == "2026-11-20"
 
 
-
 def test_one_account_time_and_zone_from_notifications():
     """24 Nov 2026: the Passage Plan follows the daily summary's time and zone (Settings), ready the hour before."""
     s = briefing.with_account_time({"briefing": {"hour": 6, "zone": "UTC", "on": False}},
@@ -352,3 +294,19 @@ def test_dates_are_said_in_full():
     assert briefing.full_dates("Sept 30 and Wed, 25 Nov") == "September 30 and Wednesday, 25 November"
     assert briefing.full_dates("They march on in the sun.") == "They march on in the sun."
     assert "December" in briefing.clean("CPI on 10 Dec.") and "December" in briefing._say_numbers("on 10 Dec")
+
+
+def test_the_weather_is_the_one_results_never_the_news_moods():
+    """29 Dec 2026: "Rough seas" from the news mood opened a video whose Tide screen said "Sea moderate"."""
+    bad_news = {"markets": [{"market": "crypto", "score_0_to_100": 30}]}
+    assert briefing.weather({**bad_news, "conditions": {"weather": "fair"}}) == "fair" and briefing.weather(bad_news) == "fair"
+
+
+def test_the_outlook_says_the_one_sea_or_the_plain_script_is_used():
+    facts = {"conditions": {"said": "moderate", "set_by": ["crypto"], "markets": {"shares": "calm", "crypto": "moderate"}, "weather": "fair",
+                            "lines": [1, 2], "tide": "slack", "pending": None, "gales": False, "swings": {}}}
+    said = briefing.conditions_said(facts)
+    assert said == ["The sea is moderate because of crypto. Shares are calm."]
+    assert briefing.keeps_to_the_conditions("Good morning. " + said[0], facts)
+    assert not briefing.keeps_to_the_conditions(said[0] + " Rough seas for Bitcoin.", facts) and not briefing.keeps_to_the_conditions("Hello.", facts)
+    assert said[0] in briefing.plain_general(facts, "east", datetime(2026, 12, 29))

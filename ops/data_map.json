@@ -163,21 +163,24 @@
    "what": "The macro readings behind the Tides",
    "hosts": [
     "api.stlouisfed.org",
-    "fred.stlouisfed.org"
+    "fred.stlouisfed.org",
+    "www.deribit.com"
    ],
    "yahoo": true,
    "files": [
     "tides.py",
     "tides_history.py",
     "credit_levels.py",
-    "fred.py"
+    "fred.py",
+    "max_pain.py",
+    "sea_check.py"
    ],
-   "order": "Yahoo, and FRED through fred.py (the service, then the public CSV)",
+   "order": "Yahoo, and FRED through fred.py (the service, then the public CSV). Bitcoin's nine-day volatility: Deribit's options book (max_pain._deribit_rows)",
    "store": "Database: tides_snapshots, tides_daily",
    "refresh": "Every 6 hours; one daily record",
    "why": "Macro series update once a day at most",
-   "readers": "Tides page, signals, briefings",
-   "check": "Admin freshness watch; admin_watch.py TIDES: every missing or stopped input",
+   "readers": "Tides page, signals, briefings, the Morning Outlook and the daily video (conditions.py: one sea, one outlook)",
+   "check": "Admin freshness watch; admin_watch.py TIDES: every missing or stopped input; a stopped or missing SPY, BTC-USD, VIX9D or Deribit reading is listed there too",
    "planned": "",
    "strays": {
     "sentiment.py": "a link to FRED on the market mood, no data read"
@@ -319,7 +322,7 @@
    "store": "Database: options_pain",
    "refresh": "Shares once a day after 14:30 UTC; coins every few hours; pages when opened",
    "why": "Open interest updates once a day",
-   "readers": "Max pain signal, options pages",
+   "readers": "Max pain signal, options pages, Tides (Bitcoin's nine-day expected swing)",
    "check": "admin_watch.py OPTIONS: age of the newest row",
    "planned": "Later, on its own: one option-chain loader (four today)"
   },

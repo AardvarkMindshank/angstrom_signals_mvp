@@ -32,6 +32,7 @@ import numpy as np
 
 import brand
 import briefing
+import conditions
 import score_colours
 import weather_fx
 
@@ -142,8 +143,7 @@ FPS = 30
 # "Fair Wind" (video/music/compose/fair_wind.py). Each weather has its own music, never another's.
 MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "2-Fair.mp3", "changeable": "3-Changeable.mp3",
          "rough": "4-Rainy.mp3", "stormy": "5-Stormy.mp3"}
-WEATHER_WORDS = {"sunny": ("☀️", "Fair and sunny"), "fair": ("🌤️", "Fair"), "changeable": ("⛅", "Changeable"),
-                 "rough": ("🌧️", "Rough seas"), "stormy": ("⛈️", "Stormy seas")}
+WEATHER_WORDS = conditions.WORDS
 DOLLAR_CURRENTS = ("Gold", "Oil")                # prices in dollars: shown with a $
 INVERSE_WORDS = ("fear", "vix", "volatility")    # metrics where up is bad: their rises show red, falls green
 SPARK = {"SPY": ("equity", briefing.INDEX_OF["SPY"]), "QQQ": ("equity", briefing.INDEX_OF["QQQ"]), "Bitcoin": ("crypto", "bitcoin"),
@@ -326,17 +326,15 @@ TIDE_SAID = {"in": "The Tide is coming in, the risk-on side", "out": "The Tide i
 
 
 def tide_words(facts: dict) -> str:
-    """The Tide's section from the readings on screen: which way, for how long, the sea, and the week's moves in the dollar,
+    """The Tide's section from the readings on screen: which way, for how long, and the week's moves in the dollar,
     gold, oil and the fear index. Written by this code (27 Dec 2026: the AI said the dollar rose in a week it fell)."""
     cond = facts.get("conditions") or {}
     if cond.get("tide") not in TIDE_SAID:
         return ""
     days = re.search(r"for (\d+) trading days", " ".join(facts.get("tide") or [])[:400])
     out = [TIDE_SAID[cond["tide"]] + (f", and has been for {days[1]} trading days." if days else ".")]
-    if cond.get("tide_pending") and cond["tide_pending"] != cond["tide"]:
-        out.append(f"The latest readings point to a change, to {'slack' if cond['tide_pending'] == 'slack' else 'a tide going ' + cond['tide_pending']}.")
-    if cond.get("sea"):
-        out.append(f"The sea is {({'storm': 'stormy'}).get(cond['sea'], cond['sea'])}.")
+    if cond.get("pending") and cond["pending"] != cond["tide"]:
+        out.append(f"The latest readings point to a change, to {({'slack': 'slack', 'in': 'a tide coming in', 'out': 'a tide going out'})[cond['pending']]}.")
     moves = []
     for m in facts.get("key_markets") or []:
         if "session_day" in m or m.get("change_7d") is None:
@@ -351,16 +349,18 @@ def tide_words(facts: dict) -> str:
     return " ".join(out)
 
 
-def horizon_words(events: list[dict]) -> str:
+def horizon_words(events: list[dict], cond: dict | None = None) -> str:
+    """The days ahead: the scheduled events, then what options price and the Tide when it may change (conditions.py)."""
     ev = (events or [])[:HORIZON_SHOWN]
-    return " ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']}." for i, e in enumerate(ev))
+    said = " ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']}." for i, e in enumerate(ev))
+    return " ".join(x for x in (said, conditions.outlook_words(cond) if (cond or {}).get("said") else "") if x)
 
 
 def written_by_code(facts: dict, sections: dict, story: dict | None, weekend: bool) -> dict:
     """Every section made of figures or dates, straight from the facts. The AI writes only about the news: the headline and
     story when there is one, what the headlines are about, and events that have just happened."""
     own = {"tides": tide_words(facts), "equities": equity_words(facts.get("key_markets")), "crypto": crypto_words(facts.get("cryptos")),
-           "horizon": horizon_words(facts.get("events"))}
+           "horizon": horizon_words(facts.get("events"), facts.get("conditions"))}
     out = {k: v for k, v in own.items() if k in sections and v}
     btc = next((c for c in facts.get("cryptos") or [] if c.get("name") == "Bitcoin"), {})
     if not story:                                       # a quiet day: said plainly, from the figures
@@ -466,14 +466,12 @@ ASK = {
     "tides": "\"tides\": about %d words on the Tide over recent weeks: risk-on or defensive and for how long, the sea "
              "state and the strongest currents (dollar, gold, oil, fear index), each by its change_7d, the 1-week move shown on "
              "screen (never its 1-day move). These are weeks-long readings: say "
-             "\"over the past month\" or \"this week\", never \"today\". If conditions.tide_pending is set, the "
+             "\"over the past month\" or \"this week\", never \"today\". If the Tide's readings point to a change, the "
              "Tide's label is waiting to change: say it has been going out (or coming in) but the latest readings "
              "point to the new reading, never that it is still firmly going out",
     "story": "\"story\": {\"title\": at most 6 words, \"text\": about %d words, \"asset\": \"\" or a market name} for "
              "the story of the day. When story_of_the_day is given, tell it: what happened (from its headline and "
-             "why) and the moves given with it, naming their day (or, when a move has \"covers\", that period); asset \"\". If overall_weather is rough or stormy "
-             "and the story is good news, call it a bright spell in heavy weather (and the other way round on fair "
-             "days). When story_of_the_day is null, the single standout mover in the facts, with asset its name "
+             "why) and the moves given with it, naming their day (or, when a move has \"covers\", that period); asset \"\". When story_of_the_day is null, the single standout mover in the facts, with asset its name "
              "exactly as given",
     "stock_mood": "\"stock_mood\": about %d words on stock_market_sentiment: its score and words exactly as given "
                   "(\"plus 22, bullish\"), what most of its headlines are about, and one or two of its readings by "
@@ -496,7 +494,8 @@ def system_prompt(sections: dict, weekend: bool) -> str:
         "You write the narration for a two-minute daily market video, the Morning Outlook, in the style of the "
         "shipping forecast: calm, clear, a light nautical flavour that never hides a fact. A crew member introduces "
         "each section; you write only what is said inside each section. Write for the ear: short sentences, plain "
-        "words, no lists, no brand or app names. Write numbers as digits and round them for the ear: percentages to "
+        "words, no lists, no brand or app names. The sea, the weather and the Tide are told elsewhere: never use "
+        "words such as sea, waters, waves, storm, calm, rough, choppy, headwind or tide in your parts. Write numbers as digits and round them for the ear: percentages to "
         "one decimal place (\"4.7 percent\", never \"4.71\"), prices to about three figures (\"60,100 dollars\"), "
         "scores as whole numbers (\"plus 19\"). The screen shows the facts' numbers while you speak, so any number "
         "rounded further than that must say so with a word like \"nearly\", \"almost\" or \"about\" (\"about "
@@ -731,14 +730,7 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
     if not ai_providers.available(provider):
         print(f"Video script: the AI for briefings ({provider}) is not available; using the template.", flush=True)
     if ai_providers.available(provider):
-        data = {k: briefing.for_ai(facts).get(k) for k in ("conditions", "tide", "key_markets", "cryptos", "events", "recent_events")}
-        why = briefing.weather_reasons(facts, weekend)
-        data["overall_weather"] = why["weather"]
-        data["what_sets_the_weather"] = {"news_mood_words": why["news"], "tide": why["tide"],
-                                         "sea_state": why["sea"], "sea_is_bitcoin_only": why["crypto_sea"]}
-        if why["crypto_sea"]:        # shown, but it moved nothing (briefing.weather_reasons, 27 Dec 2026)
-            data["what_sets_the_weather"]["note"] = ("The weather comes from the news mood and the Tide. Bitcoin's own swings "
-                                                     "are told as the crypto sea; they did not set the weather.")
+        data = {k: briefing.for_ai(facts).get(k) for k in ("tide", "key_markets", "cryptos", "events", "recent_events")}
         data["story_of_the_day"] = ({k: story.get(k) for k in ("market", "title", "source", "why", "moves")}
                                     if story else None)
         for kind, key in MOOD_KINDS.items():
@@ -779,9 +771,14 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
             numbers = script_numbers_problems(out, known)
             turned = direction_problems(out.get("tides") or "", data.get("key_markets") or [])
             against = contradictions(out, facts)
-            if not wrong and not numbers and not turned and not against:
+            sea_said = {k: w for k, v in out.items() if (w := conditions.own_sea_words(" ".join(v[x] for x in ("title", "text")) if isinstance(v, dict) else v))}
+            if not wrong and not numbers and not turned and not against and not sea_said:
                 return {**out, **own}, provider
             ask = []
+            if sea_said:
+                ask.append("These parts use words for the sea, the weather or the Tide, which are told elsewhere: "
+                           + "; ".join(f"{k}: {', '.join(v)}" for k, v in sea_said.items()) + ". Say it in plain words.")
+                print(f"Video script: conditions words of its own, asking again: {json.dumps(sea_said)}", flush=True)
             if against:
                 ask.append("These don't match the facts: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in against.items())
                            + ". Tell each market's own move, the way it went.")
@@ -801,7 +798,7 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
                 print(f"Video script: numbers not in the app's data, asking again: {json.dumps(numbers)}")
             messages = messages + [{"role": "assistant", "content": text},
                                    {"role": "user", "content": " ".join(ask) + " Write it again, JSON only."}]
-            last = (out, numbers, list(wrong) + (["tides"] if turned else []) + list(against))
+            last = (out, numbers, list(wrong) + (["tides"] if turned else []) + list(against) + list(sea_said))
         if "last" in locals():
             # Three tries and still a stray number or "today" somewhere: keep every section that passed and use the
             # plain template only for the ones that didn't (26 Nov 2026: one number in the story section had thrown
@@ -817,6 +814,24 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
 
 
 GENERIC_HEADLINE = "Your Morning Outlook"
+
+
+def in_our_words(sections: dict, facts: dict, plan: dict, views: dict, cond: dict) -> dict:
+    """A news title or summary with seas or weather of its own ("Bitcoin faces rough seas") gives way to plain words, whoever
+    wrote the script, so the news can neither contradict the day's conditions nor stop the video (29 Dec 2026)."""
+    out = dict(sections)
+    if not conditions.fits(cond, out.get("headline")):
+        out["headline"] = GENERIC_HEADLINE
+    st = out.get("story")
+    if isinstance(st, dict) and not conditions.fits(cond, f"{st.get('title')}. {st.get('text')}"):
+        out["story"] = _template(facts, plan)["story"]
+    for kind, key in MOOD_KINDS.items():
+        v = views.get(key) or {}
+        if kind in out and not conditions.fits(cond, out[kind]):
+            out[kind] = f"{'Stock-market' if key == 'stock' else 'Crypto'} news reads {v.get('words')}, {v.get('score') or 0:+d}."
+    if "since" in out and not conditions.fits(cond, out["since"]):
+        out["since"] = " ".join(f"{e['what']}, {e['when_utc']} UTC." for e in facts.get("recent_events") or [])
+    return out
 
 
 def story_headline(story: dict | None) -> str:
@@ -865,10 +880,9 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
         import chart_data
 
         load = chart_data.load_candles
-    why = briefing.weather_reasons(facts, day.weekday() >= 5)
-    w = why["weather"]
-    icon, word = WEATHER_WORDS.get(w, ("⛅", w.title()))
     cond = facts.get("conditions") or {}
+    w = briefing.weather(facts)
+    icon, word = WEATHER_WORDS[w]
     tide_line = " ".join(facts.get("tide") or [])
     days = re.search(r"for (\d+) trading days", tide_line)
     km = facts.get("key_markets") or []
@@ -901,26 +915,29 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
         events.append({"what": e.get("what"), "when": e.get("when_utc"), "why": e.get("why")})
     return {
         "date": day.strftime("%A %d %B %Y").replace(" 0", " "), "weather": w, "weather_icon": icon,
-        "weather_word": word, "headline": sections["headline"],
-        # The weather screen says why (20 Dec 2026): the news mood's words, the Tide (turning while a change is
-        # pending) and the sea the weather used (Bitcoin's alone at the weekend).
-        "tide": {"state": cond.get("tide") or "", "pending": cond.get("tide_pending") or "", "sea": cond.get("sea") or "",
-                 "weather_sea": why["sea"] or "", "crypto_sea": why["crypto_sea"], "days": int(days.group(1)) if days else None},
-        "news_words": why["news"] or "",
+        "weather_word": conditions.screen_words(cond) if cond.get("said") else word, "crew_word": word, "headline": sections["headline"],
+        # Every screen's words for the conditions come from the one result (conditions.py, 29 Dec 2026)
+        "tide": {"state": cond.get("tide") or "", "pending": cond.get("pending") or "", "sea": cond.get("said") or "",
+                 "sea_shown": f"{cond['said'].capitalize()} seas" if cond.get("said") else "", "markets": cond.get("markets") or {},
+                 "set_by": cond.get("set_by") or [], "days": int(days.group(1)) if days else None},
+        "swings": [{"name": "S&P 500" if k == "shares" else "Bitcoin", "move": v} for k, v in (cond.get("swings") or {}).items()],
+        "swing_days": conditions.OUTLOOK_DAYS, "gales": bool(cond.get("gales")),
         "currents": currents, "stocks": stocks, "stock_mood": moods.get("stock market"),
         "coins": coins, "crypto_mood": moods.get("crypto"), "events": events,
-        "since": [{"what": e["what"], "when": e["when_utc"], "headline": e["headlines"][0]} for e in facts.get("recent_events") or []],
+        "since": [{"what": e["what"], "when": e["when_utc"], "headline": e["headlines"][0] if not cond.get("said") or conditions.fits(cond, e["headlines"][0]) else ""} for e in facts.get("recent_events") or []],
         "story": {"title": story.get("title", ""), "asset": None if story_lead else hit},
         "lead": ({k: story_lead.get(k) for k in ("market", "title", "source", "why", "moves")} if story_lead else None),
         # Each Market sentiment card as the app shows it: score, words, colour, its strip and its summary.
         "cards": {key: ({"score": v["score"], "words": v["words"], "colour": v["colour"], "bg": v["bg"],
-                         "arrow": v["arrow"], "summary": v["summary"],
+                         "arrow": v["arrow"],
+                         "summary": v["summary"] if not cond.get("said") or conditions.fits(cond, v["summary"]) else "",
                          # Drawn at the app's scale and enlarged on the page (zoom), so the dots and the
                          # agree/mixed/split word stay in proportion.
                          "strip": strip_svg(reports.get(key), 300),
                          "strip_port": strip_svg(reports.get(key), 210),
                          "lead": ({k: v["lead"].get(k) for k in ("title", "source", "why", "quiet")}
-                                  if v.get("lead") else None)} if v else None)
+                                  if v.get("lead") and (not cond.get("said") or conditions.fits(cond, f"{v['lead'].get('title')}. {v['lead'].get('why')}"))
+                                  else None)} if v else None)
                   for key, v in views.items()},
         "weekend": day.weekday() >= 5,
         "brand": {"show": bool(brand.SHOW_IN_VIDEO), "name": brand.NAME, "domain": brand.DOMAIN,
@@ -1050,18 +1067,33 @@ def presenter_for(day: datetime, library: Path | None = None, override: str | No
     return "cap"
 
 
-def captain_clips(weather: str, rng: random.Random, weekend: bool = False, who: str = "cap") -> list[tuple[str, str]]:
-    """[(segment kind, clip name)] in running order, for the day's presenter (the captain by default)."""
-    pick = lambda base: f"{who}_{base}_{rng.choice((1, 2))}_1.mp4"     # noqa: E731  (avatar lab names: <id>_1.mp4)
+def captain_clips(weather: str, rng: random.Random, weekend: bool = False, who: str = "cap", cond: dict | None = None) -> list[tuple[str, str]]:
+    """[(segment kind, clip name)] in running order, for the day's presenter (the captain by default). Which of the two
+    weather lines plays is the conditions' choice (conditions.now): each was recorded for something (Angus, 29 Dec 2026)."""
+    pick = lambda base, of=(1, 2): f"{who}_{base}_{rng.choice(tuple(of))}_1.mp4"     # noqa: E731  (avatar lab names: <id>_1.mp4)
     # The story now comes after the Tide, so the crew's "First, the story of the day" (their first story line) no
     # longer fits: they use their second (the Captain's two both fit).
     story = pick("sign_story") if who == "cap" else f"{who}_sign_story_2_1.mp4"
-    out = [("welcome", pick("welcome_weekend" if weekend else "welcome")), ("weather", pick(f"weather_{weather}")),
+    lines = (cond or {}).get("lines") or (1, 2)
+    if who == "cook" and weather == "rough":           # both of the Cook's rough lines are about the sea alone
+        lines = (1, 2)
+    out = [("welcome", pick("welcome_weekend" if weekend else "welcome")), ("weather", pick(f"weather_{weather}", lines)),
            ("sign_tides", pick("sign_tides")), ("sign_story", story)]
     if not weekend:
         out.append(("sign_equities", pick("sign_equities")))
-    return out + [("sign_crypto", pick("sign_crypto")), ("sign_horizon", pick("sign_horizon")),
-                  ("signoff", pick("signoff"))]
+    out += [("sign_crypto", pick("sign_crypto")), ("sign_horizon", pick("sign_horizon"))]
+    if (cond or {}).get("gales"):                       # "Gales on the horizon, and the barometer falling fast"
+        out.append(("gales", f"{who}_weather_stormy_2_1.mp4"))
+    return out + [("signoff", pick("signoff"))]
+
+
+def first_sentence_seconds(path: Path) -> float | None:
+    """Where the first pause after a clip's opening sentence begins (plus a short hold), or None."""
+    out = subprocess.run(["ffmpeg", "-v", "info", "-i", str(path), "-vn", "-af", "silencedetect=n=-32dB:d=0.18", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    starts = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", out)]
+    first = next((t for t in starts if t > 0.9), None)
+    return round(first + 0.15, 3) if first and first < duration(path) - 0.8 else None
 
 
 def _logo_uri() -> str:
@@ -1098,10 +1130,10 @@ def timeline(caps: dict, narr: dict, order: list | None = None) -> list[dict]:
     running order (weekly_video.py)."""
     # The Morning Outlook's order (24 Nov 2026): the Tide, the story of the day, then each market's sentiment card
     # and its numbers.
-    order = order or [("cap", "welcome"), ("narr", "date"), ("narr", "since"), ("cap", "weather"), ("cap", "sign_tides"), ("narr", "tides"),
+    order = order or [("cap", "welcome"), ("narr", "date"), ("narr", "since"), ("cap", "weather"), ("narr", "sea"), ("cap", "sign_tides"), ("narr", "tides"),
              ("cap", "sign_story"), ("narr", "story"), ("cap", "sign_equities"), ("narr", "stock_mood"),
              ("narr", "equities"), ("cap", "sign_crypto"), ("narr", "crypto_mood"), ("narr", "crypto"),
-             ("cap", "sign_horizon"), ("narr", "horizon"),
+             ("cap", "sign_horizon"), ("cap", "gales"), ("narr", "horizon"),
              ("cap", "signoff"), ("cap", "tag"), ("cap", "reveal"), ("narr", "close")]
     order = [(who, kind) for who, kind in order if kind in (caps if who == "cap" else narr)]   # weekends: no equities
     if "blooper" in caps and ("narr", caps["blooper"]["after"]) in order:
@@ -1280,7 +1312,7 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
     for i, s in enumerate(caps):
         who = Path(s["clip"]).name.split("_")[0]
         gain = s["gain"] if "gain" in s else GUEST_GAIN if who in GUESTS else PRESENTERS.get(who, {}).get("gain", 1.0)   # the Cat's clips: 10% louder
-        f.append(f"[{2 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
+        f.append(f"[{2 + i}:a]atrim=0:{s['end'] - s['start']:.3f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
                  f"adelay={int(s['start'] * 1000)}:all=1[ac{i}]")
         voices.append(f"[ac{i}]")
     base = 2 + n_caps
@@ -1335,6 +1367,9 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     refresh_tide(supabase, now)
     refresh_moods(supabase)
     facts = briefing.general_facts(supabase, now)
+    cond = facts.get("conditions") or {}
+    if not cond.get("said"):
+        raise SystemExit("No video: the sea or the Tide couldn't be read, so its words can't be checked.")
     notes = gate_notes(supabase, facts, edition, now)
     reports = app_moods(supabase)
     views = {key: mood_view(report) for key, report in reports.items()}
@@ -1346,14 +1381,19 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
         plan = {"since": SINCE_LEN * len(facts["recent_events"]), **plan}
     print(f"Since yesterday: {len(facts['recent_events'])} event(s) with headlines", flush=True)
     lead = with_the_videos_moves(top_story(views, weekend), facts)
+    if lead and not conditions.fits(cond, f"{lead.get('title')}. {lead.get('why')}"):
+        print("The story of the day's own title has seas or weather in it: told without it.")
+        lead = None
     t0 = time.time()
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)
+    sections = in_our_words(sections, facts, plan, views, cond)
     print(f"Stage: script written by {writer} in {time.time() - t0:.0f} s", flush=True)
     spec = graphics_data(facts, sections, day, views=views, story_lead=lead, reports=reports)
     spec["told_24h"] = told_24h(facts)
     if weather in WEATHER_WORDS:                       # a test at another weather (the effects, the music, the lines)
         spec["weather"] = weather
         spec["weather_icon"], spec["weather_word"] = WEATHER_WORDS[weather]
+        cond = facts["conditions"] = {**cond, "weather": weather, "lines": [1, 2] if weather != "stormy" else [1]}
     who = presenter_for(day, library, presenter, facts, crew_chances(supabase))
     crew = PRESENTERS[who]
     spec["presenter"] = {"key": who, "title": crew["title"]}
@@ -1361,12 +1401,12 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     # Only a story's headline is promised for later: never the generic "Your Morning Outlook" (26 Nov 2026).
     date_line = f"{day.strftime('%A')}, the {_ordinal(day.day)} of {day.strftime('%B')}."
     if sections["headline"] and sections["headline"] != GENERIC_HEADLINE:
-        date_line += f" {sections['headline'].rstrip('.…')}. More on that after a look at the outlook."
+        date_line += f" {sections['headline'].rstrip('.…')}. More on that after the conditions."
     edition_name = "Weekend Outlook" if weekend else "Morning Outlook"
     close_line = f"That was your {edition_name} for {day.strftime('%A')} the {_ordinal(day.day)} of {day.strftime('%B')}."
     if brand.SHOW_IN_VIDEO:
         close_line = close_line[:-1] + f", brought to you by {SPOKEN_NAME}. {CTA_SPOKEN}"
-    texts = {"date": date_line, **{k: (sections[k]["text"] if isinstance(sections[k], dict) else sections[k]) for k in plan},
+    texts = {"date": date_line, "sea": conditions.sea_words(cond, weekend), **{k: (sections[k]["text"] if isinstance(sections[k], dict) else sections[k]) for k in plan},
              "close": close_line,
              **({"intro": f"{SPOKEN_NAME}. AI-powered market navigation."} if brand.SHOW_IN_VIDEO else {})}
     narr = {}
@@ -1379,9 +1419,12 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     print(f"Stage: narration spoken in {time.time() - t0:.0f} s from the start", flush=True)
     rng = random.Random(day.date().isoformat())
     caps = {}
-    for kind, clip in captain_clips(spec["weather"], rng, weekend, who):
+    for kind, clip in captain_clips(spec["weather"], rng, weekend, who, cond):
         clip = pick_look(library, clip, rng)
         caps[kind] = {"file": clip, "seconds": speech_seconds(library / clip)}
+        # "Heavy weather across the markets" is only true of both: with one market stormy the line stops after "Storm warning"
+        if "_weather_stormy_1_" in clip and not cond.get("whole", True) and who in ("cap", "mate", "nav", "deck"):
+            caps[kind]["seconds"] = first_sentence_seconds(library / clip) or caps[kind]["seconds"]
     tag = f"ratd_tag_{rng.choice((1, 2))}_1.mp4"
     if who == "rat" and rng.random() < RAT_TAG_CHANCE and (library / tag).exists():
         caps["tag"] = {"file": tag, "seconds": speech_seconds(library / tag)}
@@ -1399,6 +1442,13 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
             clip = pick_look(library, f"{guest}_{line}_1_1.mp4", rng)
             caps[kind] = {"file": clip, "seconds": speech_seconds(library / clip), "title": GUESTS[guest]}
         spec["guest"] = {"key": guest, "title": GUESTS[guest]}
+    if weather not in WEATHER_WORDS:                    # the check (29 Dec 2026): a second sea, or a clip that doesn't fit, stops it
+        shown = [spec["weather_word"], spec["tide"]["sea_shown"]]
+        off = conditions.clashes(cond, {**{k: v for k, v in texts.items() if k not in ("close", "intro")},
+                                        "headline": sections["headline"]}, shown, [c["file"] for c in caps.values()])
+        if off:
+            raise SystemExit("No video: its words disagree with the app's conditions. " + "; ".join(off))
+        print("Conditions check: every spoken word, screen and crew clip agrees: " + conditions.screen_words(cond), flush=True)
     segs = timeline(caps, narr)
     for seg in segs:                                    # everything starts after the cover card
         seg["start"] = round(seg["start"] + COVER_SECONDS, 3)
@@ -1408,14 +1458,12 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
         print(f"App screens from the first fixed pictures: {', '.join(filled)}")
     music = music_dir / MUSIC.get(spec["weather"], "3-Changeable.mp3")
     t1 = time.time()
-    # A test that names the weather shows it in full (no bright-spell step-down), so it can be reviewed
-    look = spec["weather"] if weather in WEATHER_WORDS else weather_fx.visual_level(
-        spec["weather"], " ".join(str(v) for v in texts.values()))
+    look = spec["weather"]                              # the scenes show the weather the words say, never a step lighter
     spec["thunder"] = weather_fx.dress(segs, library, look, work)
     welcome = next((s for s in segs if s.get("who") == "cap" and s.get("kind") == "welcome"), {})
     spec["cover"] = cover_spec(library, caps, spec, work, welcome.get("src"))
     if weather_fx.wants(look):
-        print(f"Stage: {look} weather on the clips{' (a bright spell)' if look != spec['weather'] else ''} in "
+        print(f"Stage: {look} weather on the clips in "
               f"{time.time() - t1:.0f} s", flush=True)
     made = {}
     for layout in LAYOUTS:

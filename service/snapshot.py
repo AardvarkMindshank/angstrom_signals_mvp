@@ -251,7 +251,7 @@ def tides_card(db) -> dict | None:
             "tiles": [], "winds": [], "event": None}
     sea = (snap or {}).get("sea") or {}
     if sea.get("status") == "ok":
-        card["tiles"].append({"k": "⛵ " + i18n.t("Sea"), "v": i18n.t(str(sea["state"]).capitalize()),
+        card["tiles"].append({"k": "⛵ " + i18n.t("Sea"), "v": i18n.t({"storm": "Stormy"}.get(sea["state"], str(sea["state"]).capitalize())),
                               "sub": i18n.t(str(sea.get("plain") or "").capitalize())})
     fear = ((snap or {}).get("currents") or {}).get("fear") or {}
     if fear.get("status") == "ok" and fear.get("value") is not None:

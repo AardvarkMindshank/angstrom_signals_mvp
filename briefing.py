@@ -29,6 +29,7 @@ import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
+import conditions
 from ta_core import keep
 
 BUCKET = "briefings"
@@ -183,14 +184,8 @@ def gather(supabase, user_id: str, prefs: dict, b: dict, now: datetime | None = 
         import tides
 
         snap = tides.latest(supabase) or {}
-        tide, sea = snap.get("tide") or {}, snap.get("sea") or {}
-        facts["conditions"] = {"tide": tide.get("label") if tide.get("status") == "ok" else None,
-                               # the new reading waiting to hold 5 closes ("slack" while the label is still "out")
-                               "tide_pending": tide.get("raw_label") if tide.get("status") == "ok" and tide.get("pending")
-                               else None,
-                               "sea": sea.get("state") if sea.get("status") == "ok" else None,
-                               # Bitcoin's own volatility score: the weekend's sea, when stock markets are shut
-                               "btc_vol_score": sea.get("btc_vol_score") if sea.get("status") == "ok" else None}
+        # Decided once (conditions.py, 29 Dec 2026): the sea, the Tide, the weather line and the outlook, everywhere the same
+        facts["conditions"] = conditions.now(snap) or {}
     except Exception:
         facts["conditions"] = {}
 
@@ -369,6 +364,23 @@ def for_ai(facts: dict) -> dict:
     if out.get("markets"):
         out["markets"] = [{k: v for k, v in m.items() if k != "score_0_to_100"} for m in out["markets"]]
     return out
+
+
+def conditions_said(facts: dict, weekend: bool = False) -> list[str]:
+    """The conditions' own sentences (conditions.py), for the scripts to say word for word: the sea, then the outlook."""
+    c = facts.get("conditions") or {}
+    return [x for x in (conditions.sea_words(c, weekend), conditions.outlook_words(c)) if x] if c.get("said") else []
+
+
+SAY_CONDITIONS = (" conditions_word_for_word gives the finished sentences about the sea and the days ahead: say each one exactly as "
+                  "given (the sea near the start, the days ahead with the events), and never describe the sea, the weather or expected "
+                  "swings in words of your own.")
+
+
+def keeps_to_the_conditions(text: str, facts: dict, weekend: bool = False) -> bool:
+    """The script says the one sea and no other (29 Dec 2026)."""
+    said = conditions_said(facts, weekend)
+    return not said or (said[0].split(". ")[0].rstrip(".") in text and not conditions.other_sea(facts["conditions"], text))
 
 
 def mood_line(m: dict) -> str:
@@ -704,16 +716,17 @@ GENERAL_MINUTES = 3
 def general_prompt(facts: dict, edition: str, day: datetime) -> tuple[str, list[dict]]:
     order = [s for s in GENERAL_SECTIONS if facts.get({"tides": "tide"}.get(s, s))]
     user = {"date": day.strftime("%A %d %B %Y"), "edition": EDITIONS[edition]["name"],
-            "overall_weather_from_market_mood": weather(facts, day.weekday() >= 5),
+            "overall_weather": weather(facts), "conditions_word_for_word": conditions_said(facts, day.weekday() >= 5),
             "sections_in_order": [GENERAL_SECTION_NAMES[s] for s in order],
             "facts": {GENERAL_SECTION_NAMES[s]: for_ai(facts).get({"tides": "tide"}.get(s, s)) for s in order}}
     system = GENERAL_SYSTEM.format(edition=EDITIONS[edition]["name"], words=GENERAL_MINUTES * WORDS_PER_MINUTE)
-    return system, [{"role": "user", "content": json.dumps(user, ensure_ascii=False, default=str)}]
+    return system + SAY_CONDITIONS, [{"role": "user", "content": json.dumps(user, ensure_ascii=False, default=str)}]
 
 
 def plain_general(facts: dict, edition: str, day: datetime) -> str:
     """The forecast without AI, from the facts alone."""
     out = [f"This is the MarketNavi Morning Outlook, {EDITIONS[edition]['name']}, for {day.strftime('%A %d %B')}."]
+    out += conditions_said(facts, day.weekday() >= 5)
     for m in facts.get("markets") or []:
         if mood_line(m):
             out.append(mood_line(m))
@@ -741,8 +754,9 @@ def write_general(supabase, facts: dict, edition: str, day: datetime, chat=None)
             if isinstance(reply, (tuple, list)):
                 reply = reply[0]
             text = clean(reply.get("text") if isinstance(reply, dict) else str(reply))
-            if len(text.split()) >= 80:
+            if len(text.split()) >= 80 and keeps_to_the_conditions(text, facts, day.weekday() >= 5):
                 return text, provider
+            print("Outlook script by AI: too short, or another sea than the app's; using the plain script.")
         except Exception as exc:
             print(f"Outlook script by AI failed: {str(exc)[:160]}")
     return clean(plain_general(facts, edition, day)), "template"
@@ -825,6 +839,7 @@ def _say_numbers(text: str) -> str:
     text = re.sub(r"(?<![\w.])\+(?=\d)", "plus ", text)
     text = re.sub(r"(?<![\w.])[-−–](?=\d)", "minus ", text)
     text = re.sub(r"(\d)\s*/\s*100\b", r"\1 out of 100", text)
+    text = re.sub(r"\$(\d[\d,]*(?:\.\d+)?)\s+(thousand|million|billion|trillion)\b", r"\1 \2 dollars", text)   # "$37.7 million"
     text = text.replace("%", " percent").replace("→", " to ").replace("≈", "about ").replace("&", " and ")
     text = re.sub(r"\be\.g\.", "for example", text)
     text = re.sub(r"\bi\.e\.", "that is", text)
@@ -877,56 +892,10 @@ def tag_line(kind: str, day: datetime) -> str:
 
 # ---------------------------------------------------------------------------------------------- the weather
 
-WEATHERS = ("sunny", "fair", "changeable", "rough", "stormy")
-
-
-MOOD_WEATHER = {"bullish": 0, "mildly bullish": 1, "mixed": 2, "mildly bearish": 3, "bearish": 4}
-
-
-def weather_reasons(facts: dict, weekend: bool = False) -> dict:
-    """What sets the morning's weather (20 Dec 2026, trader review; ten stormy videos in a row on mildly bullish news):
-    - the news mood, in the app's own words (news_mood): bullish sunny, mildly bullish fair, mixed changeable, mildly
-      bearish rough, bearish stormy. The average of the markets covered; at the weekend only crypto's;
-    - the backdrop (the Tide, and on weekdays the sea) moves it one step at most, but never to either end: stormy needs
-      bearish news, sunny needs bullish news (27 Dec 2026: -7 on a day of ETF inflows was told as stormy);
-    - on weekdays a sea in storm across markets (real stress: it needs the VIX high too) means no better than rough;
-    - at the weekend the sea shown is Bitcoin's volatility alone (the VIX is Friday's). It adds no step, whichever way
-      prices moved, because it can stay extreme for weeks; in storm it only rules out sunny."""
-    markets = [m for m in facts.get("markets") or [] if m.get("score_0_to_100") is not None]
-    crypto_only = weekend and any(m.get("market") == "crypto" for m in markets)
-    if crypto_only:
-        markets = [m for m in markets if m.get("market") == "crypto"]
-    scores = [m["score_0_to_100"] for m in markets]
-    if not scores:
-        scores = [a.get("news_sentiment_0_to_100") for a in facts.get("watchlist") or []
-                  if a.get("news_sentiment_0_to_100") is not None]
-    words = news_mood(sum(scores) / len(scores)).get("news_mood_words") if scores else None
-    cond = facts.get("conditions") or {}
-    sea, crypto_sea = cond.get("sea"), False
-    if crypto_only and cond.get("btc_vol_score") is not None:      # a crypto weekend: Bitcoin's own sea
-        import tides
-
-        sea = next(n for top, n, _ in tides.SEA_BANDS if cond["btc_vol_score"] < top)
-        crypto_sea = True
-    step = {"in": -1, "out": 1}.get(cond.get("tide"), 0)
-    if not crypto_sea:
-        step += {"calm": -1, "rough": 1, "storm": 1}.get(sea, 0)
-    level = MOOD_WEATHER.get(words or "mixed", 2) + max(-1, min(1, step))
-    if words != "bearish":
-        level = min(level, 3)
-    if words != "bullish":
-        level = max(level, 1)
-    if sea == "storm":                         # a storm across markets; Bitcoin alone is often there (trader review)
-        level = max(level, 1 if crypto_sea else 3)
-    return {"weather": WEATHERS[max(0, min(4, level))], "news": words, "tide": cond.get("tide"), "sea": sea,
-            "crypto_sea": crypto_sea}
-
-
 def weather(facts: dict, weekend: bool = False) -> str:
-    """The morning's weather, sunny to stormy (rules in weather_reasons). Picks the music
-    (video/music/briefing_bed_<weather>.mp3) and sets the opening's tone. 11 Dec 2026 (trader review): a scheduled
-    release no longer forces the weather to rough; the warning is still read out in the briefing."""
-    return weather_reasons(facts, weekend)["weather"]
+    """The morning's weather, sunny to stormy, from the one result (conditions.now): it picks the music and the crew's line.
+    29 Dec 2026: the news mood no longer sets it; a day's weather could say rough seas beside a moderate sea."""
+    return (facts.get("conditions") or {}).get("weather") or "fair"
 
 
 # ---------------------------------------------------------------------------------------------- the script
@@ -957,14 +926,15 @@ def prompt(facts: dict, b: dict, day: datetime, name: str = "") -> tuple[str, li
     order = [s for s in b["sections"] if facts.get({"tides": "tide"}.get(s, s))]
     words = b["minutes"] * WORDS_PER_MINUTE
     user = {"listener_first_name": name or None, "date": day.strftime("%A %d %B %Y"),
-            "overall_weather_from_market_mood": weather(facts),
+            "overall_weather": weather(facts), "conditions_word_for_word": conditions_said(facts, day.weekday() >= 5),
             "sections_in_order": order, "facts": {s: for_ai(facts).get({"tides": "tide"}.get(s, s)) for s in order}}
-    return SYSTEM.format(words=words), [{"role": "user", "content": json.dumps(user, ensure_ascii=False, default=str)}]
+    return SYSTEM.format(words=words) + SAY_CONDITIONS, [{"role": "user", "content": json.dumps(user, ensure_ascii=False, default=str)}]
 
 
 def plain_script(facts: dict, b: dict, day: datetime) -> str:
     """A script without AI, from the facts alone (used when the AI is unavailable)."""
     out = [f"This is the MarketNavi Morning Outlook for {day.strftime('%A %d %B')}."]
+    out += conditions_said(facts, day.weekday() >= 5)
     for m in facts.get("markets") or []:
         out.append(mood_line(m))
         if m.get("summary"):
@@ -1024,7 +994,7 @@ def write_script(supabase, facts: dict, b: dict, day: datetime, name: str = "", 
             if isinstance(reply, (tuple, list)):          # ai_providers.chat gives (text, finished)
                 reply = reply[0]
             text = clean(reply.get("text") if isinstance(reply, dict) else str(reply))
-            if len(text.split()) >= 60:
+            if len(text.split()) >= 60 and keeps_to_the_conditions(text, facts, day.weekday() >= 5):
                 return text, provider
         except Exception as exc:
             print(f"Briefing script by AI failed: {str(exc)[:160]}")

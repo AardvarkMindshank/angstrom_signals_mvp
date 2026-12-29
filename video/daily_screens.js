@@ -70,6 +70,18 @@ const SCREENS = [
           await page.evaluate(() => window.scrollTo(0, 0));
         }
         await page.waitForTimeout(1500);
+        // Last of all, once the page has filled in (29 Dec 2026: done earlier, the tile came back): the video tells the sea
+        // itself, so nothing behind it may show another, nor the cover of an earlier video.
+        await page.evaluate(() => {
+          for (const n of document.querySelectorAll(".main *")) {
+            const words = (n.textContent || "").trim();
+            if (!n.children.length && /^\W*sea$/i.test(words)) { let box = n; while (box.parentElement && box.parentElement.children.length < 2) box = box.parentElement; (box.parentElement || box).style.visibility = "hidden"; }
+            else if (/\bsea\b/i.test(words) && (words.length < 60 || (n.children.length <= 2 && words.length < 200))) n.style.visibility = "hidden";
+            else if (n.tagName === "VIDEO") n.style.visibility = "hidden";
+          }
+          const left = [...document.querySelectorAll(".main *")].filter((n) => !n.children.length && /^\W*(calm|moderate|rough|storm|stormy)$/i.test((n.textContent || "").trim()));
+          for (const n of left) n.style.visibility = "hidden";
+        });
         await page.mouse.move(1390, 1020);
         await page.screenshot({ path: path.join(OUT, name + ".jpg"), type: "jpeg", quality: 82 });
         done.push(name);

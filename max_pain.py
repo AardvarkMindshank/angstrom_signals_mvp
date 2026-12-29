@@ -210,7 +210,8 @@ def _write(market: str, book: dict, error: str | None) -> None:
     _cache[market] = (time.time(), (book, error))
 
 
-def _deribit_book(symbol: str) -> tuple[dict, str | None]:
+def _deribit_rows(symbol: str) -> tuple[list, str | None]:
+    """Deribit's public options book for one coin, as it sends it (the one request every reader shares)."""
     try:
         response = requests.get(
             _DERIBIT,
@@ -220,10 +221,46 @@ def _deribit_book(symbol: str) -> tuple[dict, str | None]:
         response.raise_for_status()
         rows = response.json().get("result") or []
     except Exception:
-        return {}, "The options chain could not be loaded."
+        return [], "The options chain could not be loaded."
     if not isinstance(rows, list):
-        return {}, "The options chain could not be loaded."
-    return _rows_to_book(rows, symbol)
+        return [], "The options chain could not be loaded."
+    return rows, None
+
+
+def _deribit_book(symbol: str) -> tuple[dict, str | None]:
+    rows, error = _deribit_rows(symbol)
+    return ({}, error) if error else _rows_to_book(rows, symbol)
+
+
+def implied_volatility(rows: list, symbol: str, days: float, now) -> float | None:
+    """The volatility (% a year) options price for the next `days` days: at the money at each expiry (calls and puts at the
+    strike nearest that expiry's own future), then between the expiries either side of the day, by total variance."""
+    from datetime import datetime, timezone
+
+    by: dict[str, dict] = {}
+    for row in rows if isinstance(rows, list) else []:
+        parsed = _INSTRUMENT.match(str((row or {}).get("instrument_name") or "")) if isinstance(row, dict) else None
+        expiry = _expiry_iso(parsed.group(2)) if parsed and parsed.group(1) == symbol else None
+        iv, future = (_number(row.get("mark_iv")), _number(row.get("underlying_price"))) if expiry else (0, 0)
+        if iv > 0 and future > 0:
+            by.setdefault(expiry, {}).setdefault(float(parsed.group(3)), []).append((iv, future))
+    points = []
+    for expiry, strikes in by.items():
+        left = (datetime.fromisoformat(expiry).replace(hour=8, tzinfo=timezone.utc) - now).total_seconds() / 86400   # 08:00 UTC
+        future = next(iter(strikes.values()))[0][1]
+        near = min(strikes, key=lambda k: abs(k - future))
+        if left > 0.5 and abs(near / future - 1) < 0.05:
+            ivs = [v for v, _f in strikes[near]]
+            points.append((left, sum(ivs) / len(ivs)))
+    before = max((p for p in points if p[0] <= days), default=None)
+    after = min((p for p in points if p[0] >= days), default=None)
+    if not before or not after:
+        return None
+    if before[0] == after[0]:
+        return round(before[1], 2)
+    w0, w1 = before[1] ** 2 * before[0], after[1] ** 2 * after[0]
+    total = w0 + (w1 - w0) * (days - before[0]) / (after[0] - before[0])
+    return round((total / days) ** 0.5, 2) if total > 0 else None
 
 
 def _rows_to_book(rows: list, symbol: str) -> tuple[dict, str | None]:

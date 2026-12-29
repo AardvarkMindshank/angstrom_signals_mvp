@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
+import conditions
 import macro_calendar as mc
 import tides as td
 
@@ -41,8 +42,8 @@ calendar, from any entry point:
   high, 0-100); its pull is its 30-day move against the usual size of such a move (rising or falling, else flat);
   each family averages its voting currents; the Tide is the weighted sum (money and rates 30%, growth and credit 30%,
   safe havens 20%, rotation 20%): above +0.20 coming in, below -0.20 going out, else slack, and a new label counts
-  only after 5 daily closes. Gold, oil and the yield curve are shown but do not vote. Sea state averages the VIX's and
-  Bitcoin's volatility scores. Crypto Fear & Greed is shown on its own and never votes."""
+  only after 5 daily closes. Gold, oil and the yield curve are shown but do not vote. Sea state is the rougher of
+  shares and crypto now: each one's moves over the last day and five days against its own long-run normal, never averaged. Crypto Fear & Greed is shown on its own and never votes."""
 
 PASSAGE_REQUEST = """Write Today's AI Passage Plan for me from the Tides readings, the calendar and my watchlist and
 funnels. Use exactly these headings, short and plain, in this order:
@@ -89,8 +90,8 @@ def tides_context(snap: dict | None, now: datetime | None = None) -> str:
                 if t.get("pending") else "") + ".",
              "Family pulls: " + ", ".join(f"{td.FAMILIES[f][0]} {v:+.2f}" for f, v in (t.get("families") or {}).items())]
     if sea.get("status") == "ok":
-        lines.append(f"Sea state: {sea['state']} ({sea['plain']}), score {sea['score']:.0f}/100 (VIX score "
-                     f"{sea.get('vix_score') or 0:.0f}, Bitcoin volatility score {sea.get('btc_vol_score') or 0:.0f}).")
+        each = ", ".join(f"{m} {conditions.SAID[r['state']]}" for m, r in (sea.get("markets") or {}).items())
+        lines.append(f"Sea state: {conditions.SAID[sea['state']]} ({sea['plain']}), the rougher of shares and crypto now" + (f": {each}." if each else "."))
     for w in (snap.get("winds") or {}).values():
         lines.append(f"Wind for {w['name']}: {w['wind']} (score {w['score']:+.2f}), led by "
                      + ", ".join(td.SPEC[k]["name"] for k in w["drivers"])

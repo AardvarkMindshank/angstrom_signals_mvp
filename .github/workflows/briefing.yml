@@ -17,6 +17,9 @@ on:
       kind:
         description: "Which sample: general (the Morning Outlook), passage (a spoken Passage Plan) or passage_me (the new Passage Plan for each admin, by email)"
         default: general
+      remake:
+        description: "Make an Outlook edition again, replacing the one in the app: east or west"
+        default: ""
 concurrency:
   group: briefings
   cancel-in-progress: false
@@ -55,8 +58,11 @@ jobs:
           pip install -r requirements.txt
       - name: Anything due?
         id: check
+        env:
+          REMAKE: ${{ inputs.remake }}
         run: |
-          if [ "${{ inputs.sample == true }}" = "true" ]; then echo "due=sample" >> "$GITHUB_OUTPUT"; else python run_briefings.py --check; fi
+          if [ -n "$REMAKE" ]; then echo "due=remake" >> "$GITHUB_OUTPUT"
+          elif [ "${{ inputs.sample == true }}" = "true" ]; then echo "due=sample" >> "$GITHUB_OUTPUT"; else python run_briefings.py --check; fi
       - name: Voice and ffmpeg
         if: steps.check.outputs.due != '0'
         run: |
@@ -77,12 +83,17 @@ jobs:
             [ -s out/video/voice_model/$f ] || curl -sSfL --retry 12 --retry-delay 30 --retry-all-errors -o out/video/voice_model/$f $kokoro/$f
           done
       - name: Make the briefings
-        if: steps.check.outputs.due != '0' && steps.check.outputs.due != 'sample'
+        if: steps.check.outputs.due != '0' && steps.check.outputs.due != 'sample' && steps.check.outputs.due != 'remake'
         run: python run_briefings.py
+      - name: Make an edition again
+        if: steps.check.outputs.due == 'remake'
+        env:
+          REMAKE: ${{ inputs.remake }}
+        run: python run_briefings.py --remake "$REMAKE"
       - name: Start the daily video (the pipeline's next step)
         # 🚦 Backend audit (2 Dec 2026): the video follows the Asia & Europe Outlook directly, reusing its fresh data;
         # the 5-minute worker's own check stays as a backup and skips it once started (90-minute guard).
-        if: steps.check.outputs.due != '0' && steps.check.outputs.due != 'sample'
+        if: steps.check.outputs.due != '0' && steps.check.outputs.due != 'sample' && steps.check.outputs.due != 'remake'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -171,10 +171,10 @@ TOPICS = {
             ], mark("Each family of currents is averaged, then weighted: money and rates 30%, safe havens and fear 20%, growth and credit 30%, rotation 20%. Above +0.20 is coming in, below −0.20 going out."),
                 ("tides", ".thero"), "t3-currents"),
             ("sea", mark("Sea and winds"), [
-                mark("The sea is how rough the water is: calm, moderate, rough or storm."),
+                mark("The sea is how rough the water is: calm, moderate, rough or stormy."),
                 mark("A tailwind helps a market and direction; a headwind works against it."),
                 mark("A rising tide in a rough sea means a helpful backdrop with big swings."),
-            ], mark("The sea averages the VIX's and Bitcoin's 30-day volatility, each scored against its last 5 years."), ("tides", ".tnote"), None),
+            ], mark("The sea is the rougher of shares (S&P 500) and crypto (Bitcoin) now: the size of their daily moves, up or down, over the last day and the last five days, against each one's long-run normal."), ("tides", ".tnote"), None),
             ("storms", mark("Rocks ahead"), [
                 mark("Marks the big scheduled releases as rocks on the route: Fed decisions, inflation and jobs."),
                 mark("Two rocks means major: prices can swing hard around it, whatever the charts say."),

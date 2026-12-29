@@ -44,7 +44,7 @@ def terms() -> list[str]:
         import tides as td                            # Tides words (tides_view shows them through t())
 
         for _top, name, plain in td.SEA_BANDS:
-            add(name, plain)
+            add("stormy" if name == "storm" else name, plain)
         for _top, word in td.BANDS:
             add(word)
         for name, _w, _icon in td.FAMILIES.values():

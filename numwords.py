@@ -12,6 +12,7 @@ UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eigh
                                      "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
 TENS = {w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
 SCALES = {"hundred": 100, "thousand": 1_000, "million": 1_000_000, "billion": 1_000_000_000, "trillion": 1_000_000_000_000}
+BIG = ("million", "billion", "trillion")
 WORD = "|".join(sorted([*UNITS, *TENS, *SCALES, "point", "minus", "and"], key=len, reverse=True))
 RUN = re.compile(rf"\b(?:(?:{WORD})(?:[\s-]+|$))*(?:{WORD})\b", re.I)
 
@@ -78,6 +79,13 @@ def figures(text: str) -> str:
         raw = m.group(0)
         tail = raw[len(raw.rstrip()):]
         words = [w for w in re.split(r"[\s-]+", raw.strip().lower()) if w]
+        # "37.7 million", "$48 thousand": the figure is there already and the word is its scale (29 Dec 2026: "million"
+        # alone was read as 1,000,000, so people saw "37.7 $1,000,000 in liquidations")
+        if words[0] in SCALES and re.search(r"\d\s*$", m.string[:m.start()]):
+            return raw
+        if len(words) > 2 and "point" in words and words[-1] in BIG:              # "thirty seven point seven million"
+            v = _value(words[:-1])
+            return raw if v is None else f"{_fmt(v)} {words[-1]}{tail}"
         while words and words[-1] in ("and", "point", "minus"):      # a word that belongs to the sentence
             words.pop()
             tail = " " + raw.strip().split()[-1] + tail
@@ -94,6 +102,7 @@ def figures(text: str) -> str:
     out = TIME.sub(_time, text)
     out = RUN.sub(one, out)
     out = re.sub(r"(-?\d[\d,]*(?:\.\d+)?)\s*(?:percent|per cent)\b", r"\1%", out, flags=re.I)
+    out = re.sub(r"(?<![\d$.,])(-?)(\d[\d,]*(?:\.\d+)?)\s+(thousand|million|billion|trillion)\s+dollars?\b", r"\1$\2 \3", out, flags=re.I)
     out = re.sub(r"(-?\d[\d,]*(?:\.\d+)?)\s*dollars?\b", lambda m: ("-$" + m.group(1)[1:]) if m.group(1).startswith("-") else "$" + m.group(1), out, flags=re.I)
     out = re.sub(r"\bS and P\b", "S&P", out)
     return out

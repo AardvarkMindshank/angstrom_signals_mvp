@@ -21,3 +21,11 @@ if one seems wrong, say it is settled, when, and why it should change. Add a lin
 | **Context** (George's sixth question: is the wider market helping?) | surroundings | 29 Dec 2026, 01:42 |
 | No member's name in the product's own text | | 18 Nov 2026 |
 | The star is for favourites only | | Nov 2026 |
+| **Context** (George's sixth question: is the wider market helping?) | surroundings | 29 Dec 2026, 01:42 |
+| No member's name in the product's own text | | 18 Nov 2026 |
+| The star is for favourites only | | Nov 2026 |
+
+## Conditions and the outlook (agreed 29 Dec 2026; docs/design/conditions.md)
+- **Sea state**: calm, moderate, rough or **stormy** ("storm" only inside the code). One sea: the rougher of shares and crypto now, never averaged. Keeps its name; never "volatility".
+- **Tide**: separate from the sea. **Rocks**: dangers ahead; they never change the sea. **Expected swings**: what options price for the next nine days, up or down.
+- Never "forecast". Crew clips: none is dropped; each plays when it fits (table in conditions.md).
