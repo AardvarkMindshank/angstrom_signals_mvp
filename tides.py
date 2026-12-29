@@ -32,14 +32,14 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
-VERSION = 2                     # 2: each current's wave carries its dates (for the timeline)
+VERSION = 3                     # 2: each current's wave carries its dates (for the timeline); 3: one sea (sea_size), the outlook
 YEARS = 5                       # each current is scored against its own last 5 years
 MOMENTUM_DAYS = 30              # trading days
 FLAT = 0.5                      # |momentum| below this = flat
 TIDE_IN, TIDE_OUT = 0.20, -0.20
 PERSIST = 5                     # daily closes a new Tide label must hold
-SEA_BANDS = ((40, "calm", "low volatility"), (65, "moderate", "normal volatility"),
-             (85, "rough", "high volatility"), (101, "storm", "extreme volatility"))
+SEA_BANDS = ((40, "calm", "low volatility"), (65, "moderate", "normal volatility"),       # the old measure's (0-100), still in
+             (85, "rough", "high volatility"), (101, "storm", "extreme volatility"))      # the saved daily history (tides_history)
 BANDS = ((20, "very low"), (40, "low"), (60, "normal"), (80, "high"), (101, "very high"))
 
 FAMILIES = {   # key: (name, weight, icon)
@@ -152,7 +152,7 @@ def fetch_fred(series_id: str) -> pd.Series:
 def fetch_all(log=print) -> dict[str, pd.Series]:
     yahoo, fred = symbols_needed()
     out = {}
-    for sym in sorted(yahoo):
+    for sym in sorted({*yahoo, *OUTLOOK_SYMBOLS}):
         try:
             out[sym] = fetch_yahoo(sym)
             if out[sym].empty:
@@ -164,14 +164,28 @@ def fetch_all(log=print) -> dict[str, pd.Series]:
             out[f"fred:{sid}"] = fetch_fred(sid)
         except Exception as exc:
             log(f"Tides: FRED {sid} not read ({str(exc)[:80]})")
+    import conditions
+    import max_pain
+
+    at = datetime.now(timezone.utc)
+    rows, error = max_pain._deribit_rows("BTC")
+    iv = max_pain.implied_volatility(rows, "BTC", conditions.OUTLOOK_DAYS, at)
+    if iv is None:
+        log(f"Tides: Bitcoin's nine-day volatility not read ({error or 'no expiry either side of day nine'})")
+    out["deribit:BTC"] = pd.Series([iv], index=[pd.Timestamp(at)], dtype=float) if iv is not None else pd.Series(dtype=float)
     return out
 
 
 def missing_inputs(raw: dict[str, pd.Series]) -> list[str]:
     """What was asked for and not received: kept with the snapshot, so the daily check sees it and not only a log."""
     yahoo, fred = symbols_needed()
-    want = [*sorted(yahoo), *(f"fred:{s}" for s in sorted(fred))]
-    return [k for k in want if raw.get(k) is None or raw[k].empty]
+    want = [*sorted(yahoo), *OUTLOOK_SYMBOLS, "deribit:BTC", *(f"fred:{s}" for s in sorted(fred))]
+    lost = [k for k in want if raw.get(k) is None or raw[k].empty]
+    today = datetime.now(timezone.utc).date()
+    for k, days in (("SPY", 5), ("BTC-USD", 2), ("^VIX9D", 5)):          # there, but too old to be "now"
+        if k not in lost and (today - raw[k].dropna().index[-1].date()).days > days:
+            lost.append(f"{k} (stopped)")
+    return lost
 
 
 def series_for(key: str, raw: dict[str, pd.Series]) -> pd.Series:
@@ -342,24 +356,31 @@ def realised_vol(prices: pd.Series, days: int = 30) -> pd.Series:
     return np.log(prices).diff().rolling(days).std() * math.sqrt(365)
 
 
-def sea_state(raw: dict[str, pd.Series]) -> dict:
-    parts = {}
-    vix = raw.get("^VIX")
-    if vix is not None and len(vix) > 300:
-        parts["vix"] = percentile(vix)
-    btc = raw.get("BTC-USD")
-    if btc is not None and len(btc) > 330:
-        vol = realised_vol(btc).dropna()
-        parts["btc_vol"] = percentile(vol)
-        parts["btc_vol_now"] = float(vol.iloc[-1]) * 100
-    scores = [v for k, v in parts.items() if k in ("vix", "btc_vol") and v is not None]
-    if not scores:
-        return {"status": "missing"}
-    score = float(np.mean(scores))
-    name, plain = next((n, p) for top, n, p in SEA_BANDS if score < top)
-    return {"status": "ok", "score": round(score, 1), "state": name, "plain": plain,
-            "vix_score": parts.get("vix"), "btc_vol_score": parts.get("btc_vol"),
-            "btc_vol": parts.get("btc_vol_now")}
+def sea_state(raw: dict[str, pd.Series], now: datetime | None = None) -> dict:
+    """One sea: the rougher of shares and crypto, never averaged (sea_size.py; Angus, 29 Dec 2026)."""
+    import sea_size
+
+    return sea_size.sea(raw, now)
+
+
+OUTLOOK_SYMBOLS = ("^VIX9D",)      # shown in the outlook, never voting; not part of the permanent daily record
+
+
+def outlook(raw: dict[str, pd.Series], now: datetime | None = None) -> dict:
+    """The move options are pricing for the next nine days, up or down (conditions.move): shares from Cboe's nine-day VIX,
+    Bitcoin from Deribit's options. A market whose reading is missing or old is left out, never guessed."""
+    import conditions
+
+    now, out = now or datetime.now(timezone.utc), {}
+    v = raw.get("^VIX9D")
+    v = v.dropna() if v is not None else pd.Series(dtype=float)
+    if len(v) > 5 and (now.date() - v.index[-1].date()).days <= 5:
+        out["shares"] = {"reading": round(float(v.iloc[-1]), 2), "move": conditions.move(v.iloc[-1]),
+                         "rise_5": round((float(v.iloc[-1]) / float(v.iloc[-6]) - 1) * 100, 1), "as_of": v.index[-1].date().isoformat()}
+    btc = raw.get("deribit:BTC")
+    if btc is not None and len(btc):
+        out["crypto"] = {"reading": float(btc.iloc[-1]), "move": conditions.move(btc.iloc[-1]), "as_of": btc.index[-1].isoformat()}
+    return out
 
 
 def winds(readings: dict[str, dict]) -> dict[str, dict]:
@@ -400,7 +421,7 @@ def snapshot(raw: dict[str, pd.Series], btc_dominance: float | None = None, fear
     readings = {k: read_current(k, series_for(k, raw)) for k in CURRENT_KEYS}
     t = tide(readings)
     out = {"computed_at": (now or datetime.now(timezone.utc)).isoformat(), "version": VERSION, "tide": t,
-           "sea": sea_state(raw), "winds": winds(readings), "extras": extras(raw),
+           "sea": sea_state(raw, now), "outlook": outlook(raw, now), "winds": winds(readings), "extras": extras(raw),
            "missing": missing_inputs(raw),
            "btc_dominance": btc_dominance, "fear_greed": fear_greed, "currents": {}}
     for k, r in readings.items():
@@ -433,7 +454,7 @@ def summary(snap: dict, upcoming: list[dict] | None = None, now: datetime | None
                              where=tr(TIDE_WORDS[t["raw_label"]][0]).lower())
         lines.append(line)
     if sea.get("status") == "ok":
-        lines.append(tr("Sea state {state} ({plain}).", state=tr(sea["state"]), plain=tr(sea["plain"])))
+        lines.append(tr("Sea state {state} ({plain}).", state=tr({"storm": "stormy"}.get(sea["state"], sea["state"])), plain=tr(sea["plain"])))
     cur = [c for c in (snap.get("currents") or {}).values() if c.get("status") == "ok" and c.get("weight")]
     strong = sorted(cur, key=lambda c: -abs(c.get("contribution") or 0))[:3]
     if strong:
@@ -487,7 +508,22 @@ def extra_inputs(supabase) -> tuple[float | None, float | None]:
     return (float(dom) if dom is not None else None), (float(fng) if fng is not None else None)
 
 
+PREVIEW = "TIDES_PREVIEW"          # a file name: a test video's own snapshot, so a test never writes the live record
+
+
+def _preview() -> dict | None:
+    import json
+    import os
+    from pathlib import Path
+
+    path = os.getenv(PREVIEW)
+    return json.loads(Path(path).read_text()) if path and Path(path).exists() else None
+
+
 def latest(supabase) -> dict | None:
+    held = _preview()
+    if held:
+        return held
     try:
         rows = (supabase.table("tides_snapshots").select("body, computed_at").order("computed_at", desc=True)
                 .limit(1).execute().data or [])
@@ -536,6 +572,14 @@ def refresh_since_close(supabase, now: datetime | None = None, log=print) -> boo
 
 def refresh_due(supabase, log=print, before: datetime | None = None) -> bool:
     """Background worker: save a new snapshot when the latest is older than REFRESH_HOURS (or than `before`)."""
+    import json
+    import os
+    from pathlib import Path
+
+    if os.getenv(PREVIEW):
+        if not Path(os.environ[PREVIEW]).exists():
+            Path(os.environ[PREVIEW]).write_text(json.dumps(build(supabase, log), default=str))
+        return True
     try:      # only the time and version of the newest snapshot, not its body (17 Nov 2026: data out)
         rows = (supabase.table("tides_snapshots").select("computed_at, version").order("computed_at", desc=True)
                 .limit(1).execute().data or [])

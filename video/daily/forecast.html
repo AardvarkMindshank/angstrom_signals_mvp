@@ -111,17 +111,17 @@ function capCaption(seg) {
   const d = S.data;
   // 20 Dec 2026: the weather screen says why: the news mood, the Tide (turning while a change waits) and the sea used.
   const tideWord = (d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Slack tide")
-    + (d.tide.pending && d.tide.state !== "slack" ? ", easing" : "");
-  const newsWord = d.news_words ? `News ${esc(d.news_words)}<br>` : "";
-  const seaWord = `${d.tide.crypto_sea ? "Crypto sea" : "Sea"} ${esc(d.tide.weather_sea || d.tide.sea)}`;
-  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(d.weather_word), `${newsWord}${tideWord}<br>${seaWord}`],
+    + (d.tide.pending ? ",<br>may be changing" : "");
+  const crew = d.crew_word || d.weather_word;
+  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(crew), `${crew === d.tide.sea_shown ? "" : esc(d.tide.sea_shown) + "<br>"}${tideWord}`],
+    gales: ["Gales on<br>the horizon", "US shares: much bigger swings<br>than usual priced in"],
     sign_story: ["The story<br>of the day", esc(d.story?.title || "")],
     sign_tides: ["The tide &amp;<br>currents", "The big picture"], sign_equities: ["Equity<br>markets", "The news · S&amp;P 500 · Nasdaq"],
     sign_crypto: ["The crypto<br>seas", "The news · the top coins"], sign_horizon: ["On the<br>horizon", "What's coming up"],
     signoff: ["Fair winds", "and following seas"], tag: ["Shh…", "Don't tell the cat"],
     reveal: ["Oops…", "Nobody saw that"] };
   const [k, s] = seg.caption || titles[seg.kind] || ["", ""];
-  const icon = seg.kind === "weather" ? `<div class="it" style="font-size:${P ? 120 : 130}px;line-height:1.1">${d.weather_icon}</div>` : "";
+  const icon = seg.kind === "weather" || seg.kind === "gales" ? `<div class="it" style="font-size:${P ? 120 : 130}px;line-height:1.1">${seg.kind === "gales" ? "💨" : d.weather_icon}</div>` : "";
   return icon + `<div class="it kicker" style="font-size:${P ? 112 : 120}px">${k}</div><div class="it sub" style="font-size:${P ? 54 : 46}px;margin-top:22px">${s}</div>`;
 }
 
@@ -244,6 +244,21 @@ function narrContent(seg) {
       <div class="it card" style="padding:${z("18px 30px", "20px 26px")};margin-top:26px"><div style="zoom:${z(3.4, 3.3)}">${P ? c.strip_port : c.strip}</div></div>
       ${c.summary ? `<div class="it sub" style="font-size:${z(36, 44)}px;margin-top:26px">${esc(c.summary)}</div>` : ""}`;
   }
+  if (seg.kind === "sea") {
+    // 🌊 The one sea and why (29 Dec 2026): the rougher of shares and crypto sets it; both are always shown.
+    const TONE = { calm: "#34d399", moderate: "#facc15", rough: "#fb923c", stormy: "#f87171" }, LEVEL = { calm: 1, moderate: 2, rough: 3, stormy: 4 };
+    const cards = Object.entries({ shares: "Shares", crypto: "Crypto" }).filter(([k]) => d.tide.markets[k]).map(([k, name]) => {
+      const s = d.tide.markets[k], sets = d.tide.set_by.length === 1 && d.tide.set_by[0] === k;
+      const bars = [1, 2, 3, 4].map((i) => `<div style="flex:1;height:${z(22, 26)}px;border-radius:12px;background:${i <= LEVEL[s] ? TONE[s] : "rgba(255,255,255,.16)"}"></div>`).join("");
+      return `<div class="it card" style="padding:${z("36px 44px", "36px 44px")};${sets ? `box-shadow:inset 0 0 0 5px ${TONE[s]}` : ""}">
+        <div style="font-size:${z(46, 54)}px;font-weight:800;color:#dbe4f3">${k === "shares" ? "📈" : "🪙"} ${name}</div>
+        <div style="font-size:${z(100, 112)}px;font-weight:900;line-height:1.1;margin:10px 0 22px;color:${TONE[s]}">${s.charAt(0).toUpperCase() + s.slice(1)}</div>
+        <div style="display:flex;gap:12px">${bars}</div>
+        <div class="sub" style="font-size:${z(34, 42)}px;margin-top:20px;min-height:1.3em">${sets ? "Sets the sea today" : ""}</div></div>`;
+    }).join("");
+    return heading("🌊", esc(d.tide.sea_shown), z(34, 40)) + `<div class="grid" style="grid-template-columns:${z("1fr 1fr", "1fr")};gap:${z(34, 32)}px">${cards}</div>
+      <div class="it sub" style="font-size:${z(34, 42)}px;margin-top:${z(30, 36)}px">How much prices have been moving, against what is normal for each. The rougher market sets the sea.</div>`;
+  }
   if (seg.kind === "tides") {
     const arrow = d.tide.state === "out" ? "↘" : d.tide.state === "in" ? "↗" : "↔";
     // The Tides page's own words (tides.TIDE_WORDS) and colours (style guide, 20 Dec 2026): coming in green, going out
@@ -255,7 +270,7 @@ function narrContent(seg) {
     const head = `<div class="it card" style="padding:${z("34px 40px", "40px 44px")};display:flex;align-items:center;gap:34px">
         <div style="font-size:${z(120, 150)}px;line-height:1;color:${tone};flex:0 0 ${z(170, 200)}px;text-align:center">${arrow}</div>
         <div><div class="kicker" style="font-size:${z(78, 92)}px">${word}</div>
-        <div class="sub" style="font-size:${z(36, 46)}px;margin-top:12px">${d.tide.days ? `For ${d.tide.days} trading days · ` : ""}<span style="white-space:nowrap">Sea ${esc(d.tide.sea)}</span></div>
+        <div class="sub" style="font-size:${z(36, 46)}px;margin-top:12px">${d.tide.days ? `For ${d.tide.days} trading days` : ""}</div>
         ${turning ? `<div class="sub" style="font-size:${z(30, 38)}px;margin-top:10px;color:var(--amber)">Turning: readings point to ${to}, confirmed after 5 closes</div>` : ""}</div></div>`;
     if (P) {
       const rows = d.currents.map((c) => `<div class="it card" style="padding:28px 40px;display:flex;align-items:center;justify-content:space-between">
@@ -314,11 +329,19 @@ function narrContent(seg) {
     return `<div class="it kicker" style="font-size:${z(96, 116)}px;margin-bottom:36px">Since yesterday</div><div class="grid" style="gap:28px">${cards}</div>`;
   }
   if (seg.kind === "horizon") {
+    const sw = d.swings || [], many = sw.length > 0;
     const cards = (d.events.length ? d.events : [{ what: "A quiet week", when: "", why: "No big scheduled releases." }]).map((e) =>
-      `<div class="it card" style="padding:${z("30px 36px", "40px 44px")}"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">📅 ${esc(e.when)}</div>
-       <div style="font-size:${z(60, 84)}px;font-weight:800;margin-top:12px;line-height:1.05">${esc(e.what)}</div>
-       <div class="sub" style="font-size:${z(36, 46)}px;margin-top:16px">${esc(e.why || "")}</div></div>`).join("");
-    return `<div class="it kicker" style="font-size:${z(96, 120)}px;margin-bottom:36px">On the horizon</div><div class="grid" style="gap:28px">${cards}</div>`;
+      `<div class="it card" style="padding:${many ? z("22px 34px", "28px 40px") : z("30px 36px", "40px 44px")}"><div style="font-size:${many ? z(30, 38) : z(36, 46)}px;color:var(--amber);font-weight:800">📅 ${esc(e.when)}</div>
+       <div style="font-size:${many ? z(44, 56) : z(60, 84)}px;font-weight:800;margin-top:${many ? 6 : 12}px;line-height:1.08">${esc(e.what)}</div>
+       <div class="sub" style="font-size:${many ? z(30, 38) : z(36, 46)}px;margin-top:${many ? 8 : 16}px">${esc(e.why || "")}</div></div>`).join("");
+    const swings = !many ? "" : `<div class="it card" style="padding:${z("30px 40px", "30px 40px")}">
+        <div style="font-size:${z(34, 42)}px;color:var(--amber);font-weight:800">↕️ What options prices imply</div>
+        <div style="${P ? "display:flex;gap:60px" : ""}">${sw.map((s) => `<div style="margin-top:${z(22, 14)}px"><div style="font-size:${z(38, 44)}px;font-weight:700;color:#dbe4f3">${esc(s.name)}</div>
+        <div style="font-size:${z(88, 88)}px;font-weight:900;line-height:1.1">±${s.move.toFixed(1)}%</div></div>`).join("")}</div>
+        <div class="sub" style="font-size:${z(30, 38)}px;margin-top:18px">Up or down, over the next ${d.swing_days} days. About one time in three it moves further.</div></div>`;
+    const tide = d.tide.pending ? `<div class="it sub" style="font-size:${z(34, 42)}px;margin-top:24px;color:var(--amber)">🌊 The Tide may be changing</div>` : "";
+    return `<div class="it kicker" style="font-size:${z(90, 108)}px;margin-bottom:${z(28, 30)}px">On the horizon</div>
+      <div class="grid" style="grid-template-columns:${many && !P ? "1.5fr 1fr" : "1fr"};gap:28px;align-items:start"><div class="grid" style="gap:${many ? 22 : 28}px">${cards}</div>${swings}</div>${tide}`;
   }
   if (seg.kind === "close") {
     if (d.brand.show && d.brand.logo) {
@@ -339,7 +362,7 @@ function narrContent(seg) {
 // 🖥️ The matching app screen behind each section: angled and drifting slowly. Taken from the live app just before
 // the video (video/daily_screens.js), so the numbers behind match the ones in front; a stored copy when a capture
 // fails. 20% (24 Nov 2026: 13% was too faint to recognise the app).
-const SCREEN_OF = { welcome: "dashboard", date: "dashboard", since: "calendar", weather: "dashboard", sign_tides: "tides", tides: "tides",
+const SCREEN_OF = { welcome: "dashboard", date: "dashboard", sea: "tides", gales: "calendar", since: "calendar", weather: "dashboard", sign_tides: "tides", tides: "tides",
   sign_story: "stock_card", story: "stock_card", sign_equities: "stock_card", stock_mood: "stock_card",
   equities: "snapshot", sign_crypto: "crypto_card", crypto_mood: "crypto_card", crypto: "btc_chart",
   sign_horizon: "calendar", horizon: "calendar", signoff: "dashboard", tag: "dashboard", reveal: "dashboard",
@@ -385,7 +408,7 @@ window.setup = function (spec) {
   $("topdate").textContent = spec.data.date;
   if (P) { $("top").style.fontSize = "36px"; $("top").style.left = "44px"; $("foot").style.fontSize = "30px"; $("foot").style.right = "44px"; $("foot").style.bottom = "34px"; }
   else { $("foot").style.fontSize = "24px"; }
-  $("topw").textContent = spec.data.weather_icon + " " + spec.data.weather_word;
+  $("topw").textContent = spec.data.weather_icon + " " + (P ? spec.data.tide.sea_shown || spec.data.weather_word : spec.data.weather_word);
   const [bx, by, bw, bh] = spec.box;
   const holder = $("segs");
   for (const seg of spec.segments) {

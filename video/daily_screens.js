@@ -58,6 +58,12 @@ const SCREENS = [
             if (/Do you agree\?/.test(p.textContent || "")) { const box = p.closest("section"); if (box) box.style.visibility = "hidden"; }
           }
         });
+        // The sea is told by the video itself: a page read before the newest record must not show another one behind it.
+        await page.evaluate(() => {
+          for (const n of document.querySelectorAll(".main *")) {
+            if (/\bsea\b/i.test(n.textContent || "") && (n.textContent.length < 60 || (n.children.length <= 2 && n.textContent.length < 200))) n.style.visibility = "hidden";
+          }
+        });
         // a page still filling in (a "Loading…" part) gets up to 20 more seconds
         await page.waitForFunction(() => !/Loading/.test(document.querySelector(".main")?.innerText || ""), null, { timeout: 20000 }).catch(() => {});
         if (heading) {
