@@ -6237,5 +6237,12 @@
   "Updating now…": "更新中…",
   "Some values aren't known, so these totals are too low.": "一部の金額が不明なため、この合計は実際より少なくなっています。",
   "1 holding": "保有1件",
-  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "スコアは、シグナルがどれだけ一致しているかを示します。勝つ確率ではありません。スコアが低いことだけでは、売る理由になりません。これは投資助言ではありません。"
+  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "スコアは、シグナルがどれだけ一致しているかを示します。勝つ確率ではありません。スコアが低いことだけでは、売る理由になりません。これは投資助言ではありません。",
+  "a sketch: half filled = no clear crowd": "イメージ図:半分の塗り = はっきりした偏りなし",
+  "helping you": "あなたの味方",
+  "Traders are leaning to the other side more than usual.": "トレーダーはいつもより反対側に傾いています。",
+  "Traders are already leaning your way more than usual, so fewer are left to join.": "トレーダーはすでにいつもよりあなたと同じ側に傾いているため、これから加わる人は少なくなっています。",
+  "Over 22% in one asset, counting leverage: well past the 20% limit": "レバレッジ込みで1つの資産が22%超:上限の20%を大きく超えています",
+  "Over the 20% limit for one asset, counting leverage": "レバレッジ込みで、1つの資産の上限20%を超えています",
+  "Signals read {when}. Some couldn't be read.": "シグナルの読み取り:{when}。一部は読み取れませんでした。"
 }

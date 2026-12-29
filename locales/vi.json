@@ -6237,5 +6237,12 @@
   "Updating now…": "Đang cập nhật…",
   "Some values aren't known, so these totals are too low.": "Một số giá trị chưa rõ, nên các tổng này thấp hơn thực tế.",
   "1 holding": "1 khoản nắm giữ",
-  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "Điểm số cho biết các tín hiệu đồng thuận đến mức nào. Đây không phải là xác suất thắng. Chỉ riêng điểm thấp thì không phải là lý do để bán. Đây không phải lời khuyên tài chính."
+  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "Điểm số cho biết các tín hiệu đồng thuận đến mức nào. Đây không phải là xác suất thắng. Chỉ riêng điểm thấp thì không phải là lý do để bán. Đây không phải lời khuyên tài chính.",
+  "a sketch: half filled = no clear crowd": "hình minh họa: tô một nửa = không rõ đám đông nghiêng về đâu",
+  "helping you": "đang giúp bạn",
+  "Traders are leaning to the other side more than usual.": "Các trader đang nghiêng về phía ngược lại nhiều hơn bình thường.",
+  "Traders are already leaning your way more than usual, so fewer are left to join.": "Các trader đã nghiêng về phía bạn nhiều hơn bình thường, nên còn ít người có thể tham gia thêm.",
+  "Over 22% in one asset, counting leverage: well past the 20% limit": "Hơn 22% vào một tài sản, tính cả đòn bẩy: vượt xa giới hạn 20%",
+  "Over the 20% limit for one asset, counting leverage": "Vượt giới hạn 20% cho một tài sản, tính cả đòn bẩy",
+  "Signals read {when}. Some couldn't be read.": "Tín hiệu được đọc {when}. Một số không đọc được."
 }

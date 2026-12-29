@@ -6237,5 +6237,12 @@
   "Updating now…": "Mise à jour en cours…",
   "Some values aren't known, so these totals are too low.": "Certaines valeurs ne sont pas connues, donc ces totaux sont trop bas.",
   "1 holding": "1 actif détenu",
-  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "Le score indique à quel point les signaux sont d'accord. Ce n'est pas une chance de gagner. Un score faible à lui seul n'est pas une raison de vendre. Ceci n'est pas un conseil financier."
+  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "Le score indique à quel point les signaux sont d'accord. Ce n'est pas une chance de gagner. Un score faible à lui seul n'est pas une raison de vendre. Ceci n'est pas un conseil financier.",
+  "a sketch: half filled = no clear crowd": "un schéma : à moitié rempli = pas de foule nette d'un côté",
+  "helping you": "en votre faveur",
+  "Traders are leaning to the other side more than usual.": "Les traders penchent de l'autre côté plus que d'habitude.",
+  "Traders are already leaning your way more than usual, so fewer are left to join.": "Les traders penchent déjà de votre côté plus que d'habitude. Il en reste donc moins pour suivre.",
+  "Over 22% in one asset, counting leverage: well past the 20% limit": "Plus de 22% sur un seul actif, levier compris : bien au-delà de la limite de 20%",
+  "Over the 20% limit for one asset, counting leverage": "Au-dessus de la limite de 20% pour un seul actif, levier compris",
+  "Signals read {when}. Some couldn't be read.": "Signaux lus {when}. Certains n'ont pas pu être lus."
 }

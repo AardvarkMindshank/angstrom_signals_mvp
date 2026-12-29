@@ -6237,5 +6237,12 @@
   "Updating now…": "Şimdi güncelleniyor…",
   "Some values aren't known, so these totals are too low.": "Bazı değerler bilinmiyor, bu yüzden bu toplamlar olduğundan düşük.",
   "1 holding": "1 varlık",
-  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "Puan, sinyallerin ne ölçüde hemfikir olduğunu gösterir. Kazanma ihtimali değildir. Düşük puan tek başına satmak için bir neden değildir. Bu, finansal tavsiye değildir."
+  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "Puan, sinyallerin ne ölçüde hemfikir olduğunu gösterir. Kazanma ihtimali değildir. Düşük puan tek başına satmak için bir neden değildir. Bu, finansal tavsiye değildir.",
+  "a sketch: half filled = no clear crowd": "bir çizim: yarısı dolu = belirgin bir kalabalık yok",
+  "helping you": "size yardımcı oluyor",
+  "Traders are leaning to the other side more than usual.": "Yatırımcılar her zamankinden daha fazla karşı tarafa yöneliyor.",
+  "Traders are already leaning your way more than usual, so fewer are left to join.": "Yatırımcılar zaten her zamankinden daha fazla sizin tarafınıza yönelmiş, bu yüzden katılacak daha az kişi kaldı.",
+  "Over 22% in one asset, counting leverage: well past the 20% limit": "Kaldıraç dahil tek bir varlıkta %22'den fazla: %20 sınırının epey üzerinde",
+  "Over the 20% limit for one asset, counting leverage": "Kaldıraç dahil, tek bir varlık için %20 sınırının üzerinde",
+  "Signals read {when}. Some couldn't be read.": "Sinyaller {when} okundu. Bazıları okunamadı."
 }

@@ -6237,5 +6237,12 @@
   "Updating now…": "正在更新…",
   "Some values aren't known, so these totals are too low.": "部分价值未知，所以这些总额偏低。",
   "1 holding": "1 项持仓",
-  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "分数表示各信号的一致程度。它不是获胜概率。仅仅分数低，并不是卖出的理由。本内容不构成投资建议。"
+  "The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. This isn't financial advice.": "分数表示各信号的一致程度。它不是获胜概率。仅仅分数低，并不是卖出的理由。本内容不构成投资建议。",
+  "a sketch: half filled = no clear crowd": "示意图:填满一半 = 没有明显扎堆的一边",
+  "helping you": "对你有利",
+  "Traders are leaning to the other side more than usual.": "交易者比平时更偏向另一边。",
+  "Traders are already leaning your way more than usual, so fewer are left to join.": "交易者已经比平时更偏向你这一边,所以还能加入的人更少了。",
+  "Over 22% in one asset, counting leverage: well past the 20% limit": "计入杠杆后,单一资产超过 22%:远超 20% 上限",
+  "Over the 20% limit for one asset, counting leverage": "计入杠杆后,超过单一资产 20% 的上限",
+  "Signals read {when}. Some couldn't be read.": "信号读取时间:{when}。部分信号无法读取。"
 }
