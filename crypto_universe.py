@@ -148,7 +148,19 @@ def yahoo_quality(ticker: str, now: pd.Timestamp) -> dict | None:
                                                           & (hourly.index.tz_convert("UTC") < end)).sum())
     first = pd.Timestamp(daily.index[0]).tz_convert("UTC") if daily.index.tz else pd.Timestamp(daily.index[0], tz="UTC")
     return {"days": int((now.normalize() - first.normalize()).days), "close": float(daily["Close"].iloc[-1]),
-            "listed_since": first.strftime("%Y-%m-%d"), "missing_hours": round(max(0, 168 - have) / 168, 4)}
+            "listed_since": first.strftime("%Y-%m-%d"), "missing_hours": round(max(0, 168 - have) / 168, 4),
+            "zero_closes": zero_closes(daily["Close"])}
+
+
+YAHOO_ZERO_DAYS = 800              # the funnels read about two years of daily candles (chart_data: 729 days)
+
+
+def zero_closes(close: pd.Series) -> int:
+    """Daily closes at or below 0 over the history the funnels read (29 Dec 2026): Yahoo rounds a coin worth a fraction
+    of a millionth of a dollar to 0 on some days (BitTorrent closed at 0 on 27 Dec 2026), and every reading on those
+    days is wrong or Unknown."""
+    recent = close.dropna().tail(YAHOO_ZERO_DAYS)
+    return int((recent <= 0).sum())
 
 
 def yahoo_fallback(coin: dict, now: pd.Timestamp, check=yahoo_quality):
@@ -173,6 +185,9 @@ def yahoo_fallback(coin: dict, now: pd.Timestamp, check=yahoo_quality):
         return None, f"not on Binance, and Yahoo's {ticker} is another coin (different price)", None
     if q["days"] < MIN_DAYS:
         return None, f"not on Binance, and only {q['days']} days on Yahoo (needs {MIN_DAYS})", {"ticker": ticker}
+    if q.get("zero_closes"):
+        return None, (f"not on Binance, and Yahoo rounds its price to 0 ({q['zero_closes']} daily closes at 0 in the "
+                      "last two years)"), {"ticker": ticker}
     if q["missing_hours"] > YAHOO_MAX_MISSING_HOURS:
         return None, (f"not on Binance, and Yahoo's hourly candles are gappy ({q['missing_hours'] * 100:.0f}% of the "
                       "last week missing)"), {"ticker": ticker}
@@ -285,7 +300,8 @@ def summary(u: dict) -> str:
             return "short history"
         if reason.startswith("not on Binance, and"):
             return "not on Binance; Yahoo " + ("thin" if "thin" in reason else "gappy" if "gappy" in reason
-                                              else "another coin" if "another coin" in reason else "missing")
+                                              else "another coin" if "another coin" in reason
+                                              else "rounds to 0" if "rounds its price to 0" in reason else "missing")
         return reason if reason.startswith("not traded") else reason.split(" (")[0]
 
     reasons = pd.Series([kind(e["reason"]) for e in u["excluded"]]).value_counts()

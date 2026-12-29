@@ -145,6 +145,10 @@ def trading_pairs(get=_get) -> dict[str, str]:
 
 
 KNOWN_PAIRS: dict[str, str | None] = {}     # coin id -> pair, or None (not on Binance), from the crypto universe
+# CoinGecko's ticker -> Binance's ticker for the same coin, where they differ (29 Dec 2026). Still price-checked like any
+# other match. BitTorrent's new token (BTT on CoinGecko since the 1:1000 swap of Feb 2022) trades on Binance as BTTC;
+# without this it was priced from Yahoo, which rounds its price (about 0.0000004) to 0 or 0.000001 on some days.
+BINANCE_TICKERS = {"BTT": "BTTC"}
 
 
 def register(pairs_by_id: dict[str, str | None]) -> None:
@@ -167,7 +171,7 @@ def pair_for(kind: str, asset_id: str, yahoo_symbol: str | None = None, coingeck
             return pairs[base]
     if coingecko and coingecko.get("symbol"):
         base = str(coingecko["symbol"]).upper()
-        pair = pairs.get(base)
+        pair = pairs.get(base) or pairs.get(BINANCE_TICKERS.get(base, base))
         if pair and price_of is not None:
             theirs, ours = price_of(pair), coingecko.get("current_price")
             if theirs and ours and abs(theirs / ours - 1) <= PRICE_TOLERANCE:

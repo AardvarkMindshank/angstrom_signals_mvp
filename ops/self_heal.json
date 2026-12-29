@@ -2,6 +2,22 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-29",
+   "area": "Share prices",
+   "what": "The daily price check reported Siemens (listed in Frankfurt) as missing its prices for 24 and 25 December, days the Frankfurt exchange was shut. It would have reported 31 December too, and kept listing them for a month.",
+   "cause": "For shares listed outside New York the check assumed every weekday is a trading day, so another exchange's own holidays looked like missing prices.",
+   "fix": "The check now uses each exchange's own calendar (Frankfurt, London, Paris, Tokyo and about 35 others, by the ending of the share's code). A share on an exchange it doesn't know still assumes weekdays, and the report says so, so it can be added. A test replays the Siemens case.",
+   "commit": "645fa4d"
+  },
+  {
+   "date": "2026-12-29",
+   "area": "Crypto prices",
+   "what": "BitTorrent's long-term trend and 52-week readings were 'undecided' in every crypto funnel.",
+   "cause": "The app took BitTorrent's prices from Yahoo, because Binance lists the coin under a different code (BTTC). The coin is worth about 0.0000004 dollars, and Yahoo rounds such prices: on 27 December it closed at exactly 0.",
+   "fix": "BitTorrent is now matched to Binance's BTTC (after the usual check that both prices agree). The coin list now leaves out any coin whose Yahoo prices close at 0 on any day in the last two years, and its daily summary counts them. Tests cover both.",
+   "commit": "645fa4d"
+  },
+  {
    "date": "2026-12-28",
    "area": "News",
    "what": "When a news feed or a Google News search kept refusing the app, nothing but a line in the background job's log said so. The CoinDesk feed was refused on every pass for about three weeks before anyone saw it, and Google News turns some searches away for a while each day.",

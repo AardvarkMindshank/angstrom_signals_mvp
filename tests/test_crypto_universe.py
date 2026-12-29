@@ -92,3 +92,26 @@ def test_a_coin_left_off_the_list_keeps_the_source_its_price_matched():
     rows = {c["id"]: c for c in u["excluded"]}
     assert cu.not_on_binance(rows["copy"]) and cu.not_on_binance(rows["nowhere"]) and not cu.not_on_binance(rows["pax-gold"])
     assert not cu.not_on_binance({"pair": None, "reason": "stablecoin (follows a currency)"})      # never looked up: ask
+
+
+def test_bittorrent_is_priced_from_binance_and_yahoo_zero_closes_are_refused():
+    """29 Dec 2026: BitTorrent (BTT) was priced from Yahoo, which rounded its price to 0 on 27 Dec, so its long-term
+    trend and 52-week readings were Unknown in every funnel. Binance lists the same coin as BTTC."""
+    import pandas as pd
+    import binance_data as bn
+
+    btt = {"id": "bittorrent-test", "symbol": "btt", "current_price": 3.9e-7}
+    pairs = {"BTTC": "BTTCUSDT"}
+    assert bn.pair_for("crypto", "bittorrent-test", None, btt, pairs=pairs, price_of={"BTTCUSDT": 3.92e-7}.get) == "BTTCUSDT"
+    assert bn.pair_for("crypto", "bittorrent-test", None, btt, pairs=pairs, price_of={"BTTCUSDT": 9e-7}.get) is None   # still price-checked
+
+    now = pd.Timestamp("2026-12-29", tz="UTC")
+    coin = {"id": "tiny-coin", "symbol": "tiny", "current_price": 3.9e-7, "total_volume": 5e7}
+    close = pd.Series([4e-7] * 700 + [0.0] + [3.9e-7] * 2)
+    assert cu.zero_closes(close) == 1 and cu.zero_closes(pd.Series([4e-7] * 10)) == 0
+    check = lambda t, n: {"days": 1500, "close": 3.9e-7, "listed_since": "2022-02-15", "missing_hours": 0.0,   # noqa: E731
+                          "zero_closes": cu.zero_closes(close)}
+    ticker, why, q = cu.yahoo_fallback(coin, now, check=check)
+    assert ticker is None and "rounds its price to 0" in why and q == {"ticker": "TINY-USD"}
+    u = {"included": [], "excluded": [{"reason": why}], "rules": {"top": 1}}
+    assert "Yahoo rounds to 0" in cu.summary(u)
