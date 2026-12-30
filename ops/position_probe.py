@@ -14,3 +14,4 @@ from service import crowding, george
 try: print("direct", len(str(george.ideas(crowding._db()))))
 except Exception: traceback.print_exc()
 k = os.environ["SUPABASE_SERVICE_ROLE_KEY"]; print("key kind", "new" if k.startswith("sb_secret_") else "old")
+# again
