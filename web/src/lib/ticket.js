@@ -69,7 +69,7 @@ export function plan(ctx, ch) {
   const lossPerMoney = legs.reduce((a, r) => a + r.share / r.price * r.perUnit, 0);        // loss per 1 put in
   const rPerMoney = legs.reduce((a, r) => a + r.share / r.price * r.R, 0);
   const capital = ch.capital > 0 ? ch.capital : ctx.account && ctx.account.capital;
-  const riskPct = (ctx.risk_levels || { balanced: 1 })[ch.risk] || 1, lim = (pf.code === "etoro_demo" && ctx.demo_limits) || ctx.limits || {};      // the demo's order service has limits of its own
+  const riskPct = ch.per > 0 ? ch.per : (ctx.risk_levels || { balanced: 1 })[ch.risk] || 1, lim = (pf.code === "etoro_demo" && ctx.demo_limits) || ctx.limits || {};      // the demo's order service has limits of its own
   const now = Date.now();
   const events = (ctx.events || []).filter((e) => Date.parse(e.at) - now < HOLD_DAYS[style] * 864e5);
   const halve = !!ch.smaller && events.some((e) => e.major);

@@ -73,7 +73,7 @@ const stored = (key, price) => {
   return { side: ["long", "short"].includes(s.side) ? s.side : null, market: ["trending", "consolidating"].includes(s.market) ? s.market : null,
     place: ["moves", "fib", "single"].includes(s.place) ? (prices && !one ? "moves" : s.place) : null, orders, deepest: ok(s.deepest) && s.deepest <= 3 ? s.deepest : null, prices,
     // from George's new ideas (30 Dec 2026): the same plan his card shows
-    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold", "custom"].includes(s.risk) ? s.risk : null, half: s.half === true, notp: s.notp === true, exits: s.exits && typeof s.exits === "object" ? { tp: s.exits.tp !== false, trail: s.exits.trail !== false } : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, stop: ok(s.stop) ? s.stop : null, tp1: ok(s.tp1) ? s.tp1 : null, risk_pct: ok(s.risk_pct) ? s.risk_pct : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
+    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold", "custom"].includes(s.risk) ? s.risk : null, half: s.half === true, per: ok(s.per) && s.per <= 2 ? s.per : null, notp: s.notp === true, exits: s.exits && typeof s.exits === "object" ? { tp: s.exits.tp !== false, trail: s.exits.trail !== false } : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, stop: ok(s.stop) ? s.stop : null, tp1: ok(s.tp1) ? s.tp1 : null, risk_pct: ok(s.risk_pct) ? s.risk_pct : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
 };
 // A handed-over plan lasts until it is sent or the ticket is left, so a refresh keeps it
 const forget = (key) => { try { sessionStorage.removeItem(`mn_ticket_${key}`); } catch (e) { /* private window */ } };
@@ -497,7 +497,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       const platform = (pfs.some((x) => x.code === from.platform) && from.platform) || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
       setCh({ fromLadder: !!from.prices, side: from.side || "long", style: from.style || "swing", market: from.market || (trending ? "trending" : "consolidating"),
         orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: from.stop ?? null, tp1: from.tp1 ?? null,
-        half: !!from.half, notp: !!from.notp, exits: from.exits || null, risk: (from.risk in (c.risk_levels || {}) && from.risk) || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
+        half: !!from.half, per: from.per || null, notp: !!from.notp, exits: from.exits || null, risk: from.risk || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
     };
     const fail = () => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") });
     if (round) {                    // a reload after sending or closing: the full context, choices kept
@@ -528,6 +528,8 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const split = tp1Split();
   // how the trailing part is looked after: by MarketNavi after each close (eToro demo, the setting on), else by hand
   const autoOn = onDemo && autoTrail();
+  // George's own way out of a swing, when it isn't the usual one (his settings; a real plan only: the demo follows the ticket's)
+  const ownWay = !!(p && ch && ch.exits && p.style === "swing" && ch.platform !== "etoro_demo" && !(ch.exits.tp && ch.exits.trail));
   const trailWhy = p && p.style === "long"
     ? (autoOn ? T("A trailing exit that MarketNavi moves for you: after each weekly close, to about 3 weekly moves behind the best close so far, only ever closer. If a close is already past it, MarketNavi closes the position.")
       : T("A trailing exit, by hand: once a week, move the safety exit to about 3 weekly moves behind the best close so far, only ever closer."))
@@ -577,7 +579,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
 
   const crypto = ctx.kind === "crypto";
   const cks = makeChecks(pctx, p);
-  const riskOptions = Object.entries(ctx.risk_levels || {}).map(([k, v]) => [k, `${{ cautious: T("Cautious"), balanced: T("Balanced"), bold: T("Adventurous"), custom: T("Custom") }[k]} ${v}%`]);
+  const riskOptions = Object.entries({ ...(ctx.risk_levels || {}), ...(ch.risk === "custom" && ch.per ? { custom: ch.per } : {}) }).map(([k, v]) => [k, `${{ cautious: T("Cautious"), balanced: T("Balanced"), bold: T("Adventurous"), custom: T("Custom") }[k]} ${v}%`]);
   const events = p.events.slice(0, 2), major = p.events.find((e) => e.major);
   const cfd = p.side === "short" && (pf.code === "etoro" || pf.code === "etoro_demo");
   const checkFirst = (
@@ -669,14 +671,16 @@ export default function TradeTicket({ assetKey, view: askedView }) {
                   <td className="r" data-l={T("Price")}><PriceBox value={p.stop} label={T("Safety exit price")} onChange={(v) => setCh((c) => ({ ...c, stop: v }))} /></td><td className="r" data-l={T("Share")}>{T("all")}</td></tr>
                 {p.tp1 && <tr><td><b>{T("Take profit 1")}</b><span className="why">{T("{r}R from the average entry (R = the amount at risk)", { r: p.rr.toFixed(1) })}</span></td>
                   <td className="r" data-l={T("Price")}><PriceBox value={p.tp1} label={T("Take profit 1 price")} onChange={(v) => setCh((c) => ({ ...c, tp1: v }))} /></td><td className="r" data-l={T("Share")}>{split === "all" ? T("all") : split === "none" ? T("none: the trail starts here") : T("a third")}</td></tr>}
-                {(split !== "all" || !p.tp1 || p.style === "long") && <tr><td><b>{split === "none" ? T("Trail it all") : !p.tp1 ? T("All of it") : T("The rest")}</b><span className="why">{trailWhy}</span></td>
+                {ownWay ? <tr><td><b>{p.tp1 ? T("The rest") : T("All of it")}</b><span className="why">{ch.exits.trail ? T("The safety exit follows the price from the start, as in George's settings") : p.tp1 ? T("Sold at four times the risk, as in George's settings") : T("Stays until the safety exit, as in George's settings")}</span></td>
+                  <td className="r" data-l={T("Price")}>{ch.exits.trail ? T("trails") : p.tp1 ? priceText(p.avg + ((p.tp1 - p.avg) / p.rr) * 4) : "—"}</td><td className="r" data-l={T("Share")}>{p.tp1 ? T("two thirds") : T("all")}</td></tr>
+                : (split !== "all" || !p.tp1 || p.style === "long") && <tr><td><b>{split === "none" ? T("Trail it all") : !p.tp1 ? T("All of it") : T("The rest")}</b><span className="why">{trailWhy}</span></td>
                   <td className="r" data-l={T("Price")}>{T("trails")}</td><td className="r" data-l={T("Share")}>{p.tp1 && split === "third" ? T("two thirds") : T("all")}</td></tr>}
               </tbody></table></div>
           </div>
 
           <div className="tk-sec">
             <h3><Icon n="shield" size={16} /> {T("Size")} <span className="m">{T("from your risk setting")}</span></h3>
-            <Seg value={ch.risk} label={T("Risk per trade")} onPick={(v) => { set("risk")(v); saveSettings({ trade_risk: v }).catch(() => {}); }} options={riskOptions} />
+            <Seg value={ch.risk} label={T("Risk per trade")} onPick={(v) => { setCh((c) => ({ ...c, risk: v, per: v === "custom" ? c.per || ctx.risk_levels.custom : null })); if (v !== "custom") saveSettings({ trade_risk: v }).catch(() => {}); }} options={riskOptions} />
             <div className="figs">
               <div className="fig"><span className="m">{T("Total if all fill")}</span><span className="v">{usd(p.total)}</span></div>
               <div className="fig"><span className="m">{T("Average entry")}</span><span className="v">{priceText(p.avg)}</span></div>
@@ -685,7 +689,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
                 <span className="v good">{p.gain1 != null && split !== "none" ? `+${usd(split === "all" && p.share1 ? p.gain1 / p.share1 : p.gain1)}` : "—"}</span></div>
             </div>
             <p className="reason">{p.capital ? T("Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.", { capital: usd(p.capital) }) : T("Connect a platform or set your trading capital to size the trade.")}
-              {p.halve ? ` ${T("Halved because {event} falls inside the holding time.", { event: major.name })}` : ""}{p.capped ? ` ${T("Capped at 20% of your capital in one position.")}` : ""}</p>
+              {p.halve ? ` ${T("Halved because {event} falls inside the holding time.", { event: major.name })}` : ""}{p.capped ? ` ${T("Capped at 20% of your capital in one position.")}` : ""}{ch.half ? <> {T("Half size: a big release is close.")} <button type="button" className="linkish" onClick={() => setCh((c) => ({ ...c, half: false }))}>{T("Use the full size")}</button></> : null}</p>
             <div className={"lev" + (p.needsMore > 0 ? " bad" : "")}><b><Icon n={p.needsMore > 0 ? "triangle-exclamation-point" : "check"} size={15} /> {p.needsMore > 0 ? T("More than your free cash") : cfd ? T("No leverage, but a CFD") : T("No leverage")}</b>
               <span className="reason">{p.cash == null ? T("Your free cash on {platform} isn't known yet: it shows after the next sync.", { platform: pf.name }) : p.needsMore > 0
                 ? T("Needs {more} more than the {cash} free on {platform}. Lower the risk setting rather than add leverage.", { more: usd(p.needsMore), cash: usd(p.cash), platform: pf.name })

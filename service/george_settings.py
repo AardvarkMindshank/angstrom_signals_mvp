@@ -16,7 +16,7 @@ def _of(raw, k: str) -> dict:
 
 
 def _within(v, step: float, low: float, high: float, other: float) -> float:
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not abs(v) < 1e6:
         return other
     return round(min(high, max(low, round(v / step) * step)), 2)
 
@@ -28,15 +28,15 @@ def clean(raw) -> dict:
     own = {k: _within(_of(risk, "own").get(k), *GEORGE["range"][k], base[k]) for k in base} if _of(risk, "own") else None
     if own:
         own["total"] = max(own["total"], math.ceil(own["per"]))                # there is always room for one idea
-    level = risk.get("level") if risk.get("level") in GEORGE["risk"] or (risk.get("level") == "custom" and own) else "balanced"
+    level = risk.get("level") if str(risk.get("level")) in GEORGE["risk"] or (risk.get("level") == "custom" and own) else "balanced"
     mine = {k: _within(_of(mix, "own").get(k), 5, 0, 100, GEORGE["mix"]["balanced"][k]) for k in STYLES} if _of(mix, "own") else None
     if mine and sum(mine.values()) > 100:
         mine = None
-    split = mix.get("level") if mix.get("level") in GEORGE["mix"] or (mix.get("level") == "custom" and mine) else "balanced"
+    split = mix.get("level") if str(mix.get("level")) in GEORGE["mix"] or (mix.get("level") == "custom" and mine) else "balanced"
     markets = {m: _of(raw, "markets").get(m) is not False for m in MARKETS}
     if not any(markets.values()):
         markets = dict.fromkeys(MARKETS, True)
-    pick = lambda box, k, d: box.get(k) if box.get(k) in PICKS[k] and not isinstance(box.get(k), bool) else d                    # noqa: E731
+    pick = lambda box, k, d: box.get(k) if isinstance(box.get(k), (str, int)) and not isinstance(box.get(k), bool) and box.get(k) in PICKS[k] else d                    # noqa: E731
     shares = dict(mine if split == "custom" else GEORGE["mix"][split])
     text = lambda d: {str(k)[:20]: v for k, v in list(d.items())[:12]}                                                           # noqa: E731
     return {"risk": {"level": level, "own": own}, "mix": {"level": split, "own": mine, "moves": mix.get("moves") is not False}, "markets": markets,
@@ -49,7 +49,8 @@ def clean(raw) -> dict:
 
 def load(db, uid: str) -> dict:
     rows = db.table("user_preferences").select("settings").eq("user_id", uid).limit(1).execute().data or []
-    return clean(((rows[0] if rows else {}).get("settings") or {}).get("george"))
+    all_ = rows[0].get("settings") if rows else None
+    return clean(all_.get("george") if isinstance(all_, dict) else None)
 
 
 def limits(s: dict) -> dict:

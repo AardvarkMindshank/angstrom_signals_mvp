@@ -17,9 +17,9 @@ const MOST = 6;
 const NAME = () => ({ "Equity breakout": T("Equity breakout"), "Crypto breakout": T("Crypto breakout") });
 export const ctxUrl = (key) => `/trade/context?${new URLSearchParams({ key, lang, fast: "1" })}`;
 // The set-up an idea starts with, from George's settings: how much it may lose, where, and how it is bought and sold (lib/george.js)
-export const choice = (x, ctx, use) => ({ side: "long", style: x.style, ...startOf(use.s, ctx.regime), deepest: null, prices: [], stop: null, tp1: null, risk: levelOf(use.n.per, ctx.risk_levels), smaller: false,
+export const choice = (x, ctx, use) => ({ side: "long", style: x.style, ...startOf(use.s, ctx.regime), deepest: null, prices: [], stop: null, tp1: null, per: use.n.per, risk: levelOf(use.n.per), smaller: false, trails: x.style !== "swing" || use.s.ladder.trail,
   half: x.style === "swing" && use.s.releases === "half" && !!use.near, notp: x.style === "swing" && !use.s.ladder.tp, capital: ctx.settings.capital || null, platform: placeOf(use.s, use.on, x.market, ctx.settings.platform) });
-const levelOf = (per, levels) => (Object.entries(levels).find(([, v]) => v === per) || ["balanced"])[0];
+const LEVELS = { cautious: 0.5, balanced: 1, bold: 2 }, levelOf = (per) => (Object.entries(LEVELS).find(([, v]) => v === per) || ["custom"])[0];
 
 // What the member already holds decides whether an idea is a buy, an add, or left out with its reason
 export function held(x, holdings) {
@@ -45,12 +45,12 @@ function land(el, seen, at) {
 // An idea with its live price, its plan and where it would go. ch: the member's own changes to the plan
 // use: George's settings in force {s, n: its numbers, near: a big release, on: the ticked platforms, B}
 export function dress(x, was, ch, connections, use) {
-  const more = { trails: use.s.ladder.trail, release: x.style === "swing" && use.s.releases === "pause" && use.near ? use.near : null };
+  const more = { release: x.style === "swing" && use.s.releases === "pause" && use.near ? use.near : null };
   if (!(was && was.ok && was.price > 0)) return { ...x, ...more, ctx: was, rate: "high" };
-  const levels = { cautious: 0.5, balanced: 1, bold: 2 }, ctx = { ...was, risk_levels: { ...levels, ...(Object.values(levels).includes(use.n.per) ? {} : { custom: use.n.per }) }, limits: { ...was.limits, total_risk: use.n.total, cluster_risk: use.n.total * use.B.crypto_of_total } };
+  const own = [ch && ch.per, use.n.per].find((v) => v > 0 && levelOf(v) === "custom"), ctx = { ...was, risk_levels: { ...LEVELS, ...(own ? { custom: own } : {}) }, limits: { ...was.limits, total_risk: use.n.total, cluster_risk: use.n.total * use.B.crypto_of_total } };
   let start = choice(x, ctx, use);
   if (start.place === "fib" && !makePlan(ctx, start).ok) start = { ...start, place: "moves" };                  // no clear swing to measure from: a daily move apart instead
-  return finish({ ...x, ...more, rate: rateOf((ctx.atr / ctx.price) * 100, x.market, use.B) }, ctx, start, ch && { ...ch, half: start.half }, connections);
+  return finish({ ...x, ...more, rate: rateOf((ctx.atr / ctx.price) * 100, x.market, use.B) }, ctx, start, ch, connections);                       // a plan the member edited keeps everything it had
 }
 function finish(x, ctx, start, ch, connections) {
   const use = ch || start, p = makePlan(ctx, use), pf = (ctx.platforms || []).find((q) => q.code === use.platform) || {};
@@ -74,9 +74,11 @@ export function whyNot(x, book) {
   const m = book.most, n = (v) => `${v}%`;
   if (w.code === "risk") return book.full ? T("Your open trades already risk more than your {n} limit. Set or raise their safety exits first.", { n: n(m.total) }) : T("Over your {n} risk limit. Leave another idea out.", { n: n(m.total) });
   if (w.code === "crypto") return book.fullCrypto ? T("Your open crypto trades already risk more than your {n} limit. Set or raise their safety exits first.", { n: n(m.crypto) }) : T("Over your {n} crypto risk limit. Leave another idea out.", { n: n(m.crypto) });
-  if (w.code === "release") return T("Paused: {name} is due {when}.", { name: x.release.name, when: moment(x.release.at) });
+  if (w.code === "release") return T("Paused around {name}, {when}.", { name: x.release.name, when: moment(x.release.at) });
   if (w.code === "brake") return T("Paused: you're down {n}% this month, past your {m} limit.", { n: Math.abs(m.month).toFixed(1), m: n(m.brake) });
-  if (w.code === "open") return T("You already have your {n} open ideas.", { n: m.open });
+  if (w.code === "open") return T("Over your limit of open ideas at once: {n}.", { n: m.open });
+  if (w.code === "unread") return T("What you decided or made this month can't be read just now, so George can't check your limits.");
+  if (w.code === "reading") return T("Still checking the risk of what you hold.");
   if (w.code === "day") return m.day === 1 ? T("Over your 1 new idea a day.") : T("Over your {n} new ideas a day.", { n: m.day });
   if (w.code === "market") return x.market === "crypto" ? T("Over your {n} limit for crypto.", { n: n(m.market) }) : T("Over your {n} limit for equities.", { n: n(m.market) });
   if (w.code === "med") return T("Over your {n} limit for medium-risk ideas.", { n: n(m.med) });
@@ -112,7 +114,7 @@ function Ladder({ x, set, still, lite }) {
   const p = x.plan, ch = x.ch, pick = (k, extra = {}) => (v) => set({ ...ch, [k]: v, prices: [], stop: null, ...extra });
   return <><TicketChart ctx={x.ctx} p={p} onMove={still ? undefined : (k, i, v) => set(k === "order" ? { ...ch, prices: Object.assign(p.rows.map((r) => r.price), { [i]: v }) } : { ...ch, [k]: v })} />
     {!lite && !still && <div className="gk-picks"><Pick label={T("Place the orders")} value={ch.place} onPick={(v) => set({ ...ch, place: v, orders: v === "single" ? 1 : Math.max(2, ch.orders === 1 ? 3 : ch.orders), prices: [], stop: null })} options={[["single", T("One price")], ["moves", x.style === "long" ? T("Weekly move") : T("Daily move")], ["fib", T("Fibonacci")]]} />
-      {ch.place !== "single" && <Pick label={T("Orders")} value={ch.orders} onPick={pick("orders")} options={[2, 3, 4, 5].map((n) => [n, String(n)])} />}<Pick label={T("Risk")} value={ch.risk} onPick={(v) => set({ ...ch, risk: v })} options={Object.entries(x.ctx.risk_levels || {}).map(([k, v]) => [k, `${v}%`])} /></div>}
+      {ch.place !== "single" && <Pick label={T("Orders")} value={ch.orders} onPick={pick("orders")} options={[2, 3, 4, 5].map((n) => [n, String(n)])} />}<Pick label={T("Risk")} value={ch.risk} onPick={(v) => set({ ...ch, risk: v, per: x.ctx.risk_levels[v] })} options={Object.entries(x.ctx.risk_levels || {}).map(([k, v]) => [k, `${v}%`])} /></div>}
     {!lite && !still && ch.place !== "single" && <p className="ge-note">{T("A strong breakout may never come back to these orders.")}</p>}{!lite && ch.half && <p className="ge-note">{T("Half size: a big release is close.")}</p>}
     <div className="gk-figs"><div><span>{T("Total if all fill")}</span><b>{usd(p.total)}</b></div><div><span>{T("Average price")}</span><b>{px(p.avg)}</b></div><div><span>{T("If the safety exit is hit")}</span><b className="bad">{p.loss == null ? "–" : usd(-p.loss)}</b></div><div><span>{T("Take profit")}</span><b>{ch.notp && !p.tp1 && x.style === "swing" ? T("None, as in George's settings") : p.tp1 ? T("A third at {p}", { p: px(p.tp1) }) : T("None: you move the safety exit up as the price rises")}</b></div></div></>;
 }
@@ -142,7 +144,7 @@ export function Buy({ x, no, set, onDone, onClose }) {
       const sig = JSON.stringify([p.rows.map((r) => [r.price, r.amount, r.stop]), p.tp1, v]);
       if (!saved.current || saved.current.sig !== sig) {
         const got = await call("/trade/plan/save", { method: "POST", body: { key: x.key, side: "long", platform: x.pf.code, connection_id: x.conn, orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
-          note: { mode: "flotilla", style: p.style, risk: p.riskPct, place: x.ch.place, market: x.ch.market, smaller: !!x.ch.half, exits: { tp: !x.ch.notp, trail: x.trails !== false }, regime: x.ctx.regime, readings: x.ctx.readings, events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr, break_even: p.breakEven, stop_why: p.why, atr: p.atr,
+          note: { mode: "flotilla", style: p.style, risk: p.riskPct, place: x.ch.place, market: x.ch.market, smaller: !!x.ch.half, exits: { tp: !x.ch.notp, trail: x.ch.trails !== false }, regime: x.ctx.regime, readings: x.ctx.readings, events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr, break_even: p.breakEven, stop_why: p.why, atr: p.atr,
             george: { score: x.case.score, answers: Object.fromEntries(Object.entries(x.case.questions).map(([q, r]) => [q, r.answer])), funnel: x.funnel }, purpose: purposeOf(v, x.ctx, p) } } });
         saved.current = { sig, id: got.plan_id };
       }

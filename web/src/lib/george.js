@@ -13,10 +13,10 @@ export function book({ platforms, sales, ideas, ticks = {}, risk, gates: G = nul
   const at = { all: risk.now - sum(open, (s) => s.risk), crypto: risk.crypto - sum(open.filter((s) => s.crypto), (s) => s.risk) };
   const over = (x) => at.all + x.loss > risk.limit + 0.5 ? "risk" : x.crypto && at.crypto + x.loss > risk.cryptoLimit + 0.5 ? "crypto" : null;
   const g = G && { ...G, market: { ...G.market }, rate: { ...G.rate }, style: { ...G.style } };
-  if (g) for (const s of open) { g.cash += s.usd; if (s.market) g.market[s.market] -= s.usd; if (s.rate) g.rate[s.rate] -= s.usd; if (s.style) g.style[s.style] -= s.usd; }
+  if (g) for (const s of open) { const v = s.size ?? s.usd; g.cash += s.usd; if (s.market) g.market[s.market] -= v; if (s.rate) g.rate[s.rate] -= v; if (s.style) g.style[s.style] -= v; }
   // the first of the settings an idea would break. A small slack, so rounding never decides
-  const shut = (x) => (!g ? null : x.release ? "release" : g.brake ? "brake" : g.open >= g.most.open ? "open" : g.today >= g.most.day ? "day" : (g.market[x.market] || 0) + x.total > g.most.market + 1 ? "market"
-    : x.rate !== "low" && (g.rate[x.rate] || 0) + x.total > g.most[x.rate] + 1 ? x.rate : (g.style[x.style] || 0) + x.total > g.most[x.style] + 1 ? "style" : g.cash - x.total < g.most.cash - 1 ? "spare" : null);
+  const shut = (x) => (!g ? null : g.unread ? "unread" : x.release ? "release" : g.brake ? "brake" : g.open >= g.most.open ? "open" : g.today >= g.most.day ? "day" : (g.market[x.market] || 0) + x.total > g.most.market + 1 ? "market"
+    : x.rate !== "low" && g.reading ? "reading" : x.rate !== "low" && (g.rate[x.rate] || 0) + x.total > g.most[x.rate] + 1 ? x.rate : (g.style[x.style] || 0) + x.total > g.most[x.style] + 1 ? "style" : g.cash - x.total < g.most.cash - 1 ? "spare" : null);
   const lacks = (x) => (room[x.conn] == null ? "cash" : x.total > room[x.conn] + 1 ? "money" : over(x) || shut(x));
   const on = {}, why = {}, take = (x) => { on[x.key] = true; room[x.conn] -= x.total; at.all += x.loss; if (x.crypto) at.crypto += x.loss;
     if (g) { g.open += 1; if (x.state !== "waiting") g.today += 1; g.cash -= x.total; g.market[x.market] = (g.market[x.market] || 0) + x.total; g.rate[x.rate] = (g.rate[x.rate] || 0) + x.total; g.style[x.style] = (g.style[x.style] || 0) + x.total; } };

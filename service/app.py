@@ -1907,7 +1907,13 @@ def george_positions(response: Response, who: Member = Depends(member)):
     from service import george
 
     _own(response)
-    return _georges_book(who, fresh=True)["positions"]
+    try:
+        return _georges_book(who, fresh=True)["positions"]
+    except Exception as exc:                                       # the closed trades or decisions couldn't be read: what is owned still can be
+        print(f"George's book: not read ({type(exc).__name__})")
+        out = george.positions(who.db, who.id)
+        out.pop("copied_rows", None)
+        return out
 
 
 def _georges_case(who: Member, key: str, side: str, style: str | None, readings: bool = False, trade: str = "open"):
@@ -1993,7 +1999,11 @@ def george_decide(ask: GeorgeSays, response: Response, who: Member = Depends(mem
             row = george.position_row(h, george.position(have, ask.id, base, shown), ask.model_dump())
         else:
             row = george.idea_row(who.db, have, ask.model_dump())
-        row["advice"]["settings"] = george_settings.kept(have["positions"].get("settings") or george_settings.clean(None))
+        try:                                                       # read again: a setting changed a moment ago counts
+            chosen = george_settings.load(who.db, who.id)
+        except Exception:
+            chosen = have["positions"].get("settings") or george_settings.clean(None)
+        row["advice"]["settings"] = george_settings.kept(chosen)
         out = george.decide(who.id, ask.model_dump(), row)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from None

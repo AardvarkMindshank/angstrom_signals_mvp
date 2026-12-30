@@ -14,7 +14,7 @@ NODE = shutil.which("node")
 
 
 def test_nothing_saved_is_the_boards_default():
-    for raw in (None, {}, "x", {"risk": 3, "platforms": [], "ladder": {"steps": True, "shape": "odd"}}):
+    for raw in (None, {}, "x", {"risk": 3, "platforms": [], "ladder": {"steps": True, "shape": "odd"}}, {"risk": {"level": []}, "mix": {"level": {}}, "releases": [], "ladder": {"steps": [2], "place": {}}}):
         s = gs.clean(raw)
         assert s["numbers"] == provided.GEORGE["risk"]["balanced"] and s["shares"] == {"day": 10, "swing": 45, "long": 30, "cash": 15}
         assert s["releases"] == "pause" and s["ladder"] == {"shape": "auto", "place": "auto", "steps": "auto", "tp": True, "trail": True}
@@ -25,6 +25,8 @@ def test_no_number_passes_its_end():
     s = gs.clean({"risk": {"level": "custom", "own": {"per": 9, "total": 50, "open": 0, "brake": float("nan"), "high": -3}}})
     assert s["numbers"] == {"per": 2, "total": 10, "med": 35, "high": 0, "open": 1, "day": 2, "market": 50, "brake": 8}
     assert gs.clean({"risk": {"level": "custom", "own": {"per": 2, "total": 1}}})["numbers"]["total"] == 2
+    for big in (1e308, 10**400, float("inf"), "2", True):
+        assert gs.clean({"risk": {"level": "custom", "own": {"per": big}}})["numbers"]["per"] == 1
     assert gs.clean({"risk": {"level": "custom"}})["risk"]["level"] == "balanced"
     assert gs.clean({"mix": {"level": "custom", "own": {"day": 50, "swing": 40, "long": 40}}})["mix"]["level"] == "balanced"
     assert gs.clean({"markets": {"equity": False, "crypto": False}})["markets"] == {"equity": True, "crypto": True}
@@ -64,6 +66,15 @@ def test_a_full_style_no_spare_cash_and_an_ideas_risk():
       console.log(JSON.stringify([run({}, {}), run({ trades: [long] }, {}), run({ trades: [long], sales: [{ id: "s", conn: "e", usd: 10000, risk: 0, on: true, state: null, market: "equity", rate: "low", style: "long" }] }, {}), run({ cash: 18000 }, {}), run({}, { release: { at: "x" } }), run({ s: { ...S, risk: { level: "cautious" } } }, { rate: "high" }), run({ trades: [{ ...long, style: "hold" }] }, {}),
         G.rateOf(1.5, "equity", B), G.rateOf(1.5, "crypto", B), G.rateOf(2, "equity", B), G.rateOf(6, "equity", B), G.rateOf(null, "equity", B)]))""")
     assert got == ["on", "style", "on", "spare", "release", "high", "on", "low", "med", "med", "high", "high"]
+
+
+def test_what_cant_be_read_and_borrowed_money():
+    got = js("""
+      const x = { key: "a", conn: "e", total: 500, loss: 10, market: "equity", rate: "med", style: "swing", state: null }, base = { s: S, B, total: 10000, cash: 5000, trades: [], open: 0, today: 0, month: 0, sea: null };
+      const run = (g, more, sales = [], i = x) => { const b = G.book({ platforms: [{ id: "e", cash: 5000 }], sales, ideas: [i], risk: { now: 0, limit: 9e9, crypto: 0, cryptoLimit: 9e9 }, gates: { ...G.rooms({ ...base, ...g }), ...more } }); return (b.why.a || {}).code || "on"; };
+      const levered = { market: "equity", style: "swing", rate: "med", size: 5000, worth: 1000 };
+      console.log(JSON.stringify([run({}, { unread: true }), run({}, { reading: true }), run({}, { reading: true }, [], { ...x, rate: "low" }), run({ trades: [levered] }), run({ trades: [levered] }, {}, [{ id: "s", conn: "e", usd: 1000, size: 5000, risk: 0, on: true, state: null, market: "equity", rate: "med", style: "swing" }]), G.rooms({ ...base, trades: [{ market: "equity", size: 5000, worth: 1000, copied: true }] }).most.swing]))""")
+    assert got == ["unread", "reading", "on", "market", "on", 4500]
 
 
 def test_releases_platforms_and_ladders():

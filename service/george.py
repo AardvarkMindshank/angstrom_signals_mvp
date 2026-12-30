@@ -194,8 +194,9 @@ def positions(db, uid: str, now: datetime | None = None) -> dict:
     holds, month = {(h["connection"], p) for h in mine_ if h["style"] == "hold" for p in h["positions"]}, now.strftime("%Y-%m")
     open_month = sum(_num(r.get("pnl_usd")) or 0 for r in rows if not r.get("copied") and str(r.get("opened_at") or "").startswith(month) and (r["connection_id"], str(r["position_id"])) not in holds)
     copied_in = {}
-    for r in copied:
-        copied_in[_market(r.get("asset_key"))] = round(copied_in.get(_market(r.get("asset_key")), 0) + _exposure(r), 2)
+    for r in copied:                                                       # {market: [what it controls, what it is worth]}; a broad fund held without borrowing has no market limit
+        box = copied_in.setdefault("fund" if broad_fund(str(r.get("asset_key") or "").partition("|")[2]) and not (_num(r.get("leverage")) or 1) > 1 else _market(r.get("asset_key")), [0, 0])
+        box[0], box[1] = round(box[0] + _exposure(r), 2), round(box[1] + (_num(r.get("value_usd")) or 0), 2)
     return {"ok": True, "settings": chosen, "board": provided.GEORGE, "sea": _sea(db), "releases": _releases(now), "copied_in": copied_in, "month_open": round(open_month, 2), "copied_rows": copied, "risk": {**{k: round(v, 2) for k, v in lines.items()}, "limit": limits["total_risk"], "crypto_limit": limits["crypto_risk"]}, "money": {"total": round(cash + value, 2), "cash": round(cash, 2), "invested": round(value, 2),
                                   "copied": round(sum(_num(r.get("value_usd")) or 0 for r in copied), 2), "copied_n": len(copied),
                                   # a value or a cash balance we don't have: the totals are too low, and the page says so
