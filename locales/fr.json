@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "{n} n’ont pas pu être notées.",
   "{n} checks had no answer, so an idea could be missing.": "{n} vérifications sont restées sans réponse. Il peut donc manquer une idée.",
   "Not shown: {list}.": "Non affichées : {list}.",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Beaucoup de cassures échouent, et « Cassure récente » porte la mention « Testé, aucun avantage trouvé ». Chaque plan vise à ne pas perdre plus d’un demi pour cent de votre argent à sa sortie de sécurité. Une chute soudaine pourrait coûter plus. Rien n’est envoyé d’ici."
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Beaucoup de cassures échouent, et « Cassure récente » porte la mention « Testé, aucun avantage trouvé ». Chaque plan vise à ne pas perdre plus d’un demi pour cent de votre argent à sa sortie de sécurité. Une chute soudaine pourrait coûter plus. Rien n’est envoyé d’ici.",
+  "at about {p}, price of {when}": "à environ {p}, prix relevé : {when}",
+  "No plan: we don't know the value of what you already hold.": "Pas de plan : nous ne connaissons pas la valeur de ce que vous détenez déjà.",
+  "Cut to stay within 20% of your money in one asset.": "Réduit pour ne pas dépasser 20% de votre argent sur un seul actif.",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "La page de George : ce que vous détenez, la solidité des arguments pour chaque actif, et ses nouvelles idées. C'est vous qui décidez quoi trader.",
+  "Back to George's ideas": "Retour aux idées de George"
 }

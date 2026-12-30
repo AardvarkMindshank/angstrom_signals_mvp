@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "{n}건은 점수를 매길 수 없었어요.",
   "{n} checks had no answer, so an idea could be missing.": "확인 {n}건에 응답이 없어서 빠진 아이디어가 있을 수 있어요.",
   "Not shown: {list}.": "표시되지 않음: {list}.",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "많은 돌파가 실패하며, Fresh breakout에는 ‘테스트함, 우위 발견 안 됨’ 표시가 있어요. 각 계획은 안전 청산 지점에서 손실이 내 자금의 0.5%를 넘지 않는 것을 목표로 해요. 갑자기 급락하면 손실이 더 클 수 있어요. 여기에서는 아무것도 전송되지 않아요."
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "많은 돌파가 실패하며, Fresh breakout에는 ‘테스트함, 우위 발견 안 됨’ 표시가 있어요. 각 계획은 안전 청산 지점에서 손실이 내 자금의 0.5%를 넘지 않는 것을 목표로 해요. 갑자기 급락하면 손실이 더 클 수 있어요. 여기에서는 아무것도 전송되지 않아요.",
+  "at about {p}, price of {when}": "약 {p}, {when} 가격 기준",
+  "No plan: we don't know the value of what you already hold.": "계획 없음: 이미 보유한 자산의 가치를 알 수 없어요.",
+  "Cut to stay within 20% of your money in one asset.": "한 자산에 넣는 돈이 내 자금의 20%를 넘지 않도록 줄였어요.",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "George의 페이지: 보유 자산, 각 자산의 근거가 얼마나 탄탄한지, 그리고 George의 새 아이디어를 보여줘요. 무엇을 거래할지는 직접 결정하세요.",
+  "Back to George's ideas": "George의 아이디어로 돌아가기"
 }

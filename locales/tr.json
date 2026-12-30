@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "{n} tanesi puanlanamadı.",
   "{n} checks had no answer, so an idea could be missing.": "{n} kontrolden yanıt alınamadı, bu yüzden bir fikir eksik olabilir.",
   "Not shown: {list}.": "Gösterilmeyenler: {list}.",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Birçok kırılım başarısız olur ve Yeni kırılım \"Test edildi, avantaj bulunamadı\" olarak işaretlidir. Her plan, güvenlik çıkışında paranızın en fazla yüzde yarımını kaybetmeyi hedefler; ani bir düşüş daha fazlasına mal olabilir. Buradan hiçbir şey gönderilmez."
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Birçok kırılım başarısız olur ve Yeni kırılım \"Test edildi, avantaj bulunamadı\" olarak işaretlidir. Her plan, güvenlik çıkışında paranızın en fazla yüzde yarımını kaybetmeyi hedefler; ani bir düşüş daha fazlasına mal olabilir. Buradan hiçbir şey gönderilmez.",
+  "at about {p}, price of {when}": "yaklaşık {p}, {when} fiyatı",
+  "No plan: we don't know the value of what you already hold.": "Plan yok: elinizde zaten bulunanların değerini bilmiyoruz.",
+  "Cut to stay within 20% of your money in one asset.": "Tek bir varlıkta paranızın %20'sini aşmamak için azaltıldı.",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "George'un sayfası: sahip olduklarınız, her biri için gerekçenin ne kadar güçlü olduğu ve onun yeni fikirleri. Neyin alım satımını yapacağınıza siz karar verirsiniz.",
+  "Back to George's ideas": "George'un fikirlerine dön"
 }

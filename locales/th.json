@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "มี {n} รายการที่ให้คะแนนไม่ได้",
   "{n} checks had no answer, so an idea could be missing.": "มีการตรวจ {n} รายการที่ไม่ได้คำตอบ จึงอาจมีไอเดียตกหล่น",
   "Not shown: {list}.": "ไม่ได้แสดง: {list}",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "breakout จำนวนมากไม่สำเร็จ และ Fresh breakout ถูกระบุว่า ทดสอบแล้ว ไม่พบความได้เปรียบ แต่ละแผนตั้งเป้าให้ขาดทุนไม่เกินครึ่งเปอร์เซ็นต์ของเงินคุณ ณ จุดออกเพื่อความปลอดภัย แต่ถ้าราคาร่วงกะทันหันอาจเสียมากกว่านั้น จะไม่มีการส่งคำสั่งหรือข้อมูลใดจากหน้านี้"
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "breakout จำนวนมากไม่สำเร็จ และ Fresh breakout ถูกระบุว่า ทดสอบแล้ว ไม่พบความได้เปรียบ แต่ละแผนตั้งเป้าให้ขาดทุนไม่เกินครึ่งเปอร์เซ็นต์ของเงินคุณ ณ จุดออกเพื่อความปลอดภัย แต่ถ้าราคาร่วงกะทันหันอาจเสียมากกว่านั้น จะไม่มีการส่งคำสั่งหรือข้อมูลใดจากหน้านี้",
+  "at about {p}, price of {when}": "ที่ประมาณ {p} ราคา ณ {when}",
+  "No plan: we don't know the value of what you already hold.": "ไม่มีแผน: เราไม่ทราบมูลค่าของสินทรัพย์ที่คุณถืออยู่แล้ว",
+  "Cut to stay within 20% of your money in one asset.": "ปรับลดลง เพื่อให้สินทรัพย์หนึ่งตัวไม่เกิน 20% ของเงินคุณ",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "หน้าของ George: สิ่งที่คุณถืออยู่ เหตุผลสนับสนุนของแต่ละตัวแข็งแรงแค่ไหน และไอเดียใหม่ของเขา คุณเป็นคนตัดสินใจว่าจะเทรดอะไร",
+  "Back to George's ideas": "กลับไปที่ไอเดียของ George"
 }

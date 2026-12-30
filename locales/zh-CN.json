@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "有 {n} 个无法评分。",
   "{n} checks had no answer, so an idea could be missing.": "有 {n} 项检查没有结果,因此可能漏掉了某个想法。",
   "Not shown: {list}.": "未显示:{list}。",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "很多突破会失败,而且“新突破”被标记为“已测试,未发现优势”。每个计划的目标是:在安全退出点离场时,亏损不超过您资金的 0.5%;如果价格突然下跌,亏损可能更大。此处不会发送任何内容。"
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "很多突破会失败,而且“新突破”被标记为“已测试,未发现优势”。每个计划的目标是:在安全退出点离场时,亏损不超过您资金的 0.5%;如果价格突然下跌,亏损可能更大。此处不会发送任何内容。",
+  "at about {p}, price of {when}": "约 {p}，{when} 的价格",
+  "No plan: we don't know the value of what you already hold.": "没有计划：我们不知道你现有持仓的价值。",
+  "Cut to stay within 20% of your money in one asset.": "已削减，使单一资产不超过你资金的 20%。",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "George 的页面：你持有什么、每项持仓的理由有多充分，以及他的新想法。交易什么由你决定。",
+  "Back to George's ideas": "返回 George 的想法"
 }

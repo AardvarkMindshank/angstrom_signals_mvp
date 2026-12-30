@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "Có {n} mã không chấm điểm được.",
   "{n} checks had no answer, so an idea could be missing.": "{n} lượt kiểm tra không có kết quả, nên có thể thiếu ý tưởng.",
   "Not shown: {list}.": "Không hiển thị: {list}.",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Nhiều lần bứt phá thất bại, và Bứt phá mới được đánh dấu là Đã kiểm thử, không thấy lợi thế. Mỗi kế hoạch đặt mục tiêu lỗ không quá nửa phần trăm số tiền của bạn tại điểm thoát an toàn; giá giảm đột ngột có thể khiến bạn lỗ nhiều hơn. Không có gì được gửi đi từ đây."
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Nhiều lần bứt phá thất bại, và Bứt phá mới được đánh dấu là Đã kiểm thử, không thấy lợi thế. Mỗi kế hoạch đặt mục tiêu lỗ không quá nửa phần trăm số tiền của bạn tại điểm thoát an toàn; giá giảm đột ngột có thể khiến bạn lỗ nhiều hơn. Không có gì được gửi đi từ đây.",
+  "at about {p}, price of {when}": "ở mức khoảng {p}, giá lúc {when}",
+  "No plan: we don't know the value of what you already hold.": "Không có kế hoạch: chúng tôi không biết giá trị những gì bạn đang nắm giữ.",
+  "Cut to stay within 20% of your money in one asset.": "Cắt bớt để một tài sản không vượt quá 20% số tiền của bạn.",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "Trang của George: những gì bạn đang sở hữu, luận điểm cho từng tài sản mạnh đến đâu, và các ý tưởng mới của anh ấy. Bạn quyết định giao dịch gì.",
+  "Back to George's ideas": "Quay lại ý tưởng của George"
 }

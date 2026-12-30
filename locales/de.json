@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "{n} konnten nicht bewertet werden.",
   "{n} checks had no answer, so an idea could be missing.": "{n} Prüfungen blieben ohne Antwort. Deshalb könnte eine Idee fehlen.",
   "Not shown: {list}.": "Nicht angezeigt: {list}.",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Viele Ausbrüche scheitern, und Frischer Ausbruch ist als „Getestet, kein Vorteil gefunden“ markiert. Jeder Plan soll am Sicherheitsausstieg höchstens ein halbes Prozent deines Geldes verlieren. Ein plötzlicher Kurssturz könnte mehr kosten. Von hier aus wird nichts gesendet."
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Viele Ausbrüche scheitern, und Frischer Ausbruch ist als „Getestet, kein Vorteil gefunden“ markiert. Jeder Plan soll am Sicherheitsausstieg höchstens ein halbes Prozent deines Geldes verlieren. Ein plötzlicher Kurssturz könnte mehr kosten. Von hier aus wird nichts gesendet.",
+  "at about {p}, price of {when}": "bei etwa {p}, Kurs von {when}",
+  "No plan: we don't know the value of what you already hold.": "Kein Plan: Wir kennen den Wert deines Bestands nicht.",
+  "Cut to stay within 20% of your money in one asset.": "Gekürzt, damit höchstens 20% deines Geldes in einem Wert stecken.",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "Georges Seite: was du besitzt, wie viel jeweils dafür spricht, und seine neuen Ideen. Du entscheidest, was du handelst.",
+  "Back to George's ideas": "Zurück zu Georges Ideen"
 }

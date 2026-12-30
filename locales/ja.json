@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "{n}件はスコアを付けられませんでした。",
   "{n} checks had no answer, so an idea could be missing.": "{n}件のチェックで結果が得られなかったため、アイデアが漏れている可能性があります。",
   "Not shown: {list}.": "非表示：{list}。",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "多くのブレイクアウトは失敗します。また、Fresh breakoutは「検証済み・優位性なし」とされています。各プランは、安全のための出口で手じまいした場合の損失を、資金の0.5%以内に抑えることを目指しています。急落した場合は、損失がそれより大きくなることがあります。ここからは何も送信されません。"
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "多くのブレイクアウトは失敗します。また、Fresh breakoutは「検証済み・優位性なし」とされています。各プランは、安全のための出口で手じまいした場合の損失を、資金の0.5%以内に抑えることを目指しています。急落した場合は、損失がそれより大きくなることがあります。ここからは何も送信されません。",
+  "at about {p}, price of {when}": "約{p}（{when}の価格）",
+  "No plan: we don't know the value of what you already hold.": "プランはありません：すでに保有している分の評価額がわからないためです。",
+  "Cut to stay within 20% of your money in one asset.": "1つの資産があなたの資金の20%以内に収まるように減らしました。",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "Georgeのページです：あなたの保有資産、それぞれの根拠の強さ、そしてGeorgeの新しいアイデアが見られます。何を取引するかはあなたが決めます。",
+  "Back to George's ideas": "Georgeのアイデアに戻る"
 }

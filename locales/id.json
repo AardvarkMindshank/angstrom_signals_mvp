@@ -6297,5 +6297,10 @@
   "{n} couldn't be scored.": "{n} tidak bisa diberi skor.",
   "{n} checks had no answer, so an idea could be missing.": "{n} pemeriksaan tidak mendapat jawaban, jadi mungkin ada ide yang terlewat.",
   "Not shown: {list}.": "Tidak ditampilkan: {list}.",
-  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Banyak breakout yang gagal, dan Fresh breakout ditandai Sudah diuji, tidak ditemukan keunggulan. Setiap rencana berupaya agar kerugian tidak lebih dari setengah persen uang Anda di titik keluar pengaman; penurunan mendadak bisa membuat rugi lebih besar. Tidak ada yang dikirim dari sini."
+  "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Banyak breakout yang gagal, dan Fresh breakout ditandai Sudah diuji, tidak ditemukan keunggulan. Setiap rencana berupaya agar kerugian tidak lebih dari setengah persen uang Anda di titik keluar pengaman; penurunan mendadak bisa membuat rugi lebih besar. Tidak ada yang dikirim dari sini.",
+  "at about {p}, price of {when}": "di sekitar {p}, harga per {when}",
+  "No plan: we don't know the value of what you already hold.": "Tidak ada rencana: kami tidak tahu nilai aset yang sudah kamu miliki.",
+  "Cut to stay within 20% of your money in one asset.": "Dikurangi agar tetap dalam batas 20% dari uangmu di satu aset.",
+  "George's page: what you own, how strong the case for each is, and his new ideas. You decide what to trade.": "Halaman George: apa yang kamu miliki, seberapa kuat alasan untuk masing-masing, dan ide-ide barunya. Kamu yang memutuskan apa yang akan ditradingkan.",
+  "Back to George's ideas": "Kembali ke ide George"
 }
