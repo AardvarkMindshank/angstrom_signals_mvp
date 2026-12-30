@@ -31,4 +31,4 @@ jobs:
           AGAIN: ${{ inputs.again }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python -u george_ideas.py ${AGAIN:+--again}
+        run: python -u ops/position_probe.py
