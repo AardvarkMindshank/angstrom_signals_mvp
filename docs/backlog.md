@@ -676,3 +676,4 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - The "Why" box (shared) has 30px bars and a 38px microphone: bring to 44px.
 - A failing platform connection is retried first every 5 minutes: add a 30-minute wait before opening wider.
 - George's styles are saved whole, so a pick made on another device can be lost.
+- **Memory budget (promised to Angus, 30 Dec 2026):** before any release that adds work to the data service, measure the whole service's memory on real prices (branch george-ideas, ops/position_probe.py) against Render's 512 MB, and stop the release above 400 MB. Make it a workflow check, not a habit.
