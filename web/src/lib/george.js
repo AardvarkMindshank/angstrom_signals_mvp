@@ -23,7 +23,7 @@ export function book({ platforms, sales, ideas, ticks = {}, risk }) {
     else if (no) why[x.key] = { code: no };
     else if (x.total > cash[x.conn] + 1) {                                  // it fits only once a sale is done
       const mine = open.filter((s) => s.conn === x.conn && s.usd > 0), one = mine.filter((s) => cash[x.conn] + s.usd >= x.total - 1);
-      why[x.key] = { code: "sell", first: (one.length ? one : mine).map((s) => s.name), any: one.length > 1, free: cash[x.conn] };
+      why[x.key] = { code: "sell", first: (one.length ? one : mine).map((s) => s.name), any: one.length > 1, short: (one.length ? one : mine).every((s) => s.short), free: cash[x.conn] };
     }
   }
   return { on, why, room, cash, risk: at.all, crypto: at.crypto, blocked: Object.fromEntries(rest.map((x) => [x.key, !on[x.key] && !!lacks(x)])) };
@@ -37,7 +37,7 @@ export function flow({ platforms, sales, ideas, on }) {
     if (!s.length && !b.length && !(p.cash > 0)) continue;
     const start = Math.max(0, (p.cash || 0) - sum(s.filter((x) => x.state === "done"), (x) => x.usd) + sum(b.filter((x) => x.state === "done"), (x) => x.total));
     const left = Math.max(0, start + sum(s, (x) => x.usd) - sum(b, (x) => x.total));
-    src.push({ id: "c" + p.id, at: p.id, cash: true, style: "cash", usd: start }, ...s.map((x) => ({ id: x.id, at: p.id, name: x.name, part: x.part, style: x.style, usd: x.usd, done: x.state === "done" })));
+    src.push({ id: "c" + p.id, at: p.id, cash: true, style: "cash", usd: start }, ...s.map((x) => ({ id: x.id, at: p.id, name: x.name, part: x.part, short: x.short, style: x.style, usd: x.usd, done: x.state === "done" })));
     dst.push(...b.map((x) => ({ id: x.key, at: p.id, name: x.name, held: x.held, style: x.style, usd: x.total, done: x.state === "done" })), { id: "s" + p.id, at: p.id, cash: true, style: "cash", usd: left });
   }
   const t = (l, d) => sum(l.filter((n) => !n.cash && (!d || n.done)), (n) => n.usd);

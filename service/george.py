@@ -69,6 +69,11 @@ def _exposure(r: dict) -> float:
     return value if inv is None or lev <= 1 else inv * lev + (_num(r.get("pnl_usd")) or 0)
 
 
+def _is_dollars(rs: list[dict], units: float) -> bool:
+    size, price = sum(_exposure(r) for r in rs), _num(rs[0].get("current_price"))
+    return not (size and units and price) or 0.85 < size / (units * price) < 1.15
+
+
 def holdings(rows: list[dict], styles: dict, total: float, chosen: dict | None = None) -> list[dict]:
     """One holding per platform, asset and side. Pure (tested on its own)."""
     from provided import POSITION
@@ -111,6 +116,8 @@ def holdings(rows: list[dict], styles: dict, total: float, chosen: dict | None =
             "leverage": lev, "opened_at": min((str(r["opened_at"]) for r in rs if r.get("opened_at")), default=None),
             # one style only when every part agrees; otherwise the page asks
             "style": None if borrowed else style, "borrowed": borrowed,
+            # is its price in dollars? Pence, yen and exchange rates are shown without the sign
+            "dollars": not str(first.get("asset_key") or "").endswith("=X") and _is_dollars(rs, units),
             "rows": [{"position_id": str(r["position_id"]), "entry": _num(r.get("entry_price")), "units": _num(r.get("units")) or 0, "stop": _num(r.get("stop_loss")) or None,
                       "leverage": _num(r.get("leverage")) or 1, "opened_at": r.get("opened_at"), "value": _num(r.get("value_usd"))} for r in rs],
             "stops": sorted(set(have)), "no_stop": len(rs) - len(have) if first.get("platform") == "etoro" else None,
@@ -250,7 +257,7 @@ def mine(db, uid: str, now: datetime | None = None) -> dict:
     """What every position of this member's needs: the page's own reading plus sales, plans and decisions. Kept a minute per member (service/app.py)."""
     now = now or datetime.now(timezone.utc)
     d = positions(db, uid, now)
-    trips = _pages(lambda: db.table("trade_round_trips").select("connection_id,asset_key,direction,units,closed_at,net_result_usd,copied").eq("user_id", uid).order("id"))
+    trips = _pages(lambda: db.table("trade_round_trips").select("connection_id,asset_key,direction,units,closed_at,net_result_usd").eq("user_id", uid).eq("copied", False).order("id"))
     plans = db.table("trade_ticket_plans").select("connection_id,links,plan").eq("user_id", uid).eq("account", "real").limit(2000).execute().data or []
     asset = {}
     for h in d["holdings"]:
@@ -264,11 +271,12 @@ def _sold(h: dict, trips: list[dict], made: list[dict]) -> float | None:
     """Units of this holding sold at a profit since it opened, or None when no closed trade of this connection has been read."""
     ours = [t for t in trips if t["connection_id"] == h["connection"]]
     since = str(h.get("opened_at") or "9")
-    got = sum(_num(t.get("units")) or 0 for t in ours if t.get("asset_key") == h["key"] and t.get("direction") == h["side"] and not t.get("copied")
+    got = sum(_num(t.get("units")) or 0 for t in ours if t.get("asset_key") == h["key"] and t.get("direction") == h["side"] 
               and str(t.get("closed_at") or "") > since and (_num(t.get("net_result_usd")) or 0) > 0)
     # a sale made from this page shows in the units half an hour later, and in the closed trades within a day
     for x in made:
-        if x["subject"] == "position" and x["what"] == "acted" and x.get("action") == "part" and x.get("done_at") and x["asset_key"] == h["key"] and x["side"] == h["side"] and x.get("connection_id") == h["connection"]:
+        if x["subject"] == "position" and x["what"] == "acted" and x.get("action") == "part" and x.get("done_at") and x["asset_key"] == h["key"] and x["side"] == h["side"] and x.get("connection_id") == h["connection"] \
+                and set(x.get("position_ids") or []) & set(h["positions"]) and str(x["done_at"]) > since:
             got = max(got, (_num(x.get("units_before")) or 0) - (h.get("units") or 0))
     return got if ours or got else None
 
@@ -292,10 +300,17 @@ def position(have: dict, hid: str, base: dict, shown: dict, now: datetime | None
                     planned[str(pid)] = min(stops) if h["side"] == "long" else max(stops)
                 then = (page.get("george") or {}).get("score", then) if isinstance(page.get("george"), dict) else then
     money, controls = d["money"]["total"], have["asset"].get(h["key"], h["controls"])
+    # the same asset on several platforms: the excess is sold once, from the largest holding first
+    from provided import POSITION
+
+    over, excess = max(0.0, controls - POSITION["share_kept"] / 100 * money), 0.0
+    for y in sorted((y for y in d["holdings"] if y["key"] == h["key"]), key=lambda y: -(y["controls"] or 0)):
+        take = min(over, y["controls"] or 0)
+        excess, over = take if y["id"] == hid else excess, over - take
     since = datetime.fromisoformat(str(p["created_at"]).replace("Z", "+00:00")) if p.get("created_at") else None
     h = {**h, "kind": base["kind"]}
-    got = pr.facts(h, h["rows"], base, money=money, controls=controls, sold=_sold(h, have["trips"], have["decisions"]), planned=planned, score_then=then, since=since, now=now)
-    advice = pr.run(h, got, base, money=money, controls=controls)
+    got = pr.facts(h, h["rows"], base, money=money, controls=controls, sold=_sold(h, have["trips"], have["decisions"]), planned=planned, score_then=then, excess=excess, since=since, now=now)
+    advice = pr.run(h, got, base, money=money, controls=controls, excess=excess)
     said = [x for x in have["decisions"] if x["subject"] == "position" and x["asset_key"] == h["key"] and x["side"] == h["side"] and x.get("connection_id") == h["connection"]
             and not x.get("undone_at") and set(x.get("position_ids") or []) & set(h["positions"])]
     state = standing(advice, said, h, now)
@@ -340,7 +355,8 @@ def standing(advice: dict, said: list[dict], h: dict, now: datetime) -> dict | N
                 return None if advice["act"] != "hold" else {**out, "broke": why}
             return out
         if x["what"] == "acted":
-            if not x.get("done_at") and x.get("action") == advice["act"]:
+            waits = datetime.fromisoformat(str(x["created_at"]).replace("Z", "+00:00")) + timedelta(days=P["waits_days"]) > now
+            if not x.get("done_at") and waits and x.get("action") == advice["act"] and set(advice["reasons"]) <= set(was.get("reasons") or []):
                 return out                                              # waiting to see it on the platform
             continue
         if x["what"] == "dismissed" and advice["act"] == x.get("action"):
@@ -363,6 +379,15 @@ COLS_D = ("id,subject,what,action,asset_key,symbol,side,style,connection_id,posi
 
 
 def decisions(db, uid: str) -> list[dict]:
+    try:
+        return _decisions(db, uid)
+    except Exception as exc:
+        if any(w in str(exc) for w in ("PGRST205", "42P01")):              # the table isn't there yet: a release still finishing
+            return []
+        raise
+
+
+def _decisions(db, uid: str) -> list[dict]:
     return db.table("george_decisions").select(COLS_D).eq("user_id", uid).order("created_at", desc=True).limit(300).execute().data or []
 
 
@@ -392,13 +417,16 @@ def happened(x: dict, holdings: list[dict], read_at: str | None) -> bool:
     before = _num(x.get("units_before")) or 0
     if x["subject"] == "idea":
         return h is not None and h["units"] > before * 1.0001
+    was, parts = (x.get("advice") or {}).get("was") or {}, (x.get("advice") or {}).get("parts") or x.get("position_ids") or []
     if x["action"] == "close":
-        return h is None or not set(h["positions"]) & set(x.get("position_ids") or [])
+        return h is None or not set(h["positions"]) & set(parts) or (_num((x.get("advice") or {}).get("units")) or before) < before * 0.995 and h["units"] < before * 0.995
     if x["action"] == "part":
         return h is None or h["units"] < before * 0.995
     to = _num((x.get("advice") or {}).get("exit"))
     if h is None or not to or h["no_stop"] or not h["stops"]:
         return False
+    if was.get("no_stop"):                                                  # the parts without one have one now
+        return True
     return h["stops"][0] >= to * 0.995 if h["side"] == "long" else h["stops"][-1] <= to * 1.005
 
 
@@ -411,7 +439,7 @@ def settle(uid: str, have: dict) -> int:
     for x in have["decisions"]:
         if x["what"] == "acted" and not x.get("done_at") and not x.get("undone_at") and happened(x, d["holdings"], at.get(x.get("connection_id"))):
             x["done_at"] = datetime.now(timezone.utc).isoformat()
-            etoro_demo._db().table("george_decisions").update({"done_at": x["done_at"]}).eq("id", x["id"]).eq("user_id", uid).is_("done_at", "null").execute()
+            etoro_demo._db().table("george_decisions").update({"done_at": x["done_at"]}).eq("id", x["id"]).eq("user_id", uid).is_("done_at", "null").is_("undone_at", "null").execute()
             n += 1
     return n
 
@@ -425,7 +453,12 @@ def decide(uid: str, ask: dict, row: dict) -> dict:
            "snooze_until": (datetime.now(timezone.utc) + timedelta(days=days)).isoformat() if ask["what"] == "snoozed" else None}
     t = etoro_demo._db().table("george_decisions")
     was = t.select("id").eq("user_id", uid).eq("request_id", ask["request_id"]).limit(1).execute().data or []
-    got = was or t.insert(rec).execute().data
+    try:
+        got = was or t.insert(rec).execute().data
+    except Exception:                                                      # the same press twice at the same moment: the first one counts
+        got = etoro_demo._db().table("george_decisions").select("id").eq("user_id", uid).eq("request_id", ask["request_id"]).limit(1).execute().data
+        if not got:
+            raise
     return {"ok": True, "id": got[0]["id"]}
 
 
@@ -455,7 +488,7 @@ def position_row(h: dict, p: dict, ask: dict) -> dict:
     return {"subject": "position", "action": act if ask["what"] != "snoozed" else None, "asset_key": h["key"], "symbol": str(h.get("symbol") or "")[:60], "side": h["side"], "style": h["style"],
             "connection_id": h["connection"], "position_ids": h["positions"], "score": c.get("score"), "answers": {q: r["answer"] for q, r in (c.get("questions") or {}).items()} or None,
             "advice": {"act": a["act"], "reasons": a["reasons"], "warnings": a["warnings"], "facts": a["facts"], "extra": {k: a["extra"].get(k) for k in keep},
-                       "exit": ask.get("exit") or (a["amount"] or {}).get("exit"), "units": (a["amount"] or {}).get("units"), "usd": (a["amount"] or {}).get("usd"), "name": h["name"], "was": {"units": h["units"], "stops": h["stops"]}},
+                       "exit": ask.get("exit") or (a["amount"] or {}).get("exit"), "units": (a["amount"] or {}).get("units"), "usd": (a["amount"] or {}).get("usd"), "parts": (a["amount"] or {}).get("parts"), "name": h["name"], "was": {"units": h["units"], "stops": h["stops"], "no_stop": h["no_stop"]}},
             "price": h["price"], "units_before": h["units"]}
 
 
@@ -468,7 +501,7 @@ def idea_row(db, have: dict, ask: dict) -> dict:
         raise ValueError("plan")
     if ask.get("connection_id") and ask["connection_id"] not in {p["id"] for p in have["positions"]["platforms"]}:
         raise ValueError("connection")
-    plan = (db.table("trade_ticket_plans").select("id,plan").eq("id", ask["plan_id"]).limit(1).execute().data or [None])[0] if ask.get("plan_id") else None
+    plan = (db.table("trade_ticket_plans").select("id,plan").eq("id", ask["plan_id"]).eq("asset_key", x["key"]).eq("side", "long").eq("account", "real").eq("connection_id", ask["connection_id"]).limit(1).execute().data or [None])[0] if ask.get("plan_id") else None
     if ask.get("plan_id") and not plan:
         raise ValueError("plan")                                         # read as the member, so only their own plan is found
     c = x.get("case") or {}

@@ -31,7 +31,8 @@ create table if not exists public.george_decisions (
     undone_at timestamptz,
     done_at timestamptz,                                                     -- when the platform showed it
     check (subject = 'idea' or connection_id is not null),
-    check (what <> 'snoozed' or snooze_until is not null)
+    check (what <> 'snoozed' or snooze_until is not null),
+    check (undone_at is null or done_at is null)
 );
 create index if not exists george_decisions_user on public.george_decisions (user_id, created_at desc);
 create index if not exists george_decisions_open on public.george_decisions (user_id, asset_key, side) where undone_at is null;

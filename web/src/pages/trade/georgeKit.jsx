@@ -10,9 +10,10 @@ import { Answer, BAND, BANDS, QS, V, exact, sg, stageWord, usd } from "./georgeC
 export { exact, sg, usd };
 
 export const STYLE_COLOR = { long: "var(--t-teal)", swing: "var(--t-blue)", hold: "var(--t-gold)", none: "var(--ang-muted)", cash: "var(--t-slate)" };
-export const ACT = () => ({ close: [T("Close"), "x", "var(--bad)"], part: [T("Part close"), "minus", "var(--warn)"], raise: [T("Raise the safety exit"), "shield", "var(--t-blue)"], hold: [T("Hold"), "check", "var(--good)"] });
+export const ACT = (side) => ({ close: [T("Close"), "x", "var(--bad)"], part: [T("Part close"), "minus", "var(--warn)"], raise: [side === "short" ? T("Lower the safety exit") : T("Raise the safety exit"), "shield", "var(--t-blue)"], hold: [T("Hold"), "check", "var(--good)"] });
 export const units = (v) => (v == null ? "–" : Number(v).toLocaleString("en-US", { maximumFractionDigits: v >= 1000 ? 0 : v >= 10 ? 2 : v >= 0.1 ? 3 : 6 }));
-export const price = (v) => (v == null ? "–" : "$" + Number(v).toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : v >= 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumSignificantDigits: 4 }));
+// h: its holding; a price in pence, yen or an exchange rate carries no dollar sign
+export const price = (v, h) => (v == null ? "–" : (h && h.dollars === false ? "" : "$") + Number(v).toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : v >= 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumSignificantDigits: 4 }));
 export const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 
 // A section that folds to what matters; open or shut is remembered. First visit: only the first is open
@@ -35,8 +36,9 @@ export function CaseTable({ h, d, was, title, idea }) {
       {c.score == null ? <p>{T("Not enough known to score")}</p> : <><div className="gk-big"><b style={{ "--c": BAND[c.band] }}>{sg(c.score)}</b><span>{BANDS()[c.band]}{was != null && <small>{T("It was {n} when you bought", { n: sg(was) })}</small>}</span></div>
         <Gauge now={c.score} was={was} /><div className="gk-ends"><span>{T("−100 against")}</span><span>0</span><span>{T("+100 for")}</span></div></>}
       <p className="ge-note gk-one">{idea ? T("How strongly our signals agree with this trade. It is not the chance of making money, and it doesn't set the size.") : T("How strongly our signals agree with this trade. It is not the chance of making money, and it never closes a trade by itself.")}</p>
+      <div className="gk-q head"><span>{T("Question")}</span><span>{was != null ? <><i className="gk-tick" />{T("when bought")}</> : T("Strength")}</span><span>{T("Now")}</span></div>
       {QS().map(([q, icon, name, asks]) => { const r = c.questions[q], on = open === q; if (!r) return <div key={q} className="gk-q off"><Icon n={icon} size={17} tone={false} /><span className="gk-qn"><b>{name}</b><small>{T("Not asked for this asset")}</small></span></div>;
-        return <React.Fragment key={q}><button type="button" className="gk-q" aria-expanded={on} onClick={() => setOpen(on ? null : q)}><Icon n={icon} size={17} tone={false} /><span className="gk-qn"><b>{name}</b><small>{asks}</small></span>{r.answer === "U" ? <span className="gk-gauge sm" /> : <Gauge small now={Math.round(r.strength * 100)} />}<span className={"gk-ans " + v[r.answer][2]}>{(q === "stage" && stageWord(r.word)) || v[r.answer][0]}</span><Icon n={on ? "chevron-up" : "chevron-down"} size={16} tone={false} /></button>
+        return <React.Fragment key={q}><button type="button" className="gk-q" aria-expanded={on} onClick={() => setOpen(on ? null : q)}><Icon n={icon} size={17} tone={false} /><span className="gk-qn"><b>{name}</b><small>{asks}</small></span>{r.answer === "U" ? <span className="gk-gauge sm" /> : <Gauge small now={Math.round(r.strength * 100)} />}<span className={"gk-ans " + v[r.answer][2]}><Icon n={v[r.answer][1]} size={13} tone={false} />{(q === "stage" && stageWord(r.word)) || v[r.answer][0]}</span><Icon n={on ? "chevron-up" : "chevron-down"} size={16} tone={false} /></button>
           {on && <div className="gk-answer"><Answer h={h} d={d} q={q} bare /></div>}</React.Fragment>; })}
     </div>);
 }
@@ -57,12 +59,12 @@ export const WHY_NOT = () => ({
   position: [["still_believe", T("I still believe in it")], ["too_soon", T("Too soon")], ["news_passes", T("The news will pass")], ["my_way", T("I'll do it my own way")], ["disagree", T("I don't agree with the rule")], ["tax", T("Tax or platform reasons")]] });
 export const reasonWord = (k) => [...WHY_NOT().idea, ...WHY_NOT().position].find((x) => x[0] === k)?.[1] || (k === "other" ? T("Other") : "");
 export function Dismiss({ kind, name, onSave, onClose }) {
-  const [why, setWhy] = useState(""), [t, setT] = useState(""), [state, setState] = useState(""), say = why || (t.trim() ? "other" : "");
-  const go = async () => { setState("busy"); try { await onSave({ reason: say, words: t.trim() }); onClose(); } catch (e) { setState("failed"); } };
+  const [why, setWhy] = useState(""), [t, setT] = useState(""), [state, setState] = useState(""), rid = useRef(uuid()), say = why || (t.trim() ? "other" : "");
+  const go = async () => { setState("busy"); try { await onSave({ request_id: rid.current, reason: say, words: t.trim() }); onClose(); } catch (e) { setState("failed"); } };
   return <Modal label={T("Dismiss {name}", { name })} busy={state === "busy"} onClose={onClose}><h2>{T("Dismiss {name}", { name })}</h2>
     <div className="gk-whys" role="group" aria-label={T("Reason")}>{WHY_NOT()[kind].map(([k, w]) => <button key={k} type="button" aria-pressed={why === k} className={why === k ? "on" : ""} onClick={() => setWhy(why === k ? "" : k)}>{w}</button>)}</div>
     <Why id="gk-why" value={t} onChange={setT} />
-    <p className="ge-note">{kind === "idea" ? T("It comes back only if it breaks out again.") : T("It comes back only if a new reason appears. The checks and your safety exit carry on.")}</p>
+    <p className="ge-note">{kind === "idea" ? T("It comes back only if it breaks out again.") : T("It comes back for a new reason, or if the same one happens again or grows. The checks and your safety exit carry on.")}</p>
     {state === "failed" && <p className="ge-warn" role="alert">{T("That couldn't be saved. Please try again.")}</p>}
     <div className="gk-btns"><button type="button" className="ghost bordered" disabled={state === "busy"} onClick={onClose}>{T("Back")}</button><button type="button" className="primary" disabled={!say || state === "busy"} onClick={go}>{T("Dismiss")}</button></div></Modal>;
 }
@@ -70,23 +72,24 @@ export function Dismiss({ kind, name, onSave, onClose }) {
 // ---- the words of every reason. x: the position's advice (position_runner.py), n: its name, on: its platform
 const rangeWord = (x) => (x.extra.range_word === "week" ? T("weekly") : T("daily"));
 export const REASON = (x, h, on) => {
-  const f = x.facts, e = x.extra, a = x.amount || {}, crypto = (h.key || "").startsWith("Crypto|");
+  const f = x.facts, e = x.extra, crypto = (h.key || "").startsWith("Crypto|"), short = h.side === "short", owed = h.leverage > 1 || (h.share != null && Math.abs(h.share - f.share_pct) > 1);
+  const size = owed ? T("{name} controls {n}% of your money, counting leverage and every platform.", { name: h.name, n: Math.round(f.share_pct) }) : T("{name} is {n}% of your money.", { name: h.name, n: Math.round(f.share_pct) }), sold = T("We can't see your sales, so check whether you have already sold part.");
   return {
-    exit_passed: [T("The price is past your safety exit"), T("It is at {p}, past your safety exit. Check {platform}, then close it.", { p: price(e.price), platform: on })],
-    report_due: [T("Its earnings report is due"), T("{name} reports on {day}. A safety exit can't protect you from the jump.", { name: h.name, day: dayMonth(e.report_day) })],
-    trend_gone: [T("The long trend has gone"), h.side === "short" ? T("The week closed at {p}, above its 10-month average of {a}.", { p: price(e.close), a: price(e.average) }) : T("The week closed at {p}, below its 10-month average of {a}.", { p: price(e.close), a: price(e.average) })],
-    past_trail: [T("It is past where its safety exit belongs"), T("It closed at {p}. Three {range} ranges from its best close is {t}.", { p: price(e.close), range: rangeWord(x), t: price(e.trail) })],
-    too_big: [T("It is too much of your money"), T("{name} is {n}% of your money. Your limit is 20%.", { name: h.name, n: Math.round(f.share_pct) })],
-    target: [T("It has made twice its risk"), T("Profit is {n} times what you risked.", { n: (f.profit_r || 0).toFixed(1) }) + (e.one_r_estimated ? " " + T("The risk is estimated: we don't know your first safety exit.") : "")],
+    exit_passed: [T("The price is past your safety exit"), T("It is at {p}, past your safety exit. Check {platform}, then close it.", { p: price(e.price, h), platform: on })],
+    report_due: [T("Its earnings report is close"), T("It could move the price from the open on {day}. A safety exit can't protect you from the jump.", { day: dayMonth(e.report_day) })],
+    trend_gone: [short ? T("The long fall has ended") : T("The long trend has gone"), h.side === "short" ? T("The week closed at {p}, above its 10-month average of {a}.", { p: price(e.close, h), a: price(e.average, h) }) : T("The week closed at {p}, below its 10-month average of {a}.", { p: price(e.close, h), a: price(e.average, h) })],
+    past_trail: [T("It is past where its safety exit belongs"), Math.abs(e.trail - h.entry) < 1e-6 * h.entry ? T("It closed at {p}, back past what you paid.", { p: price(e.close, h) }) : T("It closed at {p}. Three {range} ranges from its best close is {t}.", { p: price(e.close, h), range: rangeWord(x), t: price(e.trail, h) })],
+    too_big: [T("It is too much of your money"), `${size} ${T("Your limit is 20%.")}`],
+    target: [T("It has made twice its risk"), T("Profit is {n} times what you risked.", { n: (f.profit_r || 0).toFixed(1) }) + (e.one_r_estimated ? " " + T("The risk is estimated: we don't know your first safety exit.") : "") + (f.part_sold === "unknown" ? " " + sold : "")],
     no_exit: [T("It has no safety exit"), f.parts_without_exit === h.parts ? T("Nothing limits the loss if the price turns.") : T("{n} of its {m} parts have none.", { n: f.parts_without_exit, m: h.parts })],
     first_third: [T("You have taken your first profit"), T("The rest shouldn't become a loss.")],
-    trail: [T("Its safety exit can follow the price"), T("Its best close is {b}. The safety exit follows three {range} ranges behind.", { b: price(e.best), range: rangeWord(x) })],
-    forced_close: [T("A forced close is near"), T("{platform} would close it at about {p}, because it uses borrowed money (our estimate).", { platform: on, p: price(e.forced) })],
-    exit_unread: [T("We can't see your safety exit"), e.belongs ? T("{platform} doesn't share it. It belongs at about {p}.", { platform: on, p: price(e.belongs) }) : T("{platform} doesn't share it.", { platform: on })],
-    trail_passed: [T("It is past where its safety exit belongs"), T("Three {range} ranges from its best close is {t}. It passed that before George was watching.", { range: rangeWord(x), t: price(e.trail) })],
-    breakout_failed: [T("The breakout has failed"), T("It closed more than one usual day's range back past the {p} level it broke.", { p: price(e.level) })],
+    trail: [T("Its safety exit can follow the price"), e.at_floor === "entry" ? T("Its safety exit belongs at {p}: what you paid.", { p: price(e.new_exit, h) }) : e.at_floor === "platform" ? T("Its safety exit belongs at {p}: the closest eToro allows.", { p: price(e.new_exit, h) }) : T("Its best close is {b}. The safety exit follows three {range} ranges behind.", { b: price(e.best, h), range: rangeWord(x) })],
+    forced_close: [T("A forced close is near"), f.forced_before_exit && !(f.forced_close_ranges <= 2) ? T("{platform} could close it before your safety exit is reached, because it uses borrowed money (our estimate).", { platform: on }) : T("{platform} would close it at about {p}, because it uses borrowed money (our estimate).", { platform: on, p: price(e.forced, h) })],
+    exit_unread: [T("We can't see your safety exit"), e.belongs ? T("{platform} doesn't share it. It belongs at about {p}.", { platform: on, p: price(e.belongs, h) }) : T("{platform} doesn't share it.", { platform: on })],
+    trail_passed: [T("It is past where its safety exit belongs"), Math.abs(e.trail - h.entry) < 1e-6 * h.entry ? T("It closed back past what you paid before George was watching.") : T("Three {range} ranges from its best close is {t}. It passed that before George was watching.", { range: rangeWord(x), t: price(e.trail, h) })],
+    breakout_failed: [T("The breakout has failed"), T("It closed more than one usual day's range back past the {p} level it broke.", { p: price(e.level, h) })],
     chart_turned: [T("The chart has turned"), T("Its short-term structure and its trend are both against you.")],
-    not_working: [T("It isn't working yet"), T("After {n} days, the profit is still less than what you risked.", { n: f.days_held })],
+    not_working: [T("It isn't working yet"), crypto ? T("After {n} days, the profit is still less than what you risked.", { n: f.days_held }) : T("After {n} trading days, the profit is still less than what you risked.", { n: f.days_held })],
     tired: [T("The move looks tired"), T("Momentum is fading after the first profit was taken.")],
     rates_gone: [T("Interest rates no longer help"), T("The rate gap is now against this trade.")],
     shape_against: [T("A chart shape points against you"), T("It was confirmed in the last few candles.")],
@@ -95,17 +98,18 @@ export const REASON = (x, h, on) => {
     crowd_against: [T("The crowd is already on your side"), T("Fewer are left to join.")],
     context_against: [T("Its market is against it"), T("Tap the Context icon to see it.")],
     case_weaker: [T("The case has weakened"), T("It was {a} when you bought and is {b} now.", { a: sg((f.score_drop || 0) + (x.score ?? 0)), b: sg(x.score ?? 0) })],
-    nearly_big: [T("It is nearly too much of your money"), T("{name} is {n}% of your money. Your limit is 20%.", { name: h.name, n: Math.round(f.share_pct) })],
+    nearly_big: [T("It is a little over your size limit"), `${size} ${T("Your limit is 20%; George suggests selling from 22%.")}`],
+    too_big_elsewhere: [T("It is too much of your money"), `${size} ${T("George suggests selling from the larger holding.")}`],
   };
 };
 export const CHECK = () => ({ exit_passed: T("Safety exit passed"), report_due: T("Report due"), trend_gone: T("Long trend gone"), past_trail: T("Past its trail"), too_big: T("Over the size limit"), target: T("Target reached"), no_exit: T("No safety exit set"), first_third: T("First third sold"), trail: T("Trail") });
 const UNKNOWN = () => ({ "The price you paid doesn't match our prices for that day": T("The price you paid doesn't match our prices for that day"), "Our prices don't go back to when you bought": T("Our prices don't go back to when you bought"), "This platform doesn't give us safety exits": T("This platform doesn't give us safety exits"),
   "Starts once the first third is sold": T("Starts once the first third is sold"), "Decided at the next close": T("Decided at the next close"), "No safety exit to move": T("No safety exit to move"), "The risk taken isn't known": T("The risk taken isn't known"), "Its value isn't known": T("Its value isn't known"), "Not enough weekly prices": T("Not enough weekly prices"), "No report date": T("No report date") });
-export function checkInfo(k, r, x) {
+export function checkInfo(k, r, x, h) {
   if (k === "past_trail" && x.warnings.includes("trail_passed")) return T("Passed before George was watching");                                                  // the small line under a check that isn't the reason
   const f = x.facts, e = x.extra;
   if (r.state === "unknown") return UNKNOWN()[r.why] || T("Can't check just now");
-  return { exit_passed: e.exit ? T("Your safety exit is at {p}", { p: price(e.exit) }) : T("No"), no_exit: e.exit ? T("Your safety exit is at {p}", { p: price(e.exit) }) : T("No"), too_big: f.share_pct != null ? T("{n}% of your money", { n: f.share_pct < 1 ? "<1" : Math.round(f.share_pct) }) : T("No"),
-    target: f.part_sold === "yes" ? T("Done: a first part is sold") : f.profit_r != null ? T("Profit is {n} times the risk", { n: f.profit_r.toFixed(1) }) : T("No"), first_third: f.part_sold === "yes" ? T("Done") : T("Not sold yet"), trail: T("Already up to date"), trend_gone: e.average ? T("The average is at {p}", { p: price(e.average) }) : T("No") }[k] || T("No");
+  return { exit_passed: e.exit ? T("Your safety exit is at {p}", { p: price(e.exit, h) }) : T("No"), no_exit: e.exit ? T("Your safety exit is at {p}", { p: price(e.exit, h) }) : T("No"), too_big: f.share_pct != null ? T("{n}% of your money", { n: f.share_pct < 1 ? "<1" : Math.round(f.share_pct) }) : T("No"),
+    target: f.part_sold === "yes" ? T("Done: a first part is sold") : f.profit_r != null ? T("Profit is {n} times the risk", { n: f.profit_r.toFixed(1) }) : T("No"), first_third: f.part_sold === "yes" ? T("Done") : f.part_sold === "unknown" ? T("We can't see your sales") : T("Not sold yet"), trail: T("Already up to date"), trend_gone: e.average ? T("The average is at {p}", { p: price(e.average, h) }) : T("No") }[k] || T("No");
 }
 export const whenDone = (x) => (x.done_at ? T("Done, seen {when}", { when: moment(x.done_at) }) : T("Planned {when}", { when: moment(x.created_at) }));

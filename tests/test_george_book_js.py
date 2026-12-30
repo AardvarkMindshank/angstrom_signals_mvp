@@ -17,7 +17,7 @@ def idea(key, total=3000, conn="e", loss=100, **k):
 
 
 def sale(i="s", usd=4000, conn="b", risk=0, on=True, state=None, name="Solana", **k):
-    return {"id": i, "conn": conn, "usd": usd, "risk": risk, "on": on, "state": state, "name": name, "style": "swing", **k}
+    return {"id": i, "conn": conn, "usd": usd, "risk": risk, "on": on, "state": state, "name": name, "short": False, "style": "swing", **k}
 
 
 def run(ideas, sales=(), ticks=None, risk=None):
@@ -43,7 +43,7 @@ def test_the_members_own_ticks_win_when_they_fit():
 def test_a_buy_that_needs_a_sale_says_which_and_leaves_with_it():
     x = [idea("A", 4500, "b")]
     b, f = run(x, [sale(), sale("t", 500, name="Avalanche")])
-    assert b["on"] == {"A": True} and b["why"]["A"] == {"code": "sell", "first": ["Solana"], "any": False, "free": 1000} and f["selling"] == 4500
+    assert b["on"] == {"A": True} and b["why"]["A"] == {"code": "sell", "first": ["Solana"], "any": False, "short": False, "free": 1000} and f["selling"] == 4500
     b, _ = run(x, [sale(on=False)])
     assert b["on"] == {} and b["why"]["A"]["code"] == "money"
     assert run(x, [sale(usd=2000), sale("t", 1900, name="Avalanche")])[0]["why"]["A"]["first"] == ["Solana", "Avalanche"]

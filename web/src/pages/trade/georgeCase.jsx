@@ -48,8 +48,8 @@ export function useMany(urls) {
     set((was) => Object.fromEntries(urls.map((u) => [u, fresh(u) || was[u]]).filter((x) => x[1])));
     for (const u of urls) if (!fresh(u)) { const job = [u, u, (x) => live && set((was) => (x.error && was[u] && !was[u].error ? was : { ...was, [u]: x }))]; jobs.push(job); waiting.push(job); }
     next();
-    const t = setTimeout(() => turn((v) => v + 1), KEEP + 1000);
-    return () => { live = false; clearTimeout(t); for (const j of jobs) { const i = waiting.indexOf(j); if (i >= 0) waiting.splice(i, 1); } };
+    const t = setInterval(() => document.visibilityState === "visible" && urls.some((u) => !fresh(u)) && turn((v) => v + 1), 60000);
+    return () => { live = false; clearInterval(t); for (const j of jobs) { const i = waiting.indexOf(j); if (i >= 0) waiting.splice(i, 1); } };
   }, [key, n]);
   return [got, (u) => { for (const x of u ? [u] : urls) delete kept[x]; turn((v) => v + 1); }];
 }
@@ -184,12 +184,12 @@ export function Spark({ d, days, paid, short, name, bare }) {
     {!bare && <small>{span} {sg(Math.round(ch * 100))}%{paid != null && !far ? ` · ${short ? T("dashed: your entry price") : T("dashed: what you paid")}` : ""}</small>}</div>;
 }
 
-export function CaseView({ h, d, pop, again }) {
+export function CaseView({ h, d, pop, again, quiet }) {
   const c = d.case, v = V();
   return <>
-    <p className="ge-sc">{c.score == null ? <span>{T("Not enough known to score")}</span> : <><b style={{ "--c": BAND[c.band] }}>{sg(c.score)}</b><span>{BANDS()[c.band]}</span></>}<small>{T("{k} of {n} answered", { k: c.known, n: c.asked })}</small></p>
+    <p className="ge-sc">{c.score == null ? <span>{T("Not enough known to score")}</span> : <><b style={{ "--c": BAND[c.band] }}>{sg(c.score)}</b><span>{BANDS()[c.band]}</span></>}<small>{quiet && d.score_then != null ? T("was {n}", { n: sg(d.score_then) }) : T("{k} of {n} answered", { k: c.known, n: c.asked })}</small></p>
     <div className="ge-six" role="group" aria-label={T("Six questions about {name}", { name: h.name })}>{QS().map(([q, icon, n]) => { const r = c.questions[q]; return <button key={q} type="button" disabled={!r} className={(r ? v[r.answer][2] : "none") + (pop.pop && pop.pop.h.id === h.id && pop.pop.q === q ? " on" : "")} aria-label={`${n}: ${r ? (q === "stage" && stageWord(r.word)) || v[r.answer][0] : T("not asked")}`} title={r ? undefined : T("{question}: not asked for this asset", { question: n })}
       onPointerEnter={(e) => r && e.pointerType === "mouse" && !small() && pop.over(h, d, q, e.currentTarget)} onPointerLeave={(e) => e.pointerType === "mouse" && pop.leave()} onClick={(e) => pop.pin(h, d, q, e.currentTarget)}><Icon n={icon} size={18} tone={false} /></button>; })}</div>
-    <p className="ge-at">{c.faults ? <>{T("Signals read {when}. Some couldn't be read.", { when: moment(d.at) })}{again && <> <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></>}</> : T("Signals read {when}", { when: moment(d.at) })}</p>
+    {(!quiet || c.faults > 0) && <p className="ge-at">{c.faults ? <>{T("Signals read {when}. Some couldn't be read.", { when: moment(d.at) })}{again && <> <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></>}</> : T("Signals read {when}", { when: moment(d.at) })}</p>}
   </>;
 }

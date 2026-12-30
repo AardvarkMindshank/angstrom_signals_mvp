@@ -1879,7 +1879,7 @@ def _georges_owner(who: Member) -> None:
 
 
 _KEY = r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$"
-_george_bases = Cache(900, 150)            # the same asset's candles, labels and signals for the position funnels: nobody's own figures in it
+_george_bases = Cache(900, 60)             # the same asset's candles, labels and signals for the position funnels: nobody's own figures in it
 _george_mine = Cache(60, 40)               # one member's own holdings, sales and decisions, by member
 
 
@@ -1890,11 +1890,13 @@ def _own(response: Response) -> None:
 def _georges_book(who: Member, fresh: bool = False) -> dict:
     from service import george
 
-    hit = None if fresh else _george_mine.get(who.id)
-    if hit is None:
-        hit = george.mine(who.db, who.id)
-        george.settle(who.id, hit)
-        _george_mine.put(who.id, hit)
+    asked = time.time()
+    with _george_locks[hash(("mine", who.id)) % 64]:                       # one reading per member at a time; the others wait for it
+        hit = _george_mine.get(who.id)
+        if hit is None or fresh and hit["read"] < asked:
+            hit = {**george.mine(who.db, who.id), "read": time.time()}
+            george.settle(who.id, hit)
+            _george_mine.put(who.id, hit)
     return hit
 
 
@@ -1996,6 +1998,11 @@ def george_decide(ask: GeorgeSays, response: Response, who: Member = Depends(mem
         out = george.decide(who.id, ask.model_dump(), row)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from None
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"George decision: not saved ({type(exc).__name__})")
+        raise HTTPException(502, "not_saved") from None
     _george_mine.drop(lambda k: k != who.id)
     return out
 

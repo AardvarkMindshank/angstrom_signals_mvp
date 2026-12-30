@@ -188,6 +188,98 @@ def test_every_reason_is_a_rule_the_engine_accepts():
                 assert not errors, (q["key"], errors)
 
 
+# ---- the reviewers' cases, 30 Dec 2026
+def test_prices_not_in_dollars_are_sized_in_dollars():
+    h, b = equity()
+    h.update(value=1000.0, controls=1000.0)                                 # 40 units at 130 yen or pence: $1,000, not $5,200
+    out, risk = go(h, b, money=4000)
+    assert out["act"] == "part" and out["amount"]["share"] == pytest.approx(.2, abs=.001) and out["amount"]["usd"] == pytest.approx(200, abs=1)
+    assert risk["now"] == pytest.approx(1800 / 5.2, abs=1)
+
+
+def test_a_sale_never_loosens_the_safety_exit():
+    h, b = coin(stop=54.5)
+    out, risk = go(h, b, planned={"1": 45})
+    assert out["act"] == "part" and out["amount"]["exit"] is None and risk["after"] == pytest.approx(risk["now"] * 2 / 3, abs=1)
+    h, b = equity(stop=122)
+    assert go(h, b, money=20_000)[0]["amount"]["exit"] is None
+
+
+def test_an_oversized_hodl_gets_no_safety_exit():
+    h, b = equity(stop=None)
+    h["style"] = "hold"
+    out, _ = go(h, b, money=20_000)
+    assert out["act"] == "part" and out["amount"]["exit"] is None
+
+
+def test_a_close_under_the_entry_long_ago_is_not_a_new_crossing(monkeypatch):
+    monkeypatch.setitem(provided.POSITION, "acts_from", "2026-12-25")
+    daily = path([50, 50, 62, 49, 49, 49], 401, 3)
+    h = holding("swing", 50, 49, 40, 45, (date(2026, 12, 29) - timedelta(days=340)).isoformat() + "T05:00:00+00:00", key="Crypto|solana")
+    out, _ = go(h, base("crypto", daily), sold=20)
+    assert out["act"] != "close" and "trail_passed" in out["warnings"]
+
+
+def test_the_excess_of_one_asset_is_sold_once():
+    h, b = equity()
+    mine = {"positions": {"money": {"total": 20_000}, "platforms": [], "holdings": [h, {**h, "id": "d|Stock|X|long", "connection": "d", "units": 20, "value": 2600, "controls": 2600}]}, "trips": [], "plans": [], "decisions": [], "asset": {"Stock|X": 7800}}
+    sells = [george.position(mine, i, b, {"case": None, "style": "long"}, NOW)["advice"] for i in ("c|Stock|X|long", "d|Stock|X|long")]
+    assert sells[0]["amount"]["usd"] == pytest.approx(3800, abs=1) and sells[1]["act"] != "part" and "too_big_elsewhere" in sells[1]["warnings"]
+
+
+def test_a_part_without_an_exit_gets_one_and_the_good_part_is_left_alone():
+    h, b = coin(price=60, best=60)
+    d = h["rows"][0]
+    h["rows"] = [{**d, "units": 30, "stop": 58}, {**d, "position_id": "2", "units": 30, "stop": None}]
+    h.update(positions=["1", "2"], stops=[58], no_stop=1)
+    out, risk = go(h, b)
+    assert out["reasons"] == ["no_exit"] and out["amount"]["bare"] == 1 and out["amount"]["from"] is None and out["amount"]["exit"] == pytest.approx(54, abs=.1)
+    assert risk["now"] == 60 + 1800 and risk["after"] == pytest.approx(60 + 180, abs=3)
+
+
+def test_closing_only_the_part_past_its_exit_leaves_the_others_risk():
+    h, b = coin(price=60, best=60)
+    d = h["rows"][0]
+    h["rows"] = [{**d, "units": 20, "stop": 61}, {**d, "position_id": "2", "units": 40, "stop": 45}]
+    h.update(positions=["1", "2"], stops=[45, 61])
+    out, risk = go(h, b)
+    assert out["amount"]["parts"] == ["1"] and risk["after"] == 600
+
+
+def test_a_broad_fund_has_no_size_warning_either():
+    h, b = equity()
+    h["fund"] = True
+    assert "nearly_big" not in go(h, b, money=5200 / .21)[0]["warnings"]
+
+
+def test_a_big_move_since_the_close_is_not_another_currency():
+    h, b = equity(stop=100)
+    h["price"] = 112                                                         # 14% under the last close
+    assert go(h, b)[0]["extra"]["off"] == ""
+
+
+def test_a_missing_price_counts_in_full():
+    h, _ = equity()
+    h["price"] = None
+    assert pr.at_risk(h, None, 50_000)["now"] == 5200
+
+
+def test_going_ahead_is_waited_for_three_days_and_only_for_the_same_reasons():
+    h, b = equity()
+    out, _ = go(h, b)
+    x = {"id": 1, "what": "acted", "action": "raise", "created_at": "2026-12-29T10:00:00+00:00", "advice": {"reasons": ["trail"]}, "position_ids": ["1"], "style": "long"}
+    assert george.standing(out, [x], h, NOW)["what"] == "acted"
+    assert george.standing(out, [{**x, "created_at": "2026-12-20T10:00:00+00:00"}], h, NOW) is None
+    assert george.standing(out, [{**x, "advice": {"reasons": ["no_exit"]}}], h, NOW) is None
+
+
+def test_an_old_part_sale_is_not_this_holdings():
+    h, _ = coin()
+    sale = {"subject": "position", "what": "acted", "action": "part", "done_at": "2026-12-20T00:00:00+00:00", "asset_key": h["key"], "side": "long", "connection_id": "c", "units_before": 90, "position_ids": ["9"]}
+    trip = [{"connection_id": "c", "asset_key": "other", "direction": "long", "closed_at": "2026-12-01"}]
+    assert george._sold(h, trip, [sale]) == 0 and george._sold(h, trip, [{**sale, "position_ids": ["1"]}]) == 30
+
+
 def test_a_decision_stands_until_it_should_be_asked_again():
     h, b = equity()
     out, _ = go(h, b)

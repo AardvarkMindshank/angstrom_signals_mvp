@@ -624,6 +624,7 @@ POSITION = {
     "fall_if_held": {"fund": 0.5, "other": 0.8},          # a HODL's own line: what a bad fall could take
     # Snooze wakes once for a fall since it was set of this many ranges, or this many more % of the money in the asset; dismissed advice
     # comes back for a new reason, or for the same one as `again` says (never: not at all)
+    "waits_days": 3,                                      # how long a change the member went ahead with is waited for
     "wakes": {"swing": 2.0, "long": 3.0, "hold": 3.0}, "share_step": 3.0,
     "again": {"trend_gone": "cross", "past_trail": "cross", "report_due": "report", "too_big": "share", "target": "never", "trail": "range", "first_third": "range"},
     "total_risk": 5.0, "crypto_risk": 3.0,                # % of all the money, if every safety exit is hit (trade.md section 7)
@@ -653,6 +654,7 @@ def position_funnels(side: str = "long") -> list[dict]:
     trend_gone = {"all": [is_("average", "below" if long else "above", "position"), is_("was_past_average")]}
     third_sold = is_("part_sold", "yes")
     S, L, H = "swing", "long", "hold"
+    limit = POSITION["share_acts"]
     return [
         {"key": "close", "name": "Close", "reasons": [
             {"key": "exit_passed", "name": "Safety exit passed", "styles": (S, L), "rule": at_least("parts_past_exit", 1)},
@@ -661,7 +663,7 @@ def position_funnels(side: str = "long") -> list[dict]:
             {"key": "trend_gone", "name": "Long trend gone", "styles": (L,), "rule": trend_gone},
             {"key": "past_trail", "name": "Past its trail", "styles": (S, L), "rule": is_("closed_past_trail")}]},
         {"key": "part", "name": "Part close", "reasons": [
-            {"key": "too_big", "name": "Over the size limit", "styles": (S, L, H), "rule": at_least("share_pct", POSITION["share_acts"])},
+            {"key": "too_big", "name": "Over the size limit", "styles": (S, L, H), "rule": {"all": [at_least("share_pct", limit), is_("sells_here")]}},
             {"key": "target", "name": "Target reached", "styles": (S,), "rule": {"all": [at_least("profit_r", 2), is_("part_sold", "no")]}}]},
         {"key": "raise", "name": "Raise the safety exit", "reasons": [
             {"key": "no_exit", "name": "No safety exit set", "styles": (S, L), "rule": at_least("parts_without_exit", 1)},
@@ -691,6 +693,7 @@ def position_funnels(side: str = "long") -> list[dict]:
             {"key": "context_against", "name": "Context is against it", "styles": (S, L, H), "rule": is_("context", "A")},
             {"key": "case_weaker", "name": "Case weakened", "styles": (S, L, H), "rule": {"all": [at_least("score_drop", 30), at_most("score", 19)]}},
             {"key": "nearly_big", "name": "Nearly too big", "styles": (S, L, H, None), "rule": {"member": "share_pct", "between": [POSITION["share_kept"] + 0.001, POSITION["share_acts"] - 0.001]}},
-            {"key": "too_big", "name": "Over the size limit", "styles": (None,), "rule": at_least("share_pct", POSITION["share_acts"])},
+            {"key": "too_big", "name": "Over the size limit", "styles": (None,), "rule": at_least("share_pct", limit)},
+            {"key": "too_big_elsewhere", "name": "Over the size limit elsewhere", "styles": (S, L, H), "rule": {"all": [at_least("share_pct", limit), is_("sells_here", False)]}},
             {"key": "no_exit", "name": "No safety exit set", "styles": (None,), "rule": at_least("parts_without_exit", 1)}]},
     ]

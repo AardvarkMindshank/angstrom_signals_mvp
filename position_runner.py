@@ -82,17 +82,24 @@ def _sessions(first: date, days: float | None) -> int | None:
     return sum(price_health.trading_day(first + timedelta(days=i)) for i in range(1, int(days) + 1))
 
 
-def facts(h: dict, parts: list[dict], base: dict, *, money: float, controls: float, sold: float | None, planned: dict | None = None, score_then: float | None = None,
+def dollars(h: dict) -> float:
+    """Dollars per unit and per 1 of its price: 1 for a price in dollars, 0.0127 for pence, 0.0065 for yen."""
+    units, price, size = _f(h.get("units")), _f(h.get("price")), _f(h.get("controls"))
+    return size / (units * price) if units and price and size else 1.0
+
+
+def facts(h: dict, parts: list[dict], base: dict, *, money: float, controls: float, sold: float | None, planned: dict | None = None, score_then: float | None = None, excess: float | None = None,
           since: datetime | None = None, now: datetime) -> dict:
     """h: the holding (service/george.py holdings). parts: its rows [{position_id, entry, units, stop, leverage, opened_at}]. controls: what the asset
     controls on every platform. sold: units sold at a profit since it opened, None when the history hasn't been read. planned: {position: the
-    plan's safety exit}. since: a trail crossed before this isn't acted on. → {name: (value or None, why it isn't known)}"""
+    plan's safety exit}. excess: the dollars over the size limit this holding is to sell (the asset may be held on several platforms) since: a trail crossed before this isn't acted on. → {name: (value or None, why it isn't known)}"""
     side, style, kind = h["side"], h.get("style"), base["kind"]
     sign, weekly = 1 if side == "long" else -1, style in ("long", "hold")
     price, units, entry = _f(h.get("price")), _f(h.get("units")), _f(h.get("entry"))
     out: dict = {}
     put = lambda k, v, why="": out.__setitem__(k, (v, "" if v is not None else why))      # noqa: E731
     put("share_pct", round(controls / money * 100, 1) if money > 0 and h.get("value") is not None else None, "Its value isn't known")
+    put("sells_here", controls > SPEC["share_kept"] / 100 * money if excess is None else excess > 0)
     readable = h.get("no_stop") is not None
     have = [p for p in parts if p["stop"]]
     put("parts_without_exit", h["no_stop"] if readable else None, "This platform doesn't give us safety exits")
@@ -101,20 +108,24 @@ def facts(h: dict, parts: list[dict], base: dict, *, money: float, controls: flo
     levs = [p for p in parts if (p["leverage"] or 1) > 1 and p["entry"]]
     # candles on the platform's own price scale
     scale = price / base["last"] if price and base.get("last") else None
-    scale = 1.0 if scale and 0.9 < scale < 1.1 else scale
     series = base["weekly"] if weekly else base["daily"]
     opened = min((d for d in (_day(p["opened_at"]) for p in parts) if d), default=None)
     lines_up = None
     if scale and base["daily"] and opened:
-        def fits(p):
+        def fits(p, scale):
             d, e = _day(p["opened_at"]), p["entry"]
             if not (d and e):
                 return None
             days = [b for b in base["daily"] if (b[0] == d if h["platform"] == "etoro" else b[0] >= d)] or [b for b in base["weekly"] if b[0] <= d <= b[1]]
             slack = SPEC["entry_slack"]
             return None if not days else min(b[3] for b in days) * scale * (1 - slack) <= e <= max(b[2] for b in days) * scale * (1 + slack)
-        seen = [x for x in map(fits, parts) if x is not None]
-        lines_up = all(seen) if seen else None
+        # the same currency first: a big move since the last close must not pass for another one
+        for one_scale in ([1.0] if 0.9 < scale < 1.1 else [1.0, scale]):
+            seen = [x for x in (fits(p, one_scale) for p in parts) if x is not None]
+            lines_up = all(seen) if seen else None
+            if lines_up:
+                scale = one_scale
+                break
     off = "The price you paid doesn't match our prices for that day" if lines_up is False else "Our prices don't go back to when you bought" if lines_up is None else ""
     held = [b for b in series if opened and b[1] >= opened] if series and opened and series[0][0] <= opened else []
     before = [b for b in series if opened and b[1] < opened]
@@ -150,7 +161,10 @@ def facts(h: dict, parts: list[dict], base: dict, *, money: float, controls: flo
         for b in held:
             c = b[4] * scale
             top = c if top is None else (max if sign > 0 else min)(top, c)
-            beyond = sign * (c - (top - sign * run_)) < 0
+            line = top - sign * run_
+            if style == "swing" and entry:                                  # it never sits past what was paid
+                line = max(line, entry) if sign > 0 else min(line, entry)
+            beyond = sign * (c - line) < 0
             began, right = ((began or b[1]), right) if beyond else (None, b[1])
         crossed = sign * (last[4] * scale - trail) < 0
         fresh = crossed and (began or last[1]) >= max(date.fromisoformat(SPEC["acts_from"]), since.date() if since else date.min)
@@ -168,6 +182,7 @@ def facts(h: dict, parts: list[dict], base: dict, *, money: float, controls: flo
     if missing and fallback is not None:
         new_exit = fallback if follow is None else (max if sign > 0 else min)(fallback, follow)
     gain = sign * (follow - worst) / rng if follow is not None and worst and readable and not missing else None
+    at_floor = "entry" if trail is not None and entry and abs(trail - entry) < 1e-9 * entry else "platform" if nearest is not None and new_exit == nearest else None
     put("exit_gain", None if gain is None else round(gain, 2), "No safety exit to move" if missing else "This platform doesn't give us safety exits" if not readable else "Decided at the next close" if trail is not None else no_trail)
     put("exit_worse_than_entry", sign * (worst - entry) < 0 if worst and entry else None, "No safety exit")
     # borrowed money: where the platform would close it by force (an estimate)
@@ -205,7 +220,7 @@ def facts(h: dict, parts: list[dict], base: dict, *, money: float, controls: flo
     put("sessions_to_report", left, "No report date")
     now_score = (base["members"].get("score") or {}).get("value")
     put("score_drop", score_then - now_score if score_then is not None and now_score is not None else None, "The score when you bought wasn't saved")
-    extra = {"price": price, "range": rng, "range_word": "week" if weekly else "day", "best": best, "trail": trail, "exit": worst, "new_exit": new_exit, "nearest": bool(nearest is not None and new_exit == nearest), "one_r": one, "one_r_estimated": estimated,
+    extra = {"price": price, "range": rng, "range_word": "week" if weekly else "day", "best": best, "trail": trail, "exit": worst, "new_exit": new_exit, "at_floor": at_floor, "missing": h["no_stop"] if readable else None, "one_r": one, "one_r_estimated": estimated,
              "level": level, "sold": sold, "total": total, "close": last[4] * scale if last and scale else None, "average": avg[-1][1] * scale if avg and scale else None, "opened": opened and opened.isoformat(), "off": off, "belongs": follow if follow is not None else fallback,
              "report_in": (e.get("value") or {}).get("days_to_report"), "report_day": (last_day + timedelta(days=int((e.get("value") or {})["days_to_report"]))).isoformat() if e.get("available") and last_day and (e.get("value") or {}).get("days_to_report") is not None else None,
              "right_side_trail": right and right.isoformat(), "right_side_trend": max((b[1].isoformat() for b, a in avg if sign * (b[4] - a) > 0), default=None),
@@ -225,35 +240,39 @@ def price_open(last_day: date, now: datetime) -> bool:
     return now.astimezone(ZoneInfo("America/New_York")) >= datetime(d.year, d.month, d.day, 9, 30, tzinfo=ZoneInfo("America/New_York"))
 
 
-def amount(act: str, reasons: list[str], h: dict, extra: dict, *, money: float, controls: float) -> dict:
+def amount(act: str, reasons: list[str], h: dict, extra: dict, *, money: float, controls: float, excess: float | None = None) -> dict:
     """How much the action sells, or where the safety exit goes. The larger sale when two reasons fire."""
-    units, price = _f(h.get("units")) or 0, extra["price"] or 0
+    units, price, sign = _f(h.get("units")) or 0, extra["price"] or 0, 1 if h["side"] == "long" else -1
+    if act == "raise":
+        return {"exit": extra["new_exit"], "from": None if extra["missing"] else extra["exit"], "bare": extra["missing"] or 0}
+    parts = [p["position_id"] for p in h.get("rows") or []]
     if act == "close":
-        only = [p for p in h.get("rows") or [] if p["stop"] and (1 if h["side"] == "long" else -1) * (price - p["stop"]) < 0] if reasons == ["exit_passed"] else []
-        sell = sum(p["units"] for p in only) if only else units
-    elif act == "part":
+        only = [p for p in h.get("rows") or [] if p["stop"] and sign * (price - p["stop"]) < 0] if reasons == ["exit_passed"] else []
+        sell, parts = (sum(p["units"] for p in only), [p["position_id"] for p in only]) if only else (units, parts)
+    else:
         sells = []
-        if "too_big" in reasons and price:
-            sells.append((controls - SPEC["share_kept"] / 100 * money) / price)
+        if "too_big" in reasons and h.get("controls"):
+            sells.append((controls - SPEC["share_kept"] / 100 * money if excess is None else excess) / h["controls"] * units)
         if "target" in reasons:
             sells.append(extra["total"] / SPEC["third"] - (extra["sold"] or 0))
         sell = min(units, max(sells, default=0))
-    else:
-        return {"exit": extra["new_exit"], "from": extra["exit"]} if act == "raise" else {}
     share = sell / units if units else 0
-    then = extra["new_exit"] if act == "part" else None
-    if act == "part" and "target" in reasons and h.get("entry") and extra["range"]:           # the first third sold starts the trail
-        sign = 1 if h["side"] == "long" else -1
-        follow = (extra["best"] or price) - sign * SPEC["trail_ranges"]["swing"] * extra["range"]
-        then = max(follow, h["entry"]) if sign > 0 else min(follow, h["entry"])
-        if sign * (price - then) <= 0:                                                       # the price has already fallen back past the trail: what was paid, for now
-            then = h["entry"]
-        floor = SPEC["venue_min"].get((h["platform"], h.get("kind")))
-        then = (min if sign > 0 else max)(then, price * (1 - sign * floor)) if floor else then
-    return {"units": sell, "of": units, "share": round(share, 4), "usd": round((h.get("value") or 0) * share, 2), "gain": round((h.get("pnl") or 0) * share, 2), "exit": then, "from": extra["exit"]}
+    then = None
+    if act == "part" and h.get("style") != "hold" and extra["missing"] is not None:
+        then = extra["new_exit"]
+        if "target" in reasons and h.get("entry") and extra["range"]:           # the first third sold starts the trail
+            follow = (extra["best"] or price) - sign * SPEC["trail_ranges"]["swing"] * extra["range"]
+            then = max(follow, h["entry"]) if sign > 0 else min(follow, h["entry"])
+            if sign * (price - then) <= 0:                                     # the price has already fallen back past the trail: what was paid, for now
+                then = h["entry"]
+            floor = SPEC["venue_min"].get((h["platform"], h.get("kind")))
+            then = (min if sign > 0 else max)(then, price * (1 - sign * floor)) if floor else then
+        if then is not None and (sign * (price - then) <= 0 or extra["exit"] and not extra["missing"] and sign * (then - extra["exit"]) <= 0):
+            then = None                                                       # never looser than the one that is set
+    return {"units": sell, "of": units, "parts": parts, "share": round(share, 4), "usd": round((h.get("value") or 0) * share, 2), "gain": round((h.get("pnl") or 0) * share, 2), "exit": then, "from": extra["exit"]}
 
 
-def run(h: dict, got: dict, base: dict, *, money: float, controls: float) -> dict:
+def run(h: dict, got: dict, base: dict, *, money: float, controls: float, excess: float | None = None) -> dict:
     """The holding through every funnel. → {act, reasons, amount, funnels: [{key, rows: [{key, state, why}]}], warnings: [key]}"""
     members = {k: {"available": v is not None, "value": v, "instance": f"position.{k}", "roots": {f"position.{k}"}} for k, (v, _w) in got["facts"].items()}
     members.update({k: {"available": bool(m["available"]), "value": m.get("value"), "instance": f"signal.{k}", "roots": {f"signal.{k}"}} for k, m in base["members"].items()})
@@ -265,7 +284,7 @@ def run(h: dict, got: dict, base: dict, *, money: float, controls: float) -> dic
         for q in f["reasons"]:
             if style not in q["styles"] or kind not in q.get("kinds", (kind,)):
                 continue
-            if q["key"] == "too_big" and h.get("fund") and not (h.get("leverage") or 1) > 1:       # a broad fund without borrowing has no size limit
+            if q["key"] in ("too_big", "nearly_big", "too_big_elsewhere") and h.get("fund") and not (h.get("leverage") or 1) > 1:       # a broad fund without borrowing has no size limit
                 continue
             said = decision.evaluate({"version": decision.VERSION, "rule": q["rule"]}, base["groups"], ctx)["answer"]
             need = [k for k in _keys(q["rule"]) if k in got["facts"] and got["facts"][k][0] is None]
@@ -276,7 +295,7 @@ def run(h: dict, got: dict, base: dict, *, money: float, controls: float) -> dic
     act = next((k for k in ("close", "part", "raise") if fired[k]), "hold")
     if act == "raise" and got["extra"]["new_exit"] is None:
         act = "hold"
-    return {"act": act, "reasons": fired.get(act, []) if act != "hold" else [], "amount": amount(act, fired.get(act, []), h, got["extra"], money=money, controls=controls) if act != "hold" else {},
+    return {"act": act, "reasons": fired.get(act, []) if act != "hold" else [], "amount": amount(act, fired.get(act, []), h, got["extra"], money=money, controls=controls, excess=excess) if act != "hold" else {},
             "funnels": funnels, "warnings": fired["warn"], "facts": {k: v for k, (v, _w) in got["facts"].items() if v is not None and v != math.inf}, "extra": got["extra"]}
 
 
@@ -300,7 +319,7 @@ def _keys(rule: dict) -> list[str]:
 def at_risk(h: dict, act: dict | None, money: float) -> dict:
     """What it loses from today's price if its safety exits are hit, and on which line it counts (trade.md section 7).
     After the action George suggests: `after`."""
-    sign, price, lines = 1 if h["side"] == "long" else -1, _f(h.get("price")), {}
+    sign, price = 1 if h["side"] == "long" else -1, _f(h.get("price"))
     size = h.get("controls") or h.get("value") or 0
     style = h.get("style")
     held = style == "hold" and side_owned(h)
@@ -308,15 +327,17 @@ def at_risk(h: dict, act: dict | None, money: float) -> dict:
         return {"line": "held", "now": round(size * SPEC["fall_if_held"]["fund" if h.get("fund") else "other"], 2), "after": None}
     if h.get("no_stop") is None:
         return {"line": "unread", "now": round(size, 2), "after": None}
-    per = lambda p, exit_: max(0.0, sign * (price - exit_)) * p["units"] if exit_ and price else (price or 0) * p["units"]          # noqa: E731
-    now = sum(per(p, p["stop"]) for p in h["rows"])
-    a, new, left = (act or {}).get("act"), ((act or {}).get("amount") or {}).get("exit"), 1.0
+    m, all_units = dollars(h), sum(p["units"] for p in h["rows"])
+    whole = lambda p: size * p["units"] / all_units if all_units else size / max(1, len(h["rows"]))                      # noqa: E731
+    per = lambda p, exit_: whole(p) if not (exit_ and price) else max(0.0, sign * (price - exit_)) * p["units"] * m          # noqa: E731
+    a, sold = (act or {}).get("act"), (act or {}).get("amount") or {}
+    new, left, rows = sold.get("exit"), 1.0, h["rows"]
     if a == "close":
-        left = 1 - act["amount"]["share"]
-    if a == "part":
-        left = 1 - act["amount"]["share"]
-    better = lambda s: new if new and (not s or sign * (new - s) > 0) else s                                                  # noqa: E731
-    after = left * sum(per(p, better(p["stop"])) for p in h["rows"])
+        rows = [p for p in rows if p["position_id"] not in sold["parts"]]
+    elif a == "part":
+        left = 1 - sold["share"]
+    better = lambda s: new if new and (not s or not sold.get("bare") and sign * (new - s) > 0) else s                         # noqa: E731
+    now, after = sum(per(p, p["stop"]) for p in h["rows"]), left * sum(per(p, better(p["stop"])) for p in rows)
     return {"line": "exits", "now": round(now, 2), "after": round(after, 2)}
 
 
