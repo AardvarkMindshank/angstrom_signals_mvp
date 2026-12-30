@@ -6807,5 +6807,6 @@
   "Sold at four times the risk, as in George's settings": "Georgeの設定どおり、利益がリスクの4倍になったら売ります",
   "Stays until the safety exit, as in George's settings": "Georgeの設定どおり、安全エグジットまで保有します",
   "Use the full size": "フルサイズを使う",
-  "Half size: this plan was made close to a big release.": "サイズは半分:このプランは、大きな発表に近いタイミングで作られました。"
+  "Half size: this plan was made close to a big release.": "サイズは半分:このプランは、大きな発表に近いタイミングで作られました。",
+  "Shorts: possible on eToro (CFDs), not on Binance or Coinbase.": "ショート（空売り）：eToro（CFD）では可能ですが、BinanceとCoinbaseではできません。"
 }

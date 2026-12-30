@@ -6807,5 +6807,6 @@
   "Sold at four times the risk, as in George's settings": "盈利达到风险的四倍时卖出，与 George 的设置一致",
   "Stays until the safety exit, as in George's settings": "一直持有到触发安全退出，与 George 的设置一致",
   "Use the full size": "使用全额仓位",
-  "Half size: this plan was made close to a big release.": "仓位减半：制定此计划时，临近一项重要数据发布。"
+  "Half size: this plan was made close to a big release.": "仓位减半：制定此计划时，临近一项重要数据发布。",
+  "Shorts: possible on eToro (CFDs), not on Binance or Coinbase.": "做空：eToro 上可以（CFDs），Binance 和 Coinbase 上不行。"
 }
