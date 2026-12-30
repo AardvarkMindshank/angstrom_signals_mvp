@@ -1,11 +1,12 @@
 // 🧭 George's new ideas (30 Dec 2026; docs/design/whole_trade.md, "The ideas row"): what the provided breakout funnels let through at the last
 // daily close (george_ideas.py), best score first, each with the plan the trade ticket would make. Nothing is sent from here:
 // the button opens the ticket filled in the same way.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { dayMonth, moment, usd as px } from "../../lib/format.js";
 import { plan as makePlan } from "../../lib/ticket.js";
+import { currentSettings, saveSettings } from "../../lib/account.js";
 import { CaseView, Fold, Spark, usd, useCall, useSeen } from "./George.jsx";
 
 const MOST = 6;
@@ -30,18 +31,19 @@ function Idea({ x, day, mine, pop }) {
   const [ref, seen] = useSeen(), [ctx, again] = useCall(`/trade/context?${new URLSearchParams({ key: x.key, lang, fast: "1" })}`, seen);
   const ok = ctx && ctx.ok && ctx.price > 0, ch = ok ? choice(x, ctx) : null, p = useMemo(() => (ok ? makePlan(ctx, ch) : null), [ctx]);
   const pf = ok && (ctx.platforms || []).find((q) => q.code === ch.platform);
-  const ready = p && p.ok && p.total > 0, open = () => { try { sessionStorage.setItem(`mn_ticket_${x.key}`, JSON.stringify({ at: Date.now(), side: "long", style: x.style, market: "trending", place: "single", risk: "cautious", smaller: x.style === "swing" })); } catch (e) { /* private window: the ticket opens with its own choices */ } window.location.hash = `trade/ticket/${encodeURIComponent(x.key)}/new`; };
+  const ready = p && p.ok && p.total > 0, open = () => { try { sessionStorage.setItem(`mn_ticket_${x.key}`, JSON.stringify({ at: Date.now(), side: "long", style: x.style, market: "trending", place: "single", risk: "cautious", smaller: x.style === "swing", platform: ch.platform, idea: true })); } catch (e) { /* private window: the ticket opens with its own choices */ } window.location.hash = `trade/ticket/${encodeURIComponent(x.key)}/new`; };
   const h = { id: "idea" + x.key, name: x.name, side: "long" };
   return (
     <article ref={ref} className="ge-card gi-card" style={{ "--c": STYLE_COLOR[x.style] }} aria-label={x.name}>
       <header><h3>{x.name}</h3><span className="gi-act"><i />{x.style === "long" ? (mine ? T("Add, long-term") : T("Buy, long-term")) : mine ? T("Add, swing") : T("Buy, swing")}</span><p>{NAME()[x.funnel]}{pf ? ` · ${pf.name}` : ""}</p></header>
-      <p className="ge-val"><b>{ready ? usd(p.total) : "–"}</b><small>{ready ? T("at about {p}", { p: px(p.avg) }) : ""}</small></p>
-      <p className="ge-share">{!seen || ctx === null ? T("Working out the plan…") : !ok ? T("We can't get a current price, so the ticket is off.") : ready ? T("Safety exit {p}. If it is hit, you lose about {n}; a sudden drop could cost more.", { p: px(p.realStop), n: usd(p.loss) }) : T("No plan: your money or your limits leave no room for it.")}</p>
+      <p className="ge-val"><b>{ready ? usd(p.total) : "–"}</b><small>{ready ? T("at about {p}, price of {when}", { p: px(p.avg), when: moment(ctx.price_at) }) : ""}</small></p>
+      <p className="ge-share">{!seen || ctx === null ? T("Working out the plan…") : !ok ? T("We can't get a current price, so the ticket is off.") : ready ? T("Safety exit {p}. If it is hit, you lose about {n}; a sudden drop could cost more.", { p: px(p.realStop), n: usd(p.loss) }) : p && p.unknownHeld ? T("No plan: we don't know the value of what you already hold.") : T("No plan: your money or your limits leave no room for it.")}</p>
       <Spark d={x.pictures && x.pictures.three_months} days={x.pictures && x.pictures.three_months_days} name={x.name} />
       <div className="gi-why">
         <ul className="gi-sets" aria-label={T("Passed every Set at the close of {day}", { day: dayMonth(day) })}>{(x.stages || []).map((n) => <li key={n}><Icon n="check" size={13} tone={false} />{SETS()[n] || n}</li>)}</ul>
         {x.market === "equity" && <p>{T("No earnings due covers the next 10 days only. A long-term trade will run through later reports.")}</p>}
         {mine && <p><b>{mine.value == null ? T("You already hold this.") : T("You already hold {v}.", { v: usd(mine.value) })}</b> {T("This adds to it.")}</p>}
+        {ready && p.capped && <p>{T("Cut to stay within 20% of your money in one asset.")}</p>}
         {p && p.ok && p.overLimit && <p className="ge-warn">{p.overCrypto ? T("With this trade, your open crypto trades would risk more than your {n}% limit.", { n: p.limits.cluster_risk }) : T("With this trade, your open trades would risk more than your {n}% limit.", { n: p.limits.total_risk })}</p>}
         {p && p.ok && p.needsMore > 0 && <p className="ge-warn">{T("Needs {n} more on {platform}.", { n: usd(p.needsMore), platform: pf ? pf.name : "" })}</p>}
       </div>
@@ -51,9 +53,10 @@ function Idea({ x, day, mine, pop }) {
     </article>);
 }
 
+const place = { all: false, x: 0 };                            // where the row was left, for this visit: Back returns to it
 export default function Ideas({ holdings, pop }) {
-  const [d, again] = useCall("/george/ideas", true), [only, setOnly] = useState(null), [all, setAll] = useState(false);
-  useEffect(() => setAll(false), [only]);
+  const [d, again] = useCall("/george/ideas", true), [only, pick] = useState(["equity", "crypto"].includes(currentSettings().george_ideas) ? currentSettings().george_ideas : null), [all, setAll] = useState(place.all), row = useRef(null);
+  const setOnly = (k) => { pick(k); showAll(false); saveSettings({ george_ideas: k || "all" }).catch(() => {}); }, showAll = (v) => { place.all = v; setAll(v); };
   const n = (b, k) => (b.counts || {})[k];
   const M = d && !d.error ? d.markets : null, blocks = M ? [M.equity, M.crypto] : [];
   const good = blocks.flatMap((b) => b.ideas.filter((x) => x.case && x.case.score != null && x.case.score >= d.min_score)).map((x) => ({ ...x, mine: held(x, holdings) }));
@@ -69,9 +72,9 @@ export default function Ideas({ holdings, pop }) {
           {blocks.map((b) => <button key={b.market} type="button" style={{ "--c": STYLE_COLOR[b.market === "equity" ? "long" : "swing"] }} className={only === b.market ? "on" : ""} aria-pressed={only === b.market} onClick={() => setOnly(only === b.market ? null : b.market)}><b>{show.filter((x) => x.market === b.market).length}</b><span>{b.market === "equity" ? T("Equity breakout") : T("Crypto breakout")}<small>{b.day ? T("close of {day}", { day: dayMonth(b.day) }) : T("not run yet")}</small></span></button>)}</div>}
         {blocks.map((b) => late(b)).filter(Boolean).map((t) => <p key={t} className="ge-warn gi-line">{t}</p>)}
         {list.length > 0 && <p className="ge-note gi-line">{T("Fresh breakout means a new high at one of the last 3 closes. The price may have fallen back or run on since, so check the chart first. An idea leaving this list is not a reason to sell.")}</p>}
-        {list.length ? <div className="gi-row">{list.slice(0, all ? 99 : MOST).map((x) => <Idea key={x.key} x={x} day={M[x.market].day} mine={x.mine} pop={pop} />)}</div>
+        {list.length ? <div className="gi-row" ref={(el) => { if (el && row.current !== el) { row.current = el; el.scrollLeft = place.x; } }} onScroll={(e) => { place.x = e.currentTarget.scrollLeft; }}>{list.slice(0, all ? 99 : MOST).map((x) => <Idea key={x.key} x={x} day={M[x.market].day} mine={x.mine} pop={pop} />)}</div>
           : blocks.every((b) => b.status !== "never" && !b.late) && <p className="sub">{T("No new ideas. George checked {a} equities and {b} coins at the last close.", { a: n(M.equity, "pool") || 0, b: n(M.crypto, "pool") || 0 })}</p>}
-        {list.length > MOST && !all && <button type="button" className="ghost bordered gi-all" onClick={() => setAll(true)}>{T("Show all {n}", { n: list.length })}</button>}
+        {list.length > MOST && !all && <button type="button" className="ghost bordered gi-all" onClick={() => showAll(true)}>{T("Show all {n}", { n: list.length })}</button>}
         <p className="ge-note gi-line">{[low > 0 && (low === 1 ? T("1 more breakout scored too low.") : T("{n} more breakouts scored too low.", { n: low })), none > 0 && (none === 1 ? T("1 couldn't be scored.") : T("{n} couldn't be scored.", { n: none })), blank > 0 && T("{n} checks had no answer, so an idea could be missing.", { n: blank }), out.length > 0 && T("Not shown: {list}.", { list: out.map((x) => `${x.name} (${x.mine.out})`).join(", ") }), show.length > 0 && T("Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.")].filter(Boolean).join(" ")}</p>
       </>}
     </Fold>);

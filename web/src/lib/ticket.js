@@ -14,6 +14,7 @@ const TRAIL = { swing: 2.5, long: 3 };                   // the trailing stop's 
 // orders, place ("moves"|"fib"|"single"), deepest, prices: [overrides], stop (override), tp1 (override), risk
 // ("cautious"|"balanced"|"bold"), capital, platform (code), smaller (true: halve the size when a big event falls
 // inside the holding time)}
+const num = (v) => (v == null || v === "" || !isFinite(Number(v)) ? null : Number(v));
 export function plan(ctx, ch) {
   const style = ch.style === "long" ? "long" : "swing";
   const side = ch.side === "short" ? "short" : "long", sign = side === "long" ? 1 : -1;
@@ -76,7 +77,11 @@ export function plan(ctx, ch) {
   let total = riskAmt && lossPerMoney > 0 ? riskAmt / lossPerMoney : null;
   let capped = false;
   // the limit is for the whole holding, so what is held already counts (agreed 29 Dec 2026)
-  const mine = ((ctx.account || {}).holding || []).reduce((a, h) => a + (Number(h.value) || 0), 0);
+  // with leverage a holding controls more than the money in it; a value we don't have can't be taken as nothing
+  const controls = (h) => { const v = num(h.value), i = num(h.invested); return h.leverage > 1 && i != null ? i * h.leverage + (num(h.pnl) || 0) : v != null ? v : i; };
+  const same = ((ctx.account || {}).holding || []).filter((h) => (h.direction === "short") === (side === "short")).map(controls);
+  const unknownHeld = same.some((v) => v == null), mine = same.reduce((a, v) => a + (v || 0), 0);
+  if (unknownHeld) total = null;
   const room = capital ? Math.max(0, capital * (ctx.limits || {}).position_value / 100 - mine) : null;
   if (total && capital && total > room) { total = room; capped = true; }
   const units = total ? total / avg : null;
@@ -110,7 +115,7 @@ export function plan(ctx, ch) {
   const cash = pf.cash;
   return {
     ok: true, style, side, atr, price, rows: legs.map((r) => ({ ...r, amount: total ? total * r.share : null })), avg, stop, why, badStop, badTp, farStop, tpSide, tpNear, farOrder, pastOrder, refused, ahead,
-    tooClose, realStop, minPct, stopMoves: R / atr, riskPct, riskAmt, halve, events, overLimit, overCrypto,
+    tooClose, realStop, minPct, stopMoves: R / atr, riskPct, riskAmt, halve, events, overLimit, overCrypto, unknownHeld,
     units, total, capped, loss, fees, feesKnown: pf.fees_known !== false, costR: loss && fees != null ? (fees + total * slip / avg) / loss : null,
     tp1, share1, gain1, rr, breakEven,
     trail: TRAIL[style], before, after, cBefore, cAfter, limits: ctx.limits || {},
@@ -135,5 +140,6 @@ export function checks(ctx, p) {
   if (p.after != null) out.push([p.overLimit ? "bad" : "good", p.overLimit ? "triangle-exclamation-point" : "circle-check", "limits"]);
   if (p.needsMore > 0) out.push(["warn", "coins", "cash"]);
   if (p.capped) out.push(["warn", "shield", "capped"]);
+  if (p.unknownHeld) out.push(["bad", "ban", "unknown_held"]);
   return out;
 }

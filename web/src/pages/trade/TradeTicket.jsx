@@ -9,7 +9,7 @@ import { plan as makePlan, checks as makeChecks } from "../../lib/ticket.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
 import { KINDS, PURPOSE, PurposeIcon, outLabel } from "../journal/Purpose.jsx";
 import { OUT_STEPS } from "../../lib/plans.js";
-import { tradeMode, tp1Split, autoTrail } from "../../lib/trademode.js";
+import { tradeMode, tp1Split, autoTrail, ticketAs } from "../../lib/trademode.js";
 import { Sketch } from "../../components/SplitPick.jsx";
 import Mic from "../../components/Mic.jsx";
 import { stepPassed } from "../../components/TwoStep.jsx";
@@ -63,16 +63,19 @@ const snapAllowed = (ok, no, bad) => {
 };
 const stored = (key, price) => {
   let s = null;
-  try { s = JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`) || "null"); sessionStorage.removeItem(`mn_ticket_${key}`); } catch (e) { return null; }
-  if (!s || typeof s !== "object" || !(Date.now() - Number(s.at) < 600000)) return null;
+  try { s = JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`) || "null"); } catch (e) { return null; }
+  if (!s || typeof s !== "object" || !(Date.now() - Number(s.at) < (s.idea ? 864e5 : 600000))) return null;   // an idea carries choices, no prices, so it lasts the day
   const ok = (v) => typeof v === "number" && isFinite(v) && v > 0;
   const orders = Number.isInteger(s.orders) && s.orders >= 2 && s.orders <= 5 ? s.orders : null;
   const prices = Array.isArray(s.prices) && s.prices.length === orders && s.prices.every((v) => ok(v) && Math.abs(v / price - 1) <= 0.5) ? s.prices : null;
   return { side: ["long", "short"].includes(s.side) ? s.side : null, market: ["trending", "consolidating"].includes(s.market) ? s.market : null,
     place: ["moves", "fib", "single"].includes(s.place) ? (prices ? "moves" : s.place) : null, orders, deepest: ok(s.deepest) && s.deepest <= 3 ? s.deepest : null, prices,
     // from George's new ideas (30 Dec 2026): the same plan his card shows
-    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold"].includes(s.risk) ? s.risk : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null };
+    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold"].includes(s.risk) ? s.risk : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
 };
+// A handed-over plan lasts until it is sent or the ticket is left, so a refresh keeps it
+const forget = (key) => { try { sessionStorage.removeItem(`mn_ticket_${key}`); } catch (e) { /* private window */ } };
+const fromIdea = (key) => { try { return !!JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`) || "{}").idea; } catch (e) { return false; } };
 
 // A price box that keeps what is typed until it's a number, then hands it up
 function PriceBox({ value, onChange, label, clearable }) {
@@ -475,6 +478,10 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const [ch, setCh] = useState(null);
   const [review, setReview] = useState(false);
   const [viewNew, setViewNew] = useState(askedView === "new");
+  // George's idea comes with his plan, so its ticket is the filled-in one, whatever way was used last (30 Dec 2026)
+  const [idea] = useState(() => fromIdea(assetKey));
+  ticketAs(idea ? "flotilla" : null);                    // set while drawing, so every part of this ticket reads the same way
+  useEffect(() => { window.scrollTo(0, 0); return () => { ticketAs(null); forget(assetKey); }; }, [assetKey]);
   const [round, setRound] = useState(0);                 // bumped to reload the context (after sending or closing)
   useEffect(() => {
     let live = true; if (!round) setCtx(undefined);
@@ -484,7 +491,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       const from = stored(assetKey, c.price) || {};
       const trending = String(c.regime || "").startsWith("trending");
       const pfs = c.platforms || [];
-      const platform = from.platform || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
+      const platform = (pfs.some((x) => x.code === from.platform) && from.platform) || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
       setCh({ fromLadder: !!from.prices, side: from.side || "long", style: from.style || "swing", market: from.market || (trending ? "trending" : "consolidating"),
         orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: null, tp1: null,
         risk: from.risk || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
@@ -591,6 +598,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               : what === "limits" ? <>{p.overLimit ? `${T("Over your limit: lower the risk setting or close something first.")} ` : ""}{T("Total at risk {before} → {after} of {limit}", { before: `${p.before.toFixed(1)}%`, after: `${p.after.toFixed(1)}%`, limit: `${p.limits.total_risk}%` })}
                 {p.cAfter != null ? <>; {T("crypto (moves together) {before} → {after} of {limit}", { before: `${p.cBefore.toFixed(1)}%`, after: `${p.cAfter.toFixed(1)}%`, limit: `${p.limits.cluster_risk}%` })}</> : null}.</>
               : what === "cash" ? T("More than your free cash on {platform}.", { platform: pf.name })
+              : what === "unknown_held" ? T("No plan: we don't know the value of what you already hold.")
               : what === "capped" ? T("The size is capped at 20% of your capital in one position.") : null}</Insight>)}
           </div>
   );
@@ -599,7 +607,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
     <div className="page">
       <div className="tk-wrap">
         <div className="tk">
-          <a className="linkish tk-backtop" href={`#asset/${assetKey}/chart`}>← {T("Back to the chart")}</a>
+          <a className="linkish tk-backtop" href={idea ? "#trade" : `#asset/${assetKey}/chart`}>← {idea ? T("Back to George's ideas") : T("Back to the chart")}</a>
           {head()}
           <TicketChart ctx={ctx} p={p} onMove={(k, i, v) => setCh((c) => k === "order" ? { ...c, prices: Object.assign(p.rows.map((x) => x.price), { [i]: v }) } : { ...c, [k]: v })} />
           <div className="ins tk-phonechecks">{checkFirst}</div>
@@ -703,7 +711,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           </div>
         </aside>
       </div>
-      {review && <Review ctx={ctx} p={p} ch={ch} pf={pf} assetKey={assetKey} store={sentIds.current} onClose={() => setReview(false)} onSent={() => { setReview(false); setViewNew(false); setRound((r) => r + 1); }} />}
+      {review && <Review ctx={ctx} p={p} ch={ch} pf={pf} assetKey={assetKey} store={sentIds.current} onClose={() => setReview(false)} onSent={() => { forget(assetKey); setReview(false); setViewNew(false); setRound((r) => r + 1); }} />}
     </div>
   );
 }

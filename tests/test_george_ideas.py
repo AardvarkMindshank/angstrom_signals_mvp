@@ -66,6 +66,7 @@ def test_one_market_failing_keeps_its_old_ideas_and_the_other_still_publishes(mo
     monkeypatch.setattr(fr, "SupabaseStore", lambda db: None)
     monkeypatch.setattr("tides_store.configure", lambda db: None)
     monkeypatch.setattr(gi, "newest", lambda m, ev, now: "2026-12-29T00:00:00+00:00")
+    monkeypatch.setattr(gi, "COINS_FROM", (0, 0))
     runs = []
 
     def run(db, store, ev, market, now):
@@ -81,6 +82,20 @@ def test_one_market_failing_keeps_its_old_ideas_and_the_other_still_publishes(mo
     assert doc["crypto"]["status"] == "ok" and kept["ideas"] == [{"id": "x"}]
     gi.main([])
     assert runs == ["crypto", "equity", "equity"]                       # a close already read isn't read again
+
+    # a run that couldn't read everything is shown, tried again, and kept in the history once: complete, or at the third try
+    monkeypatch.setattr(gi, "newest", lambda m, ev, now: "2026-12-30T00:00:00+00:00")
+    monkeypatch.setattr(gi, "run_market", lambda db, store, ev, market, now: {"market": market, "status": "partial", "as_of": "2026-12-30T00:00:00+00:00", "counts": {}, "funnels": [], "ideas": []})
+    for n in (1, 2, 3):
+        gi.main([])
+        now = json.loads(st.files["ideas.json"])["markets"]["crypto"]
+        assert (now["tries"], now["status"]) == (n, "ok" if n == 3 else "partial") and ("history/crypto/2026-12-30_0000.json" in st.files) == (n == 3)
+
+    # before the day's coin list, crypto waits
+    monkeypatch.setattr(gi, "COINS_FROM", (25, 0))
+    monkeypatch.setattr(gi, "newest", lambda m, ev, now: "2026-12-31T00:00:00+00:00")
+    gi.main([])
+    assert json.loads(st.files["ideas.json"])["markets"]["crypto"]["as_of"].startswith("2026-12-30")
 
 
 def test_the_page_says_which_close_it_shows_and_when_a_newer_one_is_due():

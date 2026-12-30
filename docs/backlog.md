@@ -659,3 +659,7 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
   history. Next: a version 2 that reads sea_size, the history rebuilt, certified once.
 - "Gales on the horizon" plays for US shares only until Bitcoin's nine-day figure has enough history of its own.
 - The asset page falls back to that saved daily history only when the live Tides record can't be read.
+
+## 🧭 George's ideas: follow-ups (code review, 30 Dec 2026)
+- The 20% limit for one asset counts what is already held on the card and the ticket, but the order service (service/etoro_demo.py, send_plan)
+  and Bareboat check the new order alone. Demo only today. Must be done before any real-money order can be sent.

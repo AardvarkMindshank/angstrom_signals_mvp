@@ -304,6 +304,8 @@ def validate_group(doc) -> list[str]:
         e, n = rules.check(c.get("rule"), by_key, has_score, roots_of_member, path=c["key"])
         errors += e
         total += n
+        if c.get("kind") == "veto" and '"sure"' in json.dumps(c.get("rule")):
+            errors.append(f"{c['key']}: a veto can't use sure: a missing reading would pass it")
         if not e:
             errors += field_errors(c.get("rule"), by_key, c["key"], score_range)
     if "outcomes" in doc:

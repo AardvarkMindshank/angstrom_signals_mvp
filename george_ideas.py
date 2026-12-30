@@ -25,6 +25,8 @@ import trade_case
 BUCKET, FILE, VERSION = "george", "ideas.json", 1
 MARKETS = ("crypto", "equity")
 MIN_SCORE = 20
+TRIES = 3
+COINS_FROM = (1, 30)                                    # UTC: the day's coin list starts at 01:15
 STYLE = {"Swing": "swing", "Position": "long"}         # a funnel's style → the ticket's and the questions' style
 # How "how far along is the move?" is read (whole_trade.md B2): buying a stretched breakout counts against, a dip isn't judged on momentum
 TRADE = {"Crypto breakout": "breakout", "Equity breakout": "breakout"}       # the provided funnels George reads
@@ -53,13 +55,14 @@ def run_funnel(store, evaluate, funnel: dict, members: dict, now) -> dict:
     for s in funnel["stages"]:
         doc = fr.stage_doc(funnel, s)
         cutoff = fr.close_to_check(evaluate, doc, s["timeframe"], now, market)
-        said = {}
+        said, failed = {}, 0
         for i in range(0, len(alive), fr.CHUNK):
             for r in fr.shared_evaluate(store, evaluate, doc, [(kind, a, members[a].get("name") or a) for a in alive[i:i + fr.CHUNK]], cutoff):
                 said[str(r["id"])] = r.get("answer") or "unknown"
+                failed += str(r.get("reason") or "").startswith("Not evaluated")
         passed = [a for a in alive if said.get(a) == "yes"]
         stages.append({"label": s["label"], "set": (s.get("set_source") or {}).get("provided"), "close": cutoff.isoformat(), "checked": len(alive),
-                       "passed": len(passed), "unknown": sum(said.get(a) not in ("yes", "no") for a in alive)})
+                       "passed": len(passed), "unknown": sum(said.get(a) not in ("yes", "no") for a in alive), "failed": failed})
         alive = passed
     return {"stages": stages, "candidates": alive}
 
@@ -139,11 +142,12 @@ def run_market(db, store, evaluate, market: str, now: datetime) -> dict:
     counts = {"pool": len(members), "ideas": len(ideas), "shown": sum((score(x) or -999) >= MIN_SCORE for x in ideas), "no_score": sum(score(x) is None for x in ideas),
               "unknown": sum(s["unknown"] for b in blocks for s in b["stages"]), "checked": sum(s["checked"] for b in blocks for s in b["stages"]),
               "faults": sum(bool((x.get("case") or {"faults": 1}).get("faults")) for x in ideas)}
+    counts["failed"] = sum(s["failed"] for b in blocks for s in b["stages"])
     # the pictures only for what the page can show: the rest are counted, and kept in the history without them
     for x in ideas:
         if (score(x) or -999) < MIN_SCORE:
             x.pop("pictures", None)
-    return {"market": market, "status": "ok", "as_of": newest(market, evaluate, at), "made_at": now.isoformat(), "counts": counts, "funnels": blocks, "ideas": ideas}
+    return {"market": market, "status": "partial" if counts["failed"] or counts["faults"] else "ok", "as_of": newest(market, evaluate, at), "made_at": now.isoformat(), "counts": counts, "funnels": blocks, "ideas": ideas}
 
 
 # ---- the private file
@@ -195,16 +199,24 @@ def main(argv: list[str]) -> int:
             if old.get("status") == "ok" and old.get("as_of") == newest(market, evaluate, pd.Timestamp(now)) and "--again" not in argv:
                 print(f"George ideas · {market}: {old['as_of']} is complete")
                 continue
+            if market == "crypto" and (now.hour, now.minute) < COINS_FROM and "--again" not in argv:
+                print("George ideas · crypto: waits for the day's coin list")
+                continue
             new = run_market(db, store, evaluate, market, now)
+            # something couldn't be read: shown as it is, and tried again at the next start, up to TRIES times for one close
+            new["tries"] = (old.get("tries") or 0) + 1 if old.get("as_of") == new["as_of"] else 1
+            if new["status"] == "partial" and new["tries"] >= TRIES:
+                new["status"] = "ok"
             stamp = pd.Timestamp(new["as_of"]).strftime("%Y-%m-%d_%H%M") + (f"-{now:%H%M}" if "--again" in argv else "")
-            put(db, f"history/{market}/{stamp}.json", {"code": fr._code_id(), "score_version": trade_case.VERSION, "v": VERSION, **new,
-                                                       "ideas": [{k: v for k, v in x.items() if k != "pictures"} for x in new["ideas"]]}, once=True)
+            if new["status"] == "ok":
+                put(db, f"history/{market}/{stamp}.json", {"code": fr._code_id(), "score_version": trade_case.VERSION, "v": VERSION, **new,
+                                                           "ideas": [{k: v for k, v in x.items() if k != "pictures"} for x in new["ideas"]]}, once=True)
             doc["markets"][market] = new
             print(f"George ideas · {market}: close {new['as_of']}, {json.dumps(new['counts'])}, " + ", ".join(f"{b['name']} " + ">".join(str(s["passed"]) for s in b["stages"]) for b in new["funnels"]))
         except Exception as exc:
             failed += 1
             doc["markets"][market] = {**old, "market": market, "status": "failed", "checked_at": now.isoformat()}
-            print(f"George ideas · {market}: FAILED {type(exc).__name__}: {str(exc)[:160]}")
+            print(f"George ideas · {market}: FAILED {type(exc).__name__}")
         put(db, FILE, {**doc, "v": VERSION})
     return 1 if failed else 0
 

@@ -4,7 +4,9 @@ import { currentSettings } from "./account.js";
 // side); Autopilot and the Fully Fledged Skipper are George's and come later. Saved per member as settings.trade_mode.
 // Autopilot is George's page (30 Dec 2026); a ticket opened from there keeps the way used last (ticket_mode).
 export const pageMode = () => (["bareboat", "autopilot"].includes(currentSettings().trade_mode) ? currentSettings().trade_mode : "flotilla");
-export const tradeMode = () => ((pageMode() === "autopilot" ? currentSettings().ticket_mode : pageMode()) === "bareboat" ? "bareboat" : "flotilla");
+let as = null;                                               // one ticket's own way, for as long as it is open
+export const ticketAs = (k) => { as = k; };
+export const tradeMode = () => as || ((pageMode() === "autopilot" ? currentSettings().ticket_mode : pageMode()) === "bareboat" ? "bareboat" : "flotilla");
 export const modeChoice = (k) => ({ trade_mode: k, ticket_mode: k === "autopilot" ? tradeMode() : k });
 
 // 🎯 Two trade settings, saved per member in Settings › Trading (Angus, 23 Dec 2026; trader and compliance reviews):

@@ -73,7 +73,7 @@ const LINK_DAYS = { swing: 3, long: 14 };              // a saved plan expires (
 const MODES = () => [
   ["bareboat", T("Bareboat"), "sailboat", null, T("On your own: you type every number. Nothing is suggested. Every trade goes in your Journal.")],
   ["flotilla", T("Flotilla"), "ship", null, T("The ticket is filled in from MarketNavi's standard set-ups; you change any number and place it.")],
-  ["autopilot", T("Autopilot"), "bot", null, T("George's page: what you own and how strong the case for each is. His ideas come here next.")],
+  ["autopilot", T("Autopilot"), "bot", null, T("George's page: what you own and how strong the case for each is. And his new ideas, scored; you open the ticket and decide.")],
   ["ffs", T("Fully Fledged Skipper (FFS)"), "ship-wheel", T("Comes last: George trades inside your limits and tells you after each order."), null],
 ];
 
