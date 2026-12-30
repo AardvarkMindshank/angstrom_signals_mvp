@@ -1,4 +1,6 @@
 """Test only (branch george-ideas): where George's memory goes on real data, inside the data service's own process. Prints sizes and module names: no prices, no member data."""
+import subprocess, sys as _y
+subprocess.run([_y.executable, "-m", "pip", "install", "-q", "-r", "service/requirements.txt"], check=False)
 import ctypes, gc, os, sys, time, tracemalloc, warnings
 warnings.filterwarnings("ignore"); sys.path.insert(0, os.getcwd())
 rss = lambda k="VmRSS": int(next(l for l in open("/proc/self/status") if l.startswith(k)).split()[1]) // 1024
