@@ -125,3 +125,16 @@ def test_an_owner_check_that_fails_is_asked_again_and_is_not_a_refusal(web, monk
 def test_health_says_since_when():
     got = TestClient(A.app).get("/health").json()
     assert datetime.fromisoformat(got["started"]) <= datetime.fromisoformat(got["at"])
+
+
+def test_every_failed_read_carries_a_code(web, monkeypatch):
+    """A bare 500 reaches the browser without its headers and reads as a dropped connection."""
+    c, _w, _ = web
+
+    def broken(*_a, **_k):
+        raise RuntimeError("private words")
+    monkeypatch.setattr(george, "mine", broken)
+    monkeypatch.setattr(george, "positions", broken)
+    for path, code in (("/george/positions", "positions RuntimeError"), ("/george/decisions?fresh=1", "decisions RuntimeError")):
+        got = c.get(path)
+        assert got.status_code == 502 and got.json() == {"detail": code}

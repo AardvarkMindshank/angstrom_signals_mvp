@@ -55,7 +55,8 @@ export async function whyFailed(e) {
   if (status === 503 && detail.startsWith("owner")) return say("owner");
   const h = await once("/health", { timeout: 8000 }).catch(() => null);
   if (!h) return say("down");
-  if (h.started && Date.parse(at) - Date.parse(h.started) < 5 * 6e4) return say("restarted", { since: h.started });
+  if (/^\w+ \w+$/.test(detail) && status === 502) return say("failed");                       // the service itself said what failed: not a restart
+  if (h.started && Date.parse(h.at || at) - Date.parse(h.started) < 5 * 6e4) return say("restarted", { since: h.started });
   return say(detail === "timeout" ? "slow" : status ? "failed" : "dropped");
 }
 export const assetSets = (key) => call(`/asset/sets?key=${encodeURIComponent(key)}`, { timeout: 45000 });

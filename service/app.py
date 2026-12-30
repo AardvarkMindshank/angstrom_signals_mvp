@@ -1922,7 +1922,11 @@ def george_positions(response: Response, who: Member = Depends(member)):
         return _georges_book(who, fresh=True)["positions"]
     except Exception as exc:                                       # the closed trades or decisions couldn't be read: what is owned still can be
         print(f"George's book: not read ({type(exc).__name__})")
-        out = george.positions(who.db, who.id)
+        try:
+            out = george.positions(who.db, who.id)
+        except Exception as exc2:
+            print(f"George's positions: not read ({type(exc2).__name__})")
+            raise HTTPException(502, f"positions {type(exc2).__name__}")
         out.pop("copied_rows", None)
         return out
 
@@ -2046,7 +2050,11 @@ def george_decisions(response: Response, fresh: bool = False, who: Member = Depe
     from service import george
 
     _own(response)
-    return {"ok": True, "decisions": george.told(_georges_book(who, fresh)["decisions"])}
+    try:
+        return {"ok": True, "decisions": george.told(_georges_book(who, fresh)["decisions"])}
+    except Exception as exc:
+        print(f"George's decisions: not read ({type(exc).__name__})")
+        raise HTTPException(502, f"decisions {type(exc).__name__}")
 
 
 _george_ideas = Cache(300, 1)
