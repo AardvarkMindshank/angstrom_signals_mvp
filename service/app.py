@@ -38,6 +38,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from service import less_memory                                          # noqa: E402
+
+less_memory.light()                     # before anything imports pandas-ta
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response           # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware                           # noqa: E402
 from fastapi.middleware.gzip import GZipMiddleware                           # noqa: E402
@@ -1864,7 +1867,7 @@ def trade_george(lang: str = Query("en", max_length=8), who: Member = Depends(me
 
 
 _george_cases = Cache(900, 300)            # one asset's case, 15 minutes: the same for everyone
-_george_build = threading.Semaphore(2)     # two assets at a time: each reads five charts
+_george_build = threading.Semaphore(1)     # one asset at a time: each reads five charts, up to 120 MB while it does (30 Dec 2026)
 _george_locks = [threading.Lock() for _ in range(64)]
 
 
@@ -1906,6 +1909,8 @@ def george_case(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)\|
         except Exception as exc:
             print(f"George case: failed ({type(exc).__name__})")
             raise HTTPException(502, "case")
+        finally:
+            less_memory.trim()
         if (out["case"] or {}).get("faults"):              # a signal that failed is asked again next time, not kept
             print(f"George case: {out['case']['faults']} signals failed")
             return out
