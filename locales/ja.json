@@ -6649,7 +6649,6 @@
   "Swing is full: up to {n} of your trading money.": "スイングの枠はいっぱいです：トレード資金の {n} までです。",
   "It would leave less than the {n} cash your styles keep.": "これを入れると、あなたのスタイルで残しておく現金 {n} を下回ります。",
   "A strong breakout may never come back to these orders.": "強いブレイクアウトの場合、価格がこれらの注文まで戻らないことがあります。",
-  "Half size: a big release is close.": "サイズは半分：大きな発表が近づいています。",
   "None, as in George's settings": "なし（George の設定どおり）",
   "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "ブレイクアウトの多くは失敗します。また、Fresh breakout は「検証済み・優位性なし」とされています。各プランは、安全決済ラインでの損失を資金の {n}% 以内に抑えることを目指しています。ただし、急落時には損失がそれより大きくなることがあります。ここからは何も送信されません。",
   "small, steady": "小さく、安定的に",
@@ -6800,7 +6799,6 @@
   "only {name}, so George uses it.": "{name}のみのため、Georgeはこれを使います。",
   "{list}; {name} first.": "{list}（{name}を優先）。",
   "{list}; no first choice yet.": "{list}（優先先はまだありません）。",
-  "Shorts: eToro allows them (CFDs). Binance and Coinbase don't here.": "ショート（空売り）：eToroでは可能です（CFD）。ここではBinanceとCoinbaseは対応していません。",
   "Used once there is more than one step.": "ステップが2つ以上ある場合に使います。",
   "Biggest furthest away means a deeper dip buys more.": "一番遠い位置を最も大きくすると、深く下がったときほど多く買えます。",
   "No profit is taken at a target: the safety exit follows the price from the start.": "目標での利益確定はしません。安全エグジットは最初から価格に追随します。",
@@ -6808,5 +6806,6 @@
   "The safety exit follows the price from the start, as in George's settings": "Georgeの設定どおり、安全エグジットは最初から価格に追随します",
   "Sold at four times the risk, as in George's settings": "Georgeの設定どおり、利益がリスクの4倍になったら売ります",
   "Stays until the safety exit, as in George's settings": "Georgeの設定どおり、安全エグジットまで保有します",
-  "Use the full size": "フルサイズを使う"
+  "Use the full size": "フルサイズを使う",
+  "Half size: this plan was made close to a big release.": "サイズは半分:このプランは、大きな発表に近いタイミングで作られました。"
 }

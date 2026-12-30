@@ -6649,7 +6649,6 @@
   "Swing is full: up to {n} of your trading money.": "Phần Swing đã đầy: tối đa {n} tiền giao dịch của bạn.",
   "It would leave less than the {n} cash your styles keep.": "Nếu thêm, tiền mặt còn lại sẽ thấp hơn mức {n} mà các phong cách của bạn giữ lại.",
   "A strong breakout may never come back to these orders.": "Một cú bứt phá mạnh có thể không bao giờ quay lại mức giá của các lệnh này.",
-  "Half size: a big release is close.": "Giảm nửa khối lượng: sắp có công bố tin lớn.",
   "None, as in George's settings": "Không có, theo Cài đặt của George",
   "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Nhiều cú bứt phá thất bại, và Fresh breakout được đánh dấu là Đã kiểm tra, không thấy lợi thế. Mỗi kế hoạch nhắm tới việc lỗ không quá {n}% tiền của bạn tại điểm thoát an toàn; một cú giảm đột ngột có thể khiến bạn lỗ nhiều hơn. Không có gì được gửi đi từ đây.",
   "small, steady": "nhỏ, đều đặn",
@@ -6800,7 +6799,6 @@
   "only {name}, so George uses it.": "chỉ có {name}, nên George dùng nền tảng này.",
   "{list}; {name} first.": "{list}; ưu tiên {name}.",
   "{list}; no first choice yet.": "{list}; chưa có lựa chọn ưu tiên.",
-  "Shorts: eToro allows them (CFDs). Binance and Coinbase don't here.": "Bán khống: eToro cho phép (CFDs). Binance và Coinbase không cho phép ở đây.",
   "Used once there is more than one step.": "Chỉ dùng khi có nhiều hơn một bước.",
   "Biggest furthest away means a deeper dip buys more.": "Đặt phần lớn nhất ở xa nhất nghĩa là giá giảm càng sâu thì mua càng nhiều.",
   "No profit is taken at a target: the safety exit follows the price from the start.": "Không chốt lời tại mục tiêu: điểm thoát an toàn đi theo giá ngay từ đầu.",
@@ -6808,5 +6806,6 @@
   "The safety exit follows the price from the start, as in George's settings": "Điểm thoát an toàn đi theo giá ngay từ đầu, theo cài đặt của George",
   "Sold at four times the risk, as in George's settings": "Bán khi lãi gấp bốn lần mức rủi ro, theo cài đặt của George",
   "Stays until the safety exit, as in George's settings": "Giữ đến khi chạm điểm thoát an toàn, theo cài đặt của George",
-  "Use the full size": "Dùng toàn bộ khối lượng"
+  "Use the full size": "Dùng toàn bộ khối lượng",
+  "Half size: this plan was made close to a big release.": "Một nửa khối lượng: kế hoạch này được lập gần lúc công bố một tin lớn."
 }

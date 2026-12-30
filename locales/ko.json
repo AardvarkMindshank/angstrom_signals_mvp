@@ -6649,7 +6649,6 @@
   "Swing is full: up to {n} of your trading money.": "스윙 투자분이 다 찼어요: 매매 자금의 최대 {n}까지예요.",
   "It would leave less than the {n} cash your styles keep.": "이걸 담으면 남는 현금이 내 매매 스타일에서 남겨 두는 {n}보다 적어져요.",
   "A strong breakout may never come back to these orders.": "강한 돌파가 나오면 가격이 이 주문까지 다시 내려오지 않을 수 있어요.",
-  "Half size: a big release is close.": "절반 크기: 중요한 발표가 곧 있어요.",
   "None, as in George's settings": "George 설정대로 없음",
   "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "많은 돌파가 실패하며, Fresh breakout은 '테스트 완료, 우위 없음'으로 표시되어 있어요. 각 계획은 안전 청산 시 손실이 내 돈의 {n}%를 넘지 않는 것을 목표로 해요. 갑자기 급락하면 손실이 더 커질 수 있어요. 여기에서는 어떤 주문도 전송되지 않아요.",
   "small, steady": "작고 꾸준하게",
@@ -6800,7 +6799,6 @@
   "only {name}, so George uses it.": "{name}뿐이라서 George가 이것을 사용해요.",
   "{list}; {name} first.": "{list}; {name} 우선.",
   "{list}; no first choice yet.": "{list}; 아직 우선 선택이 없어요.",
-  "Shorts: eToro allows them (CFDs). Binance and Coinbase don't here.": "숏(공매도): eToro에서는 가능해요(CFDs). 여기서는 Binance와 Coinbase에서는 안 돼요.",
   "Used once there is more than one step.": "단계가 두 개 이상일 때 사용돼요.",
   "Biggest furthest away means a deeper dip buys more.": "가장 먼 단계를 가장 크게 잡으면, 가격이 더 깊이 내려갈 때 더 많이 사게 돼요.",
   "No profit is taken at a target: the safety exit follows the price from the start.": "목표가에서 이익을 실현하지 않아요. 안전 청산선이 처음부터 가격을 따라가요.",
@@ -6808,5 +6806,6 @@
   "The safety exit follows the price from the start, as in George's settings": "George 설정에 따라, 안전 청산선이 처음부터 가격을 따라가요",
   "Sold at four times the risk, as in George's settings": "George 설정에 따라, 위험의 네 배에서 팔아요",
   "Stays until the safety exit, as in George's settings": "George 설정에 따라, 안전 청산 때까지 유지해요",
-  "Use the full size": "전체 규모 사용"
+  "Use the full size": "전체 규모 사용",
+  "Half size: this plan was made close to a big release.": "절반 규모: 이 계획은 큰 발표를 앞두고 가까운 시점에 만들어졌어요."
 }

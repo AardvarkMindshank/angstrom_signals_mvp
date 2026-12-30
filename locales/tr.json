@@ -6649,7 +6649,6 @@
   "Swing is full: up to {n} of your trading money.": "Swing dolu: işlem paranın en fazla {n} kadarı.",
   "It would leave less than the {n} cash your styles keep.": "Tarzlarının ayırdığı {n} nakitten daha azı kalırdı.",
   "A strong breakout may never come back to these orders.": "Güçlü bir kırılım bu emirlere hiç geri dönmeyebilir.",
-  "Half size: a big release is close.": "Yarım büyüklük: önemli bir veri açıklaması yakın.",
   "None, as in George's settings": "Yok, George'un ayarlarındaki gibi",
   "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Birçok kırılım başarısız olur ve Yeni kırılım \"Test edildi, üstünlük bulunamadı\" olarak işaretli. Her plan, güvenlik çıkışında paranın en fazla %{n} kadarını kaybetmeyi hedefler; ani bir düşüş daha pahalıya gelebilir. Buradan hiçbir şey gönderilmez.",
   "small, steady": "küçük, istikrarlı",
@@ -6800,7 +6799,6 @@
   "only {name}, so George uses it.": "yalnızca {name} var, bu yüzden George onu kullanır.",
   "{list}; {name} first.": "{list}; önce {name}.",
   "{list}; no first choice yet.": "{list}; henüz ilk tercih yok.",
-  "Shorts: eToro allows them (CFDs). Binance and Coinbase don't here.": "Açığa satış: eToro izin veriyor (CFD'ler). Binance ve Coinbase burada izin vermiyor.",
   "Used once there is more than one step.": "Birden fazla adım olduğunda kullanılır.",
   "Biggest furthest away means a deeper dip buys more.": "En büyük parça en uzakta olunca, daha derin bir düşüşte daha çok alınır.",
   "No profit is taken at a target: the safety exit follows the price from the start.": "Hedefte kâr alınmaz: güvenlik çıkışı en baştan fiyatı takip eder.",
@@ -6808,5 +6806,6 @@
   "The safety exit follows the price from the start, as in George's settings": "George'un ayarlarındaki gibi, güvenlik çıkışı en baştan fiyatı takip eder",
   "Sold at four times the risk, as in George's settings": "George'un ayarlarındaki gibi, riskin dört katında satılır",
   "Stays until the safety exit, as in George's settings": "George'un ayarlarındaki gibi, güvenlik çıkışına kadar tutulur",
-  "Use the full size": "Tam büyüklüğü kullan"
+  "Use the full size": "Tam büyüklüğü kullan",
+  "Half size: this plan was made close to a big release.": "Yarım büyüklük: bu plan büyük bir veri açıklamasına yakın bir zamanda yapıldı."
 }

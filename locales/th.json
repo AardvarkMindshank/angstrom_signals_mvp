@@ -6649,7 +6649,6 @@
   "Swing is full: up to {n} of your trading money.": "Swing เต็มแล้ว: ได้สูงสุด {n} ของเงินเทรดของคุณ",
   "It would leave less than the {n} cash your styles keep.": "จะทำให้เงินสดเหลือน้อยกว่า {n} ที่สไตล์การเทรดของคุณกันไว้",
   "A strong breakout may never come back to these orders.": "ถ้าราคาเบรกเอาต์แรง อาจไม่ย้อนกลับมาถึงคำสั่งเหล่านี้เลย",
-  "Half size: a big release is close.": "ลดขนาดครึ่งหนึ่ง: ใกล้มีการประกาศข้อมูลสำคัญ",
   "None, as in George's settings": "ไม่มี ตามการตั้งค่าของ George",
   "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "การเบรกเอาต์จำนวนมากล้มเหลว และ Fresh breakout ถูกระบุว่า Tested, no edge found (ทดสอบแล้ว ไม่พบความได้เปรียบ) แต่ละแผนตั้งเป้าให้ขาดทุนไม่เกิน {n}% ของเงินคุณที่จุดออกเพื่อความปลอดภัย แต่ถ้าราคาร่วงกะทันหันอาจขาดทุนมากกว่านั้น ไม่มีการส่งคำสั่งใด ๆ จากหน้านี้",
   "small, steady": "เล็ก ๆ สม่ำเสมอ",
@@ -6800,7 +6799,6 @@
   "only {name}, so George uses it.": "มีแค่ {name} George จึงใช้อันนี้",
   "{list}; {name} first.": "{list}; ใช้ {name} ก่อน",
   "{list}; no first choice yet.": "{list}; ยังไม่ได้เลือกอันดับแรก",
-  "Shorts: eToro allows them (CFDs). Binance and Coinbase don't here.": "การ Short: eToro ทำได้ (CFDs) ส่วน Binance และ Coinbase ทำไม่ได้ในที่นี้",
   "Used once there is more than one step.": "จะใช้เมื่อมีมากกว่าหนึ่งขั้น",
   "Biggest furthest away means a deeper dip buys more.": "วางก้อนใหญ่สุดไว้ไกลสุด หมายความว่ายิ่งราคาย่อลึก ก็ยิ่งซื้อได้มากขึ้น",
   "No profit is taken at a target: the safety exit follows the price from the start.": "ไม่มีการขายทำกำไรที่เป้าหมาย: จุดออกเพื่อความปลอดภัยจะขยับตามราคาตั้งแต่เริ่มต้น",
@@ -6808,5 +6806,6 @@
   "The safety exit follows the price from the start, as in George's settings": "จุดออกเพื่อความปลอดภัยจะขยับตามราคาตั้งแต่เริ่มต้น ตามการตั้งค่าของ George",
   "Sold at four times the risk, as in George's settings": "ขายเมื่อกำไรถึงสี่เท่าของความเสี่ยง ตามการตั้งค่าของ George",
   "Stays until the safety exit, as in George's settings": "ถือไว้จนถึงจุดออกเพื่อความปลอดภัย ตามการตั้งค่าของ George",
-  "Use the full size": "ใช้ขนาดเต็ม"
+  "Use the full size": "ใช้ขนาดเต็ม",
+  "Half size: this plan was made close to a big release.": "ลดขนาดเหลือครึ่งเดียว: แผนนี้ทำขึ้นตอนใกล้ประกาศข้อมูลสำคัญ"
 }

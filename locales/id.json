@@ -6649,7 +6649,6 @@
   "Swing is full: up to {n} of your trading money.": "Swing sudah penuh: maksimal {n} dari uang trading Anda.",
   "It would leave less than the {n} cash your styles keep.": "Sisa kas akan kurang dari {n} yang disimpan oleh gaya trading Anda.",
   "A strong breakout may never come back to these orders.": "Breakout yang kuat mungkin tidak pernah kembali ke order ini.",
-  "Half size: a big release is close.": "Setengah ukuran: ada rilis besar sebentar lagi.",
   "None, as in George's settings": "Tidak ada, sesuai Pengaturan George",
   "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Banyak breakout gagal, dan Fresh breakout ditandai Sudah diuji, tidak ditemukan keunggulan. Setiap rencana berupaya agar kerugian tidak lebih dari {n}% uang Anda di exit pengaman; penurunan mendadak bisa merugikan lebih banyak. Tidak ada yang dikirim dari sini.",
   "small, steady": "kecil, stabil",
@@ -6800,7 +6799,6 @@
   "only {name}, so George uses it.": "hanya {name}, jadi George memakainya.",
   "{list}; {name} first.": "{list}; {name} diutamakan.",
   "{list}; no first choice yet.": "{list}; belum ada pilihan utama.",
-  "Shorts: eToro allows them (CFDs). Binance and Coinbase don't here.": "Short: eToro mengizinkannya (CFD). Binance dan Coinbase tidak, di sini.",
   "Used once there is more than one step.": "Dipakai jika ada lebih dari satu langkah.",
   "Biggest furthest away means a deeper dip buys more.": "Porsi terbesar di posisi terjauh berarti penurunan yang lebih dalam membeli lebih banyak.",
   "No profit is taken at a target: the safety exit follows the price from the start.": "Tidak ada profit yang diambil di target: exit pengaman mengikuti harga sejak awal.",
@@ -6808,5 +6806,6 @@
   "The safety exit follows the price from the start, as in George's settings": "Exit pengaman mengikuti harga sejak awal, sesuai pengaturan George",
   "Sold at four times the risk, as in George's settings": "Dijual pada empat kali risiko, sesuai pengaturan George",
   "Stays until the safety exit, as in George's settings": "Dipegang sampai exit pengaman, sesuai pengaturan George",
-  "Use the full size": "Pakai ukuran penuh"
+  "Use the full size": "Pakai ukuran penuh",
+  "Half size: this plan was made close to a big release.": "Setengah ukuran: rencana ini dibuat menjelang rilis besar."
 }

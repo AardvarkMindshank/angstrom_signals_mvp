@@ -6649,7 +6649,6 @@
   "Swing is full: up to {n} of your trading money.": "Swing está completo: hasta {n} de tu dinero para trading.",
   "It would leave less than the {n} cash your styles keep.": "Dejaría menos del {n} en efectivo que reservan tus estilos.",
   "A strong breakout may never come back to these orders.": "Puede que una ruptura fuerte nunca vuelva a estas órdenes.",
-  "Half size: a big release is close.": "Mitad de tamaño: se acerca una publicación importante.",
   "None, as in George's settings": "Ninguno, como en los ajustes de George",
   "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "Muchas rupturas fallan, y Ruptura reciente está marcada como Probada, sin ventaja encontrada. Cada plan busca no perder más del {n}% de tu dinero en su salida de seguridad; una caída repentina podría costar más. Desde aquí no se envía nada.",
   "small, steady": "pequeño, estable",
@@ -6800,7 +6799,6 @@
   "only {name}, so George uses it.": "solo {name}, así que George la usa.",
   "{list}; {name} first.": "{list}; primero {name}.",
   "{list}; no first choice yet.": "{list}; aún sin primera opción.",
-  "Shorts: eToro allows them (CFDs). Binance and Coinbase don't here.": "Cortos: eToro los permite (CFDs). Binance y Coinbase no, aquí.",
   "Used once there is more than one step.": "Se usa cuando hay más de un paso.",
   "Biggest furthest away means a deeper dip buys more.": "Si la parte más grande es la más alejada, una caída más profunda compra más.",
   "No profit is taken at a target: the safety exit follows the price from the start.": "No se toman ganancias en un objetivo: la salida de seguridad sigue al precio desde el principio.",
@@ -6808,5 +6806,6 @@
   "The safety exit follows the price from the start, as in George's settings": "La salida de seguridad sigue al precio desde el principio, como en los ajustes de George",
   "Sold at four times the risk, as in George's settings": "Se vende al llegar a cuatro veces el riesgo, como en los ajustes de George",
   "Stays until the safety exit, as in George's settings": "Se mantiene hasta la salida de seguridad, como en los ajustes de George",
-  "Use the full size": "Usar el tamaño completo"
+  "Use the full size": "Usar el tamaño completo",
+  "Half size: this plan was made close to a big release.": "Mitad de tamaño: este plan se hizo cerca de una publicación importante."
 }

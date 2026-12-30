@@ -6649,7 +6649,6 @@
   "Swing is full: up to {n} of your trading money.": "波段已满：最多占你交易资金的 {n}。",
   "It would leave less than the {n} cash your styles keep.": "这样剩下的现金会少于你的交易风格要保留的 {n}。",
   "A strong breakout may never come back to these orders.": "强势突破可能再也不会回到这些挂单价位。",
-  "Half size: a big release is close.": "仓位减半：重要数据即将公布。",
   "None, as in George's settings": "无，按 George 的设置",
   "Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.": "很多突破都会失败，而且“新突破”被标记为“已测试，未发现优势”。每个计划的目标是：在安全退出点的亏损不超过你资金的 {n}%；突然下跌可能亏得更多。这里不会发送任何订单。",
   "small, steady": "小幅、稳健",
@@ -6800,7 +6799,6 @@
   "only {name}, so George uses it.": "只有 {name}，因此 George 使用它。",
   "{list}; {name} first.": "{list}；{name} 优先。",
   "{list}; no first choice yet.": "{list}；尚未设置首选。",
-  "Shorts: eToro allows them (CFDs). Binance and Coinbase don't here.": "做空：eToro 支持（CFD）。Binance 和 Coinbase 在这里不支持。",
   "Used once there is more than one step.": "当步数多于一步时才会使用。",
   "Biggest furthest away means a deeper dip buys more.": "最大的一份放在最远处，这样跌得越深，买得越多。",
   "No profit is taken at a target: the safety exit follows the price from the start.": "不在目标价止盈：安全退出位从一开始就跟随价格移动。",
@@ -6808,5 +6806,6 @@
   "The safety exit follows the price from the start, as in George's settings": "安全退出位从一开始就跟随价格移动，与 George 的设置一致",
   "Sold at four times the risk, as in George's settings": "盈利达到风险的四倍时卖出，与 George 的设置一致",
   "Stays until the safety exit, as in George's settings": "一直持有到触发安全退出，与 George 的设置一致",
-  "Use the full size": "使用全额仓位"
+  "Use the full size": "使用全额仓位",
+  "Half size: this plan was made close to a big release.": "仓位减半：制定此计划时，临近一项重要数据发布。"
 }
