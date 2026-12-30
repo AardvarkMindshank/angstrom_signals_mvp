@@ -63,3 +63,10 @@ def test_planned_done_and_dismissed():
     assert f["bought"] == 2000 and f["sold"] == 600 and f["src"][0]["usd"] == 5000 + 2000        # its cash already went down by what was bought
     assert next(n for n in f["src"] if n["at"] == "b" and n.get("cash"))["usd"] == 400
     assert run([idea("A", conn=None)])[0]["why"]["A"]["code"] == "cash"
+
+
+def test_a_part_with_a_closer_exit_is_left_alone():
+    rows = [{"stop": 54}, {"stop": 60}, {"stop": None}]
+    js = f"import {{ moves }} from {json.dumps('file://' + os.path.join(ROOT, 'web/src/lib/george.js'))}; const r = {json.dumps(rows)}; console.log(JSON.stringify([moves(r, 'long', 57, 0), moves(r, 'long', 57, 1), moves(r, 'short', 57, 0), moves(r, 'long', null, 0)].map((l) => l.map((p) => p.stop))));"
+    out = subprocess.run([NODE, "--input-type=module", "-e", js], capture_output=True, text=True)
+    assert json.loads(out.stdout) == [[54, None], [None], [60, None], []]

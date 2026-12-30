@@ -6446,10 +6446,8 @@
   "Not known": "알 수 없음",
   "{n} times": "{n}배",
   "If the exit is hit on the rest": "남은 물량이 청산가에 닿으면",
-  "Then move the safety exit on the rest to {p}.": "그다음 남은 물량의 안전 청산가를 {p}(으)로 옮기세요.",
   "That is about {v}.": "약 {v}이에요.",
   "Snooze": "잠시 끄기",
-  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.": "심각한 일이 생기지 않는 한, George는 그때까지 이에 대해 아무 말도 하지 않아요. 안전 청산가는 그대로 유지되며 올라가지 않아요.",
   "The case for keeping it": "계속 보유할 이유",
   "What the position funnels checked": "포지션 퍼널이 확인한 내용",
   "Day {n}": "{n}일째",
@@ -6594,7 +6592,6 @@
   "Worked out at the price of {when}. A sudden drop could cost more than the plan says.": "{when} 가격으로 계산했습니다. 갑자기 급락하면 계획보다 손실이 더 클 수 있습니다.",
   "Buy back {n} of {m}, about {v}": "{m} 중 {n} 되사기, 약 {v}",
   "Buy back all {n}": "{n} 전부 되사기",
-  "Set a safety exit at {p} on the {n} parts without one": "안전 청산가가 없는 {n}개 부분에 {p}로 설정하세요",
   "Lower safety exit": "더 낮은 안전 청산가",
   "Not used for HODL": "HODL에는 사용하지 않음",
   "We can't see it": "저희는 볼 수 없습니다",
@@ -6626,5 +6623,11 @@
   "It is a little over your size limit": "크기 한도를 조금 넘었습니다",
   "Your limit is 20%; George suggests selling from 22%.": "설정한 한도는 20%예요. George는 22%부터 매도를 제안해요.",
   "George suggests selling from the larger holding.": "George는 보유 비중이 더 큰 종목에서 매도하기를 제안해요.",
-  "We can't see your sales": "회원님의 매도 내역은 볼 수 없어요"
+  "We can't see your sales": "회원님의 매도 내역은 볼 수 없어요",
+  "The new ideas couldn't be priced just now.": "지금은 새 아이디어의 가격을 계산할 수 없었어요.",
+  "Pricing the new ideas…": "새 아이디어의 가격을 계산하는 중…",
+  "Selling and closing": "매도 및 청산",
+  "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "안전 청산 지점이 이미 eToro의 최소 기준 10%보다 가까워서 지금은 옮길 수 없어요.",
+  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "심각한 일이 생기지 않는 한, George는 그때까지 이에 대해 아무 말도 하지 않아요. 안전 청산 지점은 그대로 유지돼요.",
+  "{n}% of your money, counting leverage": "레버리지를 포함해 내 돈의 {n}%"
 }

@@ -6446,10 +6446,8 @@
   "Not known": "Bilinmiyor",
   "{n} times": "{n} kat",
   "If the exit is hit on the rest": "Kalan kısımda çıkış tetiklenirse",
-  "Then move the safety exit on the rest to {p}.": "Sonra kalan kısmın güvenlik çıkışını {p} seviyesine taşı.",
   "That is about {v}.": "Bu yaklaşık {v} eder.",
   "Snooze": "Ertele",
-  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.": "Ciddi bir şey olmadıkça George o zamana kadar bununla ilgili bir şey söylemez. Güvenlik çıkışın olduğu yerde kalır ve yükseltilmez.",
   "The case for keeping it": "Elde tutma gerekçesi",
   "What the position funnels checked": "Pozisyon hunileri neleri kontrol etti",
   "Day {n}": "{n}. gün",
@@ -6594,7 +6592,6 @@
   "Worked out at the price of {when}. A sudden drop could cost more than the plan says.": "{when} fiyatına göre hesaplandı. Ani bir düşüş, planda yazandan daha fazlasına mal olabilir.",
   "Buy back {n} of {m}, about {v}": "{m} adetten {n} adedini geri alın, yaklaşık {v}",
   "Buy back all {n}": "{n} adedin tümünü geri alın",
-  "Set a safety exit at {p} on the {n} parts without one": "Güvenlik çıkışı olmayan {n} parçaya {p} seviyesinde güvenlik çıkışı koyun",
   "Lower safety exit": "Daha düşük güvenlik çıkışı",
   "Not used for HODL": "HODL için kullanılmaz",
   "We can't see it": "Bunu göremiyoruz",
@@ -6626,5 +6623,11 @@
   "It is a little over your size limit": "Büyüklük sınırınızı biraz aşıyor",
   "Your limit is 20%; George suggests selling from 22%.": "Sınırınız %20; George %22'den itibaren satmayı öneriyor.",
   "George suggests selling from the larger holding.": "George, daha büyük olan pozisyondan satmayı öneriyor.",
-  "We can't see your sales": "Satışlarınızı göremiyoruz"
+  "We can't see your sales": "Satışlarınızı göremiyoruz",
+  "The new ideas couldn't be priced just now.": "Yeni fikirler şu anda fiyatlanamadı.",
+  "Pricing the new ideas…": "Yeni fikirler fiyatlanıyor…",
+  "Selling and closing": "Satış ve kapatma",
+  "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Güvenlik çıkışın zaten eToro'nun %10'luk alt sınırından daha yakın. Bu yüzden şu anda taşınamaz.",
+  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "Ciddi bir şey olmadıkça George o zamana kadar bu konuda bir şey söylemez. Güvenlik çıkışın olduğu yerde kalır.",
+  "{n}% of your money, counting leverage": "Kaldıraç dahil paranın %{n} kadarı"
 }

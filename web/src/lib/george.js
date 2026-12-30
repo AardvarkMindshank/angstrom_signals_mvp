@@ -43,3 +43,7 @@ export function flow({ platforms, sales, ideas, on }) {
   const t = (l, d) => sum(l.filter((n) => !n.cash && (!d || n.done)), (n) => n.usd);
   return { src, dst, selling: t(src), sold: t(src, true), buying: t(dst), bought: t(dst, true), left: sum(dst.filter((n) => n.cash), (n) => n.usd) };
 }
+
+// Which parts of a holding a safety exit at `exit` is for: those without one, and (unless some have none) those whose own is further away.
+// A part whose own exit is closer to the price keeps it
+export const moves = (rows, side, exit, bare) => (exit > 0 ? rows.filter((p) => !p.stop || (!bare && (side === "short" ? -1 : 1) * (exit - p.stop) > 0)) : []);

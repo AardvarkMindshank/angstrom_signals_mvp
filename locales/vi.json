@@ -6446,10 +6446,8 @@
   "Not known": "Chưa biết",
   "{n} times": "{n} lần",
   "If the exit is hit on the rest": "Nếu phần còn lại chạm mức thoát",
-  "Then move the safety exit on the rest to {p}.": "Sau đó dời mức thoát an toàn của phần còn lại đến {p}.",
   "That is about {v}.": "Tức là khoảng {v}.",
   "Snooze": "Tạm hoãn",
-  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.": "George sẽ không nhắc đến nó cho đến lúc đó, trừ khi có chuyện nghiêm trọng. Mức thoát an toàn của bạn giữ nguyên và sẽ không được nâng lên.",
   "The case for keeping it": "Lý do nên giữ",
   "What the position funnels checked": "Những gì Phễu vị thế đã kiểm tra",
   "Day {n}": "Ngày {n}",
@@ -6594,7 +6592,6 @@
   "Worked out at the price of {when}. A sudden drop could cost more than the plan says.": "Được tính theo giá lúc {when}. Giá giảm đột ngột có thể khiến bạn mất nhiều hơn kế hoạch nêu.",
   "Buy back {n} of {m}, about {v}": "Mua lại {n} trên {m}, khoảng {v}",
   "Buy back all {n}": "Mua lại toàn bộ {n}",
-  "Set a safety exit at {p} on the {n} parts without one": "Đặt mức thoát an toàn tại {p} cho {n} phần chưa có",
   "Lower safety exit": "Mức thoát an toàn thấp hơn",
   "Not used for HODL": "Không dùng cho HODL",
   "We can't see it": "Chúng tôi không thấy được",
@@ -6626,5 +6623,11 @@
   "It is a little over your size limit": "Vị thế hơi vượt giới hạn quy mô của bạn",
   "Your limit is 20%; George suggests selling from 22%.": "Giới hạn của bạn là 20%; George gợi ý bán từ mức 22%.",
   "George suggests selling from the larger holding.": "George gợi ý bán từ khoản nắm giữ lớn hơn.",
-  "We can't see your sales": "Chúng tôi không thấy được các lệnh bán của bạn"
+  "We can't see your sales": "Chúng tôi không thấy được các lệnh bán của bạn",
+  "The new ideas couldn't be priced just now.": "Hiện chưa lấy được giá cho các ý tưởng mới.",
+  "Pricing the new ideas…": "Đang lấy giá cho các ý tưởng mới…",
+  "Selling and closing": "Bán và đóng vị thế",
+  "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Điểm thoát an toàn của bạn đã gần hơn mức tối thiểu 10% của eToro, nên hiện không thể dời được.",
+  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "Từ giờ đến lúc đó, George sẽ không nhắc gì về việc này, trừ khi có chuyện nghiêm trọng. Điểm thoát an toàn của bạn vẫn giữ nguyên.",
+  "{n}% of your money, counting leverage": "{n}% số tiền của bạn, tính cả đòn bẩy"
 }

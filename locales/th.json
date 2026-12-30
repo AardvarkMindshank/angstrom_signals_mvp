@@ -6446,10 +6446,8 @@
   "Not known": "ไม่ทราบ",
   "{n} times": "{n} เท่า",
   "If the exit is hit on the rest": "ถ้าส่วนที่เหลือถึงจุดออก",
-  "Then move the safety exit on the rest to {p}.": "จากนั้นเลื่อนจุดออกนิรภัยของส่วนที่เหลือไปที่ {p}",
   "That is about {v}.": "คิดเป็นประมาณ {v}",
   "Snooze": "พักการเตือน",
-  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.": "George จะไม่พูดถึงรายการนี้จนกว่าจะถึงตอนนั้น เว้นแต่มีเรื่องร้ายแรงเกิดขึ้น จุดออกนิรภัยของคุณจะอยู่ที่เดิมและจะไม่ถูกเลื่อนขึ้น",
   "The case for keeping it": "เหตุผลที่ควรถือต่อ",
   "What the position funnels checked": "สิ่งที่ฟันเนลของสถานะตรวจแล้ว",
   "Day {n}": "วันที่ {n}",
@@ -6594,7 +6592,6 @@
   "Worked out at the price of {when}. A sudden drop could cost more than the plan says.": "คำนวณจากราคาเมื่อ {when} ถ้าราคาร่วงกะทันหัน อาจเสียหายมากกว่าที่แผนระบุ",
   "Buy back {n} of {m}, about {v}": "ซื้อคืน {n} จาก {m} ประมาณ {v}",
   "Buy back all {n}": "ซื้อคืนทั้งหมด {n}",
-  "Set a safety exit at {p} on the {n} parts without one": "ตั้งจุดออกนิรภัยที่ {p} ให้ {n} ส่วนที่ยังไม่มี",
   "Lower safety exit": "จุดออกนิรภัยที่ต่ำลง",
   "Not used for HODL": "ไม่ใช้กับ HODL",
   "We can't see it": "เรามองไม่เห็นข้อมูลนี้",
@@ -6626,5 +6623,11 @@
   "It is a little over your size limit": "เกินขีดจำกัดขนาดของคุณเล็กน้อย",
   "Your limit is 20%; George suggests selling from 22%.": "ขีดจำกัดของคุณคือ 20% ส่วน George แนะนำให้ขายตั้งแต่ 22%",
   "George suggests selling from the larger holding.": "George แนะนำให้ขายจากรายการที่คุณถือมากกว่า",
-  "We can't see your sales": "เรามองไม่เห็นรายการขายของคุณ"
+  "We can't see your sales": "เรามองไม่เห็นรายการขายของคุณ",
+  "The new ideas couldn't be priced just now.": "ตอนนี้ยังหาราคาให้ไอเดียใหม่ไม่ได้",
+  "Pricing the new ideas…": "กำลังหาราคาให้ไอเดียใหม่…",
+  "Selling and closing": "การขายและการปิด",
+  "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "จุดออกเพื่อความปลอดภัยของคุณอยู่ใกล้กว่าขั้นต่ำ 10% ของ eToro อยู่แล้ว จึงเลื่อนตอนนี้ไม่ได้",
+  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "George จะไม่พูดถึงเรื่องนี้จนกว่าจะถึงตอนนั้น เว้นแต่จะมีเรื่องร้ายแรงเกิดขึ้น จุดออกเพื่อความปลอดภัยของคุณยังอยู่ที่เดิม",
+  "{n}% of your money, counting leverage": "{n}% ของเงินของคุณ โดยนับรวมเลเวอเรจ"
 }

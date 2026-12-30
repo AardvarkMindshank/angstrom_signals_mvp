@@ -5,6 +5,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import { dayMonth, moment } from "../../lib/format.js";
+import { moves } from "../../lib/george.js";
 import { CaseView, Spark } from "./georgeCase.jsx";
 import { ACT, CHECK, CaseTable, Dismiss, Modal, REASON, Why, checkInfo, price, reasonWord, units, usd, uuid } from "./georgeKit.jsx";
 
@@ -14,7 +15,7 @@ const part = (h) => (h.units > 0 ? h.units : 0);
 export const todo = (x, h, exit) => { const a = x.amount || {}; const to = exit ?? a.exit;
   const some = { n: units(a.units), m: units(a.of), v: usd(a.usd) }, short = h.side === "short";
   return x.act === "part" || (x.act === "close" && a.share < 0.999) ? (short ? T("Buy back {n} of {m}, about {v}", some) : T("Sell {n} of {m}, about {v}", some)) : x.act === "close" ? (short ? T("Buy back all {n}", { n: units(part(h)) }) : T("Sell all {n}", { n: units(part(h)) }))
-    : x.act === "raise" ? (a.from ? (a.improves < h.parts ? onParts(h, a, price(to, h)) : T("Safety exit from {a} to {b}", { a: price(a.from, h), b: price(to, h) })) : a.bare && a.bare < h.parts ? T("Set a safety exit at {p} on the {n} parts without one", { p: price(to, h), n: a.bare }) : T("Set a safety exit at {p}", { p: price(to, h) })) : T("Nothing to do"); };
+    : x.act === "raise" ? onParts(h, a, to) || (a.from ? T("Safety exit from {a} to {b}", { a: price(a.from, h), b: price(to, h) }) : T("Set a safety exit at {p}", { p: price(to, h) })) : T("Nothing to do"); };
 
 export function Facts({ h, platform, quiet, said = [] }) {
   const short = h.side === "short", risky = h.style !== "hold" || short || h.leverage > 1, out = [], shield = "shield", warn = "triangle-exclamation-point";
@@ -106,10 +107,10 @@ export function riskAt(h, x, exit) {
 }
 const leftOf = (x) => (x.advice.act === "part" ? 1 - x.advice.amount.share : 1);
 // each part keeps its own safety exit when that is the better one; only the parts without one get it when some have none
-const exitOf = (h, x, p, exit) => { const up = h.side === "long" ? 1 : -1, bare = (x.advice.amount || {}).bare; return exit && (!p.stop || (!bare && up * (exit - p.stop) > 0)) ? exit : p.stop; };
+const exitOf = (h, x, p, exit) => (moves(h.rows, h.side, exit, (x.advice.amount || {}).bare).includes(p) ? exit : p.stop);
 // what is made or lost since it was opened if every part leaves at its safety exit; null while a part has none
 const ifHit = (h, x, exit) => { const up = h.side === "long" ? 1 : -1; return h.rows.some((p) => !p.entry || !exitOf(h, x, p, exit)) ? null : leftOf(x) * h.rows.reduce((t, p) => t + up * (exitOf(h, x, p, exit) - p.entry) * p.units * perDollar(h), 0); };
-const onParts = (h, a, p) => (a.improves > 0 && a.improves < h.parts ? T("Move the safety exit to {p} on the {n} parts where it is further away", { p, n: a.improves }) : T("Move the safety exit on the rest to {p}", { p }));
+const onParts = (h, a, to) => { const n = moves(h.rows, h.side, to, a.bare).length, p = price(to, h); return n < h.parts ? T("Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are", { p, n, m: h.parts }) : a.act === "part" ? T("Move the safety exit on the rest to {p}", { p }) : null; };
 const perDollar = (h) => (h.units && h.price && h.controls ? h.controls / (h.units * h.price) : 1);                 // 1 for a price in dollars
 const figures = (h, x, exit) => {
   const a = x.advice, f = a.facts, hit = ifHit(h, x, exit);
@@ -121,7 +122,7 @@ const Figs = ({ rows }) => <div className="gk-figs">{rows.map(([n, v, tone]) => 
 export function Detail({ h, x, label, exit, setExit, onAsk, onUndo, onGo, innerRef }) {
   const a = x.advice, s = x.standing, A = ACT(h.side)[a.act], w = REASON({ ...a, score: x.case.score }, h, label), shown = a.act === "hold" ? a.extra.exit : a.amount.exit || a.extra.exit, at = exit ?? shown, own = a.act === "hold" && exit != null && Math.abs(exit / shown - 1) > 1e-4;
   const days = a.facts.days_held, snoozes = h.style === "swing" ? [[3, T("3 days")], [7, T("7 days")]] : [[7, T("1 week")], [30, T("1 month")], [91, T("3 months")]];
-  const moved = exit != null && Math.abs(exit / (shown || 1) - 1) > 1e-4, then = a.act === "part" && (a.amount.exit || moved) && h.no_stop != null ? `${onParts(h, a.amount, price(at, h))}.` : a.act === "close" && a.amount.share > 0.999 ? T("That is about {v}.", { v: usd(a.amount.usd) }) : "";
+  const moved = exit != null && Math.abs(exit / (shown || 1) - 1) > 1e-4, then = a.act === "part" && (a.amount.exit || moved) && h.no_stop != null ? `${onParts(h, { act: "part" }, at)}.` : a.act === "close" && a.amount.share > 0.999 ? T("That is about {v}.", { v: usd(a.amount.usd) }) : "";
   return (
     <section className="gk-drop" ref={innerRef} style={{ "--c": A[2] }} aria-label={h.name}>
       <div className="gk-top"><div><h3>{h.name}</h3>{a.reasons.length ? a.reasons.map((r) => <p key={r}><b>{w[r][0]}.</b> {w[r][1]}</p>) : <p>{T("Nothing to do.")}</p>}{a.act !== "hold" && <p>{todo(a, h, at)}. {then}</p>}</div><span className="gk-act"><Icon n={A[1]} size={16} tone={false} />{A[0]}</span></div>
@@ -140,8 +141,8 @@ export function Confirm({ h, x, label, exit, setExit, onSave, onClose }) {
   const a = x.advice, own = a.act === "hold", act = own ? "raise" : a.act, w = REASON({ ...a, score: x.case.score }, h, label), to = exit ?? (a.amount || {}).exit ?? a.extra.exit, [agree, setAgree] = useState(null), [why, setWhy] = useState(""), [state, setState] = useState(""), rid = useRef(uuid()), up = h.side === "long" ? 1 : -1;
   const title = act !== "raise" ? (up < 0 ? (act === "part" || a.amount.share < 0.999 ? T("Close part of your {name} short", { name: h.name }) : T("Close your {name} short", { name: h.name })) : act === "part" || a.amount.share < 0.999 ? T("Sell part of your {name}", { name: h.name }) : T("Sell all your {name}", { name: h.name })) : a.extra.exit ? T("Move the safety exit on {name}", { name: h.name }) : T("Set a safety exit on {name}", { name: h.name });
   const keep = act === "raise" ? ifHit(h, x, to) : null;
-  const lines = act === "raise" ? [a.extra.exit && !h.no_stop ? T("From {a} to {b}", { a: price(a.extra.exit, h), b: price(to, h) }) : T("At {p}", { p: price(to, h) }), keep != null && (keep >= 0 ? T("If it closes there, you keep about {v} of profit", { v: usd(keep) }) : T("If it closes there, you lose about {v}", { v: usd(-keep) }))]
-    : [T("{n} at about {p}, so about {v}", { n: units(a.amount.units), p: price(h.price, h), v: usd(a.amount.usd) }), h.pnl != null && (a.amount.gain >= 0 ? T("A gain of about {v}", { v: usd(a.amount.gain) }) : T("A loss of about {v}", { v: usd(-a.amount.gain) })), act === "part" && (a.amount.exit || exit != null) && h.no_stop != null && onParts(h, a.amount, price(to, h)), act === "close" && (h.stops.length > 0) && T("Cancel its safety exit if {platform} doesn't do it by itself", { platform: label })];
+  const lines = act === "raise" ? [onParts(h, a.amount || {}, to) || (a.extra.exit && !h.no_stop ? T("From {a} to {b}", { a: price(a.extra.exit, h), b: price(to, h) }) : T("At {p}", { p: price(to, h) })), keep != null && (keep >= 0 ? T("If it closes there, you keep about {v} of profit", { v: usd(keep) }) : T("If it closes there, you lose about {v}", { v: usd(-keep) }))]
+    : [T("{n} at about {p}, so about {v}", { n: units(a.amount.units), p: price(h.price, h), v: usd(a.amount.usd) }), h.pnl != null && (a.amount.gain >= 0 ? T("A gain of about {v}", { v: usd(a.amount.gain) }) : T("A loss of about {v}", { v: usd(-a.amount.gain) })), act === "part" && (a.amount.exit || exit != null) && h.no_stop != null && onParts(h, { act: "part" }, to), act === "close" && (h.stops.length > 0) && T("Cancel its safety exit if {platform} doesn't do it by itself", { platform: label })];
   const go = async () => { setState("busy"); try { await onSave({ request_id: rid.current, agree, words: why.trim(), exit: act === "close" || (act === "part" && !a.amount.exit && exit == null) ? null : to }); onClose(); } catch (e) { setState(e && /further_away|past_price|nothing_to_do/.test(e.message) ? "changed" : "failed"); } };
   return <Modal label={title} wide busy={state === "busy"} onClose={onClose}><h2>{title}</h2><p className="gk-real"><span>{T("Real money")}</span> {T("on {platform}", { platform: label })}</p>
     <Chart h={h} x={x} exit={to} onExit={act === "close" || h.style === "hold" || h.no_stop == null ? undefined : setExit} still={act === "close"} /><ul>{lines.filter(Boolean).map((l) => <li key={l}>{l}</li>)}</ul>

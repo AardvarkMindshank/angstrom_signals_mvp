@@ -6446,10 +6446,8 @@
   "Not known": "不明",
   "{n} times": "{n}倍",
   "If the exit is hit on the rest": "残りがエグジットに達した場合",
-  "Then move the safety exit on the rest to {p}.": "次に、残りの安全エグジットを{p}へ移してください。",
   "That is about {v}.": "これは約{v}です。",
   "Snooze": "スヌーズ",
-  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.": "重大なことが起きない限り、Georgeはそれまでこの件について何も知らせません。安全エグジットは今の位置のままで、引き上げられません。",
   "The case for keeping it": "持ち続ける理由",
   "What the position funnels checked": "ポジションのファネルが確認した内容",
   "Day {n}": "{n}日目",
@@ -6594,7 +6592,6 @@
   "Worked out at the price of {when}. A sudden drop could cost more than the plan says.": "{when}の価格で計算しています。急落すると、損失がプランより大きくなる可能性があります。",
   "Buy back {n} of {m}, about {v}": "{m}のうち{n}を買い戻す（約{v}）",
   "Buy back all {n}": "{n}をすべて買い戻す",
-  "Set a safety exit at {p} on the {n} parts without one": "安全決済ラインのない{n}件に、{p}で設定してください",
   "Lower safety exit": "安全決済ラインを下げる",
   "Not used for HODL": "HODLには使いません",
   "We can't see it": "こちらでは確認できません",
@@ -6626,5 +6623,11 @@
   "It is a little over your size limit": "サイズの上限を少し超えています",
   "Your limit is 20%; George suggests selling from 22%.": "あなたの上限は20%です。Georgeは22%からの売却を提案しています。",
   "George suggests selling from the larger holding.": "Georgeは、保有が多いほうから売ることを提案しています。",
-  "We can't see your sales": "あなたの売却は、こちらではわかりません"
+  "We can't see your sales": "あなたの売却は、こちらではわかりません",
+  "The new ideas couldn't be priced just now.": "新しいアイデアの価格を、今は算出できませんでした。",
+  "Pricing the new ideas…": "新しいアイデアの価格を算出中…",
+  "Selling and closing": "売却と決済",
+  "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "安全決済ラインは、すでにeToroの最小幅10%より近い位置にあります。そのため、今は動かせません。",
+  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "重大なことが起きない限り、それまでGeorgeはこの件について何も言いません。安全決済ラインは今の位置のままです。",
+  "{n}% of your money, counting leverage": "レバレッジ込みで、資金の{n}%"
 }

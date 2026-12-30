@@ -6446,10 +6446,8 @@
   "Not known": "Tidak diketahui",
   "{n} times": "{n} kali",
   "If the exit is hit on the rest": "Jika sisanya kena batas pengaman",
-  "Then move the safety exit on the rest to {p}.": "Lalu pindahkan batas pengaman untuk sisanya ke {p}.",
   "That is about {v}.": "Itu sekitar {v}.",
   "Snooze": "Tunda",
-  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.": "George tidak akan membahasnya sampai saat itu, kecuali ada hal serius. Batas pengamanmu tetap di tempatnya dan tidak akan dinaikkan.",
   "The case for keeping it": "Alasan untuk tetap memegangnya",
   "What the position funnels checked": "Yang diperiksa corong posisi",
   "Day {n}": "Hari ke-{n}",
@@ -6594,7 +6592,6 @@
   "Worked out at the price of {when}. A sudden drop could cost more than the plan says.": "Dihitung dengan harga {when}. Penurunan mendadak bisa membuat rugi lebih besar dari rencana.",
   "Buy back {n} of {m}, about {v}": "Beli kembali {n} dari {m}, sekitar {v}",
   "Buy back all {n}": "Beli kembali semua {n}",
-  "Set a safety exit at {p} on the {n} parts without one": "Pasang exit pengaman di {p} pada {n} bagian yang belum punya",
   "Lower safety exit": "Exit pengaman lebih rendah",
   "Not used for HODL": "Tidak dipakai untuk HODL",
   "We can't see it": "Kami tidak bisa melihatnya",
@@ -6626,5 +6623,11 @@
   "It is a little over your size limit": "Ini sedikit melebihi batas ukuran Anda",
   "Your limit is 20%; George suggests selling from 22%.": "Batas Anda 20%; George menyarankan menjual mulai dari 22%.",
   "George suggests selling from the larger holding.": "George menyarankan menjual dari kepemilikan yang lebih besar.",
-  "We can't see your sales": "Kami tidak bisa melihat penjualan Anda"
+  "We can't see your sales": "Kami tidak bisa melihat penjualan Anda",
+  "The new ideas couldn't be priced just now.": "Harga untuk ide baru belum bisa dihitung saat ini.",
+  "Pricing the new ideas…": "Menghitung harga ide baru…",
+  "Selling and closing": "Menjual dan menutup",
+  "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Batas keluar pengamanmu sudah lebih dekat daripada minimum 10% dari eToro, jadi tidak bisa dipindahkan sekarang.",
+  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "George tidak akan membahasnya sampai saat itu, kecuali terjadi sesuatu yang serius. Batas keluar pengamanmu tetap di tempatnya.",
+  "{n}% of your money, counting leverage": "{n}% dari uangmu, termasuk leverage"
 }

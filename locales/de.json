@@ -6446,10 +6446,8 @@
   "Not known": "Nicht bekannt",
   "{n} times": "{n}-mal",
   "If the exit is hit on the rest": "Wenn der Ausstieg beim Rest ausgelöst wird",
-  "Then move the safety exit on the rest to {p}.": "Verschiebe dann den Sicherheitsausstieg für den Rest auf {p}.",
   "That is about {v}.": "Das sind etwa {v}.",
   "Snooze": "Stummschalten",
-  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.": "George sagt bis dahin nichts dazu, außer es passiert etwas Ernstes. Dein Sicherheitsausstieg bleibt, wo er ist, und wird nicht angehoben.",
   "The case for keeping it": "Was fürs Halten spricht",
   "What the position funnels checked": "Was die Positions-Funnels geprüft haben",
   "Day {n}": "Tag {n}",
@@ -6594,7 +6592,6 @@
   "Worked out at the price of {when}. A sudden drop could cost more than the plan says.": "Berechnet mit dem Kurs von {when}. Ein plötzlicher Absturz könnte mehr kosten, als der Plan sagt.",
   "Buy back {n} of {m}, about {v}": "{n} von {m} zurückkaufen, etwa {v}",
   "Buy back all {n}": "Alle {n} zurückkaufen",
-  "Set a safety exit at {p} on the {n} parts without one": "Setze einen Sicherheitsausstieg bei {p} für die {n} Teile ohne einen",
   "Lower safety exit": "Niedrigerer Sicherheitsausstieg",
   "Not used for HODL": "Wird bei HODL nicht genutzt",
   "We can't see it": "Wir können es nicht sehen",
@@ -6626,5 +6623,11 @@
   "It is a little over your size limit": "Es liegt etwas über deinem Größenlimit",
   "Your limit is 20%; George suggests selling from 22%.": "Dein Limit ist 20%; George rät ab 22% zum Verkaufen.",
   "George suggests selling from the larger holding.": "George rät, aus der größeren Position zu verkaufen.",
-  "We can't see your sales": "Wir können deine Verkäufe nicht sehen"
+  "We can't see your sales": "Wir können deine Verkäufe nicht sehen",
+  "The new ideas couldn't be priced just now.": "Für die neuen Ideen konnten gerade keine Preise ermittelt werden.",
+  "Pricing the new ideas…": "Preise für die neuen Ideen werden ermittelt…",
+  "Selling and closing": "Verkaufen und Schließen",
+  "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Dein Sicherheitsausstieg liegt schon näher als das Minimum von 10% bei eToro. Deshalb kann er jetzt nicht verschoben werden.",
+  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "George sagt bis dahin nichts dazu, außer es passiert etwas Ernstes. Dein Sicherheitsausstieg bleibt, wo er ist.",
+  "{n}% of your money, counting leverage": "{n}% deines Geldes, Hebel eingerechnet"
 }

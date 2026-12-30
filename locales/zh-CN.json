@@ -6446,10 +6446,8 @@
   "Not known": "未知",
   "{n} times": "{n} 倍",
   "If the exit is hit on the rest": "如果剩余部分触及离场价",
-  "Then move the safety exit on the rest to {p}.": "然后把剩余部分的安全离场价移到 {p}。",
   "That is about {v}.": "大约是 {v}。",
   "Snooze": "暂停提醒",
-  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.": "在那之前，除非发生严重情况，George 不会再提它。你的安全离场价保持不变，也不会上调。",
   "The case for keeping it": "继续持有的理由",
   "What the position funnels checked": "持仓漏斗检查了什么",
   "Day {n}": "第 {n} 天",
@@ -6594,7 +6592,6 @@
   "Worked out at the price of {when}. A sudden drop could cost more than the plan says.": "按 {when} 的价格计算。如果突然下跌，亏损可能比计划中写的更多。",
   "Buy back {n} of {m}, about {v}": "买回 {m} 中的 {n}，约 {v}",
   "Buy back all {n}": "全部买回 {n}",
-  "Set a safety exit at {p} on the {n} parts without one": "为 {n} 个还没有安全退出位的部分，在 {p} 设置安全退出位",
   "Lower safety exit": "下移安全退出位",
   "Not used for HODL": "HODL 不使用此项",
   "We can't see it": "我们看不到",
@@ -6626,5 +6623,11 @@
   "It is a little over your size limit": "它略微超过了您的仓位上限",
   "Your limit is 20%; George suggests selling from 22%.": "你的上限是 20%；George 建议从 22% 起卖出。",
   "George suggests selling from the larger holding.": "George 建议从较大的那笔持仓中卖出。",
-  "We can't see your sales": "我们看不到你的卖出记录"
+  "We can't see your sales": "我们看不到你的卖出记录",
+  "The new ideas couldn't be priced just now.": "刚才没能为新想法获取价格。",
+  "Pricing the new ideas…": "正在为新想法获取价格…",
+  "Selling and closing": "卖出与平仓",
+  "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "你的安全退出点已经比 eToro 规定的最小距离 10% 更近，所以现在无法移动。",
+  "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "在那之前，George 不会再提它，除非发生严重情况。你的安全退出点保持不变。",
+  "{n}% of your money, counting leverage": "占你资金的 {n}%（含杠杆）"
 }
