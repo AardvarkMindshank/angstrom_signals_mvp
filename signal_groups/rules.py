@@ -28,6 +28,8 @@ def combine(combo: str, values: list):
     if combo == "not":
         v = values[0]
         return v if v in (UNKNOWN, SKIPPED) else (not v)
+    if combo == "sure":
+        return False if values[0] == UNKNOWN else values[0]
     left = [v for v in values if v is not SKIPPED]
     if not left:
         return SKIPPED
@@ -35,7 +37,9 @@ def combine(combo: str, values: list):
         return False if False in left else UNKNOWN if UNKNOWN in left else True
     return True if True in left else UNKNOWN if UNKNOWN in left else False
 
-COMBINATORS = ("all", "any", "not", "count_at_least", "count_distinct_sources_at_least")
+# "sure" (30 Dec 2026, whole_trade.md E): a line that is Unknown counts as not met instead of making the whole rule Unknown,
+# so a label can say "4 of the 6 we know". Left-out and unusable lines pass through unchanged.
+COMBINATORS = ("all", "any", "not", "sure", "count_at_least", "count_distinct_sources_at_least")
 COMPARATORS = ("eq", "in", "gte", "lte", "between", "exists")
 EVENT_FILTERS = ("type_in", "kind_in", "direction", "within_candles", "include_developing")
 MAX_DEPTH = 6
@@ -117,8 +121,8 @@ def evaluate(rule: dict, ctx: Context):
             break
     else:
         combo = None
-    if combo in ("all", "any", "not"):
-        subs = [rule["not"]] if combo == "not" else rule[combo]
+    if combo in ("all", "any", "not", "sure"):
+        subs = [rule[combo]] if combo in ("not", "sure") else rule[combo]
         parts = [evaluate(s, ctx) for s in subs]
         support = set().union(*(p[1] for p in parts))
         roots = set().union(*(p[2] for p in parts))
@@ -205,8 +209,8 @@ def check(rule, members: dict, has_score: bool, roots_of_member, path="rule", de
             if not isinstance(rule[c], list) or not rule[c]:
                 return [f"{path}.{c}: needs a non-empty list"], 0
             subs = rule[c]
-        elif c == "not":
-            subs = [rule["not"]]
+        elif c in ("not", "sure"):
+            subs = [rule[c]]
         else:
             k, subs = rule[c], rule.get("of")
             if not isinstance(subs, list) or not subs:
@@ -268,8 +272,9 @@ def _roots(rule, members, roots_of_member) -> set:
     for key in ("all", "any", "of"):
         for sub in rule.get(key, []) or []:
             out |= _roots(sub, members, roots_of_member)
-    if "not" in rule:
-        out |= _roots(rule["not"], members, roots_of_member)
+    for c in ("not", "sure"):
+        if c in rule:
+            out |= _roots(rule[c], members, roots_of_member)
     return out
 
 

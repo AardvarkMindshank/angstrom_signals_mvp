@@ -70,8 +70,9 @@ def rule_members(rule, score_members: set) -> set:
     for key in ("all", "any", "of"):
         for sub in rule.get(key) or []:
             out |= rule_members(sub, score_members)
-    if "not" in rule:
-        out |= rule_members(rule["not"], score_members)
+    for c in ("not", "sure"):
+        if c in rule:
+            out |= rule_members(rule[c], score_members)
     return out
 
 

@@ -1,9 +1,8 @@
 """🧭 George's new ideas: what the app's own provided funnels let through, scored (docs/design/whole_trade.md, "The ideas row").
 
-Nothing here decides what to buy. The provided swing and long-term funnels (provided.FUNNELS) are run stage by stage through
-the funnels' own engine and shared answer store, so George's list is what a member sees for the same funnel at the same close.
-Each asset that passes every stage gets the six questions and the score (service/george.py). Buying only: shorts and the
-funnels marked forward only or held back are for paper. The page shows +20 and above, best first; the rest are counted.
+Nothing here decides what to buy. The two provided breakout funnels (provided.FUNNELS) are run stage by stage through the
+funnels' own engine and shared answer store, so George's list is what a member sees for the same funnel at the same close.
+Each asset that passes every stage gets the six questions and the score (service/george.py). Buying only: shorts are for paper. The page shows +20 and above, best first; the rest are counted.
 
 Writes to the private bucket "george": history/<market>/<close>.json (every score kept, never overwritten), then ideas.json,
 one block per market with its own close and state: a market that fails keeps its earlier block, dated. Never the public
@@ -28,19 +27,18 @@ MARKETS = ("crypto", "equity")
 MIN_SCORE = 20
 STYLE = {"Swing": "swing", "Position": "long"}         # a funnel's style → the ticket's and the questions' style
 # How "how far along is the move?" is read (whole_trade.md B2): buying a stretched breakout counts against, a dip isn't judged on momentum
-TRADE = {"Crypto trend follower": "trend", "Crypto breakout": "breakout", "Crypto pullback": "dip",
-         "Shares market leaders": "trend", "Shares pullback": "dip", "Shares 52-week high": "breakout"}
+TRADE = {"Crypto breakout": "breakout", "Equity breakout": "breakout"}       # the provided funnels George reads
 KEY = {"equity": "Stock", "crypto": "Crypto"}
 
 
 def funnels(market: str) -> list[dict]:
-    """The provided swing and long-term funnels of a market, buying side, each as the engine runs it."""
+    """The provided funnels George reads in a market, buying side, each as the engine runs it."""
     import funnel_templates as ft
     import provided
 
     out = []
-    for name, style, own, _stages, note in provided.FUNNELS:
-        if own == market and style in STYLE and not note.startswith(("Forward only", "Held back")):
+    for name, style, own, _stages, _note in provided.FUNNELS:
+        if own == market and name in TRADE:
             out.append({**ft.provided_funnel(ft._slug(name), "long"), "title": name, "style": STYLE[style], "trade": TRADE[name]})
     return out
 

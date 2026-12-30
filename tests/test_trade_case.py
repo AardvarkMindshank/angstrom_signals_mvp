@@ -1,10 +1,14 @@
 """🧭 The six questions and the score (docs/design/whole_trade.md, B, D and F)."""
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
 
+import provided
 import signal_library as sl
 import trade_case as tc
+from signal_groups import settings
 from signal_library.core import SignalResult
 
 
@@ -25,16 +29,33 @@ UP = {"ma.line": {"position": "above", "slope": "up"}, "ma.position": {"standard
       "tides.tide": {"wind": "tailwind"}}
 
 
-def results(kind, trade, side="long", aid="x", values=UP, **change):
+def _refs():
+    """{instance key: signal id} for every signal any of the case's Groups reads, on every chart."""
     out = {}
-    for q in tc.asked(kind, trade, aid):
-        for s in tc.votes_for(q, side, kind, aid):
-            v = change.get(s["signal"].replace(".", "_"), values.get(s["signal"]))
-            out[(q, s["name"])] = None if v is None else ok(v)
-    return out
+    for doc in provided.case_groups().values():
+        for chart in (doc.get("charts") or {}).get("allowed", [None]):
+            for m in settings.settle_group(doc, chart)["members"]:
+                r = m["ref"]
+                out[sl.SignalRef.make(sl.REGISTRY.get(r["id"], r["version"]), r["timeframe"], **r["params"]).instance_key] = r["id"]
+    d = next(x for x in sl.REGISTRY.latest() if x.id == "volume.relative")
+    return {**out, **{sl.SignalRef.make(d, tf).instance_key: d.id for tf in ("1D", "1W")}}
 
 
-CALM = {"rsi": ok({"rsi": 60}), "bands": ok({"position": .7})}
+KEYS = _refs()
+AID = {"crypto": "solana", "equity": "NVDA", "commodity": "CL=F", "forex": "EURUSD=X"}
+
+
+def case(kind="crypto", trade="breakout", side="long", values=UP, market="up", weekly=False, fund=False, **change):
+    """The whole case with every signal's answer given: the Groups engine runs, nothing is loaded."""
+    where = lambda a: SimpleNamespace(kind="crypto" if kind == "crypto" else "equity", asset_id=a, subject=a, replay=None)     # noqa: E731
+    val = lambda sid: change.get(sid.replace(".", "_"), {**CALM, **values}.get(sid))      # noqa: E731
+    give = lambda v: v if isinstance(v, SignalResult) else SignalResult(ref={}, subject="x", status="missing_data", notes=["none"]) if v is None else ok(v)     # noqa: E731
+    return tc.build(where(AID[kind]), side, trade, kind, market_ctx=where("SPY"), fund=fund, weekly=weekly,
+                    pool={k: give(val(sid)) for k, sid in KEYS.items()}, market_pool={k: give(market) for k in KEYS})
+
+
+CALM = {"rsi.level": {"rsi": 60}, "bollinger.position": {"position": .7}, "shape.classic": {}, "volume.relative": 1.2}
+HOT = {"rsi_level": {"rsi": 74}, "bollinger_position": {"position": 1.1}}
 
 
 def test_the_questions_asked_by_market_and_trade():
@@ -44,63 +65,76 @@ def test_the_questions_asked_by_market_and_trade():
     assert tc.asked("equity", "open", fund=True) == ("trend", "stage", "money", "context")
 
 
+def test_every_group_is_valid_on_every_chart_it_offers():
+    from signal_groups import validate
+
+    for alias, doc in provided.case_groups().items():
+        for chart in (doc.get("charts") or {}).get("allowed", [None]):
+            assert validate.validate_group(settings.settle_group(doc, chart)) == [], alias
+
+
+def test_george_holds_no_trading_rule_of_his_own():
+    """Angus, 30 Dec 2026: signals, Groups, Sets, funnels, then George. His code names no signal and compares no reading."""
+    import re
+    from pathlib import Path
+
+    root, ids = Path(tc.__file__).parent, {d.id for d in sl.REGISTRY.latest()}
+    for name in ("trade_case.py", "george_ideas.py", "service/george.py"):
+        text = (root / name).read_text()
+        named = {i for i in ids if f'"{i}"' in text} - {"volume.relative"}              # shown beside the money answer, no vote
+        assert not named, f"{name} reads a signal itself: {named}"
+        assert not re.search(r'"(gte|lte|between|count_at_least)"', text), f"{name} holds a rule"
+
+
+@pytest.mark.parametrize("weekly", [False, True])
 @pytest.mark.parametrize("kind", ["crypto", "equity", "commodity", "forex"])
-def test_everything_for_a_long_is_a_strong_case_and_against_the_short(kind):
+def test_everything_for_a_long_is_a_strong_case_and_against_the_short(kind, weekly):
     trade = "breakout" if kind in ("crypto", "equity") else "trend"
-    up = tc.judge(results(kind, trade), "long", kind, trade, extra=CALM)
-    down = tc.judge(results(kind, trade, "short"), "short", kind, trade, extra=CALM)
+    up, down = case(kind, trade, weekly=weekly), case(kind, trade, "short", weekly=weekly)
     assert up["score"] >= 80 and up["band"] == "Strong case" and down["score"] <= -50 and down["band"] == "Case against"
     assert {q["answer"] for q in up["questions"].values()} == {"F"} and up["questions"]["stage"]["word"] == "Starting"
 
 
-def test_the_funding_rate_is_shown_as_unknown_until_its_history_is_checked():
-    case = tc.judge(results("crypto", "breakout"), "long", "crypto", "breakout", extra=CALM)
-    v = {x["name"]: x for x in case["questions"]["crowd"]["votes"]}
-    assert v["Funding rate"]["vote"] == "U" and v["Funding rate"]["why"] and ("crowd", "Funding rate") not in tc.refs("crypto", "breakout", "x", False, False)
-
-
 def test_an_unknown_signal_never_lowers_the_number_needed():
-    r = results("crypto", "breakout", ma_line=None, ma_position=None, ma_pair=None)
-    assert tc.judge(r, "long", "crypto", "breakout", extra=CALM)["questions"]["trend"]["answer"] == "U"
+    t = lambda **c: case(**c)["questions"]["trend"]["answer"]          # noqa: E731
+    assert t(ma_line=None, ma_position=None, ma_pair=None) == "U"
+    assert t(ma_line=None, ma_position=None) == "F" and t(ma_line=None, ma_position=None, trend_direction="mixed") == "M"
 
 
 def test_more_than_half_unknown_gives_no_score():
-    r = {k: (v if k[0] in ("trend", "stage") else None) for k, v in results("crypto", "breakout").items()}
-    case = tc.judge(r, "long", "crypto", "breakout", extra=CALM)
-    assert case["known"] == 2 and case["score"] is None and case["band"] is None
-    r2 = {k: (v if k[0] in ("trend", "stage", "money") else None) for k, v in results("crypto", "breakout").items()}
-    assert tc.judge(r2, "long", "crypto", "breakout", extra=CALM)["score"] == 50        # three full, three unknown: 3 of 6
+    gone = {k.replace(".", "_"): None for k in ("insights.crowding", "positioning.long_short", "news.asset", "sentiment.asset", "tides.tide")}
+    money = {k.replace(".", "_"): None for k in ("flow.money", "volume.cmf", "volume.mfi", "obv.balance", "volume.heavy_candle")}
+    c = case(**gone, **money)
+    assert c["known"] == 2 and c["score"] is None and c["band"] is None
+    assert case(**gone)["score"] == 50                                  # three full, three unknown: 3 of 6
 
 
 def test_stretched_counts_against_a_new_breakout_and_not_a_winner_held():
-    hot = {"rsi": ok({"rsi": 74}), "bands": ok({"position": 1.1})}
-    new = tc.judge(results("crypto", "breakout"), "long", "crypto", "breakout", extra=hot)["questions"]["stage"]
-    held = tc.judge(results("crypto", "open"), "long", "crypto", "open", extra=hot)["questions"]["stage"]
+    new, held = case(**HOT)["questions"]["stage"], case(trade="open", **HOT)["questions"]["stage"]
     assert (new["word"], new["answer"], new["strength"]) == ("Stretched", "A", -.5) and (held["answer"], held["strength"]) == ("M", 0)
 
 
 def test_a_dip_is_expected_to_be_falling():
-    down = {**UP, "macd.level": {"histogram": -.2, "histogram_rising": False, "cross_down_ago": 2}, "momentum.direction": "down",
-            "osc.wavetrend": {"direction": "falling"}, "sonar.markers": {"band_order": "falling"}, "structure.swings": {"structure": "down"}}
-    s = tc.judge(results("equity", "dip", values=down), "long", "equity", "dip", extra=CALM)["questions"]["stage"]
+    s = case("equity", "dip", macd_level={"histogram": -.2, "histogram_rising": False, "cross_down_ago": 2}, momentum_direction="down",
+             osc_wavetrend={"direction": "falling"}, sonar_markers={"band_order": "falling"}, structure_swings={"structure": "down"})["questions"]["stage"]
     assert (s["word"], s["answer"], s["strength"]) == ("Failing", "M", 0)
 
 
 def test_a_confirmed_shape_moves_stage_one_step():
     top = {"double_top_stage": "confirmed", "double_top_ago": 3, "double_bottom_stage": "failed", "double_bottom_ago": 1}
-    s = tc.judge(results("crypto", "open"), "long", "crypto", "open", extra={**CALM, "shape": ok(top)})["questions"]["stage"]
+    s = case(trade="open", shape_classic=top)["questions"]["stage"]
     assert s["answer"] == "M" and s["strength"] == .5 and s["shape"]["name"] == "Double top" and not s["shape"]["with"]
-    old = tc.judge(results("crypto", "open"), "long", "crypto", "open", extra={**CALM, "shape": ok({**top, "double_top_ago": 11})})
-    assert old["questions"]["stage"]["answer"] == "F" and old["questions"]["stage"]["shape"] is None
+    old = case(trade="open", shape_classic={**top, "double_top_ago": 11})["questions"]["stage"]
+    assert old["answer"] == "F" and old["shape"] is None
+    assert case(trade="open", shape_classic={**top, "double_bottom_stage": "confirmed"})["questions"]["stage"]["shape"] is None      # they disagree
 
 
 def test_selling_on_good_news_is_against_and_no_news_is_unknown():
-    ask = lambda news, **k: tc.judge(results("crypto", "breakout", news_asset=news, **k), "long", "crypto", "breakout", extra=CALM)["questions"]["reason"]     # noqa: E731
+    ask = lambda news, **k: case(news_asset=news, **k)["questions"]["reason"]     # noqa: E731
     sold = {"news_side": "good", "bad_news_priced_in": "none", "sell_the_news": "showing"}
     r = ask(sold)
     assert r["votes"][0]["vote"] == "A" and r["answer"] == "M"                          # the headline score is still good
     assert ask({**sold, "news_side": "bad", "sell_the_news": "none", "bad_news_priced_in": "showing"})["votes"][0]["vote"] == "F"
-    assert ask({**sold, "bad_news_priced_in": "showing"})["votes"][0]["vote"] == "M"
     quiet = ask({"news_side": "none", "bad_news_priced_in": "none", "sell_the_news": "none"}, sentiment_asset={"thin_news": True, "score": 90})
     assert [v["vote"] for v in quiet["votes"]] == ["U", "U"] and quiet["answer"] == "U" and quiet["votes"][0]["status"] == "silent"
 
@@ -110,14 +144,12 @@ def test_the_market_itself_is_not_judged_against_the_market():
 
 
 def test_a_failure_is_counted_and_never_looks_like_silence():
-    r = results("crypto", "breakout")
-    r[("trend", "Trend direction")] = SignalResult(ref={}, subject="x", status="error", notes=["Calculation failed: boom"])
-    case = tc.judge(r, "long", "crypto", "breakout", extra=CALM)
-    assert case["faults"] == 1 and [v for v in case["questions"]["trend"]["votes"] if v["vote"] == "U"][0]["status"] == "error"
+    c = case(trend_direction=SignalResult(ref={}, subject="x", status="error", notes=["Calculation failed: boom"]))
+    assert c["faults"] == 1 and [v for v in c["questions"]["trend"]["votes"] if v["vote"] == "U"][0]["status"] == "error"
 
 
 def test_facts_need_three_known_and_two_agreeing():
-    facts = lambda **c: tc.judge(results("equity", "breakout", **c), "long", "equity", "breakout", extra=CALM)["questions"]["reason"]["parts"]["facts"]["answer"]     # noqa: E731
+    facts = lambda **c: case("equity", **c)["questions"]["reason"]["parts"]["facts"]["answer"]     # noqa: E731
     assert facts(insights_analyst_momentum=None, insights_earnings_drift=None) == "F"
     assert facts(insights_analyst_momentum=None, insights_earnings_drift=None, insights_squeeze=None) == "U"
 

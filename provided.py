@@ -147,6 +147,142 @@ RETIRED_GROUPS = ("starter:trend-weekly", "starter:trend-4h", "starter:trend-1h"
 HELD_BACK_GROUPS: dict = {}
 
 
+# ---------------------------------------------------------------------------- the six questions about a trade (George)
+# docs/design/whole_trade.md B, agreed 29 Dec 2026; as Groups since 30 Dec 2026 (Angus: always the standard architecture).
+# Each signal has a line for a rising and one for a falling price; the label needs a number of them to agree. An Unknown
+# signal counts as neither and never lowers the number needed ("sure"). The labels are about the price (Up, Down), so one Group
+# serves a long and a short; Stage names the side it reads. They answer; how the answers make a score is trade_case.py.
+
+def _yes(*lines):                                   # one signal's line, met for certain
+    return {"sure": gl.ALL(*lines) if len(lines) > 1 else lines[0]}
+
+
+def _known(up, down):                               # the signal could be judged at all
+    return {"any": [up, {"sure": {"not": up["sure"]}}] if up else [down, {"sure": {"not": down["sure"]}}]}
+
+
+def _at_least(n: int, lines: list) -> dict:
+    lines = [x for x in lines if x]
+    return {"count_at_least": n, "of": lines} if len(lines) > 1 else lines[0]
+
+
+def _question(name: str, question: str, votes: list, need: int, known: int | None = None, charts: str = "1D", purpose: str = "") -> dict:
+    """votes: [(key, name, signal, params, chart or None for the Group's, up line, down line)]"""
+    members = [_item(k, label, sid, tf or charts, _LATEST.get(sid, 1), **params) for k, label, sid, params, tf, _u, _d in votes]
+    ups, downs = [v[5] for v in votes], [v[6] for v in votes]
+    up, down = _at_least(need, ups), _at_least(need, downs)
+    enough = _at_least(known or need, [_known(u, d) for u, d in zip(ups, downs)])
+    rules = [("too_few", "Too few known", {"not": enough})] if known else []
+    rules += [("both", "Both ways", gl.ALL(up, down))] if 2 * need <= len(votes) else []
+    rules += [("up", "Up", up), ("down", "Down", down), ("mixed", "Mixed", enough)]
+    return gl.body(name, question, members, gl.outcomes(rules, "not_enough", "Not enough known"), purpose)
+
+
+_LATEST = gl.LATEST
+_f = gl.f
+
+
+def _std(key):
+    return _yes(_f(key, "standard_score", gte=0.3)), _yes(_f(key, "standard_score", lte=-0.3))
+
+
+def _score(key, x, up=True, down=True):
+    return _yes(_f(key, "score", gte=x)) if up else None, _yes(_f(key, "score", lte=-x)) if down else None
+
+
+def _trend_question(chart: str) -> dict:
+    n = 43 if chart == "1W" else 200
+    is_ = lambda k, field, v: _yes(_f(k, field, eq=v))                        # noqa: E731
+    return _question(f"Trend question ({'weekly' if chart == '1W' else 'daily'})", "Which way has it gone for months?", [
+        ("sma", "200-day average", "ma.line", {"kind": "SMA", "length": n}, None, _yes(_f("sma", "position", eq="above"), _f("sma", "slope", eq="up")),
+         _yes(_f("sma", "position", eq="below"), _f("sma", "slope", eq="down"))),
+        ("mas", "50 and 200 averages", "ma.position", {}, None, *_std("mas")),
+        ("pair", "20 and 50 averages", "ma.pair", {}, None, is_("pair", "order", "fast_above"), is_("pair", "order", "fast_below")),
+        ("cloud", "Ichimoku cloud", "ichimoku.position", {}, None, is_("cloud", "cloud", "above"), is_("cloud", "cloud", "below")),
+        ("dir", "Trend direction", "trend.direction", {}, None, is_("dir", None, "up"), is_("dir", None, "down")),
+        ("mtf", "Several charts agree", "mtf.alignment", {"set": "all"}, "1D", _yes(_f("mtf", "trend_counts.up", gte=3)), _yes(_f("mtf", "trend_counts.down", gte=3)))],
+        4, charts=chart, purpose="Six long views of the price; the label needs four of them.")
+
+
+def _stage_question(side: str) -> dict:
+    is_ = lambda k, field, v: _yes(_f(k, field, eq=v))                        # noqa: E731
+    pairs = [("macd", "MACD", "macd.level", _yes(_f("macd", "histogram", gte=1e-12), _f("macd", "histogram_rising", eq=True)),
+              _yes(_f("macd", "histogram", lte=-1e-12), _f("macd", "histogram_rising", eq=False))),
+             ("mom", "Momentum direction", "momentum.direction", is_("mom", None, "up"), is_("mom", None, "down")),
+             ("wave", "WaveTrend", "osc.wavetrend", is_("wave", "direction", "rising"), is_("wave", "direction", "falling")),
+             ("sonar", "Sonar markers", "sonar.markers", is_("sonar", "band_order", "rising"), is_("sonar", "band_order", "falling")),
+             ("swings", "Market structure", "structure.swings", is_("swings", "structure", "up"), is_("swings", "structure", "down"))]
+    ups, downs = [p[3] for p in pairs], [p[4] for p in pairs]
+    long = side == "long"
+    with_, against = (ups, downs) if long else (downs, ups)
+    far = [_f("rsi", "rsi", gte=70), _f("bands", "position", gte=1)] if long else [_f("rsi", "rsi", lte=30), _f("bands", "position", lte=0)]
+    crossed = _yes(_f("macd", "cross_up_ago" if long else "cross_down_ago", lte=5))
+    members = [_item(k, label, sid, "1D", _LATEST.get(sid, 1)) for k, label, sid, _u, _d in pairs]
+    members += [_item("rsi", "RSI", "rsi.level", "1D", _LATEST.get("rsi.level", 1)), _item("bands", "Bollinger Bands", "bollinger.position", "1D", _LATEST.get("bollinger.position", 1))]
+    doc = gl.body(f"Stage question ({'buying' if long else 'shorting'})", "How far along is the current move?", members, gl.outcomes([
+        ("failing", "Failing", _at_least(3, against)), ("stretched", "Stretched", _yes(*far)), ("starting", "Starting", gl.ALL(_at_least(3, with_), crossed)),
+        ("under_way", "Under way", _at_least(3, with_)), ("pausing", "Pausing", _at_least(3, [_known(u, d) for u, d in zip(ups, downs)]))],
+        "not_enough", "Not enough known"), "Five readings of momentum, and whether the price has run a long way fast.")
+    doc["charts"] = {"default": "1D", "allowed": ["1D", "1W"]}
+    return doc
+
+
+def _shape_question(within: int) -> dict:
+    bull, bear = ("inverse_head_shoulders", "double_bottom"), ("head_shoulders", "double_top")
+    seen = lambda k: _yes(_f("shape", f"{k}_stage", eq="confirmed"), _f("shape", f"{k}_ago", lte=within))     # noqa: E731
+    up, down = gl.ANY(*map(seen, bull)), gl.ANY(*map(seen, bear))
+    chart = "1W" if within < 10 else "1D"
+    return gl.body(f"Chart shape confirmed ({'weekly' if chart == '1W' else 'daily'})", "Was a chart shape confirmed lately, and which way does it point?",
+                   [_item("shape", "Chart shapes", "shape.classic", chart, _LATEST.get("shape.classic", 1))],
+                   gl.outcomes([("both", "Both ways", gl.ALL(up, down)), ("up", "Up", up), ("down", "Down", down)], "none", "None"),
+                   f"Double tops and bottoms, head and shoulders and its inverse, confirmed in the last {within} candles or so.")
+
+
+def case_groups() -> dict[str, dict]:
+    """alias → plain or chart-settled Group: every question George asks (trade_case.py picks which apply)."""
+    is_ = lambda k, field, v: _yes(_f(k, field, eq=v))                        # noqa: E731
+    not_showing = lambda k, field: {"not": _f(k, field, eq="showing")}        # noqa: E731
+    money = _question("Money question", "Is money coming in now?", [
+        ("candles", "Candle pressure", "flow.money", {}, None, is_("candles", "direction", "up"), is_("candles", "direction", "down")),
+        ("cmf", "Chaikin Money Flow", "volume.cmf", {}, None, _yes(_f("cmf", None, gte=0.05)), _yes(_f("cmf", None, lte=-0.05))),
+        ("mfi", "Money Flow Index", "volume.mfi", {}, None, _yes(_f("mfi", "mfi", gte=55)), _yes(_f("mfi", "mfi", lte=45))),
+        ("obv", "On-balance volume", "obv.balance", {}, None, *_std("obv")),
+        ("heavy", "Volume-backed candle", "volume.heavy_candle", {}, None, *_std("heavy"))], 3, purpose="Five readings of buying and selling; the label needs three.")
+    money["charts"] = {"default": "1D", "allowed": ["1D", "1W"]}
+    # Everyone already long is a reason against a long: "Up" means the crowd is short
+    crowd = _question("Crowd question (coins)", "Is everyone already in?", [
+        ("crowding", "Crowding", "insights.crowding", {}, None, _yes(_f("crowding", "score", lte=-50)), _yes(_f("crowding", "score", gte=50))),
+        ("accounts", "Long/short accounts", "positioning.long_short", {}, None, is_("accounts", "reading", "more shorts than usual"), is_("accounts", "reading", "more longs than usual"))],
+        2, purpose="Up: the crowd is short. Down: the crowd is long. The funding rate joins when its history has passed its checks.")
+    futures = _question("Crowd question (futures)", "Is everyone already in?", [
+        ("bets", "Speculator positioning", "drivers.positioning", {}, None, _yes(_f("bets", "score", lte=-60)), _yes(_f("bets", "score", gte=60)))], 1,
+        purpose="Up: big speculators are short. Down: they are long.")
+    # "Selling on good news" and "bad news already priced in" win over the news itself: they only show after it lands
+    news_up = _yes(gl.ANY(_f("news", "bad_news_priced_in", eq="showing"), gl.ALL(_f("news", "news_side", eq="good"), not_showing("news", "sell_the_news"))))
+    news_down = _yes(gl.ANY(_f("news", "sell_the_news", eq="showing"), gl.ALL(_f("news", "news_side", eq="bad"), not_showing("news", "bad_news_priced_in"))))
+    mood_up, mood_down = _yes(_f("mood", "thin_news", eq=False), _f("mood", "score", gte=30)), _yes(_f("mood", "thin_news", eq=False), _f("mood", "score", lte=-30))
+    something = gl.ANY(_yes({"member": "news", "field": "news_side", "in": ["good", "bad", "mixed"]}), _yes(_f("news", "sell_the_news", eq="showing")), _yes(_f("news", "bad_news_priced_in", eq="showing")),
+                       _yes(_f("mood", "thin_news", eq=False)))
+    news = gl.body("News question", "Is there news behind it?", [
+        _item("news", "News on the asset", "news.asset", "1h", _LATEST.get("news.asset", 1), hours=48), _item("mood", "Headline sentiment", "sentiment.asset", "1D", _LATEST.get("sentiment.asset", 1))],
+        gl.outcomes([("both", "Both ways", gl.ALL(gl.ANY(news_up, mood_up), gl.ANY(news_down, mood_down))), ("up", "Up", gl.ANY(news_up, mood_up)), ("down", "Down", gl.ANY(news_down, mood_down)),
+                     ("mixed", "Mixed", something)], "not_enough", "Nothing recent"), "Good or bad, and none pointing the other way.")
+    company = [("analysts", "Analyst momentum", "insights.analyst_momentum", {}, None, *_score("analysts", 20)), ("drift", "Earnings drift", "insights.earnings_drift", {}, None, *_score("drift", 20)),
+               ("target", "Room to target", "insights.target_room", {}, None, *_score("target", 30)), ("insiders", "Insider buying", "insights.insider_buying", {}, None, *_score("insiders", 30, down=False))]
+    squeeze = ("shorts", "Short interest", "insights.squeeze", {}, None, None, _yes(_f("shorts", "score", gte=50)))
+    other = lambda k, label, sid: _question(f"Facts question ({label.lower()})", "Is there a reason outside the chart?", [(k, label, sid, {}, None, *_score(k, 20))], 1)   # noqa: E731
+    one = lambda name, q, k, label, sid, field, up, down: _question(name, q, [(k, label, sid, {}, None, is_(k, field, up), is_(k, field, down))], 1)       # noqa: E731
+    market = one("Market question", "Is its market helping?", "market", "Its market's trend", "trend.direction", None, "up", "down")
+    market["charts"] = {"default": "1D", "allowed": ["1D", "1W"]}
+    out = {"trend_1D": _trend_question("1D"), "trend_1W": _trend_question("1W"), "stage_long": _stage_question("long"), "stage_short": _stage_question("short"),
+           "shape_1D": _shape_question(10), "shape_1W": _shape_question(4), "money": money, "crowd_coins": crowd, "crowd_futures": futures, "news": news,
+           "facts_long": _question("Facts question (company, buying)", "Is there a reason outside the chart?", [*company, squeeze], 2, 3),
+           "facts_short": _question("Facts question (company, shorting)", "Is there a reason outside the chart?", company, 2, 3),
+           "facts_oil": other("stocks", "Stocks against normal", "drivers.stocks"), "facts_forex": other("rates", "Rate gap trend", "drivers.rate_gap"),
+           "market": market, "tide": one("Tide question", "Is money flowing in or out of risk?", "tide", "Tide", "tides.tide", "wind", "tailwind", "headwind")}
+    return {f"case:{k}": v for k, v in out.items()}
+
+
 # ----------------------------------------------------------------------------------------------- Sets
 
 def _g(key: str, alias: str, follow: bool = False, **extra) -> dict:
@@ -319,6 +455,7 @@ FUNNELS = [
     ("Shares market leaders", "Position", "equity", [("pv:M1", "1D"), ("pv:B5", "1D"), ("pv:E1", "1D")], ""),
     ("Shares pullback", "Swing", "equity", [("pv:M1", "1D"), ("pv:C1", "1D"), ("pv:E1", "1D")], ""),
     ("Shares 52-week high", "Position", "equity", [("pv:M1", "1D"), ("pv:B6", "1D"), ("pv:E1", "1D")], ""),
+    ("Equity breakout", "Position", "equity", [("pv:B5", "1D"), ("pv:C2", "1D"), ("pv:E1", "1D")], ""),
     ("Shares day", "Day", "equity", [("pv:B2", "1D"), ("pv:B2", "1h"), ("pv:D1", "15m"), ("pv:E2", "1D")],
      "Forward only"),
     ("Forex trend", "Position", "forex", [("pv:B1", "1D"), ("pv:F1", "1D"), ("pv:E3", "1D")],
@@ -342,6 +479,7 @@ def funnel_stages(name: str, direction: str) -> list[tuple[str, str]]:
 # The name a funnel shows when it runs short, where "<name> ▼" would mislead (trader and quant, 19 Dec 2026)
 FUNNEL_SHORT_NAMES = {"Crypto breakout": "Crypto breakdown", "Crypto pullback": "Crypto bounce fade",
                       "Crypto flush": "Crypto squeeze", "Shares market leaders": "Shares market laggards",
+                      "Equity breakout": "Equity breakdown",
                       "Shares 52-week high": "Shares 52-week low"}
 # Provided funnels offered long only, with why (C1 short on shares failed before; trader and quant, 19 Dec 2026)
 FUNNEL_LONG_ONLY = {"Shares pullback": "Long only until shorting bounces in shares tests as holding up after costs"}

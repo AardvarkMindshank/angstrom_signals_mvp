@@ -125,9 +125,10 @@ def field_errors(rule, by_key: dict, where: str, score_range=None) -> list[str]:
                 for i, sub in enumerate(r[c]):
                     walk(sub, f"{w}.{c}[{i}]")
                 return
-        if "not" in r:
-            walk(r["not"], f"{w}.not")
-            return
+        for c in ("not", "sure"):
+            if c in r:
+                walk(r[c], f"{w}.{c}")
+                return
         if isinstance(r.get("of"), list):
             for i, sub in enumerate(r["of"]):
                 walk(sub, f"{w}.of[{i}]")
