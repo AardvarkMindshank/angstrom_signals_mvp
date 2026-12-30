@@ -6629,5 +6629,6 @@
   "Selling and closing": "売却と決済",
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "安全決済ラインは、すでにeToroの最小幅10%より近い位置にあります。そのため、今は動かせません。",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "重大なことが起きない限り、それまでGeorgeはこの件について何も言いません。安全決済ラインは今の位置のままです。",
-  "{n}% of your money, counting leverage": "レバレッジ込みで、資金の{n}%"
+  "{n}% of your money, counting leverage": "レバレッジ込みで、資金の{n}%",
+  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "{m}件中{n}件のパートで、安全出口を{p}に設定します。ほかはそのままにします"
 }

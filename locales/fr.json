@@ -6629,5 +6629,6 @@
   "Selling and closing": "Vendre et clôturer",
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Votre sortie de sécurité est déjà plus proche que le minimum de 10% d'eToro. Elle ne peut donc pas être déplacée pour le moment.",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "George n'en dira rien d'ici là, sauf si quelque chose de grave se produit. Votre sortie de sécurité reste où elle est.",
-  "{n}% of your money, counting leverage": "{n}% de votre argent, effet de levier compris"
+  "{n}% of your money, counting leverage": "{n}% de votre argent, effet de levier compris",
+  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "Placez la sortie de sécurité à {p} sur {n} des {m} parties. Laissez les autres telles quelles"
 }

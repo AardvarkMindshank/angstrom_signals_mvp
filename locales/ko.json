@@ -6629,5 +6629,6 @@
   "Selling and closing": "매도 및 청산",
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "안전 청산 지점이 이미 eToro의 최소 기준 10%보다 가까워서 지금은 옮길 수 없어요.",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "심각한 일이 생기지 않는 한, George는 그때까지 이에 대해 아무 말도 하지 않아요. 안전 청산 지점은 그대로 유지돼요.",
-  "{n}% of your money, counting leverage": "레버리지를 포함해 내 돈의 {n}%"
+  "{n}% of your money, counting leverage": "레버리지를 포함해 내 돈의 {n}%",
+  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "{m}개 부분 중 {n}개의 안전 청산가를 {p}(으)로 설정하세요. 나머지는 그대로 두세요"
 }

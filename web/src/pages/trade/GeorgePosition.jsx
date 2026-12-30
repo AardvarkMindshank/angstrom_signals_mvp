@@ -110,7 +110,12 @@ const leftOf = (x) => (x.advice.act === "part" ? 1 - x.advice.amount.share : 1);
 const exitOf = (h, x, p, exit) => (moves(h.rows, h.side, exit, (x.advice.amount || {}).bare).includes(p) ? exit : p.stop);
 // what is made or lost since it was opened if every part leaves at its safety exit; null while a part has none
 const ifHit = (h, x, exit) => { const up = h.side === "long" ? 1 : -1; return h.rows.some((p) => !p.entry || !exitOf(h, x, p, exit)) ? null : leftOf(x) * h.rows.reduce((t, p) => t + up * (exitOf(h, x, p, exit) - p.entry) * p.units * perDollar(h), 0); };
-const onParts = (h, a, to) => { const n = moves(h.rows, h.side, to, a.bare).length, p = price(to, h); return n < h.parts ? T("Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are", { p, n, m: h.parts }) : a.act === "part" ? T("Move the safety exit on the rest to {p}", { p }) : null; };
+const onParts = (h, a, to) => {
+  const rows = moves(h.rows, h.side, to, a.bare), n = rows.length, p = price(to, h);
+  if (!n) return T("Your safety exit stays where it is");
+  const now = [...new Set(rows.map((r) => (r.stop ? price(r.stop, h) : T("no exit"))))].join(", ");
+  return n < h.parts ? T("Set the safety exit at {p} on {n} of {m} parts (now {now}). Leave the others as they are", { p, n, m: h.parts, now }) : a.act === "part" ? T("Move the safety exit on the rest to {p}", { p }) : null;
+};
 const perDollar = (h) => (h.units && h.price && h.controls ? h.controls / (h.units * h.price) : 1);                 // 1 for a price in dollars
 const figures = (h, x, exit) => {
   const a = x.advice, f = a.facts, hit = ifHit(h, x, exit);
@@ -150,6 +155,6 @@ export function Confirm({ h, x, label, exit, setExit, onSave, onClose }) {
     <div className="tk-sec tk-purpose"><h3><Icon n="notebook-pen" size={16} tone={false} /> {T("For your Journal")} <span className="m">{T("optional")}</span></h3>
       {!own && <><p className="tk-q">{T("George's reason:")} {w[a.reasons[0]][0]}. {T("Do you agree?")}</p><div className="gk-whys three" role="group" aria-label={T("Do you agree?")}>{[["yes", T("Yes")], ["partly", T("Partly")], ["no", T("No, my own reason")]].map(([k, n]) => <button key={k} type="button" aria-pressed={agree === k} className={agree === k ? "on" : ""} onClick={() => setAgree(agree === k ? null : k)}>{n}</button>)}</div></>}<Why id="gk-act-why" value={why} onChange={setWhy} /></div>
     {state === "failed" && <p className="ge-warn" role="alert">{T("That couldn't be saved. Please try again.")}</p>}{state === "changed" && <p className="ge-warn" role="alert">{T("The price or your position has changed since. Close this and look again.")}</p>}
-    <div className="gk-btns"><button type="button" className="ghost bordered" disabled={state === "busy"} onClick={onClose}>{T("Back")}</button><button type="button" className="primary" disabled={state === "busy"} onClick={go}>{T("I'll do it on {platform}", { platform: label })}</button></div></Modal>;
+    <div className="gk-btns"><button type="button" className="ghost bordered" disabled={state === "busy"} onClick={onClose}>{T("Back")}</button><button type="button" className="primary" disabled={state === "busy" || (act === "raise" && !moves(h.rows, h.side, to, (a.amount || {}).bare).length)} onClick={go}>{T("I'll do it on {platform}", { platform: label })}</button></div></Modal>;
 }
 export { Dismiss };

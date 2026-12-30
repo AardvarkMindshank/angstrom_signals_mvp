@@ -6629,5 +6629,6 @@
   "Selling and closing": "การขายและการปิด",
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "จุดออกเพื่อความปลอดภัยของคุณอยู่ใกล้กว่าขั้นต่ำ 10% ของ eToro อยู่แล้ว จึงเลื่อนตอนนี้ไม่ได้",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "George จะไม่พูดถึงเรื่องนี้จนกว่าจะถึงตอนนั้น เว้นแต่จะมีเรื่องร้ายแรงเกิดขึ้น จุดออกเพื่อความปลอดภัยของคุณยังอยู่ที่เดิม",
-  "{n}% of your money, counting leverage": "{n}% ของเงินของคุณ โดยนับรวมเลเวอเรจ"
+  "{n}% of your money, counting leverage": "{n}% ของเงินของคุณ โดยนับรวมเลเวอเรจ",
+  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "ตั้งจุดออกเพื่อความปลอดภัยที่ {p} สำหรับ {n} จาก {m} ส่วน ส่วนที่เหลือคงไว้ตามเดิม"
 }
