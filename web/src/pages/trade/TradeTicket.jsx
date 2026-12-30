@@ -73,7 +73,7 @@ const stored = (key, price) => {
   return { side: ["long", "short"].includes(s.side) ? s.side : null, market: ["trending", "consolidating"].includes(s.market) ? s.market : null,
     place: ["moves", "fib", "single"].includes(s.place) ? (prices && !one ? "moves" : s.place) : null, orders, deepest: ok(s.deepest) && s.deepest <= 3 ? s.deepest : null, prices,
     // from George's new ideas (30 Dec 2026): the same plan his card shows
-    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold"].includes(s.risk) ? s.risk : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, stop: ok(s.stop) ? s.stop : null, tp1: ok(s.tp1) ? s.tp1 : null, risk_pct: ok(s.risk_pct) ? s.risk_pct : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
+    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold", "custom"].includes(s.risk) ? s.risk : null, half: s.half === true, notp: s.notp === true, exits: s.exits && typeof s.exits === "object" ? { tp: s.exits.tp !== false, trail: s.exits.trail !== false } : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, stop: ok(s.stop) ? s.stop : null, tp1: ok(s.tp1) ? s.tp1 : null, risk_pct: ok(s.risk_pct) ? s.risk_pct : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
 };
 // A handed-over plan lasts until it is sent or the ticket is left, so a refresh keeps it
 const forget = (key) => { try { sessionStorage.removeItem(`mn_ticket_${key}`); } catch (e) { /* private window */ } };
@@ -497,7 +497,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       const platform = (pfs.some((x) => x.code === from.platform) && from.platform) || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
       setCh({ fromLadder: !!from.prices, side: from.side || "long", style: from.style || "swing", market: from.market || (trending ? "trending" : "consolidating"),
         orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: from.stop ?? null, tp1: from.tp1 ?? null,
-        risk: from.risk || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
+        half: !!from.half, notp: !!from.notp, exits: from.exits || null, risk: (from.risk in (c.risk_levels || {}) && from.risk) || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
     };
     const fail = () => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") });
     if (round) {                    // a reload after sending or closing: the full context, choices kept
@@ -577,7 +577,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
 
   const crypto = ctx.kind === "crypto";
   const cks = makeChecks(pctx, p);
-  const riskOptions = Object.entries(ctx.risk_levels || {}).map(([k, v]) => [k, `${{ cautious: T("Cautious"), balanced: T("Balanced"), bold: T("Adventurous") }[k]} ${v}%`]);
+  const riskOptions = Object.entries(ctx.risk_levels || {}).map(([k, v]) => [k, `${{ cautious: T("Cautious"), balanced: T("Balanced"), bold: T("Adventurous"), custom: T("Custom") }[k]} ${v}%`]);
   const events = p.events.slice(0, 2), major = p.events.find((e) => e.major);
   const cfd = p.side === "short" && (pf.code === "etoro" || pf.code === "etoro_demo");
   const checkFirst = (
@@ -760,7 +760,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
   const overCash = pf.cash != null && total > pf.cash;
   // MarketNavi's own limits, checked again by the order service on every order: shown as you type
   const acct = (b.platform === "etoro_demo" ? ctx.demo : ctx.account) || {};
-  const cap = acct.capital || ctx.settings.capital || null, lim = ctx.limits || {};
+  const cap = acct.capital || ctx.settings.capital || null, lim = (b.platform === "etoro_demo" && ctx.demo_limits) || ctx.limits || {};
   const tiny = rows.some((r) => r.amount > 0 && r.amount < 10);
   const stopFar = b.stop != null && rows.some((r) => sign * (r.price - b.stop) > 0 && Math.abs(b.stop / r.price - 1) > 0.5);
   const missing = rows.some((r) => !(r.amount > 0));
@@ -889,7 +889,7 @@ function Review({ ctx, p, ch = {}, george, pf, assetKey, store, onClose, onSent 
         orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
         note: { mode: p.mode || "flotilla", ...(george && george.side === p.side && george.style === p.style ? { george: { score: george.score, answers: george.answers } } : {}), style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
-          break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
+          break_even: p.breakEven, stop_why: p.why, atr: p.atr, ...(ch.exits ? { exits: ch.exits } : {}), purpose: purposeOf(ch.purpose, ctx, p) } } });
       setSaved(true);
     } catch (e) { setErr(why(e)); saving.current = false; }
     setBusy(false);

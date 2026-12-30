@@ -1907,9 +1907,7 @@ def george_positions(response: Response, who: Member = Depends(member)):
     from service import george
 
     _own(response)
-    out = george.positions(who.db, who.id)
-    out.pop("copied_rows", None)
-    return out
+    return _georges_book(who, fresh=True)["positions"]
 
 
 def _georges_case(who: Member, key: str, side: str, style: str | None, readings: bool = False, trade: str = "open"):
@@ -1982,7 +1980,7 @@ class GeorgeSays(BaseModel):
 def george_decide(ask: GeorgeSays, response: Response, who: Member = Depends(member)):
     """🧭 Dismiss, snooze or go ahead with what George suggests. It records; it never places an order."""
     _georges_owner(who)
-    from service import george
+    from service import george, george_settings
 
     _own(response)
     have = _georges_book(who)
@@ -1995,6 +1993,7 @@ def george_decide(ask: GeorgeSays, response: Response, who: Member = Depends(mem
             row = george.position_row(h, george.position(have, ask.id, base, shown), ask.model_dump())
         else:
             row = george.idea_row(who.db, have, ask.model_dump())
+        row["advice"]["settings"] = george_settings.kept(have["positions"].get("settings") or george_settings.clean(None))
         out = george.decide(who.id, ask.model_dump(), row)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from None

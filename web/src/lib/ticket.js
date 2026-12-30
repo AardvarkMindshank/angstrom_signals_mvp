@@ -69,11 +69,11 @@ export function plan(ctx, ch) {
   const lossPerMoney = legs.reduce((a, r) => a + r.share / r.price * r.perUnit, 0);        // loss per 1 put in
   const rPerMoney = legs.reduce((a, r) => a + r.share / r.price * r.R, 0);
   const capital = ch.capital > 0 ? ch.capital : ctx.account && ctx.account.capital;
-  const riskPct = (ctx.risk_levels || { balanced: 1 })[ch.risk] || 1;
+  const riskPct = (ctx.risk_levels || { balanced: 1 })[ch.risk] || 1, lim = (pf.code === "etoro_demo" && ctx.demo_limits) || ctx.limits || {};      // the demo's order service has limits of its own
   const now = Date.now();
   const events = (ctx.events || []).filter((e) => Date.parse(e.at) - now < HOLD_DAYS[style] * 864e5);
   const halve = !!ch.smaller && events.some((e) => e.major);
-  const riskAmt = capital ? capital * riskPct / 100 * (halve ? 0.5 : 1) : null;
+  const riskAmt = capital ? capital * riskPct / 100 * (halve || ch.half ? 0.5 : 1) : null;            // half: George's setting around big releases
   let total = riskAmt && lossPerMoney > 0 ? riskAmt / lossPerMoney : null;
   let capped = false;
   // the limit is for the whole holding, so what is held already counts (agreed 29 Dec 2026)
@@ -82,13 +82,13 @@ export function plan(ctx, ch) {
   const same = ((ctx.account || {}).holding || []).filter((h) => (h.direction === "short") === (side === "short")).map(controls);
   const unknownHeld = same.some((v) => v == null), mine = same.reduce((a, v) => a + (v || 0), 0);
   if (unknownHeld) total = null;
-  const room = capital ? Math.max(0, capital * (ctx.limits || {}).position_value / 100 - mine) : null;
+  const room = capital ? Math.max(0, capital * lim.position_value / 100 - mine) : null;
   if (total && capital && total > room) { total = room; capped = true; }
   const units = total ? total / avg : null;
   const R = rPerMoney * avg;                                   // the move to the safety exits, per unit at the average
   // 4. Exits: take-profit 1 at 2R (a third), the rest trails; long-term: trailing only
   const badTp = ch.tp1 > 0 && sign * (ch.tp1 - avg) <= 0;
-  const tp1 = ch.tp1 > 0 && !badTp ? ch.tp1 : TP1_R[style] ? avg + sign * TP1_R[style] * R : null;
+  const tp1 = ch.tp1 > 0 && !badTp ? ch.tp1 : TP1_R[style] && !ch.notp ? avg + sign * TP1_R[style] * R : null;
   // what the order service refuses (etoro_demo.send_plan), said here first, with Bareboat's own words
   const tpSide = tp1 != null && (rows.some((r) => sign * (tp1 - r.price) <= 0) || sign * (tp1 - price) <= 0);
   const tpNear = tp1 != null && !tpSide && Math.abs(tp1 / price - 1) < 0.002;
@@ -110,15 +110,15 @@ export function plan(ctx, ch) {
   const after = capital && loss ? before + loss / capital * 100 : null;
   const cBefore = capital ? (acc.risk_usd || {}).crypto / capital * 100 : null;
   const cAfter = ctx.kind === "crypto" && capital && loss ? cBefore + loss / capital * 100 : null;
-  const overCrypto = after != null && after <= (ctx.limits || {}).total_risk && cAfter != null && cAfter > ctx.limits.cluster_risk;      // only the crypto limit is passed
-  const overLimit = after != null && (after > (ctx.limits || {}).total_risk || (cAfter != null && cAfter > ctx.limits.cluster_risk));
+  const overCrypto = after != null && after <= lim.total_risk && cAfter != null && cAfter > lim.cluster_risk;      // only the crypto limit is passed
+  const overLimit = after != null && (after > lim.total_risk || (cAfter != null && cAfter > lim.cluster_risk));
   const cash = pf.cash;
   return {
     ok: true, style, side, atr, price, rows: legs.map((r) => ({ ...r, amount: total ? total * r.share : null })), avg, stop, why, badStop, badTp, farStop, tpSide, tpNear, farOrder, pastOrder, refused, ahead,
     tooClose, realStop, minPct, stopMoves: R / atr, riskPct, riskAmt, halve, events, overLimit, overCrypto, unknownHeld,
     units, total, capped, loss, fees, feesKnown: pf.fees_known !== false, costR: loss && fees != null ? (fees + total * slip / avg) / loss : null,
     tp1, share1, gain1, rr, breakEven,
-    trail: TRAIL[style], before, after, cBefore, cAfter, limits: ctx.limits || {},
+    trail: TRAIL[style], before, after, cBefore, cAfter, limits: lim,
     cash, needsMore: cash != null && total != null && total > cash ? total - cash : 0,
     shortOk: side === "long" || pf.can_short, capital, platform: pf.code,
   };

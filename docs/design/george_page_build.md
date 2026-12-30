@@ -30,3 +30,19 @@ signals and Sets are final (30 Dec 01:21); all rules live in provided Groups, Se
 Close: safety exit passed; report due (swing equity, firm date); long trend gone (long-term); past its trail (crossed since 30 Dec). Part close: over 22% (down to 20%); twice the risk (swing, a third). Raise the safety exit: none set; first third sold; trail by a quarter range or more.
 Everything else that would sell early is a warning. Unknown never fires. HODL: never Close, own risk line. Not built: shape failed and the equity dip's own exit (neither agreed), "making room for a better idea" (needs its own agreement), shorts and other markets as new ideas (no provided funnel lets them through; signals and Sets are final).
 Known differences from the drawing: "Execute" saves a plan or a decision for real accounts; the demo ticket still trails swings at 2.5 ranges, this page at 3 (to align); George checks only while the page is open.
+
+## George's settings (built 30 Dec 2026 from the agreed board, docs/design/agreed/george_settings)
+Every number: `provided.GEORGE`. Made safe: `service/george_settings.py`. What they do: `web/src/lib/george.js` (rooms, book, startOf, bandsOf). Screen: `GeorgeSettings.jsx`. Saved in the member's own settings under `george`; each decision keeps the settings of that moment.
+| Section | What it changes | Greyed, with its reason |
+|---|---|---|
+| 1 Risk appetite | size of each idea; the total and crypto (half of it) risk limits, on the ticket too; money in medium- and high-risk ideas and in one market; open ideas; new a day; the monthly pause | leverage (never) |
+| 2 Trading styles | a full style, or too little cash, takes no new idea; the sea and tide take up to 5 points off swing | day |
+| 3 What George looks at | which ideas are listed and counted; pause or half size around Fed, CPI and jobs | commodities, forex, new shorts |
+| 4 Where you trade | the platform an idea is planned on | what a platform doesn't offer; Kraken |
+| 5 Your positions | shows the accounts read and the HODLs | |
+| 6 Ladders | the plan an idea starts with; how a swing is sold (position funnels) | support and resistance, six steps, Fibonacci extensions |
+| 7 How much | the page's own tabs | FFS |
+| 8 Alerts | | all: George checks only while the page is open |
+
+Rules the board left open (head-trader, 30 Dec): an idea's risk is its usual day as % of its price (under 2 low, under 6 medium, else high; a coin is never low; unknown is high). Month: closed trades plus the open result of trades opened this month (UTC). The way out of a swing
+is fixed by the saved plan; trades without a plan follow the settings now. "Take profit" without a trail sells the rest at four times the risk. Custom stops at 2% an idea and 10% in total (Angus, 30 Dec 17:42). The 20/22% limit for one asset stays fixed. The demo's order service keeps its own 5% and 3%.

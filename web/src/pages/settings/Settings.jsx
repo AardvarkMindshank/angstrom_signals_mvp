@@ -483,6 +483,8 @@ function Tap({ tip, children }) {
 function Trading({ s, set }) {
   const split = s.tp1_split === "all" || s.tp1_split === "none" ? s.tp1_split : "third";
   return (
+    <><Section title={<><Icon n="bot" /> {T("George")}</>}><Row title={T("George's settings")} help={T("Risk appetite, trading styles, markets, platforms, ladders and exits. They open on his own page, beside the ideas they change.")}>
+      <a className="ghost bordered" href="#trade" onClick={() => set({ trade_mode: "autopilot", george_open: { ...(s.george_open || {}), settings: true } })}>{T("Open")}</a></Row></Section>
     <Section title={<><Icon n="ticket" /> {T("Trade ticket")}</>}>
       <Row title={<Tap tip={T("Flotilla plans on the eToro demo, never Bareboat: after each daily close (weekly for long-term plans), MarketNavi moves the safety exit closer behind the best close so far, never further away (swing trades from take profit 1), and closes the position if a close is already past it and eToro's own price agrees. You get a note each time. A safety exit isn't guaranteed: prices can jump past it. With real money you move it yourself for now.")}><Icon n="shield" size={16} /> {T("Move my safety exit automatically")}</Tap>}
         help={T("eToro demo: MarketNavi moves it closer after each close, never further away, and closes the position if a close is past it. Tap the title for more.")}>
@@ -496,7 +498,7 @@ function Trading({ s, set }) {
           <p className="shelp splitwhy">{splitTips()[split]}</p>
         </div>
       </Row>
-    </Section>
+    </Section></>
   );
 }
 

@@ -9,15 +9,17 @@ import { currentSettings, saveSettings } from "../../lib/account.js";
 import { call } from "../../lib/service.js";
 import { CaseView, Spark } from "./georgeCase.jsx";
 import { CaseTable, Fold, Modal, STYLE_COLOR, uuid, usd } from "./georgeKit.jsx";
+import { placeOf, rateOf, startOf } from "../../lib/george.js";
 import { Links, Stands } from "./GeorgePosition.jsx";
 import { PurposeBox, TicketChart, purposeOf, why as refusal } from "./TradeTicket.jsx";
 
 const MOST = 6;
 const NAME = () => ({ "Equity breakout": T("Equity breakout"), "Crypto breakout": T("Crypto breakout") });
 export const ctxUrl = (key) => `/trade/context?${new URLSearchParams({ key, lang, fast: "1" })}`;
-// The set-up a breakout uses (head-trader, 30 Dec 2026): one order at the price now, half a percent at risk
-export const choice = (x, ctx) => ({ side: "long", style: x.style, market: "trending", orders: 1, place: "single", deepest: null, prices: [], stop: null, tp1: null, risk: "cautious", smaller: x.style === "swing",
-  capital: ctx.settings.capital || null, platform: ((ctx.platforms || []).find((p) => p.code === ctx.settings.platform && p.code !== "etoro_demo") || (ctx.platforms || []).find((p) => p.connected && p.code !== "etoro_demo") || (ctx.platforms || [])[0] || {}).code });
+// The set-up an idea starts with, from George's settings: how much it may lose, where, and how it is bought and sold (lib/george.js)
+export const choice = (x, ctx, use) => ({ side: "long", style: x.style, ...startOf(use.s, ctx.regime), deepest: null, prices: [], stop: null, tp1: null, risk: levelOf(use.n.per, ctx.risk_levels), smaller: false,
+  half: x.style === "swing" && use.s.releases === "half" && !!use.near, notp: x.style === "swing" && !use.s.ladder.tp, capital: ctx.settings.capital || null, platform: placeOf(use.s, use.on, x.market, ctx.settings.platform) });
+const levelOf = (per, levels) => (Object.entries(levels).find(([, v]) => v === per) || ["balanced"])[0];
 
 // What the member already holds decides whether an idea is a buy, an add, or left out with its reason
 export function held(x, holdings) {
@@ -41,9 +43,17 @@ function land(el, seen, at) {
   el.scrollIntoView({ block: el.offsetHeight > window.innerHeight * 0.8 ? "start" : "center" });
 }
 // An idea with its live price, its plan and where it would go. ch: the member's own changes to the plan
-export function dress(x, ctx, ch, connections) {
-  if (!(ctx && ctx.ok && ctx.price > 0)) return { ...x, ctx };
-  const start = choice(x, ctx), use = ch || start, p = makePlan(ctx, use), pf = (ctx.platforms || []).find((q) => q.code === use.platform) || {};
+// use: George's settings in force {s, n: its numbers, near: a big release, on: the ticked platforms, B}
+export function dress(x, was, ch, connections, use) {
+  const more = { trails: use.s.ladder.trail, release: x.style === "swing" && use.s.releases === "pause" && use.near ? use.near : null };
+  if (!(was && was.ok && was.price > 0)) return { ...x, ...more, ctx: was, rate: "high" };
+  const levels = { cautious: 0.5, balanced: 1, bold: 2 }, ctx = { ...was, risk_levels: { ...levels, ...(Object.values(levels).includes(use.n.per) ? {} : { custom: use.n.per }) }, limits: { ...was.limits, total_risk: use.n.total, cluster_risk: use.n.total * use.B.crypto_of_total } };
+  let start = choice(x, ctx, use);
+  if (start.place === "fib" && !makePlan(ctx, start).ok) start = { ...start, place: "moves" };                  // no clear swing to measure from: a daily move apart instead
+  return finish({ ...x, ...more, rate: rateOf((ctx.atr / ctx.price) * 100, x.market, use.B) }, ctx, start, ch && { ...ch, half: start.half }, connections);
+}
+function finish(x, ctx, start, ch, connections) {
+  const use = ch || start, p = makePlan(ctx, use), pf = (ctx.platforms || []).find((q) => q.code === use.platform) || {};
   const conn = pf.connected ? pf.connection || (connections.find((c) => c.platform === pf.code) || {}).id : null;
   return { ...x, ctx, start, ch: use, plan: p, pf, conn, total: p.ok && !p.refused && !p.badStop && !p.badTp ? p.total || 0 : 0, loss: p.loss || 0, crypto: x.market === "crypto" };
 }
@@ -55,13 +65,24 @@ export function whyNot(x, book) {
   if (!x.ctx) return T("Working out the plan…");
   if (!x.ctx.ok || !(x.ctx.price > 0)) return T("We can't get a current price, so the ticket is off.");
   if (x.plan && x.plan.unknownHeld) return T("No plan: we don't know the value of what you already hold.");
+  if (x.ch && !x.ch.platform) return x.market === "crypto" ? T("No platform is ticked for crypto in George's settings.") : T("No platform is ticked for equities in George's settings.");
   if (!x.pf || !x.pf.connected || !x.conn) return T("Connect a platform that trades this in the Trade Log first.");
   if (!(x.total > 0)) return x.plan && (x.plan.refused || x.plan.badStop || x.plan.badTp) ? T("A price in this plan can't work. Go back to George's plan.") : T("No plan: your money or your limits leave no room for it.");
   if (!w) return "";
   if (w.code === "cash") return T("We don't know your cash on {platform}.", { platform: on });
   if (w.code === "money") return T("Needs {n} more on {platform}.", { n: usd(w.need), platform: on });
-  if (w.code === "risk") return book.full ? T("Your open trades already risk more than your 5% limit. Set or raise their safety exits first.") : T("Over your 5% risk limit. Leave another idea out.");
-  if (w.code === "crypto") return book.fullCrypto ? T("Your open crypto trades already risk more than your 3% limit. Set or raise their safety exits first.") : T("Over your 3% crypto risk limit. Leave another idea out.");
+  const m = book.most, n = (v) => `${v}%`;
+  if (w.code === "risk") return book.full ? T("Your open trades already risk more than your {n} limit. Set or raise their safety exits first.", { n: n(m.total) }) : T("Over your {n} risk limit. Leave another idea out.", { n: n(m.total) });
+  if (w.code === "crypto") return book.fullCrypto ? T("Your open crypto trades already risk more than your {n} limit. Set or raise their safety exits first.", { n: n(m.crypto) }) : T("Over your {n} crypto risk limit. Leave another idea out.", { n: n(m.crypto) });
+  if (w.code === "release") return T("Paused: {name} is due {when}.", { name: x.release.name, when: moment(x.release.at) });
+  if (w.code === "brake") return T("Paused: you're down {n}% this month, past your {m} limit.", { n: Math.abs(m.month).toFixed(1), m: n(m.brake) });
+  if (w.code === "open") return T("You already have your {n} open ideas.", { n: m.open });
+  if (w.code === "day") return m.day === 1 ? T("Over your 1 new idea a day.") : T("Over your {n} new ideas a day.", { n: m.day });
+  if (w.code === "market") return x.market === "crypto" ? T("Over your {n} limit for crypto.", { n: n(m.market) }) : T("Over your {n} limit for equities.", { n: n(m.market) });
+  if (w.code === "med") return T("Over your {n} limit for medium-risk ideas.", { n: n(m.med) });
+  if (w.code === "high") return m.high === 0 ? T("High risk: your risk appetite takes none.") : T("Over your {n} limit for high-risk ideas.", { n: n(m.high) });
+  if (w.code === "style") return x.style === "long" ? T("Long-term is full: up to {n} of your trading money.", { n: n(m.long) }) : T("Swing is full: up to {n} of your trading money.", { n: n(m.swing) });
+  if (w.code === "spare") return T("It would leave less than the {n} cash your styles keep.", { n: n(m.cash) });
   if (w.first.length && w.short) return T("First close {list}: {v} free now.", { list: w.first.join(` ${w.any ? T("or") : T("and")} `), v: usd(w.free) });
   return w.first.length ? (w.any ? T("First sell {list}: {v} free now.", { list: w.first.join(` ${T("or")} `), v: usd(w.free) }) : T("First sell {list}: {v} free now.", { list: w.first.join(` ${T("and")} `), v: usd(w.free) })) : T("Only {v} free on {platform} now.", { v: usd(w.free), platform: on });
 }
@@ -92,7 +113,8 @@ function Ladder({ x, set, still, lite }) {
   return <><TicketChart ctx={x.ctx} p={p} onMove={still ? undefined : (k, i, v) => set(k === "order" ? { ...ch, prices: Object.assign(p.rows.map((r) => r.price), { [i]: v }) } : { ...ch, [k]: v })} />
     {!lite && !still && <div className="gk-picks"><Pick label={T("Place the orders")} value={ch.place} onPick={(v) => set({ ...ch, place: v, orders: v === "single" ? 1 : Math.max(2, ch.orders === 1 ? 3 : ch.orders), prices: [], stop: null })} options={[["single", T("One price")], ["moves", x.style === "long" ? T("Weekly move") : T("Daily move")], ["fib", T("Fibonacci")]]} />
       {ch.place !== "single" && <Pick label={T("Orders")} value={ch.orders} onPick={pick("orders")} options={[2, 3, 4, 5].map((n) => [n, String(n)])} />}<Pick label={T("Risk")} value={ch.risk} onPick={(v) => set({ ...ch, risk: v })} options={Object.entries(x.ctx.risk_levels || {}).map(([k, v]) => [k, `${v}%`])} /></div>}
-    <div className="gk-figs"><div><span>{T("Total if all fill")}</span><b>{usd(p.total)}</b></div><div><span>{T("Average price")}</span><b>{px(p.avg)}</b></div><div><span>{T("If the safety exit is hit")}</span><b className="bad">{p.loss == null ? "–" : usd(-p.loss)}</b></div><div><span>{T("Take profit")}</span><b>{p.tp1 ? T("A third at {p}", { p: px(p.tp1) }) : T("None: you move the safety exit up as the price rises")}</b></div></div></>;
+    {!lite && !still && ch.place !== "single" && <p className="ge-note">{T("A strong breakout may never come back to these orders.")}</p>}{!lite && ch.half && <p className="ge-note">{T("Half size: a big release is close.")}</p>}
+    <div className="gk-figs"><div><span>{T("Total if all fill")}</span><b>{usd(p.total)}</b></div><div><span>{T("Average price")}</span><b>{px(p.avg)}</b></div><div><span>{T("If the safety exit is hit")}</span><b className="bad">{p.loss == null ? "–" : usd(-p.loss)}</b></div><div><span>{T("Take profit")}</span><b>{ch.notp && !p.tp1 && x.style === "swing" ? T("None, as in George's settings") : p.tp1 ? T("A third at {p}", { p: px(p.tp1) }) : T("None: you move the safety exit up as the price rises")}</b></div></div></>;
 }
 
 export function IdeaDetail({ x, M, no, on, blocked, total, set, onFlip, onAsk, onUndo, innerRef }) {
@@ -120,7 +142,7 @@ export function Buy({ x, no, set, onDone, onClose }) {
       const sig = JSON.stringify([p.rows.map((r) => [r.price, r.amount, r.stop]), p.tp1, v]);
       if (!saved.current || saved.current.sig !== sig) {
         const got = await call("/trade/plan/save", { method: "POST", body: { key: x.key, side: "long", platform: x.pf.code, connection_id: x.conn, orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
-          note: { mode: "flotilla", style: p.style, risk: p.riskPct, place: x.ch.place, market: x.ch.market, smaller: x.ch.smaller, regime: x.ctx.regime, readings: x.ctx.readings, events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr, break_even: p.breakEven, stop_why: p.why, atr: p.atr,
+          note: { mode: "flotilla", style: p.style, risk: p.riskPct, place: x.ch.place, market: x.ch.market, smaller: !!x.ch.half, exits: { tp: !x.ch.notp, trail: x.trails !== false }, regime: x.ctx.regime, readings: x.ctx.readings, events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr, break_even: p.breakEven, stop_why: p.why, atr: p.atr,
             george: { score: x.case.score, answers: Object.fromEntries(Object.entries(x.case.questions).map(([q, r]) => [q, r.answer])), funnel: x.funnel }, purpose: purposeOf(v, x.ctx, p) } } });
         saved.current = { sig, id: got.plan_id };
       }
@@ -161,7 +183,7 @@ export default function Ideas({ d, again, list: every, book, total, pop, set, on
           : blocks.every((b) => b.status !== "never" && !b.late) && <p className="sub">{T("No new ideas. George checked {a} equities and {b} coins at the last close.", { a: n(M.equity, "pool") || 0, b: n(M.crypto, "pool") || 0 })}</p>}
         {list.length > MOST && !all && <button type="button" className="ghost bordered gi-all" onClick={() => showAll(true)}>{T("Show all {n}", { n: list.length })}</button>}
         {io && <IdeaDetail key={io.key} innerRef={drop} x={io} M={M} no={whyNot(io, book)} on={book.on[io.key]} blocked={book.blocked[io.key]} total={total} set={(c) => set(io.key, c)} onFlip={() => onFlip(io.key, !book.on[io.key])} onAsk={(w) => onAsk(io, w)} onUndo={onUndo} />}
-        <p className="ge-note gi-line">{[low > 0 && (low === 1 ? T("1 more breakout scored too low.") : T("{n} more breakouts scored too low.", { n: low })), none > 0 && (none === 1 ? T("1 couldn't be scored.") : T("{n} couldn't be scored.", { n: none })), blank > 0 && T("{n} checks had no answer, so an idea could be missing.", { n: blank }), out.length > 0 && T("Not shown: {list}.", { list: out.map((x) => `${x.name} (${x.mine.out})`).join(", ") }), show.length > 0 && T("Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than half a percent of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.")].filter(Boolean).join(" ")}</p>
+        <p className="ge-note gi-line">{[low > 0 && (low === 1 ? T("1 more breakout scored too low.") : T("{n} more breakouts scored too low.", { n: low })), none > 0 && (none === 1 ? T("1 couldn't be scored.") : T("{n} couldn't be scored.", { n: none })), blank > 0 && T("{n} checks had no answer, so an idea could be missing.", { n: blank }), out.length > 0 && T("Not shown: {list}.", { list: out.map((x) => `${x.name} (${x.mine.out})`).join(", ") }), show.length > 0 && T("Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.", { n: book.most.per })].filter(Boolean).join(" ")}</p>
       </>}
     </Fold>);
 }

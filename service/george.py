@@ -130,12 +130,45 @@ def holdings(rows: list[dict], styles: dict, total: float, chosen: dict | None =
     return out
 
 
+def _market(key) -> str:
+    from service.signals import market_of_key
+
+    return market_of_key(key) if key else "other"
+
+
+def _sea(db) -> dict:
+    """The live sea and tide (tides.py), for "Within my bands"; an unknown one moves nothing."""
+    import tides
+
+    try:
+        snap = tides.latest(db) or {}
+        sea, tide = snap.get("sea") or {}, snap.get("tide") or {}
+        return {"sea": sea.get("state") if sea.get("status") == "ok" else None, "tide": tide.get("label") if tide.get("status") == "ok" else None}
+    except Exception:     # noqa: BLE001
+        return {"sea": None, "tide": None}
+
+
+def _releases(now: datetime) -> list[dict]:
+    """The Fed, CPI and jobs dates around now: George's settings say what to do near them."""
+    import macro_calendar
+
+    return [{"at": e["at"].isoformat(), "name": e["name"]} for e in macro_calendar.upcoming(now - timedelta(hours=2), days=15) if e.get("tier") == 2]
+
+
+def month_closed(trips: list[dict], now: datetime) -> dict:
+    """This month's closed results (UTC), and how many had none."""
+    got = [t for t in trips if str(t.get("closed_at") or "").startswith(now.strftime("%Y-%m"))]
+    return {"closed": round(sum(_num(t.get("net_result_usd")) or 0 for t in got), 2), "unknown": sum(_num(t.get("net_result_usd")) is None for t in got)}
+
+
 def positions(db, uid: str, now: datetime | None = None) -> dict:
     import position_runner
     import provided
     import tradelog_sync
+    from service import george_settings
+    from service.trade_ticket import PLATFORMS
 
-    now = now or datetime.now(timezone.utc)
+    now, chosen = now or datetime.now(timezone.utc), george_settings.load(db, uid)
     conns = db.table("trade_connections").select(CONN).eq("user_id", uid).execute().data or []
     read = lambda: _pages(lambda: db.table("trade_open_positions").select(COLS).eq("user_id", uid).order("id"))     # noqa: E731
     rows = read()
@@ -156,12 +189,18 @@ def positions(db, uid: str, now: datetime | None = None) -> dict:
         lines[h["risk"]["line"]] += h["risk"]["now"]
         if h["risk"]["line"] == "exits" and str(h["key"]).startswith("Crypto|"):
             lines["crypto"] += h["risk"]["now"]
-    limits = {k: round((cash + value) * provided.POSITION[k] / 100, 2) for k in ("total_risk", "crypto_risk")}
-    return {"ok": True, "copied_rows": copied, "risk": {**{k: round(v, 2) for k, v in lines.items()}, "limit": limits["total_risk"], "crypto_limit": limits["crypto_risk"]}, "money": {"total": round(cash + value, 2), "cash": round(cash, 2), "invested": round(value, 2),
+    limits = {k: round((cash + value) * v / 100, 2) for k, v in george_settings.limits(chosen).items()}
+    # trades opened this month (UTC) and still held: their profit or loss belongs to the month too; a HODL's doesn't
+    holds, month = {(h["connection"], p) for h in mine_ if h["style"] == "hold" for p in h["positions"]}, now.strftime("%Y-%m")
+    open_month = sum(_num(r.get("pnl_usd")) or 0 for r in rows if not r.get("copied") and str(r.get("opened_at") or "").startswith(month) and (r["connection_id"], str(r["position_id"])) not in holds)
+    copied_in = {}
+    for r in copied:
+        copied_in[_market(r.get("asset_key"))] = round(copied_in.get(_market(r.get("asset_key")), 0) + _exposure(r), 2)
+    return {"ok": True, "settings": chosen, "board": provided.GEORGE, "sea": _sea(db), "releases": _releases(now), "copied_in": copied_in, "month_open": round(open_month, 2), "copied_rows": copied, "risk": {**{k: round(v, 2) for k, v in lines.items()}, "limit": limits["total_risk"], "crypto_limit": limits["crypto_risk"]}, "money": {"total": round(cash + value, 2), "cash": round(cash, 2), "invested": round(value, 2),
                                   "copied": round(sum(_num(r.get("value_usd")) or 0 for r in copied), 2), "copied_n": len(copied),
                                   # a value or a cash balance we don't have: the totals are too low, and the page says so
                                   "partial": any(_num(r.get("value_usd")) is None for r in rows) or any(_num(c.get("cash_usd")) is None for c in conns)},
-            "platforms": [{"id": c["id"], "platform": c["platform"], "label": c.get("label"), "created_at": c.get("created_at"), "status": c.get("status"), "at": c.get("portfolio_at"),
+            "platforms": [{"id": c["id"], "platform": c["platform"], "trades": sorted((PLATFORMS.get(c["platform"]) or {}).get("kinds") or ()), "label": c.get("label"), "created_at": c.get("created_at"), "status": c.get("status"), "at": c.get("portfolio_at"),
                            "cash": _num(c.get("cash_usd")), "state": tradelog_sync.positions_state(c, now), "reading": bool(c.get("refresh_requested_at"))}
                           for c in conns],
             "holdings": mine_, "updating": half(), "at": now.isoformat()}
@@ -267,6 +306,7 @@ def mine(db, uid: str, now: datetime | None = None) -> dict:
         asset[h["key"]] = asset.get(h["key"], 0) + (h["controls"] or 0)
     for r in d.pop("copied_rows", []):
         asset[r.get("asset_key")] = asset.get(r.get("asset_key"), 0) + _exposure(r)
+    d["month"] = month_closed(trips, now)
     return {"positions": d, "trips": trips, "plans": plans, "asset": asset, "decisions": decisions(db, uid)}
 
 
@@ -293,7 +333,7 @@ def position(have: dict, hid: str, base: dict, shown: dict, now: datetime | None
     if h is None:
         return None
     p = next((x for x in d["platforms"] if x["id"] == h["connection"]), {})
-    planned, then = {}, None
+    planned, then, ways = {}, None, []
     for x in have["plans"]:
         orders, page = (x.get("plan") or {}).get("orders") or [], (x.get("plan") or {}).get("page") or {}
         for pid in (x.get("links") or {}).get("positions") or []:
@@ -301,6 +341,7 @@ def position(have: dict, hid: str, base: dict, shown: dict, now: datetime | None
                 stops = [_num(o.get("stop")) for o in orders if _num(o.get("stop"))]
                 if stops:
                     planned[str(pid)] = min(stops) if h["side"] == "long" else max(stops)
+                ways.append({"tp": True, "trail": True, **(page.get("exits") if isinstance(page.get("exits"), dict) else {})})
                 then = (page.get("george") or {}).get("score", then) if isinstance(page.get("george"), dict) else then
     money, controls = d["money"]["total"], have["asset"].get(h["key"], h["controls"])
     # the same asset on several platforms: the excess is sold once, from the largest holding first
@@ -311,14 +352,16 @@ def position(have: dict, hid: str, base: dict, shown: dict, now: datetime | None
         take = min(over, y["controls"] or 0)
         excess, over = take if y["id"] == hid else excess, over - take
     since = datetime.fromisoformat(str(p["created_at"]).replace("Z", "+00:00")) if p.get("created_at") else None
-    h = {**h, "kind": base["kind"]}
+    # how a swing is sold is settled when it is bought; one bought without a plan follows the settings now
+    h = {**h, "kind": base["kind"], "way": ways[-1] if ways else (d.get("settings") or {}).get("ladder")}
     got = pr.facts(h, h["rows"], base, money=money, controls=controls, sold=_sold(h, have["trips"], have["decisions"]), planned=planned, score_then=then, excess=excess, since=since, now=now)
     advice = pr.run(h, got, base, money=money, controls=controls, excess=excess)
     said = [x for x in have["decisions"] if x["subject"] == "position" and x["asset_key"] == h["key"] and x["side"] == h["side"] and x.get("connection_id") == h["connection"]
             and not x.get("undone_at") and set(x.get("position_ids") or []) & set(h["positions"])]
     state = standing(advice, said, h, now)
     chart = _chart(base, h, d)
-    return {**shown, "id": hid, "advice": advice, "standing": state, "chart": chart, "score_then": then, "read_at": p.get("at"),
+    day = base["daily"][-1] if base["daily"] else None
+    return {**shown, "id": hid, "day_range": round(day[5] / day[4] * 100, 2) if day and day[5] and day[4] else None, "advice": advice, "standing": state, "chart": chart, "score_then": then, "read_at": p.get("at"),
             "risk": pr.at_risk(h, None if state else advice, money)}
 
 

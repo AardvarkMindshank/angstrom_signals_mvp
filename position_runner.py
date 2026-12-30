@@ -147,11 +147,16 @@ def facts(h: dict, parts: list[dict], base: dict, *, money: float, controls: flo
     put("part_sold", part_sold)
     best = (max if sign > 0 else min)((b[4] for b in held), default=None)
     best = best * scale if ok and best is not None else None
-    # the trail: long-term from the start, a swing once its first third is sold
-    follows = style == "long" or (style == "swing" and part_sold == "yes")
+    # the trail: long-term from the start; a swing as the member chose: once its first third is sold, or from the start when no profit is taken early
+    way = h.get("way") or {}
+    takes, trails = way.get("tp", True) is not False, style != "swing" or way.get("trail", True) is not False
+    put("takes_profit", takes)
+    put("trails", trails)
+    floored = style == "swing" and takes                                       # what was paid is the least a swing leaves at, once a third is sold
+    follows = style == "long" or (style == "swing" and (part_sold == "yes" if takes else trails))
     trail = best - sign * SPEC["trail_ranges"][n] * rng if ok and best is not None and follows else None
-    if trail is not None and style == "swing" and entry:
-        trail = max(trail, entry) if sign > 0 else min(trail, entry)
+    if trail is not None and floored and entry:
+        trail = entry if not trails else max(trail, entry) if sign > 0 else min(trail, entry)
     no_trail = off or ("Starts once the first third is sold" if style == "swing" else "Not enough prices")
     last = held[-1] if held else None
     crossed, fresh, right = None, False, None
@@ -162,7 +167,7 @@ def facts(h: dict, parts: list[dict], base: dict, *, money: float, controls: flo
             c = b[4] * scale
             top = c if top is None else (max if sign > 0 else min)(top, c)
             line = top - sign * run_
-            if style == "swing" and entry:                                  # it never sits past what was paid
+            if floored and entry:                                          # it never sits past what was paid
                 line = max(line, entry) if sign > 0 else min(line, entry)
             beyond = sign * (c - line) < 0
             began, right = ((began or b[1]), right) if beyond else (None, b[1])
@@ -265,6 +270,8 @@ def amount(act: str, reasons: list[str], h: dict, extra: dict, *, money: float, 
             follow = (extra["best"] or price) - sign * SPEC["trail_ranges"]["swing"] * extra["range"]
             then = max(follow, h["entry"]) if sign > 0 else min(follow, h["entry"])
             if sign * (price - then) <= 0:                                     # the price has already fallen back past the trail: what was paid, for now
+                then = h["entry"]
+            if (h.get("way") or {}).get("trail", True) is False:
                 then = h["entry"]
             floor = SPEC["venue_min"].get((h["platform"], h.get("kind")))
             then = (min if sign > 0 else max)(then, price * (1 - sign * floor)) if floor else then

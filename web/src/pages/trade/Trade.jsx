@@ -245,7 +245,7 @@ export default function Trade() {
   return (
     <div className="page trade"><div className="tk trfront">
       <div className="trtop"><h1>{T("Trade")}</h1><Modes mode={mode} onPick={pick} /></div>
-      {mode === "autopilot" ? <Suspense fallback={<p className="sub">{T("Loading…")}</p>}><GeorgePage /></Suspense> : <>
+      {mode === "autopilot" ? <Suspense fallback={<p className="sub">{T("Loading…")}</p>}><GeorgePage onMode={pick} /></Suspense> : <>
       <StartTrade list={list} watched={watched} logos={logos} />
       <OpenBoth />
       <Plans list={list} logos={logos} />

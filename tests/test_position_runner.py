@@ -334,3 +334,32 @@ def test_done_is_what_the_platform_shows():
     assert george.happened(x, [h], "2026-12-30T09:00:00+00:00") and not george.happened(x, [h], "2026-12-30T07:00:00+00:00")
     assert george.happened({**x, "action": "close"}, [], "2026-12-30T09:00:00+00:00") and not george.happened({**x, "action": "part"}, [h], "2026-12-30T09:00:00+00:00")
     assert george.happened({**x, "subject": "idea", "action": "buy", "units_before": 0}, [h], "2026-12-30T09:00:00+00:00")
+
+
+def test_the_four_ways_out_of_a_swing():
+    """The head-trader's example, 30 Dec 2026: bought at 50, twice and four times the risk, with each of George's exit settings."""
+    def say(tp, trail, sold=0, **k):
+        h, b = coin(**k)
+        h["way"] = {"tp": tp, "trail": trail}
+        return go(h, b, planned={"1": 45}, sold=sold)[0]
+
+    assert say(True, True) == {**say(True, True), "act": "part"} and say(True, True)["reasons"] == ["target"]
+    only_tp = say(True, False)
+    assert only_tp["act"] == "part" and only_tp["amount"]["exit"] == pytest.approx(50)                 # what was paid, not the trail
+    kept = say(True, False, sold=30)
+    assert kept["reasons"] == ["first_third"] and kept["amount"]["exit"] == pytest.approx(50)
+    assert say(True, False, sold=30, price=71, best=72)["reasons"] == ["second_target"]
+    assert "second_target" not in say(True, True, sold=30, price=71, best=72)["reasons"]
+    only_trail = say(False, True)
+    assert only_trail["act"] == "raise" and only_trail["reasons"] == ["trail"] and only_trail["amount"]["exit"] == pytest.approx(53, abs=.2)
+    early = say(False, True, price=52, best=52, stop=40)
+    assert early["amount"]["exit"] < 50                                                                 # from the start, so below what was paid
+    none = say(False, False)
+    assert none["act"] == "hold" and "target" in none["warnings"]
+
+
+def test_a_long_term_trade_always_trails():
+    h, b = equity()
+    was = go(h, b)[0]
+    h["way"] = {"tp": False, "trail": False}
+    assert go(h, b)[0]["amount"] == was["amount"] and go(h, b)[0]["reasons"] == ["trail"]

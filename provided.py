@@ -631,6 +631,25 @@ POSITION = {
 }
 
 
+# 🎛️ George's settings: the board Angus agreed (docs/design/agreed/george_settings, 10-11 Dec 2026), with the head-trader's rules for what it left open
+# (30 Dec 2026). The server and the page both read this; neither holds a number of its own.
+GEORGE = {
+    "risk": {      # per: lost if one idea goes wrong; total: at risk at once; med, high: most money in ideas of that risk; market: in one market; brake: down this month
+        "cautious": {"per": 0.5, "total": 3, "med": 30, "high": 0, "open": 3, "day": 1, "market": 35, "brake": 4},
+        "balanced": {"per": 1, "total": 6, "med": 35, "high": 15, "open": 5, "day": 2, "market": 50, "brake": 8},
+        "bold": {"per": 2, "total": 10, "med": 40, "high": 30, "open": 8, "day": 3, "market": 70, "brake": 15}},
+    # step, least, most. An idea never loses more than 2% nor all of them more than 10% (Angus, 30 Dec 2026)
+    "range": {"per": [0.25, 0.25, 2], "total": [1, 1, 10], "med": [5, 0, 60], "high": [5, 0, 50], "open": [1, 1, 15], "day": [1, 1, 5], "market": [5, 20, 100], "brake": [1, 2, 25]},
+    "crypto_of_total": 0.5,                                 # coins fall together: they may risk half the total
+    "mix": {"patient": {"day": 0, "swing": 30, "long": 50}, "balanced": {"day": 10, "swing": 45, "long": 30}, "active": {"day": 25, "swing": 45, "long": 20}},      # cash is the rest
+    "band": {"day": [None, 5], "swing": [10, 5], "long": [5, 10], "cash": [0, 10]},                    # points below and above a share (None: from nothing)
+    # points the sea and the tide take off swing's upper band; half of them go on the least cash
+    "sea": {"calm": {"in": 0, "slack": 0, "out": 2}, "moderate": {"in": 0, "slack": 2, "out": 3}, "rough": {"in": 3, "slack": 4, "out": 5}, "storm": {"in": 5, "slack": 5, "out": 5}},
+    "rating": {"med": 2.0, "high": 6.0},                    # an idea's risk: its usual day as % of its price; a coin is never low
+    "release_hours": [24, 1],                               # before and after a Fed decision, CPI or jobs
+}
+
+
 def position_readings(kind: str, side: str, style: str) -> dict:
     """What the position funnels read besides the case: {"signals": {key: (id, chart, params)}, "groups": {key: (alias, chart)}}."""
     signals: dict = {"average": ("ma.line", "1W", {"kind": "SMA", "length": 43})} if style in ("long", "hold") else {}
@@ -652,7 +671,7 @@ def position_funnels(side: str = "long") -> list[dict]:
     group = lambda k, *ids: {"group": k, "outcome": {"in": list(ids)}}                                       # noqa: E731
     long = side == "long"
     trend_gone = {"all": [is_("average", "below" if long else "above", "position"), is_("was_past_average")]}
-    third_sold = is_("part_sold", "yes")
+    third_sold, takes, trails = is_("part_sold", "yes"), is_("takes_profit"), is_("trails")          # the member's own way out of a swing (George's settings)
     S, L, H = "swing", "long", "hold"
     limit = POSITION["share_acts"]
     return [
@@ -661,14 +680,15 @@ def position_funnels(side: str = "long") -> list[dict]:
             {"key": "report_due", "name": "Report due", "styles": (S,), "kinds": ("equity",),
              "rule": {"all": [is_("earnings", False, "estimated"), {"member": "sessions_to_report", "between": [1, 2]}]}},
             {"key": "trend_gone", "name": "Long trend gone", "styles": (L,), "rule": trend_gone},
-            {"key": "past_trail", "name": "Past its trail", "styles": (S, L), "rule": is_("closed_past_trail")}]},
+            {"key": "past_trail", "name": "Past its trail", "styles": (S, L), "rule": {"all": [is_("closed_past_trail"), trails]}},
+            {"key": "second_target", "name": "Four times the risk reached", "styles": (S,), "rule": {"all": [at_least("profit_r", 4), third_sold, takes, {"not": trails}]}}]},
         {"key": "part", "name": "Part close", "reasons": [
             {"key": "too_big", "name": "Over the size limit", "styles": (S, L, H), "rule": {"all": [at_least("share_pct", limit), is_("sells_here")]}},
-            {"key": "target", "name": "Target reached", "styles": (S,), "rule": {"all": [at_least("profit_r", 2), is_("part_sold", "no")]}}]},
+            {"key": "target", "name": "Target reached", "styles": (S,), "rule": {"all": [at_least("profit_r", 2), is_("part_sold", "no"), takes]}}]},
         {"key": "raise", "name": "Raise the safety exit", "reasons": [
             {"key": "no_exit", "name": "No safety exit set", "styles": (S, L), "rule": at_least("parts_without_exit", 1)},
-            {"key": "first_third", "name": "First third sold", "styles": (S,), "rule": {"all": [third_sold, is_("exit_worse_than_entry"), at_least("exit_gain", 0.25)]}},
-            {"key": "trail", "name": "Trail", "styles": (S, L), "rule": at_least("exit_gain", 0.25)}]},
+            {"key": "first_third", "name": "First third sold", "styles": (S,), "rule": {"all": [third_sold, takes, is_("exit_worse_than_entry"), at_least("exit_gain", 0.25)]}},
+            {"key": "trail", "name": "Trail", "styles": (S, L), "rule": {"all": [at_least("exit_gain", 0.25), trails]}}]},
         {"key": "warn", "name": "Warnings", "reasons": [
             {"key": "forced_close", "name": "Forced close is near", "styles": (S, L, H, None), "rule": {"any": [at_most("forced_close_ranges", 2), is_("forced_before_exit")]}},
             {"key": "exit_unread", "name": "Safety exit can't be read", "styles": (S, L), "rule": is_("exits_unread")},
@@ -685,7 +705,7 @@ def position_funnels(side: str = "long") -> list[dict]:
             {"key": "rates_gone", "name": "Interest rates no longer help", "styles": (S, L, H), "kinds": ("forex",), "rule": at_most("rates", -1e-9, "gap") if long else at_least("rates", 1e-9, "gap")},
             {"key": "shape_against", "name": "Chart shape against you", "styles": (S, L, H), "rule": is_("shape", "against")},
             {"key": "trend_gone", "name": "Long trend gone", "styles": (H,), "rule": trend_gone},
-            {"key": "target", "name": "Twice the risk reached", "styles": (S,), "rule": {"all": [at_least("profit_r", 2), is_("part_sold", "unknown")]}},
+            {"key": "target", "name": "Twice the risk reached", "styles": (S,), "rule": {"all": [at_least("profit_r", 2), {"any": [{"all": [is_("part_sold", "unknown"), takes]}, {"all": [{"not": takes}, {"not": trails}]}]}]}},
             {"key": "report_maybe", "name": "Report may be due", "styles": (S,), "kinds": ("equity",),
              "rule": {"any": [is_("earnings", True, "overdue"), {"all": [is_("earnings", True, "estimated"), at_most("earnings", 7, "days_to_report")]}]}},
             {"key": "reason_against", "name": "Reason is against it", "styles": (S, L, H), "rule": is_("reason", "A")},

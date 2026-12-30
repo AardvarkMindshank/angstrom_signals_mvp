@@ -9,11 +9,12 @@ import { moment } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
 import { names as platformNames } from "../tradelog/Connections.jsx";
 import { currentSettings, saveSettings } from "../../lib/account.js";
-import { book as makeBook, flow as makeFlow } from "../../lib/george.js";
+import { bandsOf, book as makeBook, flow as makeFlow, monthOf, numbersOf, rateOf, releaseNear, rooms, ticksOf } from "../../lib/george.js";
 import { BAND, Pop, Spark, useCall, useMany, usePop } from "./georgeCase.jsx";
 import { ACT, Dismiss, Fold, price, reasonWord, sg, units, usd, uuid } from "./georgeKit.jsx";
 import Ideas, { Buy, ctxUrl, dress, held, place, whyNot } from "./GeorgeIdeas.jsx";
 import Flow from "./GeorgeFlow.jsx";
+import GeorgeSettings, { SettingsButton, holdsIn, marketOf } from "./GeorgeSettings.jsx";
 import { Card, Confirm, Detail, riskAt } from "./GeorgePosition.jsx";
 
 const MIX = () => [["long", T("Long-term"), "var(--t-teal)"], ["swing", T("Swing"), "var(--t-blue)"], ["hold", T("HODL"), "var(--t-gold)"], ["none", T("Not said yet"), "color-mix(in srgb, var(--ang-muted) 38%, transparent)"], ["copied", T("Copied"), "var(--t-purple)"], ["cash", T("Cash"), "var(--t-slate)"]];
@@ -26,11 +27,11 @@ function Mix({ d }) {                                        // the money by how
 }
 const tight = (v) => usd(v).replace("−", "−\u2060");             // a minus never parts from its number
 // If every safety exit is hit: today, and with what is planned. What can't be counted is named beside it
-function Risk({ d, after }) {
-  const r = d.risk, t = d.money.total, pc = (v) => `${(t > 0 ? (v / t) * 100 : 0).toFixed(1)}%`, over = after > r.limit, moved = Math.abs(after - r.exits) > 0.5;
+function Risk({ d, after, limit }) {
+  const r = { ...d.risk, limit: limit.usd }, t = d.money.total, pc = (v) => `${(t > 0 ? (v / t) * 100 : 0).toFixed(1)}%`, over = after > r.limit, moved = Math.abs(after - r.exits) > 0.5;
   if (!r || !(t > 0)) return null;
   return <div className="ge-mix gk-risk"><div className="ge-bar track" aria-hidden="true"><i style={{ width: Math.min(100, (after / r.limit) * 100) + "%", background: over ? "var(--bad)" : "var(--gold)" }} /></div>
-    <p>{r.unread > 0 ? T("With this plan, if every safety exit is hit: at least {v}, {p}. Your limit is 5%.", { v: tight(-after), p: pc(after) }) : T("With this plan, if every safety exit is hit: {v}, {p}. Your limit is 5%.", { v: tight(-after), p: pc(after) })}{moved && " " + T("Now: {v}.", { v: tight(-r.exits) })}</p>
+    <p>{r.unread > 0 ? T("With this plan, if every safety exit is hit: at least {v}, {p}. Your limit is {n}%.", { v: tight(-after), p: pc(after), n: limit.pct }) : T("With this plan, if every safety exit is hit: {v}, {p}. Your limit is {n}%.", { v: tight(-after), p: pc(after), n: limit.pct })}{moved && " " + T("Now: {v}.", { v: tight(-r.exits) })}</p>
     {<p className="ge-note">{[r.held > 0 && T("HODL, in a bad fall: about {v}.", { v: tight(-r.held) }), r.unread > 0 && T("{v} is on platforms that don't share safety exits.", { v: usd(r.unread) }), d.money.copied > 0 && T("Copied trades aren't counted.")].concat(T("A position with no safety exit counts in full.")).filter(Boolean).join(" ")}</p>}</div>;
 }
 
@@ -46,15 +47,17 @@ function Journal({ said, onUndo, label }) {
       <a className="ghost bordered" href="#journal/review">{T("Open the Journal")}</a></div></Fold>;
 }
 
-export default function George() {
+export default function George({ onMode }) {
   const [d, setD] = useState(undefined), [at, setAt] = useState(currentSettings().george_platform || "all"), [pop] = usePop(), [storm, setStorm] = useState(null);
   const [said, setSaid] = useState(undefined), [counted, setCounted] = useState(currentSettings().george_counted || {}), [chs, setChs] = useState(place.ch), [exits, setExits] = useState({}), [ask, setAsk] = useState(null), [filter, setFilter] = useState(currentSettings().george_act || "all"), [open, setOpen] = useState(null), [target, setTarget] = useState({}), [toast, setToast] = useState(""), drop = useRef(null), rids = useRef({}), prow = useRef(null);
+  // George's settings: what was just picked counts at once; the server's reading of it follows
+  const [picked, setPicked] = useState(null), [board, setBoard] = useState(!!(currentSettings().george_open || {}).settings), S = picked || (d && d.settings);
   const load = () => call("/george/positions", { timeout: 60000 }).then(setD, () => setD((x) => x || null));
   const loadSaid = (now) => call(`/george/decisions${now ? "?fresh=1" : ""}`, { timeout: 60000 }).then((x) => setSaid(x.decisions || []), () => setSaid((x) => x || null));
   useEffect(() => { load(); loadSaid(true); call(`/trade/george?lang=${lang}`, { timeout: 30000 }).then((x) => setStorm((x.context || {}).storm || null), () => {}); const t = setInterval(() => { if (document.visibilityState === "visible") { load(); loadSaid(true); } }, 300000); return () => clearInterval(t); }, []);
   useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(""), 5000); return () => clearTimeout(t); }, [toast]);
   const [I, againI] = useCall("/george/ideas", true), byId = useMemo(() => Object.fromEntries(((d && d.platforms) || []).map((p) => [p.id, p])), [d]);
-  const holdings = (d && d.holdings) || [], raw = useMemo(() => (I && I.markets ? [I.markets.equity, I.markets.crypto].flatMap((b) => b.ideas.filter((x) => x.case && x.case.score != null && x.case.score >= I.min_score)).sort((a, b) => b.case.score - a.case.score) : []), [I]);
+  const holdings = (d && d.holdings) || [], raw = useMemo(() => (I && I.markets ? [I.markets.equity, I.markets.crypto].filter((b) => !S || S.markets[b.market] !== false).flatMap((b) => b.ideas.filter((x) => x.case && x.case.score != null && x.case.score >= I.min_score)).sort((a, b) => b.case.score - a.case.score) : []), [I, S && JSON.stringify(S.markets)]);
   const readable = holdings.filter((h) => h.key && (byId[h.connection] || {}).state === "fresh");
   const [ctx, againC] = useMany(raw.map((x) => ctxUrl(x.key))), [pos, againP] = useMany(readable.map(posUrl)), stands = (said || []).filter((x) => x.stands);
   useEffect(() => { if (open) { const t = setTimeout(() => { const card = prow.current && [...prow.current.children].find((e) => e.dataset.id === open); if (card) prow.current.scrollTo({ left: card.offsetLeft - prow.current.offsetLeft - 16 }); const el = drop.current || card; if (el) el.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 30); return () => clearTimeout(t); } return undefined; }, [open]);
@@ -69,20 +72,35 @@ export default function George() {
   if (!d) return <p className="sub">{T("Your positions couldn't be read just now.")} <button type="button" className="linkish" onClick={() => { setD(undefined); load(); }}>{T("Try again")}</button></p>;
   if (!d.platforms.length) return <p className="sub">{T("Connect a platform in the Trade Log to see what you hold here.")} <a className="linkish trlink" href="#journal/trades">{T("Open the Trade Log")} ›</a></p>;
   const label = platformNames(d.platforms), xOf = (h) => pos[posUrl(h)], fresh = (h) => (byId[h.connection] || {}).state === "fresh";
+  const BD = d.board, n = numbersOf(S, BD), holds = holdsIn(d), use = { s: S, B: BD, n, near: releaseNear(d.releases, BD), on: ticksOf(S, d.platforms, holds) };
   // the ideas, dressed with their plan and what was decided about them
-  const list = raw.map((x) => { const s = stands.find((q) => q.subject === "idea" && q.asset_key === x.key); return { ...dress({ ...x, mine: held(x, holdings) }, ctx[ctxUrl(x.key)], chs[x.key], d.platforms), standing: s ? { ...s, what: s.what, done: !!s.done_at } : null }; });
+  const list = raw.map((x) => { const s = stands.find((q) => q.subject === "idea" && q.asset_key === x.key); return { ...dress({ ...x, mine: held(x, holdings) }, ctx[ctxUrl(x.key)], chs[x.key], d.platforms, use), standing: s ? { ...s, what: s.what, done: !!s.done_at } : null }; });
   const state = (s) => (!s ? null : s.done_at || s.done ? "done" : s.what === "acted" ? "waiting" : "out");
-  const buys = list.filter((x) => !(x.mine && x.mine.out) || (x.standing && x.standing.what === "acted")).map((x) => ({ key: x.key, name: x.name, held: !!x.mine, conn: x.standing ? x.standing.connection_id || x.conn : x.conn, total: x.standing && x.standing.usd ? x.standing.usd : x.total, loss: x.standing && x.standing.loss ? x.standing.loss : x.loss, crypto: x.crypto, score: x.case.score, style: x.style, state: state(x.standing) }));
+  const buys = list.filter((x) => !(x.mine && x.mine.out) || (x.standing && x.standing.what === "acted")).map((x) => ({ key: x.key, name: x.name, held: !!x.mine, conn: x.standing ? x.standing.connection_id || x.conn : x.conn, total: x.standing && x.standing.usd ? x.standing.usd : x.total, loss: x.standing && x.standing.loss ? x.standing.loss : x.loss, crypto: x.crypto, score: x.case.score, style: x.style, market: x.market, rate: x.rate, release: x.release, state: state(x.standing) }));
   // the changes to positions: sales bring money, a raised exit lowers the risk
-  const acts = holdings.map((h) => ({ h, x: xOf(h) })).filter(({ h, x }) => x && x.advice && h.style && fresh(h) && x.advice.act !== "hold").map(({ h, x }) => { const a = x.advice, own = exits[h.id] && !x.standing && (a.act === "raise" || a.amount.exit); return { id: h.id, conn: h.connection, name: h.name, short: h.side === "short", part: a.act === "part" || a.amount.share < 0.999, usd: a.act === "raise" ? 0 : a.amount.usd, risk: x.risk && x.risk.after != null && x.risk.line === "exits" ? Math.max(0, x.risk.now - (own ? riskAt(h, x, exits[h.id]) : x.risk.after)) : 0, crypto: h.key.startsWith("Crypto|"), style: h.style, state: state(x.standing), on: counted[h.id] !== false }; });
+  const acts = holdings.map((h) => ({ h, x: xOf(h) })).filter(({ h, x }) => x && x.advice && h.style && fresh(h) && x.advice.act !== "hold").map(({ h, x }) => { const a = x.advice, own = exits[h.id] && !x.standing && (a.act === "raise" || a.amount.exit); return { id: h.id, conn: h.connection, name: h.name, short: h.side === "short", part: a.act === "part" || a.amount.share < 0.999, usd: a.act === "raise" ? 0 : a.amount.usd, risk: x.risk && x.risk.after != null && x.risk.line === "exits" ? Math.max(0, x.risk.now - (own ? riskAt(h, x, exits[h.id]) : x.risk.after)) : 0, crypto: h.key.startsWith("Crypto|"), style: h.style, market: h.fund ? null : marketOf(h.key), rate: h.style === "hold" ? null : rateOf(x.day_range, marketOf(h.key), BD), state: state(x.standing), on: counted[h.id] !== false }; });
   const gone = stands.filter((q) => q.subject === "position" && q.done_at && ["close", "part"].includes(q.action) && q.usd > 0).map((q) => ({ id: "d" + q.id, conn: q.connection_id, name: q.name, part: q.action === "part", usd: q.usd, risk: 0, style: q.style || "none", state: "done", on: true }));
   const plats = d.platforms.map((p) => ({ id: p.id, cash: p.cash })), sales = [...acts.filter((a) => a.state !== "done"), ...gone];
-  const B = makeBook({ platforms: plats, sales, ideas: buys, ticks: counted, risk: { now: d.risk.exits, limit: d.risk.limit, crypto: d.risk.crypto, cryptoLimit: d.risk.crypto_limit } });
+  // what the settings leave room for: every open holding by market, style and risk; George's own ideas still held; this month's result
+  const today = new Date().toDateString(), ideasDone = (said || []).filter((q) => q.subject === "idea" && q.what === "acted" && !q.undone_at), month = monthOf(d.month, d.month_open, d.money.total);
+  const trades = [...holdings.map((h) => { const x = xOf(h), m = marketOf(h.key); return { market: m, style: h.style, size: h.controls || h.value || 0, worth: h.value || 0, fund: h.fund && !(h.leverage > 1), rate: x && !x.error ? rateOf(x.day_range, m, BD) : x || !h.key || !fresh(h) ? "high" : null }; }), ...Object.entries(d.copied_in || {}).map(([m, v]) => ({ market: m, size: v, copied: true }))];
+  const gates = rooms({ s: S, B: BD, total: d.money.total, cash: d.money.cash, trades, month, sea: d.sea, today: ideasDone.filter((q) => new Date(q.created_at).toDateString() === today).length,
+    open: new Set(ideasDone.filter((q) => q.done_at && holdings.some((h) => h.key === q.asset_key && h.connection === q.connection_id && h.side === "long")).map((q) => q.connection_id + q.asset_key)).size });
+  const bands = bandsOf(S, BD, d.sea), limit = (n.total / 100) * d.money.total, risk = { now: d.risk.exits, limit, crypto: d.risk.crypto, cryptoLimit: limit * BD.crypto_of_total };
+  const B = makeBook({ platforms: plats, sales, ideas: buys, ticks: counted, risk, gates });
+  B.most = { ...n, crypto: n.total * BD.crypto_of_total, month, swing: bands.swing[1], long: bands.long[1], cash: bands.cash[0] };
   const bare = d.risk.exits - acts.filter((a) => a.on && a.state !== "out" && a.state !== "done").reduce((s, a) => s + a.risk, 0), bareC = d.risk.crypto - acts.filter((a) => a.crypto && a.on && a.state !== "out" && a.state !== "done").reduce((s, a) => s + a.risk, 0);
-  B.full = bare > d.risk.limit; B.fullCrypto = bareC > d.risk.crypto_limit;
+  B.full = bare > risk.limit; B.fullCrypto = bareC > risk.cryptoLimit;
   const F = makeFlow({ platforms: plats, sales, ideas: buys, on: B.on });
   const count = (k, v) => { const live = new Set([...raw.map((x) => x.key), ...holdings.map((h) => h.id)]), next = Object.fromEntries([...Object.entries(counted).filter(([q]) => live.has(q)), [k, v]]); setCounted(next); saveSettings({ george_counted: next }).catch(() => {});
-    if (acts.some((a) => a.id === k) && !v) { const after = makeBook({ platforms: plats, sales: sales.map((s) => (s.id === k ? { ...s, on: false } : s)), ideas: buys, ticks: counted, risk: { now: d.risk.exits, limit: d.risk.limit, crypto: d.risk.crypto, cryptoLimit: d.risk.crypto_limit } }), lost = buys.filter((b) => B.on[b.key] && !after.on[b.key]).map((b) => b.name); if (lost.length) setToast(lost.length === 1 ? T("{name} is no longer counted: the money came from that sale.", { name: lost[0] }) : T("{names} are no longer counted: the money came from that sale.", { names: lost.join(", ") })); } };
+    if (acts.some((a) => a.id === k) && !v) { const after = makeBook({ platforms: plats, sales: sales.map((s) => (s.id === k ? { ...s, on: false } : s)), ideas: buys, ticks: counted, risk, gates }), lost = buys.filter((b) => B.on[b.key] && !after.on[b.key]).map((b) => b.name); if (lost.length) setToast(lost.length === 1 ? T("{name} is no longer counted: the money came from that sale.", { name: lost[0] }) : T("{names} are no longer counted: the money came from that sale.", { names: lost.join(", ") })); } };
+  const exitsOf = (s) => `${s.ladder.tp}${s.ladder.trail}`;
+  const settle = async (next) => {                                   // saved at once, like every setting; how swings are sold changes what is said of positions
+    const was = S; setPicked(next);
+    try { await saveSettings({ george: { risk: next.risk, mix: next.mix, markets: next.markets, releases: next.releases, platforms: next.platforms, ladder: next.ladder } }); } catch (e) { setPicked(was); setToast(T("That couldn't be saved. Please try again.")); return; }
+    if (exitsOf(was) !== exitsOf(next)) { await load(); againP(); }
+  };
+  const openBoard = (v) => { setBoard(v); saveSettings({ george_open: { ...(currentSettings().george_open || {}), settings: v } }).catch(() => {}); };
   const setPlan = (k, c) => { const next = { ...chs, [k]: c || undefined }; place.ch = next; setChs(next); };
   const style = async (h, k) => {
     const was = currentSettings().george_styles || {}, all = Object.fromEntries(Object.entries({ ...was, [h.id]: { s: k, p: h.positions } }).slice(-300));
@@ -92,7 +110,7 @@ export default function George() {
   const say = async (body) => { await call("/george/decide", { method: "POST", timeout: 120000, body }); if (body.id) againP(`/george/position?id=${encodeURIComponent(body.id)}`); await loadSaid(true); };
   const undo = async (s) => { const r = await call(`/george/undo/${s.id}`, { method: "POST" }); const h = holdings.find((q) => { const x = xOf(q); return x && x.standing && x.standing.id === s.id; }); if (h) againP(posUrl(h)); await loadSaid(true); return r.ok; };
   const onIdea = (x, w) => { if (w === "show") { setTarget({ ...target, ideas: { key: x.key, n: Date.now() } }); return; }
-    if (w === "ticket") { place.back = x.key; try { sessionStorage.setItem(`mn_ticket_${x.key}`, JSON.stringify({ at: Date.now(), side: "long", style: x.style, market: x.ch.market, place: x.ch.place, risk: x.ch.risk, smaller: x.ch.smaller, platform: x.ch.platform, stop: x.ch.stop, tp1: x.ch.tp1, ...(x.ch.place === "single" ? (x.ch.prices.length ? { orders: 1, prices: x.ch.prices } : {}) : { orders: x.ch.orders, ...(x.ch.prices.length ? { prices: x.ch.prices } : {}) }), idea: true })); } catch (e) { /* private window: the ticket opens with its own choices */ } window.location.hash = `trade/ticket/${encodeURIComponent(x.key)}/new`; return; }
+    if (w === "ticket") { place.back = x.key; try { sessionStorage.setItem(`mn_ticket_${x.key}`, JSON.stringify({ at: Date.now(), side: "long", style: x.style, market: x.ch.market, place: x.ch.place, risk: x.ch.risk, smaller: false, half: !!x.ch.half, notp: !!x.ch.notp, exits: { tp: !x.ch.notp, trail: x.trails !== false }, platform: x.ch.platform, stop: x.ch.stop, tp1: x.ch.tp1, ...(x.ch.place === "single" ? (x.ch.prices.length ? { orders: 1, prices: x.ch.prices } : {}) : { orders: x.ch.orders, ...(x.ch.prices.length ? { prices: x.ch.prices } : {}) }), idea: true })); } catch (e) { /* private window: the ticket opens with its own choices */ } window.location.hash = `trade/ticket/${encodeURIComponent(x.key)}/new`; return; }
     setAsk({ k: w, idea: x.key }); };
   const onPos = (h) => (w, days) => { if (w === "snooze") { const k = h.id + days; rids.current[k] = rids.current[k] || uuid(); say({ request_id: rids.current[k], what: "snoozed", id: h.id, days }).then(() => { delete rids.current[k]; }).catch(() => setToast(T("That couldn't be saved. Please try again."))); return; } setAsk({ k: w, pos: h.id }); };
   // positions in order: what needs doing first, the riskiest of each first; then warnings, then what needs an answer, then the quiet ones
@@ -108,10 +126,12 @@ export default function George() {
   return (
     <div className="ge">
       <div className="gk-hero"><p><b>{checked < readable.length ? T("Checking your positions: {a} of {b} done.", { a: checked, b: readable.length }) : [act === 0 ? T("Nothing to do on your positions.") : act === 1 ? T("1 position to act on.") : T("{n} positions to act on.", { n: act }), (I && I.error) || (raw.length > 0 && raw.every((x) => { const c = ctx[ctxUrl(x.key)]; return c && (c.error || !c.ok); })) ? T("The new ideas couldn't be priced just now.") : !I || raw.some((x) => !ctx[ctxUrl(x.key)]) ? T("Pricing the new ideas…") : fit === 0 ? T("No new idea fits your money just now.") : fit === 1 ? T("1 new idea fits your money.") : T("{n} new ideas fit your money.", { n: fit }), fit > 0 && later > 0 && T("{n} of them after a sale.", { n: later })].filter(Boolean).join(" ")}</b> <span className="ge-note">{news ? T("Signals read from {when}. Checked again while this page is open.", { when: moment(news) }) : ""}</span></p>
-        {storm && <p className="gk-rocks"><Icon n="triangle-exclamation-point" size={16} tone={false} /><span>{T("Rocks ahead: {name}, {when}", { name: storm.name, when: moment(storm.at) })}</span></p>}</div>
+        {storm && <p className="gk-rocks"><Icon n="triangle-exclamation-point" size={16} tone={false} /><span>{T("Rocks ahead: {name}, {when}", { name: storm.name, when: moment(storm.at) })}</span></p>}
+        <SettingsButton s={S} B={BD} open={board} onClick={() => openBoard(!board)} /></div>
+      {board && <GeorgeSettings s={S} d={d} on={use.on} label={label} month={month} onSet={settle} onMode={onMode} onClose={() => openBoard(false)} />}
       <section className="ge-top" aria-label={T("Your money")}>
         <div><small>{T("Your money")}</small><b>{usd(d.money.total)}</b></div><div><small>{T("In positions")}</small><b>{usd(d.money.invested)}</b></div><div><small>{T("Cash")}</small><b>{usd(d.money.cash)}</b></div>
-        <Mix d={d} /><Risk d={d} after={B.risk} />
+        <Mix d={d} /><Risk d={d} after={B.risk} limit={{ usd: limit, pct: n.total }} />
         <p>{d.platforms.map((p) => <span key={p.id} className={p.state === "fresh" ? "" : "ge-warn"}>{label[p.id]}: {p.at ? T("read {when}", { when: moment(p.at) }) : T("not read yet")}</span>)}{d.updating && <span>{T("Updating now…")}</span>}{d.money.partial && <span className="ge-warn">{T("Some values aren't known, so these totals are too low.")}</span>}</p>
       </section>
       <Ideas d={I} again={againI} list={list} book={B} total={d.money.total} pop={pop} set={setPlan} onFlip={count} onAsk={onIdea} onUndo={undo} againCtx={(k) => againC(ctxUrl(k))} target={target.ideas} />
