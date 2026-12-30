@@ -215,6 +215,8 @@ starts, and no signal has been tested on intraday prices; keep it to Bareboat un
 
 ### George's settings: every option, complexity hidden until needed
 
+**The drawing exists: docs/design/drawings.md, first row. Build that one.**
+
 Angus, 19 Dec: "I do think we need all the options we discussed previously … Maybe there is a way to hide some of
 the complexity for when it's needed." So all the 10 Dec options stay, in eight sections. Each section shows one line
 saying what it's set to (e.g. "Balanced · 1% a trade · 6% at most at risk") and opens only when tapped; a section
