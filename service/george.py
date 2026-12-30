@@ -64,14 +64,17 @@ def _add(values: list) -> float | None:
 
 
 def _exposure(r: dict) -> float:
-    """What a position controls: the money in it times its leverage, and its profit or loss."""
-    value, inv, lev = _num(r.get("value_usd")) or 0, _num(r.get("invested_usd")), _num(r.get("leverage")) or 1
-    return value if inv is None or lev <= 1 else inv * lev + (_num(r.get("pnl_usd")) or 0)
+    """What a position controls, in dollars at today's price: a long's money in it times its leverage plus its profit; a short's, less its
+    profit, since what it owes shrinks as the price falls."""
+    value, inv, lev, pnl = _num(r.get("value_usd")) or 0, _num(r.get("invested_usd")), _num(r.get("leverage")) or 1, _num(r.get("pnl_usd")) or 0
+    if r.get("direction") == "short":
+        return value if inv is None else max(0.0, inv * lev - pnl)
+    return value if inv is None or lev <= 1 else inv * lev + pnl
 
 
 def _is_dollars(rs: list[dict], units: float) -> bool:
     size, price = sum(_exposure(r) for r in rs), _num(rs[0].get("current_price"))
-    return not (size and units and price) or 0.85 < size / (units * price) < 1.15
+    return not (size and units and price) or 0.95 < size / (units * price) < 1.05
 
 
 def holdings(rows: list[dict], styles: dict, total: float, chosen: dict | None = None) -> list[dict]:

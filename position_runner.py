@@ -243,8 +243,9 @@ def price_open(last_day: date, now: datetime) -> bool:
 def amount(act: str, reasons: list[str], h: dict, extra: dict, *, money: float, controls: float, excess: float | None = None) -> dict:
     """How much the action sells, or where the safety exit goes. The larger sale when two reasons fire."""
     units, price, sign = _f(h.get("units")) or 0, extra["price"] or 0, 1 if h["side"] == "long" else -1
+    worse = lambda to: sum(not p["stop"] or sign * (to - p["stop"]) > 0 for p in h.get("rows") or []) if to else 0          # noqa: E731  the parts a new exit is better for
     if act == "raise":
-        return {"exit": extra["new_exit"], "from": None if extra["missing"] else extra["exit"], "bare": extra["missing"] or 0}
+        return {"exit": extra["new_exit"], "from": None if extra["missing"] else extra["exit"], "bare": extra["missing"] or 0, "improves": extra["missing"] or worse(extra["new_exit"])}
     parts = [p["position_id"] for p in h.get("rows") or []]
     if act == "close":
         only = [p for p in h.get("rows") or [] if p["stop"] and sign * (price - p["stop"]) < 0] if reasons == ["exit_passed"] else []
@@ -267,9 +268,9 @@ def amount(act: str, reasons: list[str], h: dict, extra: dict, *, money: float, 
                 then = h["entry"]
             floor = SPEC["venue_min"].get((h["platform"], h.get("kind")))
             then = (min if sign > 0 else max)(then, price * (1 - sign * floor)) if floor else then
-        if then is not None and (sign * (price - then) <= 0 or extra["exit"] and not extra["missing"] and sign * (then - extra["exit"]) <= 0):
+        if then is not None and (sign * (price - then) <= 0 or not worse(then)):
             then = None                                                       # never looser than the one that is set
-    return {"units": sell, "of": units, "parts": parts, "share": round(share, 4), "usd": round((h.get("value") or 0) * share, 2), "gain": round((h.get("pnl") or 0) * share, 2), "exit": then, "from": extra["exit"]}
+    return {"units": sell, "of": units, "parts": parts, "share": round(share, 4), "usd": round((h.get("value") or 0) * share, 2), "gain": round((h.get("pnl") or 0) * share, 2), "exit": then, "from": extra["exit"], "improves": worse(then)}
 
 
 def run(h: dict, got: dict, base: dict, *, money: float, controls: float, excess: float | None = None) -> dict:

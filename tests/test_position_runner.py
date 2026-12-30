@@ -281,6 +281,27 @@ def test_an_exit_the_member_raised_on_a_quiet_position_is_waited_for():
     assert george.standing(out, [x], h, NOW)["what"] == "acted"
 
 
+def test_a_part_with_a_tighter_exit_keeps_it():
+    h, b = coin()
+    d = h["rows"][0]
+    for loose, n in ((45, 0), (None, 1)):
+        h["rows"] = [{**d, "units": 30, "stop": loose}, {**d, "position_id": "2", "units": 30, "stop": 54.5}]
+        h.update(positions=["1", "2"], stops=[x for x in (loose, 54.5) if x], no_stop=n)
+        out, risk = go(h, b, planned={"1": 45, "2": 45})
+        assert out["amount"]["exit"] == pytest.approx(53, abs=.2) and out["amount"]["improves"] == 1           # only the looser one moves
+        assert risk["after"] == pytest.approx((8.5 + 7) * 30 * 2 / 3, abs=5)
+    h["rows"] = [{**d, "units": 30, "stop": 54}, {**d, "position_id": "2", "units": 30, "stop": 54.5}]
+    h.update(stops=[54, 54.5], no_stop=0)
+    assert go(h, b, planned={"1": 45, "2": 45})[0]["amount"]["exit"] is None
+
+
+def test_a_shorts_exposure_grows_as_the_price_rises():
+    row = lambda price, pnl: {"direction": "short", "value_usd": 1000 + pnl, "invested_usd": 1000, "leverage": 1, "pnl_usd": pnl, "units": 10, "current_price": price, "entry_price": 100, "stop_loss": 130, "asset_key": "Stock|X", "connection_id": "c", "position_id": "1", "platform": "etoro"}      # noqa: E731
+    for price, pnl, risk in ((120, -200, 100), (80, 200, 500)):
+        h = george.holdings([row(price, pnl)], {("c", "1"): "swing"}, 10_000)[0]
+        assert h["controls"] == price * 10 and h["dollars"] and pr.at_risk(h, None, 10_000)["now"] == risk
+
+
 def test_an_old_part_sale_is_not_this_holdings():
     h, _ = coin()
     sale = {"subject": "position", "what": "acted", "action": "part", "done_at": "2026-12-20T00:00:00+00:00", "asset_key": h["key"], "side": "long", "connection_id": "c", "units_before": 90, "position_ids": ["9"]}
