@@ -408,7 +408,7 @@ def told(rows: list[dict], now: datetime | None = None) -> list[dict]:
                                          else when(x["snooze_until"]) > now if x["what"] == "snoozed" else x["subject"] == "position" or when(x.get("breakout_at") or x["created_at"]) + IDEA_RESTS > now)
         a = x.get("advice") or {}
         out.append({k: x.get(k) for k in ("id", "subject", "what", "action", "asset_key", "symbol", "side", "style", "connection_id", "reason", "words", "agree", "score", "price", "snooze_until", "created_at", "undone_at", "done_at")}
-                   | {"stands": bool(ok), "name": a.get("name") or x.get("symbol"), "usd": a.get("usd"), "loss": a.get("loss"), "units": a.get("units"), "exit": a.get("exit"), "why": a.get("reasons") or []})
+                   | {"stands": bool(ok), "name": a.get("name") or x.get("symbol"), "usd": a.get("usd"), "loss": a.get("loss"), "units": a.get("units"), "exit": a.get("exit"), "why": a.get("reasons") or [], "dollars": a.get("dollars") is not False})
     return out
 
 
@@ -491,7 +491,7 @@ def position_row(h: dict, p: dict, ask: dict) -> dict:
     return {"subject": "position", "action": act if ask["what"] != "snoozed" else None, "asset_key": h["key"], "symbol": str(h.get("symbol") or "")[:60], "side": h["side"], "style": h["style"],
             "connection_id": h["connection"], "position_ids": h["positions"], "score": c.get("score"), "answers": {q: r["answer"] for q, r in (c.get("questions") or {}).items()} or None,
             "advice": {"act": a["act"], "reasons": a["reasons"], "warnings": a["warnings"], "facts": a["facts"], "extra": {k: a["extra"].get(k) for k in keep},
-                       "exit": ask.get("exit") or (a["amount"] or {}).get("exit"), "units": (a["amount"] or {}).get("units"), "usd": (a["amount"] or {}).get("usd"), "parts": (a["amount"] or {}).get("parts"), "name": h["name"], "was": {"units": h["units"], "stops": h["stops"], "no_stop": h["no_stop"]}},
+                       "exit": ask.get("exit") or (a["amount"] or {}).get("exit"), "units": (a["amount"] or {}).get("units"), "usd": (a["amount"] or {}).get("usd"), "parts": (a["amount"] or {}).get("parts"), "name": h["name"], "dollars": h.get("dollars"), "was": {"units": h["units"], "stops": h["stops"], "no_stop": h["no_stop"]}},
             "price": h["price"], "units_before": h["units"]}
 
 

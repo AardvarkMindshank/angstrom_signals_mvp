@@ -6630,5 +6630,7 @@
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "你的安全退出点已经比 eToro 规定的最小距离 10% 更近，所以现在无法移动。",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "在那之前，George 不会再提它，除非发生严重情况。你的安全退出点保持不变。",
   "{n}% of your money, counting leverage": "占你资金的 {n}%（含杠杆）",
-  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "将 {m} 份中的 {n} 份的安全退出位设为 {p}。其余保持不变"
+  "Your safety exit stays where it is": "你的安全退出位保持不变",
+  "no exit": "无退出位",
+  "Set the safety exit at {p} on {n} of {m} parts (now {now}). Leave the others as they are": "将 {m} 份中的 {n} 份的安全退出位设为 {p}（当前为 {now}）。其余保持不变"
 }

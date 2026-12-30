@@ -6630,5 +6630,7 @@
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Batas keluar pengamanmu sudah lebih dekat daripada minimum 10% dari eToro, jadi tidak bisa dipindahkan sekarang.",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "George tidak akan membahasnya sampai saat itu, kecuali terjadi sesuatu yang serius. Batas keluar pengamanmu tetap di tempatnya.",
   "{n}% of your money, counting leverage": "{n}% dari uangmu, termasuk leverage",
-  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "Pasang exit pengaman di {p} pada {n} dari {m} bagian. Biarkan bagian lainnya seperti apa adanya"
+  "Your safety exit stays where it is": "Exit pengaman Anda tetap di tempatnya",
+  "no exit": "tanpa exit",
+  "Set the safety exit at {p} on {n} of {m} parts (now {now}). Leave the others as they are": "Pasang exit pengaman di {p} pada {n} dari {m} bagian (sekarang {now}). Biarkan yang lain apa adanya"
 }

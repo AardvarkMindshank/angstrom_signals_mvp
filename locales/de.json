@@ -6630,5 +6630,7 @@
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Dein Sicherheitsausstieg liegt schon näher als das Minimum von 10% bei eToro. Deshalb kann er jetzt nicht verschoben werden.",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "George sagt bis dahin nichts dazu, außer es passiert etwas Ernstes. Dein Sicherheitsausstieg bleibt, wo er ist.",
   "{n}% of your money, counting leverage": "{n}% deines Geldes, Hebel eingerechnet",
-  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "Setze den Sicherheitsausstieg bei {n} von {m} Teilen auf {p}. Lass die anderen, wie sie sind"
+  "Your safety exit stays where it is": "Dein Sicherheitsausstieg bleibt, wo er ist",
+  "no exit": "kein Ausstieg",
+  "Set the safety exit at {p} on {n} of {m} parts (now {now}). Leave the others as they are": "Setze den Sicherheitsausstieg bei {n} von {m} Teilen auf {p} (jetzt {now}). Lass die anderen, wie sie sind"
 }

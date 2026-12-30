@@ -15,7 +15,7 @@ const part = (h) => (h.units > 0 ? h.units : 0);
 export const todo = (x, h, exit) => { const a = x.amount || {}; const to = exit ?? a.exit;
   const some = { n: units(a.units), m: units(a.of), v: usd(a.usd) }, short = h.side === "short";
   return x.act === "part" || (x.act === "close" && a.share < 0.999) ? (short ? T("Buy back {n} of {m}, about {v}", some) : T("Sell {n} of {m}, about {v}", some)) : x.act === "close" ? (short ? T("Buy back all {n}", { n: units(part(h)) }) : T("Sell all {n}", { n: units(part(h)) }))
-    : x.act === "raise" ? onParts(h, a, to) || (a.from ? T("Safety exit from {a} to {b}", { a: price(a.from, h), b: price(to, h) }) : T("Set a safety exit at {p}", { p: price(to, h) })) : T("Nothing to do"); };
+    : x.act === "raise" ? onParts(h, a, to) || (a.from ? T("Safety exit from {a} to {b}", { a: price(a.from, h), b: price(to, h) }) : T("Set a safety exit at {p}", { p: price(to, h) })) : exit != null ? onParts(h, a, exit) || T("Safety exit to {p}", { p: price(exit, h) }) : T("Nothing to do"); };
 
 export function Facts({ h, platform, quiet, said = [] }) {
   const short = h.side === "short", risky = h.style !== "hold" || short || h.leverage > 1, out = [], shield = "shield", warn = "triangle-exclamation-point";
@@ -130,7 +130,7 @@ export function Detail({ h, x, label, exit, setExit, onAsk, onUndo, onGo, innerR
   const moved = exit != null && Math.abs(exit / (shown || 1) - 1) > 1e-4, then = a.act === "part" && (a.amount.exit || moved) && h.no_stop != null ? `${onParts(h, { act: "part" }, at)}.` : a.act === "close" && a.amount.share > 0.999 ? T("That is about {v}.", { v: usd(a.amount.usd) }) : "";
   return (
     <section className="gk-drop" ref={innerRef} style={{ "--c": A[2] }} aria-label={h.name}>
-      <div className="gk-top"><div><h3>{h.name}</h3>{a.reasons.length ? a.reasons.map((r) => <p key={r}><b>{w[r][0]}.</b> {w[r][1]}</p>) : <p>{T("Nothing to do.")}</p>}{a.act !== "hold" && <p>{todo(a, h, at)}. {then}</p>}</div><span className="gk-act"><Icon n={A[1]} size={16} tone={false} />{A[0]}</span></div>
+      <div className="gk-top"><div><h3>{h.name}</h3>{a.reasons.length ? a.reasons.map((r) => <p key={r}><b>{w[r][0]}.</b> {w[r][1]}</p>) : <p>{T("Nothing to do.")}</p>}{(a.act !== "hold" || exit != null) && <p>{todo(a, h, a.act === "hold" ? exit : at)}. {then}</p>}</div><span className="gk-act"><Icon n={A[1]} size={16} tone={false} />{A[0]}</span></div>
       <div className="gk-grid"><div><Chart h={h} x={x} exit={at} onExit={s || h.no_stop == null || h.style === "hold" ? undefined : setExit} still={a.act === "close"} /><Figs rows={figures(h, x, at)} />
         <div className="gk-do"><Links h={h} name={h.name} onGo={onGo} />{s ? <Stands s={s} on={label} onUndo={onUndo} /> : <><span className="gk-snooze"><Icon n="bell-off" size={16} tone={false} /><span>{T("Snooze")}</span>{snoozes.map(([d, n]) => <button key={d} type="button" className="ghost bordered" onClick={() => onAsk("snooze", d)} title={T("George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.")}>{n}</button>)}</span>
           {a.act !== "hold" && <button type="button" className="ghost bordered" onClick={() => onAsk("dismiss")}>{T("Dismiss")}</button>}{(a.act !== "hold" || own) && <button type="button" className="primary" onClick={() => onAsk("act")}>{T("Execute")}</button>}</>}</div></div>

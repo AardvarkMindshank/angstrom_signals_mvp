@@ -45,5 +45,6 @@ export function flow({ platforms, sales, ideas, on }) {
 }
 
 // Which parts of a holding a safety exit at `exit` is for: those without one, and (unless some have none) those whose own is further away.
-// A part whose own exit is closer to the price keeps it
-export const moves = (rows, side, exit, bare) => (exit > 0 ? rows.filter((p) => !p.stop || (!bare && (side === "short" ? -1 : 1) * (exit - p.stop) > 0)) : []);
+// A part whose own exit is closer to the price keeps it; a
+// difference too small to see is no move
+export const moves = (rows, side, exit, bare) => (exit > 0 ? rows.filter((p) => !p.stop || (!bare && (side === "short" ? -1 : 1) * (exit - p.stop) > exit * 5e-5)) : []);

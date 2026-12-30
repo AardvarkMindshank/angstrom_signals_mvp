@@ -6630,5 +6630,7 @@
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Güvenlik çıkışın zaten eToro'nun %10'luk alt sınırından daha yakın. Bu yüzden şu anda taşınamaz.",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "Ciddi bir şey olmadıkça George o zamana kadar bu konuda bir şey söylemez. Güvenlik çıkışın olduğu yerde kalır.",
   "{n}% of your money, counting leverage": "Kaldıraç dahil paranın %{n} kadarı",
-  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "{m} parçanın {n} tanesinde güvenlik çıkışını {p} olarak ayarlayın. Diğerlerini olduğu gibi bırakın"
+  "Your safety exit stays where it is": "Güvenlik çıkışın olduğu yerde kalıyor",
+  "no exit": "çıkış yok",
+  "Set the safety exit at {p} on {n} of {m} parts (now {now}). Leave the others as they are": "{m} parçanın {n} tanesinde güvenlik çıkışını {p} olarak ayarla (şu an {now}). Diğerlerini olduğu gibi bırak"
 }

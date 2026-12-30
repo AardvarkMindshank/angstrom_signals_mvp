@@ -6630,5 +6630,7 @@
   "Your safety exit is already closer than eToro's 10% minimum, so it can't be moved now.": "Điểm thoát an toàn của bạn đã gần hơn mức tối thiểu 10% của eToro, nên hiện không thể dời được.",
   "George says nothing about it until then, unless something serious happens. Your safety exit stays where it is.": "Từ giờ đến lúc đó, George sẽ không nhắc gì về việc này, trừ khi có chuyện nghiêm trọng. Điểm thoát an toàn của bạn vẫn giữ nguyên.",
   "{n}% of your money, counting leverage": "{n}% số tiền của bạn, tính cả đòn bẩy",
-  "Set the safety exit at {p} on {n} of {m} parts. Leave the others as they are": "Đặt điểm thoát an toàn tại {p} cho {n} trong {m} phần. Giữ nguyên các phần còn lại"
+  "Your safety exit stays where it is": "Điểm thoát an toàn của bạn vẫn giữ nguyên",
+  "no exit": "chưa có điểm thoát",
+  "Set the safety exit at {p} on {n} of {m} parts (now {now}). Leave the others as they are": "Đặt điểm thoát an toàn tại {p} cho {n} trên {m} phần (hiện tại {now}). Giữ nguyên các phần còn lại"
 }
