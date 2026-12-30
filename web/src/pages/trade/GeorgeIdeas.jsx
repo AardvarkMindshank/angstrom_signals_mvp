@@ -7,7 +7,7 @@ import { dayMonth, moment, usd as px } from "../../lib/format.js";
 import { plan as makePlan } from "../../lib/ticket.js";
 import { currentSettings, saveSettings } from "../../lib/account.js";
 import { call } from "../../lib/service.js";
-import { CaseView, Spark } from "./georgeCase.jsx";
+import { CaseView, Failed, Spark } from "./georgeCase.jsx";
 import { CaseTable, Fold, Modal, STYLE_COLOR, uuid, usd } from "./georgeKit.jsx";
 import { placeOf, rateOf, startOf } from "../../lib/george.js";
 import { Links, Stands } from "./GeorgePosition.jsx";
@@ -176,7 +176,7 @@ export default function Ideas({ d, again, list: every, book, total, pop, set, on
   const mount = (el) => land(el, row, place);
   return (
     <Fold name="ideas" icon="lightbulb" title={T("New ideas")} first force={target} note={!M ? "" : `${show.length === 1 ? T("1 from the funnels") : T("{n} from the funnels", { n: show.length })}${show.length ? `, ${T("{n} counted in the money flow", { n: counted })}` : ""}`} summary={mini.length > 0 && <div className="gi-sum">{mini}</div>}>
-      {d === null ? <p className="ge-wait" role="status">{T("Loading…")}</p> : !M ? <p className="ge-warn">{T("The new ideas couldn't be read just now.")} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></p> : <>
+      {d === null ? <p className="ge-wait" role="status">{T("Loading…")}</p> : !M ? <Failed what={T("The new ideas couldn't be read.")} why={d && d.error} again={again} /> : <>
         {blocks.some((b) => b.status !== "never") && <div className="gi-pipe"><button type="button" className={"gi-pool" + (only ? "" : " on")} aria-pressed={!only} onClick={() => setOnly(null)}><b>{(n(M.equity, "pool") || 0) + (n(M.crypto, "pool") || 0)}</b><span>{T("equities and coins checked")}<small>{T("{a} equities, {b} coins", { a: n(M.equity, "pool") || 0, b: n(M.crypto, "pool") || 0 })}</small></span></button><Icon n="chevron-right" size={20} className="gi-arr" />
           {blocks.map((b) => <button key={b.market} type="button" style={{ "--c": STYLE_COLOR[b.market === "equity" ? "long" : "swing"] }} className={only === b.market ? "on" : ""} aria-pressed={only === b.market} onClick={() => setOnly(only === b.market ? null : b.market)}><b>{show.filter((x) => x.market === b.market).length}</b><span>{b.market === "equity" ? T("Equity breakout") : T("Crypto breakout")}<small>{b.day ? T("close of {day}", { day: dayMonth(b.day) }) : T("not run yet")}</small></span><Icon n="funnel" size={18} tone={false} /></button>)}</div>}
         {blocks.map((b) => late(b)).filter(Boolean).map((t) => <p key={t} className="ge-warn gi-line">{t}</p>)}

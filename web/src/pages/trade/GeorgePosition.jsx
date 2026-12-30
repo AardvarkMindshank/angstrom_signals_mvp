@@ -6,7 +6,7 @@ import Icon from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import { dayMonth, moment } from "../../lib/format.js";
 import { moves } from "../../lib/george.js";
-import { CaseView, Spark } from "./georgeCase.jsx";
+import { CaseView, Failed, Spark } from "./georgeCase.jsx";
 import { ACT, CHECK, CaseTable, Dismiss, Modal, REASON, Why, checkInfo, price, reasonWord, units, usd, uuid } from "./georgeKit.jsx";
 
 const STYLES = () => [["swing", T("Swing"), T("Days to weeks")], ["long", T("Long-term"), T("Months")], ["hold", T("HODL"), T("Hold for years")]];
@@ -62,7 +62,7 @@ export function Card({ h, x, exit, onGo, platform, label, pop, open, onOpen, onS
           : old ? <p className="ge-warn">{platform.at ? T("Can't check: {platform}'s figures are from {when}.", { platform: label, when: moment(platform.at) }) : T("Not read yet.")}</p>
           : !h.style || asking ? <Styles now={h.style} saving={saving} onPick={pick} onClose={() => setAsking(false)} />
           : !x ? <div className="ge-wait" role="status">{T("George is reading the signals…")}</div>
-          : x.error || !c ? <p className="ge-warn">{T("The signals couldn't be read just now.")} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></p>
+          : x.error || !c ? <Failed what={T("The signals couldn't be read.")} why={x && x.error} again={again} />
           : <CaseView h={h} d={x} pop={pop} again={again} quiet />}
       </div>
       {h.key && <footer className="gk-foot"><p className={s ? "" : "ge-note"}>{s ? <Stands s={s} on={label} onUndo={onUndo} /> : act ? todo(a, h, exit) : ""}</p>

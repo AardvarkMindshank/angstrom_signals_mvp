@@ -44,6 +44,20 @@ async function once(path, { method = "GET", body, timeout = 90000 } = {}) {
   } finally { clearTimeout(timer); }
 }
 
+// Why a read failed, in one word the page can put into a sentence (30 Dec 2026: a time-out, a restart and a refusal all read the same). Asks the
+// service whether it is up, and since when. {kind, at, code, since}; kind: offline, signin, refused, owner, slow, restarted, down, dropped, failed
+export async function whyFailed(e) {
+  const at = new Date().toISOString(), status = (e && e.status) || 0, detail = String((e && e.detail) || ""), code = status ? `${status}${/^[\w ]{1,60}$/.test(detail) ? " " + detail : ""}` : detail || "?";
+  const say = (kind, more) => ({ kind, at, code, ...more });
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return say("offline");
+  if (status === 401) return say("signin");
+  if (status === 403) return say("refused");
+  if (status === 503 && detail.startsWith("owner")) return say("owner");
+  const h = await once("/health", { timeout: 8000 }).catch(() => null);
+  if (!h) return say("down");
+  if (h.started && Date.parse(at) - Date.parse(h.started) < 5 * 6e4) return say("restarted", { since: h.started });
+  return say(detail === "timeout" ? "slow" : status ? "failed" : "dropped");
+}
 export const assetSets = (key) => call(`/asset/sets?key=${encodeURIComponent(key)}`, { timeout: 45000 });
 export const sonar = (rows) => call("/sonar", { method: "POST", body: { time: rows.map((r) => r.time), open: rows.map((r) => r.open),
   high: rows.map((r) => r.high), low: rows.map((r) => r.low), close: rows.map((r) => r.close), volume: rows.map((r) => r.volume || 0) } });

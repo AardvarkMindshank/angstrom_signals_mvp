@@ -269,6 +269,8 @@ def report(db, now: datetime | None = None) -> list[str]:
 
 def idea_lines(db, now: datetime) -> list[str]:
     """🧭 George's new ideas (george_ideas.py), a line per market: the close held against the close expected, and the counts."""
+    import json
+
     import george_ideas
     from service import george
 

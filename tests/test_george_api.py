@@ -1,4 +1,5 @@
 """🧭 What George's page may write and to whom it answers (service/app.py /george/*, service/george.py)."""
+import json
 from datetime import datetime, timezone
 
 import pytest
@@ -80,3 +81,47 @@ def test_what_still_stands():
     assert on() and not on(undone_at="2026-12-25T00:00:00+00:00") and not on(breakout_at="2026-12-18T00:00:00+00:00")
     assert on(what="acted", created_at="2026-12-20T00:00:00+00:00") and not on(what="acted", created_at="2026-12-10T00:00:00+00:00")
     assert on(what="acted", done_at="2026-12-30T01:00:00+00:00") and not on(what="acted", done_at="2026-12-28T01:00:00+00:00")
+
+
+def test_the_ideas_are_read_through_the_real_route(web, monkeypatch):
+    """30 Dec 2026: the route used a module it never imported, so the live page could never read its ideas, and no test asked it."""
+    from service import crowding
+
+    c, who, _ = web
+    A._george_ideas.data.clear()
+    doc = {"v": 1, "markets": {"equity": {"market": "equity", "status": "ok", "as_of": "2026-12-29T21:00:00+00:00", "ideas": [{"key": "Stock|X"}], "counts": {}}}}
+    store = type("S", (), {"from_": lambda s, _b: s, "download": lambda s, _f: json.dumps(doc).encode()})()
+    monkeypatch.setattr(crowding, "_db", lambda: type("D", (), {"storage": store})())
+    got = c.get("/george/ideas")
+    assert got.status_code == 200 and got.json()["markets"]["equity"]["ideas"] == [{"key": "Stock|X"}] and got.json()["markets"]["crypto"]["status"] == "never"
+    A._george_ideas.data.clear()
+    monkeypatch.setattr(crowding, "_db", lambda: None)
+    got = c.get("/george/ideas")
+    assert got.status_code == 502 and got.json()["detail"] == "ideas AttributeError"          # the page shows this code
+    who["now"] = Who(admin=False)
+    assert c.get("/george/ideas").status_code == 403
+
+
+def test_an_owner_check_that_fails_is_asked_again_and_is_not_a_refusal(web, monkeypatch):
+    c, who, _ = web
+    monkeypatch.setattr(A.time, "sleep", lambda s: None)
+    asked = []
+
+    def once_down(times):
+        def run(_q):
+            asked.append(1)
+            if len(asked) <= times:
+                raise TimeoutError("x")
+            return type("R", (), {"data": True})()
+        return type("D", (), {"rpc": lambda _s, *_a: type("Q", (), {"execute": run})()})()
+    who["now"].db = once_down(1)
+    assert c.get("/george/position", params={"id": HID}).status_code == 200
+    asked.clear()
+    who["now"].db = once_down(9)
+    got = c.get("/george/position", params={"id": HID})
+    assert got.status_code == 503 and got.json()["detail"] == "owner TimeoutError" and len(asked) == 2
+
+
+def test_health_says_since_when():
+    got = TestClient(A.app).get("/health").json()
+    assert datetime.fromisoformat(got["started"]) <= datetime.fromisoformat(got["at"])
