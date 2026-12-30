@@ -25,7 +25,7 @@ import trade_case
 BUCKET, FILE, VERSION = "george", "ideas.json", 1
 MARKETS = ("crypto", "equity")
 MIN_SCORE = 20
-TRIES = 3
+TRIES = 7                                               # every start of a day, so the later price loads are used too
 COINS_FROM = (1, 30)                                    # UTC: the day's coin list starts at 01:15
 STYLE = {"Swing": "swing", "Position": "long"}         # a funnel's style → the ticket's and the questions' style
 # How "how far along is the move?" is read (whole_trade.md B2): buying a stretched breakout counts against, a dip isn't judged on momentum
@@ -208,9 +208,9 @@ def main(argv: list[str]) -> int:
             if new["status"] == "partial" and new["tries"] >= TRIES:
                 new["status"] = "ok"
             stamp = pd.Timestamp(new["as_of"]).strftime("%Y-%m-%d_%H%M") + (f"-{now:%H%M}" if "--again" in argv else "")
-            if new["status"] == "ok":
-                put(db, f"history/{market}/{stamp}.json", {"code": fr._code_id(), "score_version": trade_case.VERSION, "v": VERSION, **new,
-                                                           "ideas": [{k: v for k, v in x.items() if k != "pictures"} for x in new["ideas"]]}, once=True)
+            part = "" if new["status"] == "ok" else f"-part{new['tries']}"          # an incomplete run is kept too, under its own name
+            put(db, f"history/{market}/{stamp}{part}.json", {"code": fr._code_id(), "score_version": trade_case.VERSION, "v": VERSION, **new,
+                                                       "ideas": [{k: v for k, v in x.items() if k != "pictures"} for x in new["ideas"]]}, once=True)
             doc["markets"][market] = new
             print(f"George ideas · {market}: close {new['as_of']}, {json.dumps(new['counts'])}, " + ", ".join(f"{b['name']} " + ">".join(str(s["passed"]) for s in b["stages"]) for b in new["funnels"]))
         except Exception as exc:

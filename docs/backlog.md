@@ -663,4 +663,4 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 ## 🧭 George's ideas: follow-ups (code review, 30 Dec 2026)
 - The 20% limit for one asset counts what is already held on the card and the ticket, but the order service (service/etoro_demo.py, send_plan)
   and Bareboat check the new order alone. Demo only today. Must be done before any real-money order can be sent.
-- A plan saved from a Bareboat ticket opens with only its side, not its typed prices and amounts (as before; the plan ticket's saved plans do open as saved).
+- A plan saved from a Bareboat ticket doesn't open as it was saved: in Bareboat the ticket is empty, in Flotilla it keeps the side, and the prices when there are two or more orders.

@@ -72,7 +72,7 @@ const stored = (key, price) => {
   return { side: ["long", "short"].includes(s.side) ? s.side : null, market: ["trending", "consolidating"].includes(s.market) ? s.market : null,
     place: ["moves", "fib", "single"].includes(s.place) ? (prices && !one ? "moves" : s.place) : null, orders, deepest: ok(s.deepest) && s.deepest <= 3 ? s.deepest : null, prices,
     // from George's new ideas (30 Dec 2026): the same plan his card shows
-    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold"].includes(s.risk) ? s.risk : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, risk_pct: ok(s.risk_pct) ? s.risk_pct : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
+    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold"].includes(s.risk) ? s.risk : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, stop: ok(s.stop) ? s.stop : null, tp1: ok(s.tp1) ? s.tp1 : null, risk_pct: ok(s.risk_pct) ? s.risk_pct : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
 };
 // A handed-over plan lasts until it is sent or the ticket is left, so a refresh keeps it
 const forget = (key) => { try { sessionStorage.removeItem(`mn_ticket_${key}`); } catch (e) { /* private window */ } };
@@ -479,8 +479,8 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const [ch, setCh] = useState(null);
   const [review, setReview] = useState(false);
   const [viewNew, setViewNew] = useState(askedView === "new");
-  // George's idea comes with his plan, so its ticket is the filled-in one, whatever way was used last; a saved plan opens the way it was made (30 Dec 2026)
-  const [{ idea, way }] = useState(() => { const s = handed(assetKey); return { idea: !!s.idea, way: s.idea || s.way === "flotilla" ? "flotilla" : s.way === "bareboat" ? "bareboat" : null }; });
+  // George's idea comes with his plan, so its ticket is the filled-in one, whatever way was used last; so does a plan saved from it (30 Dec 2026)
+  const [{ idea, way }] = useState(() => { const s = handed(assetKey); return { idea: !!s.idea, way: s.idea || s.way === "flotilla" ? "flotilla" : null }; });
   ticketAs(way);                    // set while drawing, so every part of this ticket reads the same way
   useEffect(() => { window.scrollTo(0, 0); return () => { ticketAs(null); forget(assetKey); }; }, [assetKey]);
   const [round, setRound] = useState(0);                 // bumped to reload the context (after sending or closing)
@@ -494,7 +494,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       const pfs = c.platforms || [];
       const platform = (pfs.some((x) => x.code === from.platform) && from.platform) || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
       setCh({ fromLadder: !!from.prices, side: from.side || "long", style: from.style || "swing", market: from.market || (trending ? "trending" : "consolidating"),
-        orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: null, tp1: null,
+        orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: from.stop ?? null, tp1: from.tp1 ?? null,
         risk: from.risk || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
     };
     const fail = () => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") });

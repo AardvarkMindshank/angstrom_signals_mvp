@@ -178,9 +178,12 @@ function Plans({ list, logos }) {
   const now = Date.now();
   const logos2 = useLogos((rows || []).map((p) => p.asset_key));
   // 🎫 the ticket opens as the plan was saved (side, style, risk, order prices, platform; the hand-off the Ladder uses), then works out the rest
-  const open = (p) => { try { const pl = p.plan || {}, pr = (pl.orders || []).map((o) => o.price), c = conns[p.connection_id];
+  const open = (p) => { try { const pl = p.plan || {}, page = pl.page || {}, pr = (pl.orders || []).map((o) => o.price), c = conns[p.connection_id];
+    // a safety exit the member set is kept (each order's may sit further out on a platform with a minimum: the nearest is the one set)
+    const st = page.stop_why === "yours" ? (pl.orders || []).map((o) => o.stop).filter((v) => v > 0) : [];
     sessionStorage.setItem(`mn_ticket_${p.asset_key}`, JSON.stringify({ at: Date.now(), side: p.side, orders: pr.length, prices: pr, place: pr.length === 1 ? "single" : null,
-      style: pl.style, risk_pct: pl.risk, market: pl.market, smaller: pl.smaller, platform: c && c.platform, way: pl.mode, keep: true })); } catch (e) { /* private mode */ } };
+      style: page.style, risk_pct: page.risk, market: page.market, smaller: page.smaller, platform: c && c.platform, way: page.mode || (page.style ? "flotilla" : null), keep: true,
+      stop: st.length ? (p.side === "short" ? Math.min(...st) : Math.max(...st)) : null, tp1: page.mode === "flotilla" ? page.tp1 : null })); } catch (e) { /* private mode */ } };
   const live = (rows || []).filter((p) => new Date(p.created_at).getTime() + (LINK_DAYS[p.style === "long" ? "long" : "swing"]) * 864e5 > now);
   if (!live.length) return null;
   return (
