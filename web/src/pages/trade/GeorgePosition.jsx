@@ -41,7 +41,7 @@ export function Stands({ s, on, onUndo }) {
     <button type="button" className="linkish ge-again" onClick={() => onUndo(s).then((r) => setBad(!r), () => setBad(true))}>{T("Undo")}</button></span>;
 }
 
-export function Card({ h, x, platform, label, pop, open, onOpen, onStyle, again, onAsk, onUndo, innerRef }) {
+export function Card({ h, x, exit, onGo, platform, label, pop, open, onOpen, onStyle, again, onAsk, onUndo, innerRef }) {
   const old = platform && platform.state !== "fresh", [asking, setAsking] = useState(false), [saving, setSaving] = useState(false);
   const c = x && x.case, a = x && x.advice, s = x && x.standing, st = STYLES().find((q) => q[0] === h.style), days = h.opened_at ? Math.max(1, Math.round((Date.now() - new Date(h.opened_at).getTime()) / 864e5)) : null;
   const pick = async (k) => { if (k === h.style) { setAsking(false); return; } setSaving(true); try { await onStyle(h, k); setSaving(false); setAsking(false); } catch (e) { setSaving("failed"); } };
@@ -49,7 +49,7 @@ export function Card({ h, x, platform, label, pop, open, onOpen, onStyle, again,
   const pnl = h.pnl == null ? null : Math.round(h.pnl * 100) / 100, judged = c && h.style && !old, act = judged && a ? a.act : null, A = act && ACT(h.side)[act], words = a ? REASON({ ...a, score: c && c.score }, h, label) : {};
   const lead = a && (a.act !== "hold" ? words[a.reasons[0]] : words[a.warnings[0]]), more = a ? (a.act !== "hold" ? a.reasons.length - 1 : 0) + (a.act !== "hold" ? a.warnings.length : Math.max(0, a.warnings.length - 1)) : 0;
   return (
-    <article ref={innerRef} className={"ge-card gk-card" + (open ? " open" : "") + (s ? " past" : "")} style={A ? { "--c": A[2] } : undefined} aria-label={h.name} onClick={(e) => judged && a && !e.target.closest("button,a,.ge-ask") && onOpen()}>
+    <article ref={innerRef} data-id={h.id} className={"ge-card gk-card" + (open ? " open" : "") + (s ? " past" : "")} style={A ? { "--c": A[2] } : undefined} aria-label={h.name} onClick={(e) => judged && a && !e.target.closest("button,a,.ge-ask") && onOpen()}>
       <header><h3>{h.name}</h3>{act && <span className="gk-act"><Icon n={A[1]} size={15} tone={false} />{act === "raise" ? (h.side === "short" ? T("Lower safety exit") : T("Raise safety exit")) : A[0]}</span>}<p>{about}</p></header>
       <p className="ge-val"><b>{usd(h.value)}</b>{pnl != null && <em className={pnl < 0 ? "bad" : pnl > 0 ? "good" : ""}>{pnl > 0 ? "+" : ""}{usd(pnl)}{h.pnl_pct != null ? ` (${h.pnl_pct > 0 ? "+" : h.pnl_pct < 0 ? "−" : ""}${Math.abs(h.pnl_pct).toFixed(Math.abs(h.pnl_pct) < 1 && h.pnl_pct ? 1 : 0)}%)` : ""}</em>}</p>
       <p className="ge-share">{h.share == null ? T("Its value isn't known") : T("{n}% of your money is in this asset", { n: h.share < 1 ? "<1" : Math.round(h.share) })}
@@ -64,8 +64,8 @@ export function Card({ h, x, platform, label, pop, open, onOpen, onStyle, again,
           : x.error || !c ? <p className="ge-warn">{T("The signals couldn't be read just now.")} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></p>
           : <CaseView h={h} d={x} pop={pop} again={again} quiet />}
       </div>
-      {h.key && <footer className="gk-foot"><p className={s ? "" : "ge-note"}>{s ? <Stands s={s} on={label} onUndo={onUndo} /> : act ? todo(a, h) : ""}</p>
-        <div><Links h={h} name={h.name} />{judged && a && <button type="button" className="gk-ib" aria-expanded={open} onClick={onOpen} aria-label={open ? T("Close {name}", { name: h.name }) : T("See why: {name}", { name: h.name })} title={T("See why, and every check")}><Icon n={open ? "chevron-up" : "chevron-down"} size={18} tone={false} /></button>}
+      {h.key && <footer className="gk-foot"><p className={s ? "" : "ge-note"}>{s ? <Stands s={s} on={label} onUndo={onUndo} /> : act ? todo(a, h, exit) : ""}</p>
+        <div><Links h={h} name={h.name} onGo={onGo} />{judged && a && <button type="button" className="gk-ib" aria-expanded={open} onClick={onOpen} aria-label={open ? T("Close {name}", { name: h.name }) : T("See why: {name}", { name: h.name })} title={T("See why, and every check")}><Icon n={open ? "chevron-up" : "chevron-down"} size={18} tone={false} /></button>}
           {act && act !== "hold" && !s && <><button type="button" className="gk-ib" onClick={() => onAsk("dismiss")} aria-label={T("Dismiss {name}", { name: h.name })} title={T("Dismiss, and say why")}><Icon n="x" size={18} tone={false} /></button><button type="button" className="primary gk-go" onClick={() => onAsk("act")}>{T("Execute")}</button></>}</div></footer>}
     </article>);
 }
@@ -99,6 +99,11 @@ export function Chart({ h, x, exit, onExit, still }) {
     </svg>{can && <p className={"gk-hint" + (no ? " bad" : "")} role="status">{no ? <><Icon n="x" size={14} tone={false} /> {no}</> : can ? T("Drag the safety exit to change it. It can only move closer to the price.") : ""}</p>}</div>);
 }
 
+// The risk left from today's price once the safety exit stands at `exit` (position_runner.at_risk, for a level the member drags)
+export function riskAt(h, x, exit) {
+  const a = x.advice, m = perDollar(h), up = h.side === "long" ? 1 : -1, bare = (a.amount || {}).bare, left = a.act === "part" ? 1 - a.amount.share : 1;
+  return left * h.rows.reduce((t, p) => { const s = !p.stop || (!bare && up * (exit - p.stop) > 0) ? exit : p.stop; return t + Math.max(0, up * (h.price - s)) * p.units * m; }, 0);
+}
 const perDollar = (h) => (h.units && h.price && h.controls ? h.controls / (h.units * h.price) : 1);                 // 1 for a price in dollars
 const figures = (h, x, exit) => {
   const a = x.advice, f = a.facts, up = h.side === "long" ? 1 : -1, left = a.act === "part" ? 1 - a.amount.share : 1, hit = exit > 0 && h.entry && h.units ? up * (exit - h.entry) * h.units * left * perDollar(h) : null;
@@ -107,7 +112,7 @@ const figures = (h, x, exit) => {
 };
 const Figs = ({ rows }) => <div className="gk-figs">{rows.map(([n, v, tone]) => <div key={n}><span>{n}</span><b className={tone < 0 ? "bad" : tone > 0 ? "good" : ""}>{v}</b></div>)}</div>;
 
-export function Detail({ h, x, label, exit, setExit, onAsk, onUndo, innerRef }) {
+export function Detail({ h, x, label, exit, setExit, onAsk, onUndo, onGo, innerRef }) {
   const a = x.advice, s = x.standing, A = ACT(h.side)[a.act], w = REASON({ ...a, score: x.case.score }, h, label), shown = a.act === "hold" ? a.extra.exit : a.amount.exit || a.extra.exit, at = exit ?? shown, own = a.act === "hold" && exit != null && Math.abs(exit / shown - 1) > 1e-4;
   const days = a.facts.days_held, snoozes = h.style === "swing" ? [[3, T("3 days")], [7, T("7 days")]] : [[7, T("1 week")], [30, T("1 month")], [91, T("3 months")]];
   const then = a.act === "part" && a.amount.exit && h.no_stop != null ? T("Then move the safety exit on the rest to {p}.", { p: price(at, h) }) : a.act === "close" && a.amount.share > 0.999 ? T("That is about {v}.", { v: usd(a.amount.usd) }) : "";
@@ -115,7 +120,7 @@ export function Detail({ h, x, label, exit, setExit, onAsk, onUndo, innerRef }) 
     <section className="gk-drop" ref={innerRef} style={{ "--c": A[2] }} aria-label={h.name}>
       <div className="gk-top"><div><h3>{h.name}</h3>{a.reasons.length ? a.reasons.map((r) => <p key={r}><b>{w[r][0]}.</b> {w[r][1]}</p>) : <p>{T("Nothing to do.")}</p>}{a.act !== "hold" && <p>{todo(a, h, at)}. {then}</p>}</div><span className="gk-act"><Icon n={A[1]} size={16} tone={false} />{A[0]}</span></div>
       <div className="gk-grid"><div><Chart h={h} x={x} exit={at} onExit={s || h.no_stop == null || h.style === "hold" ? undefined : setExit} still={a.act === "close"} /><Figs rows={figures(h, x, at)} />
-        <div className="gk-do"><Links h={h} name={h.name} />{s ? <Stands s={s} on={label} onUndo={onUndo} /> : <><span className="gk-snooze"><Icon n="bell-off" size={16} tone={false} /><span>{T("Snooze")}</span>{snoozes.map(([d, n]) => <button key={d} type="button" className="ghost bordered" onClick={() => onAsk("snooze", d)} title={T("George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.")}>{n}</button>)}</span>
+        <div className="gk-do"><Links h={h} name={h.name} onGo={onGo} />{s ? <Stands s={s} on={label} onUndo={onUndo} /> : <><span className="gk-snooze"><Icon n="bell-off" size={16} tone={false} /><span>{T("Snooze")}</span>{snoozes.map(([d, n]) => <button key={d} type="button" className="ghost bordered" onClick={() => onAsk("snooze", d)} title={T("George says nothing about it until then, unless something serious happens. Your safety exit stays where it is and won't be raised.")}>{n}</button>)}</span>
           {a.act !== "hold" && <button type="button" className="ghost bordered" onClick={() => onAsk("dismiss")}>{T("Dismiss")}</button>}{(a.act !== "hold" || own) && <button type="button" className="primary" onClick={() => onAsk("act")}>{T("Execute")}</button>}</>}</div></div>
         <CaseTable h={h} d={x} was={x.score_then ?? null} title={T("The case for keeping it")} /></div>
       <div className="gk-checks"><h4><Icon n="funnel" size={15} tone={false} /> {T("What the position funnels checked")}{days != null && <span className="ge-note">{(h.key || "").startsWith("Crypto|") ? T("Day {n}", { n: days }) : T("Trading day {n}", { n: days })}</span>}</h4>

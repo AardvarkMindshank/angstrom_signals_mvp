@@ -273,6 +273,14 @@ def test_going_ahead_is_waited_for_three_days_and_only_for_the_same_reasons():
     assert george.standing(out, [{**x, "advice": {"reasons": ["no_exit"]}}], h, NOW) is None
 
 
+def test_an_exit_the_member_raised_on_a_quiet_position_is_waited_for():
+    h, b = equity(stop=117.9)
+    out, _ = go(h, b)
+    assert out["act"] == "hold"
+    x = {"id": 1, "what": "acted", "action": "raise", "created_at": "2026-12-29T10:00:00+00:00", "advice": {"reasons": []}, "position_ids": ["1"], "style": "long"}
+    assert george.standing(out, [x], h, NOW)["what"] == "acted"
+
+
 def test_an_old_part_sale_is_not_this_holdings():
     h, _ = coin()
     sale = {"subject": "position", "what": "acted", "action": "part", "done_at": "2026-12-20T00:00:00+00:00", "asset_key": h["key"], "side": "long", "connection_id": "c", "units_before": 90, "position_ids": ["9"]}

@@ -30,7 +30,16 @@ export function held(x, holdings) {
 // The provided Sets an idea has passed, by the names Canvas shows
 const SETS = () => ({ "Outperforming its market": T("Outperforming its market"), "Fresh breakout": T("Fresh breakout"), "No earnings due": T("No earnings due"), "Volatility not in its top fifth": T("Volatility not in its top fifth") });
 
-export const place = { all: false, x: 0, back: false, ch: {} };                      // where the row was left, and the plans changed, for this visit: Back returns to them
+export const place = { all: false, x: 0, back: false, ch: {}, pos: { back: false } };                      // where the row was left, and the plans changed, for this visit: Back returns to them
+// A row that appears again after a visit elsewhere returns to where it was
+function land(el, seen, at) {
+  if (!el || seen.current === el) return;
+  seen.current = el; el.scrollLeft = at.x;
+  if (!at.back) return;
+  at.back = false; const bar = document.querySelector(".top");
+  el.style.scrollMarginTop = `${bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0}px`;
+  el.scrollIntoView({ block: el.offsetHeight > window.innerHeight * 0.8 ? "start" : "center" });
+}
 // An idea with its live price, its plan and where it would go. ch: the member's own changes to the plan
 export function dress(x, ctx, ch, connections) {
   if (!(ctx && ctx.ok && ctx.price > 0)) return { ...x, ctx };
@@ -62,8 +71,8 @@ function Idea({ x, day, no, on, open, pop, onOpen, onAsk, onUndo, again }) {
   return (
     <article className={"ge-card gi-card gk-card" + (open ? " open" : "") + (s ? " past" : "")} data-key={x.key} style={{ "--c": STYLE_COLOR[x.style] }} aria-label={x.name} onClick={(e) => !e.target.closest("button,a") && onOpen()}>
       <header><h3>{x.name}</h3><span className="gi-act"><i />{x.style === "long" ? (mine ? T("Add, long-term") : T("Buy, long-term")) : mine ? T("Add, swing") : T("Buy, swing")}</span><p>{NAME()[x.funnel]}{x.pf && x.pf.name ? ` · ${x.pf.name}` : ""}</p></header>
-      <p className="ge-val"><b>{ready ? usd(x.total) : "–"}</b></p>
-      <p className="ge-share">{ready ? T("You'd lose about {n} if the safety exit is hit.", { n: usd(p.loss) }) : ""}</p>
+      <p className="ge-val"><b>{s && s.what === "acted" && s.usd ? usd(s.usd) : ready ? usd(x.total) : "–"}</b></p>
+      <p className="ge-share">{ready ? T("You'd lose about {n} if the safety exit is hit.", { n: usd(s && s.what === "acted" && s.loss ? s.loss : p.loss) }) : ""}</p>
       <Spark d={x.pictures && x.pictures.three_months} days={x.pictures && x.pictures.three_months_days} name={x.name} />
       <div className="gi-why">
         <ul className="gi-sets" aria-label={T("Passed every Set at the close of {day}", { day: dayMonth(day) })}>{(x.stages || []).map((n) => <li key={n}><Icon n="check" size={13} tone={false} />{SETS()[n] || n}</li>)}</ul>
@@ -116,7 +125,7 @@ export function Buy({ x, no, set, onDone, onClose }) {
         saved.current = { sig, id: got.plan_id };
       }
       await onDone({ request_id: rid.current, plan_id: saved.current.id, connection_id: x.conn, words: ((v && v.why) || "").trim() }); onClose();
-    } catch (e) { setState(refusal(e)); }
+    } catch (e) { setState(/two_step/.test(String(e && e.message)) ? refusal(e) : T("That couldn't be saved. Please try again.")); }
   };
   return <Modal label={title} wide busy={state === "busy"} onClose={onClose}><h2>{title}</h2><p className="gk-real"><span>{T("Real money")}</span> {T("on {platform}", { platform: on })}</p>
     <Ladder x={x} set={set} lite /><p className="ge-note">{p.rows.length > 1 ? T("The same safety exit is on every order. A price gap can make the loss bigger.") : T("A price gap can make the loss bigger.")}</p>
@@ -140,7 +149,7 @@ export default function Ideas({ d, again, list: every, book, total, pop, set, on
   const counted = show.filter((x) => book.on[x.key]).length, io = list.find((x) => x.key === open);
   const word = (x) => (x.standing ? (x.standing.done ? T("Done") : x.standing.what === "acted" ? T("Plan saved") : T("Dismissed")) : !x.ctx ? "…" : book.on[x.key] ? (book.why[x.key] ? T("Needs a sale first") : T("Counted")) : T("Not counted"));
   const mini = show.slice(0, 8).map((x) => <button type="button" key={x.key} className={"gi-mini tap" + (x.standing ? " past" : "")} onClick={() => onAsk(x, "show")}><span><b>{x.name}</b><small>{word(x)}</small></span><span className="gk-mv"><b>{x.total > 0 ? usd(x.total) : "–"}</b><small>{x.mine ? T("to add") : T("to buy")}</small></span><Spark d={x.pictures && x.pictures.three_months} days={90} name={x.name + "m"} bare /><strong>+{x.case.score}</strong></button>);
-  const mount = (el) => { if (!el || row.current === el) return; row.current = el; el.scrollLeft = place.x; if (place.back) { place.back = false; const bar = document.querySelector(".top"); el.style.scrollMarginTop = `${bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0}px`; el.scrollIntoView({ block: el.offsetHeight > window.innerHeight * 0.8 ? "start" : "center" }); } };
+  const mount = (el) => land(el, row, place);
   return (
     <Fold name="ideas" icon="lightbulb" title={T("New ideas")} first force={target} note={!M ? "" : `${show.length === 1 ? T("1 from the funnels") : T("{n} from the funnels", { n: show.length })}${show.length ? `, ${T("{n} counted in the money flow", { n: counted })}` : ""}`} summary={mini.length > 0 && <div className="gi-sum">{mini}</div>}>
       {d === null ? <p className="ge-wait" role="status">{T("Loading…")}</p> : !M ? <p className="ge-warn">{T("The new ideas couldn't be read just now.")} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></p> : <>
