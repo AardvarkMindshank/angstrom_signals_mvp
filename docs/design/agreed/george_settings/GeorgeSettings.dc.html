@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>George's settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Montserrat:wght@700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f6f7f9}
+.sec{display:flex;flex-direction:column;gap:10px;padding:18px;background:#fff;border:1px solid #e7e9ee;border-radius:18px}
+.h{font:800 15px Montserrat,sans-serif}
+.lbl{font-size:12.5px;color:#64748b;line-height:1.45}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg4 .opt{min-width:0;padding:10px 4px}
+.opt{flex:1 1 0;min-width:96px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:14px;border:2px solid #e7e9ee;background:#fff;cursor:pointer;font:inherit;color:#0b1220;text-align:center}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #e2e8f0;background:#fff;font:600 13px Inter,sans-serif;color:#334155;cursor:pointer}
+.on{border-color:#1d4ed8;background:#eff6ff;color:#1e3a8a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1f5f9;font-size:13.5px}
+.v{font-weight:700;color:#0b1220;white-space:nowrap}
+.tick{width:30px;height:30px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font:800 15px Inter,sans-serif;color:#fff;cursor:pointer;padding:0}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.pic{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:14px;border:2px solid #e7e9ee;background:#fff;cursor:pointer;font:inherit;color:#0b1220;text-align:center}
+.pic b{font-size:12.5px;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+.pics.two{grid-template-columns:repeat(2,minmax(0,1fr))}.pic span{font-size:11px;color:#64748b;line-height:1.3}
+.stp{width:40px;height:40px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;font:700 18px Inter,sans-serif;color:#0b1220;cursor:pointer}
+.step{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1.5px solid #e2e8f0;font-size:13.5px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid #94a3b8;flex:none}
+</style>
+</helmet>
+<div style="width:440px;box-sizing:border-box;padding:20px 18px 26px;font-family:Inter,system-ui,sans-serif;color:#0b1220;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#64748b;text-transform:uppercase">Settings · George</span>
+    <span style="font-size:11px;font-weight:600;color:#7a5a12;background:rgba(240,185,60,.2);border:1px solid rgba(240,185,60,.6);border-radius:999px;padding:3px 9px">Press Play and try it</span>
+  </div>
+  <h1 style="margin:0;font:800 22px Montserrat,sans-serif">How George trades for you</h1>
+
+  <div class="sec">
+    <b class="h">1 · Your risk appetite</b>
+    <div class="seg seg4">
+      <sc-for list="{{ apps }}" as="a" hint-placeholder-count="3">
+        <button type="button" class="opt" onClick="{{ a.pick }}" style="{{ a.style }}"><span style="font-size:20px">{{ a.icon }}</span><b style="font-size:14px">{{ a.name }}</b><span style="font-size:11.5px;color:#64748b">{{ a.line }}</span></button>
+      </sc-for>
+    </div>
+    <span class="lbl">{{ summary }}</span>
+    <button type="button" class="chip" onClick="{{ toggleRiskAdj }}" style="align-self:flex-start">{{ riskAdjLabel }}</button>
+    <sc-if value="{{ riskAdj }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;padding:4px 12px 10px;border-radius:12px;background:#f8fafc">
+        <sc-for list="{{ riskRows }}" as="x" hint-placeholder-count="8">
+          <div class="row" style="{{ x.first }}"><span>{{ x.label }}</span><span style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="stp" onClick="{{ x.dec }}" aria-label="Less">−</button><b class="v" style="min-width:74px;text-align:center">{{ x.shown }}</b><button type="button" class="stp" onClick="{{ x.inc }}" aria-label="More">+</button></span></div>
+        </sc-for>
+        <span class="lbl" style="padding-top:8px">Change any number and your appetite becomes "Custom", kept as your own. Picking Cautious, Balanced or Bold again brings back its numbers; Custom keeps yours.</span>
+      </div>
+    </sc-if>
+  </div>
+
+  <div class="sec">
+    <b class="h">2 · Trading styles</b>
+    <span class="lbl">How your money is split between quick trades and longer holds. Each style gets its own colour, so you can tell them apart in one list.</span>
+    <div class="seg seg4">
+      <sc-for list="{{ mixes }}" as="m" hint-placeholder-count="3">
+        <button type="button" class="opt" onClick="{{ m.pick }}" style="{{ m.style }}"><b>{{ m.name }}</b>
+          <span style="display:flex;width:100%;height:8px;border-radius:4px;overflow:hidden"><i style="width:{{ m.d }}%;background:#7c3aed"></i><i style="width:{{ m.s }}%;background:#2563eb"></i><i style="width:{{ m.l }}%;background:#0d9488"></i><i style="width:{{ m.c }}%;background:#cbd5e1"></i></span>
+          <span class="lbl">{{ m.line }}</span></button>
+      </sc-for>
+    </div>
+    <sc-for list="{{ slices }}" as="x" hint-placeholder-count="4">
+      <div class="row" style="{{ x.first }}"><span><b style="color:{{ x.c }}">■</b> {{ x.name }} <span class="lbl">· {{ x.hold }}</span></span><span class="v">{{ x.pct }}% <span class="lbl" style="font-weight:400">({{ x.band }})</span></span></div>
+    </sc-for>
+    <button type="button" class="chip" onClick="{{ toggleAdjust }}" style="align-self:flex-start">{{ adjustLabel }}</button>
+    <sc-if value="{{ adjust }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;padding:4px 12px 10px;border-radius:12px;background:#f8fafc">
+        <sc-for list="{{ styleRows }}" as="x" hint-placeholder-count="3">
+          <div class="row" style="{{ x.first }}"><span>{{ x.label }}</span><span style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="stp" onClick="{{ x.dec }}" aria-label="Less">−</button><b class="v" style="min-width:74px;text-align:center">{{ x.shown }}</b><button type="button" class="stp" onClick="{{ x.inc }}" aria-label="More">+</button></span></div>
+        </sc-for>
+        <span class="lbl" style="padding-top:8px">Cash is whatever is left ({{ cashLeft }}%). Change any share and your mix becomes "Custom"; George's weekly moves stay within a few % of your shares.</span>
+      </div>
+    </sc-if>
+    <span class="lbl">Let the market move the mix</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Keep it fixed</span><span class="chip on">Within my bands</span></div>
+    <span class="lbl">George reads Tides each week: a stormy sea moves a few % from Day and Swing to Long-term and cash; a calm, rising one moves it back. At most 5% a week, only for new ideas: nothing is sold to rebalance, and every change is shown in George's read.</span>
+  </div>
+
+  <div class="sec">
+    <b class="h">3 · What George looks at</b>
+    <span class="lbl">Markets</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip on">Crypto</span><span class="chip on">Stocks</span><span class="chip on">Commodities</span><span class="chip">Forex</span></div>
+    <span class="lbl">Directions</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Long only</span><span class="chip on">Long and short</span></div>
+    <span class="lbl">Around big releases (Fed, CPI)</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip on">Pause</span><span class="chip">Go smaller</span><span class="chip">Carry on</span></div>
+  </div>
+
+  <div class="sec">
+    <b class="h">4 · Where you trade</b>
+    <span class="lbl">One row for each platform you've connected (Journal › Trade log), ticked to start with where you already hold something. Tick what you want George to trade on each. He checks the cash on the platform he uses and never relies on moving money between them.</span>
+    <div style="display:grid;grid-template-columns:minmax(80px,1.2fr) repeat(4,minmax(0,1fr));gap:6px 4px;align-items:center;font-size:12.5px;text-align:center">
+      <span></span><b>Stocks</b><b>Crypto</b><b>Comm.</b><b>Forex</b>
+      <sc-for list="{{ grid }}" as="r" hint-placeholder-count="2">
+        <b style="text-align:left;font-size:13.5px">{{ r.name }}</b>
+        <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4">
+          <span style="display:flex;justify-content:center"><button type="button" class="tick" onClick="{{ c.toggle }}" aria-label="{{ c.label }}" title="{{ c.label }}" style="{{ c.style }}">{{ c.mark }}</button></span>
+        </sc-for>
+      </sc-for>
+    </div>
+    <sc-for list="{{ prefs }}" as="p" hint-placeholder-count="1">
+      <div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;border:1.5px solid {{ p.border }};background:#fff">
+        <span style="font-size:13px"><b>{{ p.market }}</b> is ticked on both. Which should George use?</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{ p.opts }}" as="o" hint-placeholder-count="2">
+            <button type="button" class="chip" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button>
+          </sc-for>
+        </div>
+        <span class="lbl">{{ p.note }}</span>
+      </div>
+    </sc-for>
+    <div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:#f8fafc;font-size:12.5px;color:#334155;line-height:1.5">
+      <sc-for list="{{ platLines }}" as="l" hint-placeholder-count="2"><span>{{ l }}</span></sc-for>
+      <span style="{{ autoStyle }}"><b>{{ autoHead }}</b> {{ autoText }}</span>
+    </div>
+    <span class="lbl"><a href="#">＋ Connect another platform</a> · a platform connected to read only (no trading permission) shows here greyed out: George can count what you hold there, but can't trade it.</span>
+    <span class="lbl">Shorts: eToro allows them (CFDs); on Binance only with futures switched on.</span>
+  </div>
+
+  <div class="sec">
+    <b class="h">5 · Your positions</b>
+    <div class="row" style="border-top:0;padding-top:0"><span>Accounts George reads</span><span class="v">eToro · Binance</span></div>
+    <div class="row"><span>Core holdings (never suggest selling)</span><span class="v">Bitcoin ✎</span></div>
+  </div>
+
+  <div class="sec">
+    <b class="h">6 · How George ladders</b>
+    <span class="lbl">The same ladder as on the Pro chart. George reads the market first: when it's trending, the smallest step sits nearest the price and the biggest furthest away, so a deeper dip buys more; when it's ranging, equal steps close to the price, between the edges of the range.</span>
+    <span class="lbl">Shape: how big each step is</span>
+    <div class="pics">
+      <button type="button" class="pic" onClick="{{ ld.shape_auto.pick }}" style="{{ ld.shape_auto.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><line x1="4" y1="7" x2="80" y2="7" stroke="#0b1220" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="78" cy="7" r="3" fill="#0b1220"/><rect x="8" y="15" width="12" height="5" rx="2.5" fill="#2563eb"/><rect x="8" y="24" width="20" height="5" rx="2.5" fill="#2563eb"/><rect x="8" y="34" width="30" height="5" rx="2.5" fill="#2563eb"/><path d="M70 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f59e0b"/></svg><b>Auto</b><span>from the market</span></button>
+      <button type="button" class="pic" onClick="{{ ld.shape_equal.pick }}" style="{{ ld.shape_equal.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><line x1="4" y1="7" x2="80" y2="7" stroke="#0b1220" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="78" cy="7" r="3" fill="#0b1220"/><rect x="8" y="15" width="24" height="5" rx="2.5" fill="#2563eb"/><rect x="8" y="24" width="24" height="5" rx="2.5" fill="#2563eb"/><rect x="8" y="34" width="24" height="5" rx="2.5" fill="#2563eb"/></svg><b>Equal steps</b><span>for a range</span></button>
+      <button type="button" class="pic" onClick="{{ ld.shape_bigger.pick }}" style="{{ ld.shape_bigger.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><line x1="4" y1="7" x2="80" y2="7" stroke="#0b1220" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="78" cy="7" r="3" fill="#0b1220"/><rect x="8" y="15" width="10" height="5" rx="2.5" fill="#2563eb"/><rect x="8" y="24" width="22" height="5" rx="2.5" fill="#2563eb"/><rect x="8" y="34" width="36" height="5" rx="2.5" fill="#2563eb"/></svg><b>Bigger further away</b><span>for a trend</span></button>
+    </div>
+    <span class="lbl">Where the steps go</span>
+    <div class="pics two">
+      <button type="button" class="pic" onClick="{{ ld.where_auto.pick }}" style="{{ ld.where_auto.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><rect x="4" y="27" width="76" height="8" fill="#0d9488" opacity=".22"/><line x1="4" y1="18.2" x2="80" y2="18.2" stroke="#d97706" stroke-width="1" stroke-dasharray="2 2"/><line x1="4" y1="22.0" x2="80" y2="22.0" stroke="#d97706" stroke-width="1" stroke-dasharray="2 2"/><polyline points="4,40 30,6 50,20 64,14" fill="none" stroke="#0b1220" stroke-width="1.8"/><path d="M70 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f59e0b"/></svg><b>Auto</b><span>best of the chart</span></button>
+      <button type="button" class="pic" onClick="{{ ld.where_daily.pick }}" style="{{ ld.where_daily.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><polyline points="4,30 20,12 34,20 48,8 62,16 80,10" fill="none" stroke="#0b1220" stroke-width="1.8"/><line x1="56" y1="20" x2="80" y2="20" stroke="#2563eb" stroke-width="2"/><line x1="56" y1="30" x2="80" y2="30" stroke="#2563eb" stroke-width="2"/><line x1="56" y1="40" x2="80" y2="40" stroke="#2563eb" stroke-width="2"/><path d="M52 21 v8 M50 23 l2-2 2 2 M50 27 l2 2 2-2 M52 31 v8 M50 33 l2-2 2 2 M50 37 l2 2 2-2" stroke="#64748b" stroke-width="1" fill="none"/></svg><b>By daily move</b><span>spaced by the usual swing</span></button>
+      <button type="button" class="pic" onClick="{{ ld.where_fib.pick }}" style="{{ ld.where_fib.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><polyline points="4,38 40,6 60,24" fill="none" stroke="#0b1220" stroke-width="1.8"/><line x1="30" y1="13.6" x2="80" y2="13.6" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 2"/><line x1="30" y1="18.2" x2="80" y2="18.2" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 2"/><line x1="30" y1="22.0" x2="80" y2="22.0" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 2"/><line x1="30" y1="25.8" x2="80" y2="25.8" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 2"/></svg><b>Fibonacci levels</b><span>on the last move</span></button>
+      <button type="button" class="pic" onClick="{{ ld.where_sr.pick }}" style="{{ ld.where_sr.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><rect x="4" y="4" width="76" height="7" fill="#dc2626" opacity=".18"/><rect x="4" y="31" width="76" height="8" fill="#0d9488" opacity=".25"/><polyline points="4,20 14,33 26,9 38,34 50,8 62,32 76,18" fill="none" stroke="#0b1220" stroke-width="1.8"/></svg><b>Support and resistance</b><span>where buyers stepped in</span></button>
+    </div>
+    <span class="lbl">Auto uses whichever of these line up: Sonar's support and resistance zones, the Fibonacci levels of the last move, liquidation clusters and the daily move.</span>
+    <span class="lbl">How many steps</span>
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">
+      <sc-for list="{{ ld.steps }}" as="n" hint-placeholder-count="5">
+        <button type="button" class="chip" onClick="{{ n.pick }}" style="{{ n.style }};flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;min-height:64px;border-radius:14px"><b>{{ n.n }}</b><span style="display:flex;flex-direction:column;gap:2px;align-items:flex-start"><sc-for list="{{ n.bars }}" as="w" hint-placeholder-count="3"><i style="display:block;height:3px;width:{{ w }}px;border-radius:2px;background:#2563eb"></i></sc-for></span></button>
+      </sc-for>
+    </div>
+    <span class="lbl">{{ ld.stepsNote }}</span>
+    <span class="lbl">Exits: how George takes profit (pick any)</span>
+    <div class="pics">
+      <button type="button" class="pic" onClick="{{ ld.exit_tp.pick }}" style="{{ ld.exit_tp.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><polyline points="4,40 20,32 32,34 48,20 60,22 80,6" fill="none" stroke="#0b1220" stroke-width="1.8"/><line x1="40" y1="22" x2="80" y2="22" stroke="#15803d" stroke-width="1.5" stroke-dasharray="3 2"/><line x1="40" y1="9" x2="80" y2="9" stroke="#15803d" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="50" cy="22" r="3" fill="#15803d"/><circle cx="76" cy="9" r="3" fill="#15803d"/></svg><b>Take profit in steps</b><span>sell parts at targets</span></button>
+      <button type="button" class="pic" onClick="{{ ld.exit_trail.pick }}" style="{{ ld.exit_trail.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><polyline points="4,38 18,28 26,32 40,18 48,22 64,10 80,6" fill="none" stroke="#0b1220" stroke-width="1.8"/><polyline points="4,44 20,44 20,36 42,36 42,28 66,28 66,18 80,18" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 2"/></svg><b>Trailing stop</b><span>follows the price up</span></button>
+      <button type="button" class="pic" onClick="{{ ld.exit_fibext.pick }}" style="{{ ld.exit_fibext.style }}"><svg width="84" height="46" viewBox="0 0 84 46" aria-hidden="true" style="display:block"><polyline points="4,40 30,18 44,30 62,20" fill="none" stroke="#0b1220" stroke-width="1.8"/><line x1="4" y1="18" x2="80" y2="18" stroke="#cbd5e1" stroke-width="1"/><line x1="40" y1="11" x2="80" y2="11" stroke="#15803d" stroke-width="1.5" stroke-dasharray="3 2"/><line x1="40" y1="4" x2="80" y2="4" stroke="#15803d" stroke-width="1.5" stroke-dasharray="3 2"/></svg><b>Fibonacci extensions</b><span>targets above the high</span></button>
+    </div>
+    <span class="lbl">Safety exit (stop-loss): always set, just past the last step or the swing, so a loss never costs more than your setting allows.</span>
+  </div>
+
+  <div class="sec">
+    <b class="h">7 · How much George does</b>
+    <sc-for list="{{ levels }}" as="l" hint-placeholder-count="4">
+      <button type="button" class="step" onClick="{{ l.pick }}" style="{{ l.style }}"><span class="dot" style="{{ l.dot }}"></span><span style="flex:1;text-align:left"><b>{{ l.name }}</b><br><span class="lbl">{{ l.line }}</span></span></button>
+    </sc-for>
+    <span class="lbl">Real-money autopilot comes later, once George's record has earned it.</span>
+  </div>
+
+  <div class="sec">
+    <b class="h">8 · Alerts</b>
+    <div class="row" style="border-top:0;padding-top:0"><span>Where</span><span class="v">App · push · email</span></div>
+    <div class="row"><span>Quiet hours</span><span class="v">23:00–07:00 Bangkok</span></div>
+    <div class="row"><span>At most</span><span class="v">3 a day</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { app: 1, level: 1, mix: 1, adjust: false, riskAdj: false, myRisk: null, myMix: null,
+    on: { etoro: { stocks: true, crypto: true, comm: true, forex: true }, binance: { crypto: true } }, pref: { crypto: "binance" }, shape: "auto", where: "auto", nsteps: "auto", exits: { tp: true, trail: true } }; }
+  renderVals() {
+    const { app, level, mix, adjust, riskAdj, myRisk, myMix } = this.state;
+    const M = [
+      { name: "Patient", line: "mostly long holds", d: 0, s: 30, l: 50, c: 20 },
+      { name: "Balanced", line: "the default", d: 10, s: 45, l: 30, c: 15 },
+      { name: "Active", line: "more quick trades", d: 25, s: 45, l: 20, c: 10 },
+    ];
+    const A = [
+      { name: "Cautious", icon: "⚓", line: "small, steady", per: "0.5%", total: "3%", split: "70 / 30 / 0%", count: "3 · 1", market: "35%", brake: "4%", lev: "none (1x)",
+        summary: "Small risks, only low and medium-risk ideas, and never much on at once. Slower, steadier." },
+      { name: "Balanced", icon: "⛵", line: "the default", per: "1%", total: "6%", split: "50 / 35 / 15%", count: "5 · 2", market: "50%", brake: "8%", lev: "up to 2x",
+        summary: "A loss on any one idea costs 1% of your capital, and never more than 6% is at risk across all of them." },
+      { name: "Bold", icon: "🚀", line: "bigger swings", per: "2%", total: "10%", split: "30 / 40 / 30%", count: "8 · 3", market: "70%", brake: "15%", lev: "up to 5x",
+        summary: "Bigger positions and more high-risk ideas. Expect larger ups and downs." },
+    ];
+    const ON = "border-color:#1d4ed8;background:#eff6ff";
+    // ✏️ Custom (Angus, 11 Dec 2026): the three ready-made appetites and mixes, and a fourth of the member's own,
+    // made by changing any number. Numbers kept as numbers here; the presets' words are built from them.
+    const RN = [
+      { per: 0.5, total: 3, med: 30, high: 0, open: 3, day: 1, market: 35, brake: 4, lev: 1 },
+      { per: 1, total: 6, med: 35, high: 15, open: 5, day: 2, market: 50, brake: 8, lev: 2 },
+      { per: 2, total: 10, med: 40, high: 30, open: 8, day: 3, market: 70, brake: 15, lev: 5 },
+    ];
+    const cr = app === 3 && myRisk ? myRisk : RN[Math.min(app, 2)];
+    const rset = (k, v) => this.setState({ app: 3, myRisk: { ...cr, [k]: v } });
+    const LEV = [1, 2, 3, 5];
+    const RSPEC = [
+      ["per", "Lost if one idea goes wrong", 0.25, 0.25, 3, (v) => v + "% of capital"],
+      ["total", "Most at risk at once, all ideas", 1, 1, 20, (v) => v + "%"],
+      ["med", "In medium-risk ideas, at most", 5, 0, 60, (v) => v + "%"],
+      ["high", "In high-risk ideas, at most", 5, 0, 50, (v) => v + "%"],
+      ["open", "Open ideas at once", 1, 1, 15, (v) => String(v)],
+      ["day", "New ideas a day, at most", 1, 1, 5, (v) => String(v)],
+      ["market", "In one market (e.g. crypto), at most", 5, 20, 100, (v) => v + "%"],
+      ["brake", "Pause new ideas if down this month by", 1, 2, 25, (v) => v + "%"],
+    ];
+    const riskRows = RSPEC.map(([k, label, st, lo, hi, fmt], i) => ({ label, shown: fmt(cr[k]), first: i ? "" : "border-top:0",
+      dec: () => rset(k, Math.max(lo, +(cr[k] - st).toFixed(2))), inc: () => rset(k, Math.min(hi, +(cr[k] + st).toFixed(2))) }));
+    const li = Math.max(0, LEV.indexOf(cr.lev));
+    riskRows.push({ label: "Most leverage (only to fit your cash)", shown: cr.lev === 1 ? "none (1x)" : "up to " + cr.lev + "x", first: "",
+      dec: () => rset("lev", LEV[Math.max(0, li - 1)]), inc: () => rset("lev", LEV[Math.min(LEV.length - 1, li + 1)]) });
+    const A4 = [...A, { name: "Custom", icon: "✏️", line: myRisk ? "your own numbers" : "change any number",
+      summary: `Your own numbers: a loss on any one idea costs ${cr.per}% of your capital, and never more than ${cr.total}% is at risk across all of them.` }];
+    const apps = A4.map((a, i) => ({ ...a, style: i === app ? ON : (i === 3 && !myRisk ? "opacity:.55" : ""),
+      pick: () => this.setState(i === 3 && !myRisk ? { app: 3, myRisk: { ...cr }, riskAdj: true } : { app: i }) }));
+    const L = [
+      { name: "Off", line: "George doesn't look for you" },
+      { name: "Suggest", line: "ideas and alerts; you do the rest" },
+      { name: "Prepare orders", line: "he fills in the orders; you press Confirm" },
+      { name: "Let George trade the demo", line: "he places them on your eToro demo, within these limits" },
+    ];
+    const levels = L.map((l, i) => ({ ...l, style: i === level ? ON : "", dot: i === level ? "border-color:#1d4ed8;background:#1d4ed8" : "",
+      pick: () => this.setState({ level: i }) }));
+    const cm = mix === 3 && myMix ? myMix : M[Math.min(mix, 2)];
+    const mset = (k, v) => { const n = { ...cm, [k]: v }; const rest = n.d + n.s + n.l;
+      if (rest > 100) return; this.setState({ mix: 3, myMix: { ...n, c: 100 - rest } }); };
+    const M4 = [...M, { ...(myMix || cm), name: "Custom", line: myMix ? "your own mix" : "change any share" }];
+    const mixes = M4.map((m, i) => ({ ...m, style: i === mix ? ON : (i === 3 && !myMix ? "opacity:.55" : ""),
+      pick: () => this.setState(i === 3 && !myMix ? { mix: 3, myMix: { ...cm }, adjust: true } : { mix: i }) }));
+    const styleRows = [["d", "⚡ Day trade"], ["s", "🌊 Swing"], ["l", "🌳 Long-term"]].map(([k, label], i) => ({ label, shown: cm[k] + "%",
+      first: i ? "" : "border-top:0", dec: () => mset(k, Math.max(0, cm[k] - 5)), inc: () => mset(k, Math.min(100, cm[k] + 5)) }));
+    const slices = [
+      ["⚡ Day trade", "hours, closed by night", "#7c3aed", cm.d, "0–" + (cm.d + 5) + "%"],
+      ["🌊 Swing", "days to weeks", "#2563eb", cm.s, (cm.s - 10) + "–" + (cm.s + 5) + "%"],
+      ["🌳 Long-term", "months", "#0d9488", cm.l, (cm.l - 5) + "–" + (cm.l + 10) + "%"],
+      ["Cash", "ready for dips", "#94a3b8", cm.c, cm.c + "–" + (cm.c + 10) + "%"],
+    ].map(([name, hold, c, pct, band], i) => ({ name, hold, c, pct, band, first: i ? "" : "border-top:0" }));
+    // 🏦 Where you trade (Angus, 11 Dec 2026: how a preferred platform is picked wasn't clear). Ticks per platform; for
+    // a market ticked on both, a plain question under the grid picks the one George uses (you can switch per trade).
+    const on = this.state.on, pref = this.state.pref || {};
+    const MK = [["stocks", "Stocks"], ["crypto", "Crypto"], ["comm", "Commodities"], ["forex", "Forex"]];
+    const PL = [["etoro", "eToro", ["stocks", "crypto", "comm", "forex"]], ["binance", "Binance", ["crypto"]]];
+    const flip = (pid, m) => { const n = { ...on, [pid]: { ...on[pid], [m]: !on[pid][m] } }; const p2 = { ...pref };
+      if (PL.filter(([q]) => n[q][m]).length < 2) delete p2[m]; this.setState({ on: n, pref: p2 }); };
+    const grid = PL.map(([pid, pname, offers]) => ({ name: pname, cells: MK.map(([m, mname]) => {
+      const ok = offers.includes(m), t = ok && on[pid][m];
+      return { mark: t ? "✓" : "", label: ok ? `${pname}: ${mname}` : `${pname} doesn't offer ${mname.toLowerCase()}`,
+        style: !ok ? "opacity:.3;cursor:default" : t ? "background:#1d4ed8;border-color:#1d4ed8" : "",
+        toggle: ok ? () => flip(pid, m) : () => {} }; }) }));
+    const both = MK.filter(([m]) => PL.filter(([q]) => on[q][m]).length > 1);
+    const prefs = both.map(([m, mname]) => ({ market: mname, border: pref[m] ? "#e2e8f0" : "#f59e0b",
+      note: pref[m] ? `George suggests ${PL.find(([q]) => q === pref[m])[1]} for ${mname.toLowerCase()} and checks its cash; you can switch on any trade.`
+                    : "Pick one so George can prepare orders without asking each time.",
+      opts: PL.filter(([q]) => on[q][m]).map(([q, qn]) => ({ label: (pref[m] === q ? "★ " : "") + qn,
+        style: pref[m] === q ? "border-color:#1d4ed8;background:#eff6ff;color:#1d4ed8" : "",
+        pick: () => this.setState({ pref: { ...pref, [m]: q } }) })) }));
+    const platLines = MK.map(([m, mname]) => { const where = PL.filter(([q]) => on[q][m]).map(([, qn]) => qn);
+      return where.length === 0 ? `${mname}: not traded, so George leaves it out.` : where.length === 1 ? `${mname}: only ${where[0]}, so George uses it.`
+        : `${mname}: ${where.join(" or ")}; ${pref[m] ? "★ " + PL.find(([q]) => q === pref[m])[1] + " preferred." : "no preference yet."}`; });
+    const missing = both.filter(([m]) => !pref[m]).map(([, n]) => n.toLowerCase());
+    // 🪜 How George ladders, with a small picture for each choice (Angus, 11 Dec 2026)
+    const ex = this.state.exits || {};
+    // Steps: Auto by default (Angus, 11 Dec 2026: with Auto, George already decides how many). He uses as many as there
+    // are good levels lined up (2 to 6), fewer when the amount is small (each step must clear the platform's minimum).
+    const ld = { steps: ["auto", 2, 3, 4, 5, 6].map((n) => ({ n: n === "auto" ? "Auto" : n, style: n === this.state.nsteps ? ON : "",
+      bars: n === "auto" ? [12, 22, 16] : Array.from({ length: n }, (_, i) => 10 + (this.state.shape === "equal" ? 10 : Math.round(20 * i / Math.max(1, n - 1)))),
+      pick: () => this.setState({ nsteps: n }) })),
+      stepsNote: this.state.nsteps === "auto" ? "Auto: as many steps as there are good levels lined up (2 to 6), fewer when the amount is small, since each step must clear the platform's minimum order." :
+        `Always ${this.state.nsteps} steps, unless the amount is too small for that many (then fewer, and George says so).` };
+    ["auto", "equal", "bigger"].forEach((k) => { ld["shape_" + k] = { style: this.state.shape === k ? ON : "", pick: () => this.setState({ shape: k }) }; });
+    ["auto", "daily", "fib", "sr"].forEach((k) => { ld["where_" + k] = { style: this.state.where === k ? ON : "", pick: () => this.setState({ where: k }) }; });
+    ["tp", "trail", "fibext"].forEach((k) => { ld["exit_" + k] = { style: ex[k] ? ON : "", pick: () => this.setState({ exits: { ...ex, [k]: !ex[k] } }) }; });
+    return { ld, grid, prefs, platLines, autoStyle: missing.length ? "color:#b45309" : "color:#15803d",
+      autoHead: missing.length ? "Autopilot needs one choice:" : "Autopilot ready:",
+      autoText: missing.length ? `pick a preferred platform for ${missing.join(" and ")}.` : "every market has one platform or a preferred one.",
+      mixes, slices, adjust, adjustLabel: adjust ? "Done" : "Adjust ›", toggleAdjust: () => this.setState({ adjust: !adjust }),
+      styleRows, cashLeft: cm.c, riskRows, riskAdj, riskAdjLabel: riskAdj ? "Done" : "Adjust the numbers ›",
+      toggleRiskAdj: () => this.setState({ riskAdj: !riskAdj }), apps, levels, summary: A4[app].summary };
+  }
+}
+</script>
+</body>
+</html>

@@ -664,3 +664,16 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - The 20% limit for one asset counts what is already held on the card and the ticket, but the order service (service/etoro_demo.py, send_plan)
   and Bareboat check the new order alone. Demo only today. Must be done before any real-money order can be sent.
 - A plan saved from a Bareboat ticket doesn't open as it was saved: in Bareboat the ticket is empty, in Flotilla it keeps the side, and the prices when there are two or more orders.
+
+## 🧭 George's whole page: follow-ups (30 Dec 2026)
+- Needs Angus's agreement first: "making room" (sell a weak position for a better idea), selling on a failed shape or into a dip exit, and new ideas
+  beyond equity and crypto longs. Today those early-sale reasons are warnings only.
+- The demo ticket trails swings at 2.5 ranges, George's page at 3. Settle on one with head-trader.
+- "Case weakened" uses one check, not two.
+- A coin's case takes up to 17 seconds the first time (the case reading itself, not George's funnels).
+- Holding IDs sit in the address of George's reads, so they reach Render's request log. Send them in the body instead.
+- The phone Flotilla ticket's Style and Side move when "Check first" changes height.
+- The "Why" box (shared) has 30px bars and a 38px microphone: bring to 44px.
+- A failing platform connection is retried first every 5 minutes: add a 30-minute wait before opening wider.
+- George's styles are saved whole, so a pick made on another device can be lost.
+- **Memory budget (promised to Angus, 30 Dec 2026):** before any release that adds work to the data service, measure the whole service's memory on real prices (branch george-ideas, ops/position_probe.py) against Render's 512 MB, and stop the release above 400 MB. Make it a workflow check, not a habit.

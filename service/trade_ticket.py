@@ -162,6 +162,7 @@ def _names(db, asset_type: str, aid: str, account: dict) -> tuple[str, str]:
 
 def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dict:
     import market_store as ms
+    from service import george_settings
     from service import pro_chart as pro
 
     kind_word, _, aid = key.partition("|")
@@ -270,6 +271,8 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
         lap("events")
         print(f"ticket context: {took}", flush=True)
         cap = _num(settings.get("trade_capital"))
+        mine = george_settings.clean(settings.get("george"))            # the limits follow George's settings; the demo's order service keeps its own
+        most, per = george_settings.limits(mine), mine["numbers"]["per"]
         pick = (settings.get("trade_platforms") or {}).get(kind) if isinstance(settings.get("trade_platforms"), dict) else None
         return {"ok": True, "key": key, "kind": kind, "symbol": symbol, "name": name, "logo": row.get("logo_url") or "",
                 "price": ladder["price"], "price_at": row.get("prices_updated_at"),
@@ -279,7 +282,8 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                 "fib_stop_beyond": ladder.get("fib_stop_beyond"), "chart": chart, "held_chart": held_chart,
                 "readings": {k: _num(fields.get(k)) for k in ("trend", "stretch", "flow", "atr_pct", "change_1d")},
                 "events": events, "timings": took, "account": account, "platforms": platforms, "demo": demo_state,
-                "risk_levels": RISK, "limits": LIMITS,
+                "risk_levels": {**RISK, **({} if per in RISK.values() else {"custom": per})},
+                "limits": {**LIMITS, "total_risk": most["total_risk"], "cluster_risk": most["crypto_risk"]}, "demo_limits": LIMITS,
                 "settings": {"risk": settings.get("trade_risk") if settings.get("trade_risk") in RISK else "balanced",
                              "capital": cap if cap and cap > 0 else None,
                              "platform": pick if pick in PLATFORMS else None}}
@@ -312,7 +316,7 @@ def send_demo(db, uid: str, key: str, plan: dict) -> dict:
 
 
 NOTE_KEYS = ("style", "risk", "place", "regime", "readings", "events", "total", "loss", "avg", "tp1",
-             "rr", "break_even", "stop_why", "atr", "mode", "market", "smaller", "george")      # mode: "bareboat" (typed by the member) or "flotilla"
+             "rr", "break_even", "stop_why", "atr", "mode", "market", "smaller", "george", "exits", "half", "rate")      # mode: "bareboat" (typed by the member) or "flotilla"
 
 
 def _note(raw) -> dict:

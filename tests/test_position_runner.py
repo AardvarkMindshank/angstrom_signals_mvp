@@ -273,6 +273,35 @@ def test_going_ahead_is_waited_for_three_days_and_only_for_the_same_reasons():
     assert george.standing(out, [{**x, "advice": {"reasons": ["no_exit"]}}], h, NOW) is None
 
 
+def test_an_exit_the_member_raised_on_a_quiet_position_is_waited_for():
+    h, b = equity(stop=117.9)
+    out, _ = go(h, b)
+    assert out["act"] == "hold"
+    x = {"id": 1, "what": "acted", "action": "raise", "created_at": "2026-12-29T10:00:00+00:00", "advice": {"reasons": []}, "position_ids": ["1"], "style": "long"}
+    assert george.standing(out, [x], h, NOW)["what"] == "acted"
+
+
+def test_a_part_with_a_tighter_exit_keeps_it():
+    h, b = coin()
+    d = h["rows"][0]
+    for loose, n in ((45, 0), (None, 1)):
+        h["rows"] = [{**d, "units": 30, "stop": loose}, {**d, "position_id": "2", "units": 30, "stop": 54.5}]
+        h.update(positions=["1", "2"], stops=[x for x in (loose, 54.5) if x], no_stop=n)
+        out, risk = go(h, b, planned={"1": 45, "2": 45})
+        assert out["amount"]["exit"] == pytest.approx(53, abs=.2) and out["amount"]["improves"] == 1           # only the looser one moves
+        assert risk["after"] == pytest.approx((8.5 + 7) * 30 * 2 / 3, abs=5)
+    h["rows"] = [{**d, "units": 30, "stop": 54}, {**d, "position_id": "2", "units": 30, "stop": 54.5}]
+    h.update(stops=[54, 54.5], no_stop=0)
+    assert go(h, b, planned={"1": 45, "2": 45})[0]["amount"]["exit"] is None
+
+
+def test_a_shorts_exposure_grows_as_the_price_rises():
+    row = lambda price, pnl: {"direction": "short", "value_usd": 1000 + pnl, "invested_usd": 1000, "leverage": 1, "pnl_usd": pnl, "units": 10, "current_price": price, "entry_price": 100, "stop_loss": 130, "asset_key": "Stock|X", "connection_id": "c", "position_id": "1", "platform": "etoro"}      # noqa: E731
+    for price, pnl, risk in ((120, -200, 100), (80, 200, 500)):
+        h = george.holdings([row(price, pnl)], {("c", "1"): "swing"}, 10_000)[0]
+        assert h["controls"] == price * 10 and h["dollars"] and pr.at_risk(h, None, 10_000)["now"] == risk
+
+
 def test_an_old_part_sale_is_not_this_holdings():
     h, _ = coin()
     sale = {"subject": "position", "what": "acted", "action": "part", "done_at": "2026-12-20T00:00:00+00:00", "asset_key": h["key"], "side": "long", "connection_id": "c", "units_before": 90, "position_ids": ["9"]}
@@ -305,3 +334,32 @@ def test_done_is_what_the_platform_shows():
     assert george.happened(x, [h], "2026-12-30T09:00:00+00:00") and not george.happened(x, [h], "2026-12-30T07:00:00+00:00")
     assert george.happened({**x, "action": "close"}, [], "2026-12-30T09:00:00+00:00") and not george.happened({**x, "action": "part"}, [h], "2026-12-30T09:00:00+00:00")
     assert george.happened({**x, "subject": "idea", "action": "buy", "units_before": 0}, [h], "2026-12-30T09:00:00+00:00")
+
+
+def test_the_four_ways_out_of_a_swing():
+    """The head-trader's example, 30 Dec 2026: bought at 50, twice and four times the risk, with each of George's exit settings."""
+    def say(tp, trail, sold=0, **k):
+        h, b = coin(**k)
+        h["way"] = {"tp": tp, "trail": trail}
+        return go(h, b, planned={"1": 45}, sold=sold)[0]
+
+    assert say(True, True) == {**say(True, True), "act": "part"} and say(True, True)["reasons"] == ["target"]
+    only_tp = say(True, False)
+    assert only_tp["act"] == "part" and only_tp["amount"]["exit"] == pytest.approx(50)                 # what was paid, not the trail
+    kept = say(True, False, sold=30)
+    assert kept["reasons"] == ["first_third"] and kept["amount"]["exit"] == pytest.approx(50)
+    assert say(True, False, sold=30, price=71, best=72)["reasons"] == ["second_target"]
+    assert "second_target" not in say(True, True, sold=30, price=71, best=72)["reasons"]
+    only_trail = say(False, True)
+    assert only_trail["act"] == "raise" and only_trail["reasons"] == ["trail"] and only_trail["amount"]["exit"] == pytest.approx(53, abs=.2)
+    early = say(False, True, price=52, best=52, stop=40)
+    assert early["amount"]["exit"] < 50                                                                 # from the start, so below what was paid
+    none = say(False, False)
+    assert none["act"] == "hold" and "target" in none["warnings"]
+
+
+def test_a_long_term_trade_always_trails():
+    h, b = equity()
+    was = go(h, b)[0]
+    h["way"] = {"tp": False, "trail": False}
+    assert go(h, b)[0]["amount"] == was["amount"] and go(h, b)[0]["reasons"] == ["trail"]

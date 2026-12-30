@@ -38,6 +38,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from service import less_memory                                          # noqa: E402
+
+less_memory.light()                     # before anything imports pandas-ta
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response           # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware                           # noqa: E402
 from fastapi.middleware.gzip import GZipMiddleware                           # noqa: E402
@@ -1864,7 +1867,7 @@ def trade_george(lang: str = Query("en", max_length=8), who: Member = Depends(me
 
 
 _george_cases = Cache(900, 300)            # one asset's case, 15 minutes: the same for everyone
-_george_build = threading.Semaphore(2)     # two assets at a time: each reads five charts
+_george_build = threading.Semaphore(1)     # one asset at a time: each reads five charts, up to 120 MB while it does (30 Dec 2026)
 _george_locks = [threading.Lock() for _ in range(64)]
 
 
@@ -1907,9 +1910,13 @@ def george_positions(response: Response, who: Member = Depends(member)):
     from service import george
 
     _own(response)
-    out = george.positions(who.db, who.id)
-    out.pop("copied_rows", None)
-    return out
+    try:
+        return _georges_book(who, fresh=True)["positions"]
+    except Exception as exc:                                       # the closed trades or decisions couldn't be read: what is owned still can be
+        print(f"George's book: not read ({type(exc).__name__})")
+        out = george.positions(who.db, who.id)
+        out.pop("copied_rows", None)
+        return out
 
 
 def _georges_case(who: Member, key: str, side: str, style: str | None, readings: bool = False, trade: str = "open"):
@@ -1927,6 +1934,8 @@ def _georges_case(who: Member, key: str, side: str, style: str | None, readings:
         except Exception as exc:
             print(f"George case: failed ({type(exc).__name__})")
             raise HTTPException(502, "case")
+        finally:
+            less_memory.trim()
         out, base = out if readings else (out, None)
         if (out["case"] or {}).get("faults"):              # a signal that failed is asked again next time, not kept
             print(f"George case: {out['case']['faults']} signals failed")
@@ -1982,7 +1991,7 @@ class GeorgeSays(BaseModel):
 def george_decide(ask: GeorgeSays, response: Response, who: Member = Depends(member)):
     """🧭 Dismiss, snooze or go ahead with what George suggests. It records; it never places an order."""
     _georges_owner(who)
-    from service import george
+    from service import george, george_settings
 
     _own(response)
     have = _georges_book(who)
@@ -1995,6 +2004,11 @@ def george_decide(ask: GeorgeSays, response: Response, who: Member = Depends(mem
             row = george.position_row(h, george.position(have, ask.id, base, shown), ask.model_dump())
         else:
             row = george.idea_row(who.db, have, ask.model_dump())
+        try:                                                       # read again: a setting changed a moment ago counts
+            chosen = george_settings.load(who.db, who.id)
+        except Exception:
+            chosen = have["positions"].get("settings") or george_settings.clean(None)
+        row["advice"]["settings"] = george_settings.kept(chosen)
         out = george.decide(who.id, ask.model_dump(), row)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from None

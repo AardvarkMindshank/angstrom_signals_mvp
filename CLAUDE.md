@@ -8,6 +8,8 @@ Before saying or designing anything about trades, stops, positions, funnels or G
 docs/research/george_forward_exception_2026-12-26.md and the AGREED entries in docs/backlog.md. Agreed means both sides debated it; change it only
 with new evidence, and say so. Angus's ideas are suggestions to challenge, not orders.
 
+Before drawing a screen, open docs/design/drawings.md and the artifacts list: if a drawing exists, build that one.
+
 Trading questions go to head-trader FIRST, with Angus's exact words and no draft to approve; Claude then checks the answer against those words.
 Never send Angus anything about trading that head-trader does not stand behind in the exact version sent.
 
