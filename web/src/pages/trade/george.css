@@ -92,3 +92,4 @@
 .gk-q.head { min-height: 32px; border: 0; cursor: default; font-size: 13px; color: var(--ang-soft); } .gk-q.head span:first-child { grid-column: 1 / 3; } .gk-tick { display: inline-block; width: 2px; height: 11px; margin-right: 6px; background: var(--ang-text); opacity: .55; vertical-align: -1px; } .gk-ans { display: inline-flex; align-items: center; gap: 5px; }
 @media (max-width: 720px) { .gk-qn small { display: none; } .gk-q { grid-template-columns: 20px minmax(0, 1fr) 84px 92px 14px; } }
 @media (max-width: 360px) { .gi-card, .gk-row .ge-card { flex-basis: 288px; } } @media (max-height: 480px) { .gk-btns { position: static; } }
+.ge-code { display: block; margin-top: 2px; font-size: 13px; color: var(--ang-soft); }

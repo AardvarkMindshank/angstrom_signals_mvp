@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
-import { moment } from "../../lib/format.js";
-import { call } from "../../lib/service.js";
+import { clock, moment } from "../../lib/format.js";
+import { call, whyFailed } from "../../lib/service.js";
 
 export const QS = () => [["trend", "trending-up", T("Trend"), T("Which way has it gone for months?")], ["stage", "gauge", T("Stage"), T("How far along is the current move?")],
   ["money", "dollar-sign", T("Money"), T("Is the money on your side?")], ["crowd", "users", T("Crowd"), T("Is everyone already in?")],
@@ -17,13 +17,21 @@ export const usd = (v) => (v == null ? "–" : (Math.round(v * 100) < 0 ? "−$"
 export const exact = (v) => Number(v).toLocaleString("en-US", { maximumFractionDigits: 8 });     // the price that was set, uncut
 export const sg = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 
+// What went wrong, when, and a short code for whoever looks into it; then the way to try again
+export function Failed({ what, why, again }) {
+  const w = why && why.kind ? why : { kind: "failed" };
+  const said = { offline: T("Your device is offline."), signin: T("The service couldn't confirm your sign-in. Reload the page, or sign in again."), refused: T("The service refused it: this account isn't allowed to see it."), owner: T("The service couldn't check your account just then."),
+    slow: T("The service is running but took too long to answer."), restarted: T("The service restarted at {when}.", { when: clock(w.since) }), down: T("The service isn't answering. It may be restarting."), dropped: T("The connection dropped before the answer came."), failed: T("The service is running, but this read failed.") }[w.kind];
+  return <p className="ge-warn" role="alert">{what} {said} <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button>{w.at && <small className="ge-code">{T("At {when}. Code: {code}", { when: moment(w.at), code: w.code })}</small>}</p>;
+}
+
 // ---- the cases: two at a time, each kept for 15 minutes, as the service does
 const kept = {}, waiting = [], KEEP = 15 * 60e3; let busy = 0;
 const fresh = (k) => (kept[k] && Date.now() - kept[k].t < KEEP ? kept[k].x : null);
 function next() {
   while (busy < 2 && waiting.length) {
     const [k, url, done] = waiting.shift(); busy++;
-    call(url, { timeout: 120000 }).then((x) => { if (!(x.case && x.case.faults) && x.ok !== false && !/decisions/.test(k)) kept[k] = { x, t: Date.now() }; done(x); }, () => done({ error: true })).finally(() => { busy--; next(); });
+    call(url, { timeout: 120000 }).then((x) => { if (!(x.case && x.case.faults) && x.ok !== false && !/decisions/.test(k)) kept[k] = { x, t: Date.now() }; done(x); }, async (e) => done({ error: await whyFailed(e) })).finally(() => { busy--; next(); });
   }
 }
 export function useCall(url, on) {

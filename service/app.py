@@ -344,9 +344,12 @@ def _warm_up():
         print(f"orderbook recorder not started ({type(exc).__name__})", flush=True)
 
 
+_STARTED = datetime.now(timezone.utc).isoformat()        # a page whose read failed asks this, to tell a restart from a fault
+
+
 @app.get("/health")
 def health():
-    return {"ok": True, "at": datetime.now(timezone.utc).isoformat(), "commit": os.environ.get("RENDER_GIT_COMMIT", "")[:7]}
+    return {"ok": True, "at": datetime.now(timezone.utc).isoformat(), "started": _STARTED, "commit": os.environ.get("RENDER_GIT_COMMIT", "")[:7]}
 
 
 # ---- 🔐 research price files for our own GitHub jobs (25 Dec 2026, service/research_files.py) ------------------------
@@ -1872,11 +1875,16 @@ _george_locks = [threading.Lock() for _ in range(64)]
 
 
 def _georges_owner(who: Member) -> None:
-    """George's page is the owner's while it is being built (30 Dec 2026)."""
-    try:
-        ok = bool(who.db.rpc("is_admin").execute().data)
-    except Exception:
-        ok = False
+    """George's page is the owner's while it is being built (30 Dec 2026). A check that fails is not a "no": it is asked again, and then said as it is."""
+    for turn in (0, 1):
+        try:
+            ok = bool(who.db.rpc("is_admin").execute().data)
+            break
+        except Exception as exc:
+            print(f"George: the owner check failed ({type(exc).__name__})")
+            if turn:
+                raise HTTPException(503, f"owner {type(exc).__name__}")
+            time.sleep(1)
     if not ok:
         raise HTTPException(403, "admin")
 
@@ -1933,7 +1941,7 @@ def _georges_case(who: Member, key: str, side: str, style: str | None, readings:
                 out = george.case(who.db, key, side, style, trade, readings=readings)
         except Exception as exc:
             print(f"George case: failed ({type(exc).__name__})")
-            raise HTTPException(502, "case")
+            raise HTTPException(502, f"case {type(exc).__name__}")
         finally:
             less_memory.trim()
         out, base = out if readings else (out, None)
@@ -1970,7 +1978,7 @@ def george_position(response: Response, id: str = Query(..., max_length=160), fr
         return george.position(have, id, base, shown)
     except Exception as exc:
         print(f"George position: failed ({type(exc).__name__})")
-        raise HTTPException(502, "position")
+        raise HTTPException(502, f"position {type(exc).__name__}")
 
 
 class GeorgeSays(BaseModel):
@@ -2048,7 +2056,7 @@ _george_ideas = Cache(300, 1)
 def george_ideas_row(who: Member = Depends(member)):
     """🧭 New ideas from the find funnels (george_ideas.py; the private george bucket, the same for everyone)."""
     _georges_owner(who)
-    from service import george
+    from service import crowding, george
 
     hit = _george_ideas.get("all")
     if hit is not None:
@@ -2057,7 +2065,7 @@ def george_ideas_row(who: Member = Depends(member)):
         return _george_ideas.put("all", george.ideas(crowding._db()))
     except Exception as exc:
         print(f"George ideas: not read ({type(exc).__name__})")
-        raise HTTPException(502, "ideas")
+        raise HTTPException(502, f"ideas {type(exc).__name__}")
 
 
 @app.get("/asset/drivers")

@@ -6,11 +6,11 @@ import "./george.css";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { moment } from "../../lib/format.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import { names as platformNames } from "../tradelog/Connections.jsx";
 import { currentSettings, saveSettings } from "../../lib/account.js";
 import { bandsOf, book as makeBook, flow as makeFlow, monthOf, numbersOf, rateOf, releaseNear, rooms, ticksOf } from "../../lib/george.js";
-import { BAND, Pop, Spark, useCall, useMany, usePop } from "./georgeCase.jsx";
+import { BAND, Failed, Pop, Spark, useCall, useMany, usePop } from "./georgeCase.jsx";
 import { ACT, Dismiss, Fold, price, reasonWord, sg, units, usd, uuid } from "./georgeKit.jsx";
 import Ideas, { Buy, ctxUrl, dress, held, place, whyNot } from "./GeorgeIdeas.jsx";
 import Flow from "./GeorgeFlow.jsx";
@@ -49,11 +49,11 @@ function Journal({ said, onUndo, label }) {
 
 export default function George({ onMode }) {
   const [d, setD] = useState(undefined), [at, setAt] = useState(currentSettings().george_platform || "all"), [pop] = usePop(), [storm, setStorm] = useState(null);
-  const [said, setSaid] = useState(undefined), [counted, setCounted] = useState(currentSettings().george_counted || {}), [chs, setChs] = useState(place.ch), [exits, setExits] = useState({}), [ask, setAsk] = useState(null), [filter, setFilter] = useState(currentSettings().george_act || "all"), [open, setOpen] = useState(null), [target, setTarget] = useState({}), [toast, setToast] = useState(""), drop = useRef(null), rids = useRef({}), prow = useRef(null);
+  const [bad, setBad] = useState({}), [said, setSaid] = useState(undefined), [counted, setCounted] = useState(currentSettings().george_counted || {}), [chs, setChs] = useState(place.ch), [exits, setExits] = useState({}), [ask, setAsk] = useState(null), [filter, setFilter] = useState(currentSettings().george_act || "all"), [open, setOpen] = useState(null), [target, setTarget] = useState({}), [toast, setToast] = useState(""), drop = useRef(null), rids = useRef({}), prow = useRef(null);
   // George's settings: what was just picked counts at once; the server's reading of it follows
   const [picked, setPicked] = useState(null), [board, setBoard] = useState(!!(currentSettings().george_open || {}).settings), S = picked || (d && d.settings);
-  const load = () => call("/george/positions", { timeout: 60000 }).then(setD, () => setD((x) => x || null));
-  const loadSaid = (now) => call(`/george/decisions${now ? "?fresh=1" : ""}`, { timeout: 60000 }).then((x) => setSaid(x.decisions || []), () => setSaid((x) => x || null));
+  const load = () => call("/george/positions", { timeout: 60000 }).then(setD, async (e) => { const w = await whyFailed(e); setBad((b) => ({ ...b, d: w })); setD((x) => x || null); });
+  const loadSaid = (now) => call(`/george/decisions${now ? "?fresh=1" : ""}`, { timeout: 60000 }).then((x) => setSaid(x.decisions || []), async (e) => { const w = await whyFailed(e); setBad((b) => ({ ...b, said: w })); setSaid((x) => x || null); });
   useEffect(() => { load(); loadSaid(true); call(`/trade/george?lang=${lang}`, { timeout: 30000 }).then((x) => setStorm((x.context || {}).storm || null), () => {}); const t = setInterval(() => { if (document.visibilityState === "visible") { load(); loadSaid(true); } }, 300000); return () => clearInterval(t); }, []);
   useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(""), 5000); return () => clearTimeout(t); }, [toast]);
   const [I, againI] = useCall("/george/ideas", true), byId = useMemo(() => Object.fromEntries(((d && d.platforms) || []).map((p) => [p.id, p])), [d]);
@@ -69,7 +69,7 @@ export default function George({ onMode }) {
     const stop = () => { place.pos.back = false; clearInterval(t); }; for (const e of ["wheel", "touchstart", "keydown"]) window.addEventListener(e, stop, { once: true, passive: true });
     return () => { clearInterval(t); for (const e of ["wheel", "touchstart", "keydown"]) window.removeEventListener(e, stop); }; }, []);
   if (d === undefined) return <p className="sub">{T("Loading…")}</p>;
-  if (!d) return <p className="sub">{T("Your positions couldn't be read just now.")} <button type="button" className="linkish" onClick={() => { setD(undefined); load(); }}>{T("Try again")}</button></p>;
+  if (!d) return <Failed what={T("Your positions couldn't be read.")} why={bad.d} again={() => { setD(undefined); load(); }} />;
   if (!d.platforms.length) return <p className="sub">{T("Connect a platform in the Trade Log to see what you hold here.")} <a className="linkish trlink" href="#journal/trades">{T("Open the Trade Log")} ›</a></p>;
   if (!d.settings || !d.board) return <p className="sub">{T("George is being updated. Please try again in a few minutes.")} <button type="button" className="linkish" onClick={load}>{T("Try again")}</button></p>;
   const label = platformNames(d.platforms), xOf = (h) => pos[posUrl(h)], fresh = (h) => (byId[h.connection] || {}).state === "fresh";
@@ -159,7 +159,7 @@ export default function George({ onMode }) {
         {d.money.copied_n > 0 && <p className="ge-note">{T("Copied trades, {v} in {n} positions, are counted in your money but not judged: they are the copied trader's to manage.", { v: usd(d.money.copied), n: d.money.copied_n })}</p>}
       </Fold>
 
-      {said ? <Journal said={said} onUndo={undo} label={label} /> : said === null && <p className="ge-warn">{T("Your decisions couldn't be read just now, so some of this may already be decided.")} <button type="button" className="linkish ge-again" onClick={() => loadSaid(true)}>{T("Try again")}</button></p>}
+      {said ? <Journal said={said} onUndo={undo} label={label} /> : said === null && <Failed what={T("Your decisions couldn't be read, so some of this may already be decided.")} why={bad.said} again={() => loadSaid(true)} />}
       <p className="ge-note ge-foot">{T("The score says how far the signals agree. It isn't a chance of winning. A low score on its own is not a reason to sell. George only checks while this page is open: he doesn't watch in between. This isn't financial advice.")}</p>
       {pop.pop && <Pop key={pop.pop.h.id + (pop.pop.pin ? "" : pop.pop.q)} pop={pop.pop} setPop={pop.setPop} stay={pop.stay} leave={pop.leave} />}
       {toast && <div className="gk-toast" role="status">{toast}</div>}

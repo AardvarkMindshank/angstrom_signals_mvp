@@ -62,6 +62,7 @@ def bands(db, uid: str, market: str, pick: str | None) -> dict:
     # when the funnel was last checked (the newest close any stage was checked at) and when it is next checked
     import pandas as pd
 
+    import funnel_view as fv
     from service.funnel_asset import next_close
     try:
         runs = [r for r in fv.last_runs(db, f["id"], len(stages)) if r and r.get("status") == "ok" and r.get("cutoff")]
