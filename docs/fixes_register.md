@@ -53,6 +53,8 @@ Daily check 28 Dec: no failed runs in 24 hours except the planned weekly-video r
 
 Daily check 29 Dec: no failed runs in 24 hours (493 runs). Admin check: PRICE HEALTH SIE.DE (H11, fixed); everything else ok, nothing waiting in Admin. Silent-failure scan: only the expected lines (H5 futures recorder, H9 calendars, coin list "left out", V2 market-cap change left out). Funnels: H1 (flush 3 of 14, squeeze 36 of 118 Unknown; new coins counted from 31 Dec); crypto trend follower ▼ stage 2 18 of 174 (H13); BitTorrent's zero closes (H12, fixed); shares' earnings stage 4 of 228; forex none Unknown.
 
+Daily check 30 Dec: no failed runs in 24 hours (526 runs). Admin check all ok (price health 0 problems, freshness all fresh, drivers 0 problems, certification ok), nothing waiting in Admin. Silent-failure scan of every workflow's latest successful run: only the expected lines (H5 futures recorder, coin list "left out"). Funnels: H1 nearly gone (flush 1 of 15, squeeze 2 of 119 Unknown); crypto trend follower ▼ stage 2 19 of 176 (10.8%, H13, waiting on its design question); its stage 3 Unknown for Bitcoin itself (1 of 126: Bitcoin measured against its own market); shares' earnings stage 4 of 242; forex none Unknown.
+
 ## From the full data review, 24 Dec 2026 (every source, its use and its waste)
 
 Angus approved all eight steps and the daily check on every feed; Yahoo share prices kept privately during the free

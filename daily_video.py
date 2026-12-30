@@ -327,7 +327,7 @@ TIDE_SAID = {"in": "The Tide is coming in, the risk-on side", "out": "The Tide i
 
 def tide_words(facts: dict) -> str:
     """The Tide's section from the readings on screen: which way, for how long, and the week's moves in the dollar,
-    gold, oil and the fear index. Written by this code (27 Dec 2026: the AI said the dollar rose in a week it fell)."""
+    gold, oil and the VIX. Written by this code (27 Dec 2026: the AI said the dollar rose in a week it fell)."""
     cond = facts.get("conditions") or {}
     if cond.get("tide") not in TIDE_SAID:
         return ""
@@ -340,8 +340,7 @@ def tide_words(facts: dict) -> str:
         if "session_day" in m or m.get("change_7d") is None:
             continue
         x, points = float(m["change_7d"]), m.get("unit_of_changes") == "points"
-        name = next((said for key, said in (("dollar", "the dollar"), ("gold", "gold"), ("oil", "oil"), ("fear", "the fear index"),
-                                            ("vix", "the fear index")) if key in str(m.get("name")).lower()), None)
+        name = next((said for key, said in (("dollar", "the dollar"), ("gold", "gold"), ("oil", "oil"), ("fear", "the VIX"), ("vix", "the VIX")) if key in str(m.get("name")).lower()), None)
         if name:
             moves.append(f"{name} {'was flat' if abs(x) < 0.05 else ('rose ' if x > 0 else 'fell ') + f'{abs(x):.1f} ' + ('points' if points else 'percent')}")
     if moves:
@@ -464,7 +463,7 @@ def strip_svg(report: dict | None, width: int) -> str:
 
 ASK = {
     "tides": "\"tides\": about %d words on the Tide over recent weeks: risk-on or defensive and for how long, the sea "
-             "state and the strongest currents (dollar, gold, oil, fear index), each by its change_7d, the 1-week move shown on "
+             "state and the strongest currents (dollar, gold, oil, the VIX), each by its change_7d, the 1-week move shown on "
              "screen (never its 1-day move). These are weeks-long readings: say "
              "\"over the past month\" or \"this week\", never \"today\". If the Tide's readings point to a change, the "
              "Tide's label is waiting to change: say it has been going out (or coming in) but the latest readings "
@@ -475,7 +474,7 @@ ASK = {
              "exactly as given",
     "stock_mood": "\"stock_mood\": about %d words on stock_market_sentiment: its score and words exactly as given "
                   "(\"plus 22, bullish\"), what most of its headlines are about, and one or two of its readings by "
-                  "name and value. If its story is the story of the day, mention it in a few words only",
+                  "name and value (never a Fear and Greed index: it is added for you with its scale). If its story is the story of the day, mention it in a few words only",
     "equities": "\"equities\": about %d words on the S&P 500 and Nasdaq 100 moves, the day's and the week's",
     "crypto_mood": "\"crypto_mood\": about %d words on crypto_market_sentiment the same way. If its story differs "
                    "from the story of the day and is not a quiet day, open with it",
@@ -741,7 +740,7 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
                     "score": v.get("score"), "words": v.get("words"), "summary": v.get("summary"),
                     "its_story": ({"title": lead.get("title"), "why": lead.get("why")} if lead and not lead.get("quiet")
                                   else {"quiet_day": lead.get("why")} if lead else None),
-                    "readings": v.get("readings"), "headlines": v.get("headlines")}
+                    "readings": [r for r in v.get("readings") or [] if not _FEAR_GREED.search(str(r.get("name")))], "headlines": v.get("headlines")}
         known = known_numbers(data)
         messages = [{"role": "user", "content": json.dumps(data, ensure_ascii=False, default=str)}]
         for _attempt in range(3):
@@ -831,6 +830,37 @@ def in_our_words(sections: dict, facts: dict, plan: dict, views: dict, cond: dic
             out[kind] = f"{'Stock-market' if key == 'stock' else 'Crypto'} news reads {v.get('words')}, {v.get('score') or 0:+d}."
     if "since" in out and not conditions.fits(cond, out["since"]):
         out["since"] = " ".join(f"{e['what']}, {e['when_utc']} UTC." for e in facts.get("recent_events") or [])
+    return out
+
+
+# 😱 Fear & Greed is said by this code with its scale (Angus, 30 Dec 2026: "12 extreme fear" sounds wrong when you don't know that
+# low means fearful), and the VIX is called the VIX: it runs the other way, so two "fear" numbers were easy to mix up.
+_FEAR_GREED = re.compile(r"\bfear\s*(?:&|and)\s*greed\b|\bextreme (?:fear|greed)\b", re.I)
+_FEAR_NAME = {"stock": "The stock market's Fear and Greed index", "crypto": "Crypto Fear and Greed"}
+
+
+def fear_greed_words(key: str, view: dict | None) -> str:
+    """"Crypto Fear and Greed is 12 out of 100, which is extreme fear. Zero is the most fearful." "" when it wasn't read."""
+    item = next((r for r in (view or {}).get("readings") or [] if "fear & greed" in str(r.get("name")).lower()), None)
+    got = re.fullmatch(r"\s*(\d{1,3})(?:\s*·\s*([A-Za-z ]+))?\s*", str((item or {}).get("value") or ""))
+    if not got:
+        return ""
+    word = f", which is {got[2].strip().lower()}" if got[2] else ""
+    return f"{_FEAR_NAME[key]} is {int(got[1])} out of 100{word}." + (" Zero is the most fearful." if key == "crypto" or int(got[1]) < 25 else "")
+
+
+def with_fear_greed(sections: dict, views: dict) -> dict:
+    """The two mood sections with the index said in our words, whoever wrote the rest; a sentence that gave it another way goes."""
+    out = dict(sections)
+    for kind, key in MOOD_KINDS.items():
+        if not isinstance(out.get(kind), str):
+            continue
+        v = views.get(key) or {}
+        kept = " ".join(s for s in re.split(r"(?<=[.!?])\s+", out[kind]) if not _FEAR_GREED.search(s))
+        if not kept and v.get("score") is not None:
+            kept = f"{'Stock-market' if key == 'stock' else 'Crypto'} news reads {v.get('words')}, {v['score']:+d}."
+        kept = re.sub(r"\bfear index\b", "VIX", kept, flags=re.I)
+        out[kind] = " ".join(x for x in (kept, fear_greed_words(key, v)) if x)
     return out
 
 
@@ -1386,7 +1416,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
         lead = None
     t0 = time.time()
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)
-    sections = in_our_words(sections, facts, plan, views, cond)
+    sections = with_fear_greed(in_our_words(sections, facts, plan, views, cond), views)
     print(f"Stage: script written by {writer} in {time.time() - t0:.0f} s", flush=True)
     spec = graphics_data(facts, sections, day, views=views, story_lead=lead, reports=reports)
     spec["told_24h"] = told_24h(facts)

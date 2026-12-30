@@ -196,7 +196,7 @@ def test_every_section_made_of_figures_is_written_by_the_code():
              "events": [{"what": "US stock markets closed (New Year's Day)", "when_utc": "Friday 01 January, all day"}]}
     got = dv.written_by_code(facts, dv.WEEKEND_SECTIONS, None, True)
     assert got["tides"] == ("The Tide is slack, leaning neither way, and has been for 3 trading days. Over the week, "
-                            "the dollar fell 0.2 percent, gold fell 0.8 percent and the fear index fell 2.6 points.") \
+                            "the dollar fell 0.2 percent, gold fell 0.8 percent and the VIX fell 2.6 points.") \
         or "gold fell 0.9 percent" in got["tides"]
     assert got["horizon"] == "Next up: US stock markets closed (New Year's Day), Friday 01 January, all day."
     assert got["headline"] == "Bitcoin Near 49,300 Dollars" and "Solana, which fell 1.3 percent" in got["story"]["text"]
@@ -257,3 +257,18 @@ def test_the_price_at_a_past_minute():
     get = lambda path, params: asked.update(params) or [[0, "46178.5", "0", "0", "0", "0", "0", "0"]]
     assert bn.price_at("BTCUSDT", "2026-12-21T00:35:11Z", get) == 46178.5 and asked["startTime"] == 1797813300000
     assert bn.price_at(None, "2026-12-21", get) is None and bn.price_at("X", "2026-12-21", lambda *a: 1 / 0) is None
+
+
+def test_fear_and_greed_is_said_with_its_scale():
+    """30 Dec 2026 (Angus): "Crypto Fear and Greed at 12 extreme fear" sounds wrong unless you know low means fearful."""
+    import daily_video as dv
+    views = {"stock": {"score": -15, "words": "mildly bearish", "readings": [{"name": "CNN Fear & Greed", "value": "49 · Neutral"}]},
+             "crypto": {"score": -6, "words": "mixed", "readings": [{"name": "Crypto Fear & Greed", "value": "12 · Extreme fear"}]}}
+    got = dv.with_fear_greed({"stock_mood": "Stock sentiment minus 15. The fear index is low. CNN Fear and Greed at 49 neutral.",
+                              "crypto_mood": "Crypto sentiment minus 6, mixed. Crypto Fear and Greed at 12 extreme fear. Bitcoin dominance at 54.2 percent.", "tides": "x"}, views)
+    assert got["stock_mood"] == "Stock sentiment minus 15. The VIX is low. The stock market's Fear and Greed index is 49 out of 100, which is neutral."
+    assert got["crypto_mood"] == ("Crypto sentiment minus 6, mixed. Bitcoin dominance at 54.2 percent. "
+                                  "Crypto Fear and Greed is 12 out of 100, which is extreme fear. Zero is the most fearful.")
+    # only sentence, naming no index (27 Dec 2026): plain words instead; a missing reading adds nothing
+    assert dv.with_fear_greed({"crypto_mood": "Mixed signals linger with extreme fear at 16."}, views)["crypto_mood"].startswith("Crypto news reads mixed, -6. Crypto Fear")
+    assert dv.with_fear_greed({"crypto_mood": "Quiet."}, {"crypto": {"readings": []}})["crypto_mood"] == "Quiet."
