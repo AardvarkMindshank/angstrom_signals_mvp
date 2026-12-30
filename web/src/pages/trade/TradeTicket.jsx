@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense, lazy, useCallback } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
@@ -29,7 +29,7 @@ const num = (s) => { const t = String(s).trim().replace(/^\$/, ""); return /^\d{
 // value checked (it sits in the browser, so it is never trusted as it is).
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (Math.random() * 16) >> (c / 4)).toString(16)));
 // The server's refusal words (service/etoro_demo.py LabError), in plain words for the page
-const why = (e) => {
+export const why = (e) => {
   const m = String((e && e.message) || e || "");
   return m.includes("two_step") ? T("This needs a sign-in that passed two-step: sign out and in again with your code.")
     : m.includes("over_cash") ? T("More than the free cash on the demo account.")
@@ -49,6 +49,7 @@ const why = (e) => {
     : m.includes("refused") ? T("eToro refused the demo key. Check it in Admin › eToro demo lab.")
     : T("That didn't go through. Refresh to see what eToro has, before trying again.");
 };
+const GeorgeView = lazy(() => import("./GeorgeView.jsx"));
 // a price rounded the way eToro quotes it (as the server's _tick), and the 0.2% take-profit gap the server keeps
 const tick = (x) => (x ? Number(x.toFixed(x >= 100 ? 2 : x >= 1 ? 4 : 8)) : x);
 const TP_GAP = 0.002;
@@ -483,6 +484,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const [{ idea, way }] = useState(() => { const s = handed(assetKey); return { idea: !!s.idea, way: s.idea || s.way === "flotilla" ? "flotilla" : null }; });
   ticketAs(way);                    // set while drawing, so every part of this ticket reads the same way
   useEffect(() => { window.scrollTo(0, 0); return () => { ticketAs(null); forget(assetKey); }; }, [assetKey]);
+  const george = useRef(null), onCase = useCallback((x) => { george.current = x; }, []);      // his score now, kept with the plan
   const [round, setRound] = useState(0);                 // bumped to reload the context (after sending or closing)
   useEffect(() => {
     let live = true; if (!round) setCtx(undefined);
@@ -604,6 +606,17 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           </div>
   );
 
+  // the app's own readings, when George's view can't be read or isn't open to this member
+  const background = <div className="grp"><div className="lbl">{T("Background")}</div>
+            {[["trend", "trending-up", T("Trend")], ["stretch", "target", T("Stretch")], ["flow", "audio-lines", T("Flow")]].map(([k, icon, name]) => {
+              const v = (ctx.readings || {})[k];
+              if (v == null) return null;
+              const against = k !== "stretch" && v * (p.side === "long" ? 1 : -1) <= -20;
+              return <Insight key={k} icon={icon} tone={against ? "warn" : undefined} tested={T("Shown, not tested")}><b>{name} {v > 0 ? "+" : ""}{Math.round(v)}</b> ({word(v)}){against ? ` · ${T("against this trade")}` : ""}</Insight>;
+            })}
+  </div>;
+  const view = <Suspense fallback={background}><GeorgeView assetKey={assetKey} name={ctx.name} symbol={ctx.symbol} side={p.side} style={p.style} onCase={onCase} fallback={background} /></Suspense>;
+
   return (
     <div className="page">
       <div className="tk-wrap">
@@ -611,7 +624,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           <a className={`linkish tk-backtop ${idea ? "always" : ""}`} href={idea ? "#trade" : `#asset/${assetKey}/chart`}>← {idea ? T("Back to George's ideas") : T("Back to the chart")}</a>
           {head()}
           <TicketChart ctx={ctx} p={p} onMove={(k, i, v) => setCh((c) => k === "order" ? { ...c, prices: Object.assign(p.rows.map((x) => x.price), { [i]: v }) } : { ...c, [k]: v })} />
-          <div className="ins tk-phonechecks">{checkFirst}</div>
+          <div className="ins tk-phonechecks">{checkFirst}{view}</div>
           <div className="tk-row"><span className="m">{T("Style")}</span>
             <div><Seg value={p.style} label={T("Style")} onPick={set("style")} options={[["day", T("Day"), null, T("Day trades come later: no signal has been tested on intraday prices yet.")], ["swing", T("Swing")], ["long", T("Long-term")]]} />
               <div className="reason">{p.style === "long" ? T("Measured on the weekly chart; months. A trailing exit only.") : T("Measured on the daily chart; days to weeks.")}</div></div></div>
@@ -690,6 +703,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
         <aside className="ins" aria-label={T("Insights")}>
           <h3><Icon n="sparkles" size={16} /> {T("Insights")}</h3>
           <div className="tk-deskchecks">{checkFirst}</div>
+          <div className="tk-deskchecks">{view}</div>
           <div className="grp"><div className="lbl">{T("The plan")}</div>
             {p.rr && p.breakEven != null && split === "third" && <Insight icon="target">{T("Take profit 1 is {rr} times the risk away, and a third sells there. After {platform}'s fees, a trade that ended fully at either take profit 1 or the safety exit would need to win {be} of the time to break even. The trailing rest is what pays for the losing trades.", { rr: p.rr.toFixed(1), platform: pf.name, be: `${Math.round(p.breakEven * 100)}%` })}</Insight>}
             {p.rr && p.breakEven != null && split === "all" && <Insight icon="target">{T("Take profit 1 is {rr} times the risk away, and all of it sells there. After {platform}'s fees, a trade that ended at either take profit 1 or the safety exit would need to win {be} of the time to break even.", { rr: p.rr.toFixed(1), platform: pf.name, be: `${Math.round(p.breakEven * 100)}%` })}</Insight>}
@@ -701,18 +715,10 @@ export default function TradeTicket({ assetKey, view: askedView }) {
             {crypto && <Insight icon="hourglass">{T("Weekends: crypto books are thin, and a price can jump through the safety exit. The loss could then be bigger than planned.")}</Insight>}
             {!crypto && ctx.kind === "equity" && <Insight icon="hourglass">{T("Shares can open past the safety exit after a night or a weekend, and fill there.")}</Insight>}
           </div>
-          <div className="grp"><div className="lbl">{T("Background")}</div>
-            {[["trend", "trending-up", T("Trend")], ["stretch", "target", T("Stretch")], ["flow", "audio-lines", T("Flow")]].map(([k, icon, name]) => {
-              const v = (ctx.readings || {})[k];
-              if (v == null) return null;
-              const against = k !== "stretch" && v * (p.side === "long" ? 1 : -1) <= -20;
-              return <Insight key={k} icon={icon} tone={against ? "warn" : undefined} tested={T("Shown, not tested")}><b>{name} {v > 0 ? "+" : ""}{Math.round(v)}</b> ({word(v)}){against ? ` · ${T("against this trade")}` : ""}</Insight>;
-            })}
-            {events.length > 1 && <Insight icon="calendar">{T("Next: {event} on {when}.", { event: events[1].name, when: moment(events[1].at) })}</Insight>}
-          </div>
+          {events.length > 1 && <div className="grp"><Insight icon="calendar">{T("Next: {event} on {when}.", { event: events[1].name, when: moment(events[1].at) })}</Insight></div>}
         </aside>
       </div>
-      {review && <Review ctx={ctx} p={p} ch={ch} pf={pf} assetKey={assetKey} store={sentIds.current} onClose={() => setReview(false)} onSent={() => { forget(assetKey); setReview(false); setViewNew(false); setRound((r) => r + 1); }} />}
+      {review && <Review ctx={ctx} p={p} ch={ch} george={george.current} pf={pf} assetKey={assetKey} store={sentIds.current} onClose={() => setReview(false)} onSent={() => { forget(assetKey); setReview(false); setViewNew(false); setRound((r) => r + 1); }} />}
     </div>
   );
 }
@@ -842,7 +848,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
   );
 }
 
-function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
+function Review({ ctx, p, ch = {}, george, pf, assetKey, store, onClose, onSent }) {
   // fixed while this box is open, so "Send the rest again" sends the same parts (code review)
   const [split] = useState(() => tp1Split()), autoOn = autoTrail();
   const others = pendingSteps((ctx.demo || {}).orders || [], (ctx.demo || {}).plans || []).length;   // orders already waiting on this asset, as the list shows them
@@ -865,7 +871,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
       const got = await call("/trade/demo/send", { method: "POST", timeout: 120000, body: { key: assetKey, side: p.side, more: !!more || !!res, whole: p.mode === "bareboat", split: p.mode === "bareboat" ? undefined : split,
         orders: p.rows.map((r, i) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null, requestId: ids.current[i] })),
         // what the ticket showed, kept with the write-once plan record for the Journal (never used for an order)
-        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
+        note: { mode: p.mode || "flotilla", ...(george && george.side === p.side && george.style === p.style ? { george: { score: george.score, answers: george.answers } } : {}), style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
           break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
       const n = {}; (got.orders || []).forEach((o) => { n[o.n - 1] = o; }); setRes(n);
@@ -881,7 +887,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
     try {
       await call("/trade/plan/save", { method: "POST", body: { key: assetKey, side: p.side, platform: pf.code, connection_id: pf.connection || null,
         orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
-        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
+        note: { mode: p.mode || "flotilla", ...(george && george.side === p.side && george.style === p.style ? { george: { score: george.score, answers: george.answers } } : {}), style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
           break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
       setSaved(true);
@@ -955,7 +961,7 @@ export function suggestPurpose(ctx, side, style) {
   return null;
 }
 const ruledOut = (k, side, style) => (style && ((k === "hold" && style !== "long") || (k === "swing" && style === "long"))) || (k === "dip" && side === "short");
-const purposeOf = (v, ctx, p) => {
+export const purposeOf = (v, ctx, p) => {
   // only a purpose the member picked (or confirmed) is saved: a suggestion left alone isn't theirs (trader review)
   const sug = suggestPurpose(ctx, p.side, p.style), mine = v && v.kind && !ruledOut(v.kind, p.side, p.style) ? v.kind : null;
   return mine ? { kind: mine, sure: (v && v.sure) || null, out_days: v ? v.out_days ?? null : null, why: (v && v.why) || "", suggested: sug === mine ? sug : null } : null;

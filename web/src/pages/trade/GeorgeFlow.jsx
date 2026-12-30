@@ -10,12 +10,11 @@ export default function Flow({ src, dst, names }) {
   useEffect(() => setTip(null), [key]);
   const wide = W > 700, C = (n) => STYLE_COLOR[n.style], P = [...new Set(src.map((n) => n.at))];
   const gap = wide ? 14 : 12, slot = 38, big = 18, x0 = wide ? 200 : 104, x2 = W - (wide ? 200 : 108), xm = (x0 + x2) / 2, bw = 9, pw = wide ? 96 : 28;
-  const need = (l) => l.length * (slot + gap) + P.length * big, H = Math.max(wide ? 300 : 360, need(src), need(dst));
   // a platform's two sides share one block, so a busy platform never drifts away from its own bands
   const place = (k) => { let y = 6; const S = [], D = [], M = []; for (const p of P) { const go = (l, out) => { let q = y; for (const n of l) { const h = n.usd > 0 ? Math.max(3, n.usd * k) : 0, r = Math.max(h, slot); out.push({ ...n, y: q + (r - h) / 2, h }); q += r + gap; } return q; };
     const a = S.length, y1 = go(src.filter((n) => n.at === p), S), y2 = go(dst.filter((n) => n.at === p), D), mine = S.slice(a), h = Math.max(26, mine.reduce((t, n) => t + n.h, 0)), end = Math.max(y1, y2) - gap; M.push({ id: p, y: (y + end) / 2 - h / 2, h, end }); y = end + big; } return { S, D, M, y }; };
-  let k = H / Math.max(1, src.reduce((a, n) => a + n.usd, 0)); while (k > 1e-9 && place(k).y > H) k *= 0.95;
-  const { S, D, M } = place(k), bands = [];
+  // the whole picture's money is always the same height, so a band's width means the same on every visit
+  const { S, D, M, y: H } = place((wide ? 240 : 200) / Math.max(1, src.reduce((a, n) => a + n.usd, 0))), bands = [];
   const band = (xa, ya, ha, xb, yb, hb) => { const m = (xa + xb) / 2; return `M${xa} ${ya} C${m} ${ya} ${m} ${yb} ${xb} ${yb} L${xb} ${yb + hb} C${m} ${yb + hb} ${m} ${ya + ha} ${xa} ${ya + ha}Z`; }, line = (xa, ya, xb, yb) => { const m = (xa + xb) / 2; return `M${xa} ${ya} C${m} ${ya} ${m} ${yb} ${xb} ${yb}`; };
   const name = (n) => (n.cash ? T("Cash") : n.name);
   for (const m of M) {
@@ -24,7 +23,7 @@ export default function Flow({ src, dst, names }) {
     y = m.y;
     for (const n of t2) { const h = (n.usd / all(t2)) * m.h; bands.push({ n, side: "d", d: band(xm + pw / 2, y, h, x2, n.y, n.h), l: line(xm + pw / 2, y + h / 2, x2, n.y + n.h / 2), h: n.h, tip: n.cash ? T("{v} stays as cash on {platform}", { v: usd(n.usd), platform: names[m.id] }) : n.done ? T("{name}: {v}, done", { name: n.name, v: usd(n.usd) }) : T("{name}: {v}, planned", { name: n.name, v: usd(n.usd) }) }); y += h; }
   }
-  const lab = (n, x, end) => <text key={"t" + n.id} className={"gf-lab" + (n.done ? " done" : "")} textAnchor={end ? "end" : "start"}><tspan x={x} y={n.y + n.h / 2 - 3}>{(() => { const full = n.cash ? (end ? (wide ? T("Cash now") : T("Cash")) : wide ? T("Stays as cash") : T("Cash")) : !end && n.held && wide ? T("Add {name}", { name: n.name }) : end && wide ? (n.part ? T("Sell part of {name}", { name: n.name }) : T("Sell {name}", { name: n.name })) : n.name, max = wide ? 25 : 13; return full.length > max ? full.slice(0, max - 1) + "…" : full; })()}</tspan><tspan x={x} dy="16" className="v">{n.done ? "✓ " : ""}{usd(n.usd)}</tspan></text>;
+  const lab = (n, x, end) => <text key={"t" + n.id} className={"gf-lab" + (n.done ? " done" : "")} textAnchor={end ? "end" : "start"}><tspan x={x} y={n.y + n.h / 2 - 3}>{(() => { const full = n.cash ? (end ? (wide ? T("Cash now") : T("Cash")) : wide ? T("Stays as cash") : T("Cash")) : !end && n.held && wide ? T("Add {name}", { name: n.name }) : end && wide ? (n.part ? T("Sell part of {name}", { name: n.name }) : T("Sell {name}", { name: n.name })) : n.name, max = wide ? 25 : end ? 11 : 12; return full.length > max ? full.slice(0, max - 1) + "…" : full; })()}</tspan><tspan x={x} dy="16" className="v">{n.done ? "✓ " : ""}{usd(n.usd)}</tspan></text>;
   const short = (t, h) => { const max = wide ? 12 : Math.floor(h / 8); return t.length > max ? t.slice(0, Math.max(1, max - 1)) + "…" : t; };
   return (
     <div ref={box} className="gf"><svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={T("From your cash and what is sold, through each platform, into the ideas")}>

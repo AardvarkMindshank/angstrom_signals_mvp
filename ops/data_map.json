@@ -72,7 +72,7 @@
    "store": "Memory only, 1 to 5 minutes",
    "refresh": "When someone looks; funnels when they run",
    "why": "Intraday prices are not worth keeping",
-   "readers": "Charts, Snapshot, funnels, scans, briefings",
+   "readers": "Charts, Snapshot, funnels, scans, briefings, George's position funnels",
    "check": "Funnel stages: undecided and not evaluated (admin_watch.py)",
    "planned": "One option later: Bitcoin hourly for news from the candle loader (Coinbase copies)",
    "strays": {
@@ -472,7 +472,7 @@
    "store": "Database: trade tables",
    "refresh": "Closed trades daily and when asked; eToro's open positions every 30 minutes",
    "why": "Member data, never shared or logged",
-   "readers": "Trade log, Trade page, George",
+   "readers": "Trade log, Trade page, George (holdings, position funnels: closed trades tell what was already sold)",
    "check": "The page shows the last sync; admin_watch.py OPEN POSITIONS counts connections whose positions are old or were never read",
    "planned": ""
   },
@@ -491,6 +491,23 @@
    "why": "The funnels judge finished daily candles, so nothing changes in between",
    "readers": "George's page (Trade, Autopilot)",
    "check": "admin_watch.py GEORGE IDEAS, a line per market; the job fails when a market fails; a market without its prices keeps its earlier ideas, dated",
+   "planned": ""
+  },
+  {
+   "id": "george-decisions",
+   "what": "What a member decided on George's page: dismissed (and why), snoozed, or went ahead with",
+   "hosts": [],
+   "yahoo": false,
+   "files": [
+    "service/george.py",
+    "position_runner.py"
+   ],
+   "order": "Made here when the member presses a button; the advice stored is the server's own",
+   "store": "Database: george_decisions (written once by the service; only undone and done can be set later)",
+   "refresh": "When decided; marked done when the platform's next reading shows it",
+   "why": "A record that can't be rewritten lets trades taken and not taken be compared later",
+   "readers": "George's page, Journal (Trades not taken)",
+   "check": "The page says when it can't be read or saved",
    "planned": ""
   },
   {

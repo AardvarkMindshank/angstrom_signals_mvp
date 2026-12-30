@@ -79,7 +79,7 @@ def test_george_holds_no_trading_rule_of_his_own():
     from pathlib import Path
 
     root, ids = Path(tc.__file__).parent, {d.id for d in sl.REGISTRY.latest()}
-    for name in ("trade_case.py", "george_ideas.py", "service/george.py"):
+    for name in ("trade_case.py", "george_ideas.py", "service/george.py", "position_runner.py"):
         text = (root / name).read_text()
         named = {i for i in ids if f'"{i}"' in text} - {"volume.relative"}              # shown beside the money answer, no vote
         assert not named, f"{name} reads a signal itself: {named}"

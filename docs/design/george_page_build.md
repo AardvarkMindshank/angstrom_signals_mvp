@@ -7,17 +7,17 @@ signals and Sets are final (30 Dec 01:21); all rules live in provided Groups, Se
 
 | # | Item | Built? |
 |---|---|---|
-| 1 | Headline: positions to act on, new ideas that fit; checked when; Rocks ahead | |
-| 2 | Money bar, and "with this plan, if every safety exit is hit" against the 5% limit | bar only |
+| 1 | Headline: positions to act on, new ideas that fit; checked when; Rocks ahead | yes |
+| 2 | Money bar, and "with this plan, if every safety exit is hit" against the 5% limit | yes; HODL, unreadable exits and copied trades named beside it |
 | 3 | New ideas: funnel strip, cards, six icons, score | yes |
-| 4 | An idea opens below the row: the ticket's draggable chart, orders and risk choices, figures, the case with strengths, Count it in the money flow | |
-| 5 | Execute on every card, confirmation = draggable chart and the Journal's purpose box | "Open the ticket" |
-| 6 | Dismiss with a reason (tap, type or voice), Undo, comes back only on a new breakout or a new reason | |
-| 7 | How the money moves: selling and buying chips, the flow through each platform, pale planned, solid done | |
-| 8 | Positions: funnel strip Close / Part close / Raise the safety exit / Hold, cards with the action and its reason, draggable safety exit, every check shown, warnings | facts and case only |
-| 9 | Snooze | |
-| 10 | Into your Journal: what was done and dismissed today; trades not taken kept in the Journal | |
-| 11 | George's view on the Flotilla ticket (agreed 29 Dec 01:33) | |
+| 4 | An idea opens below the row: the ticket's draggable chart, orders and risk choices, figures, the case with strengths, Count it in the money flow | yes |
+| 5 | Execute on every card, confirmation = draggable chart and the Journal's purpose box | yes; for a real account it saves the plan, since no order can be sent there yet |
+| 6 | Dismiss with a reason (tap, type or voice), Undo, comes back only on a new breakout or a new reason | yes |
+| 7 | How the money moves: selling and buying chips, the flow through each platform, pale planned, solid done | yes |
+| 8 | Positions: funnel strip Close / Part close / Raise the safety exit / Hold, cards with the action and its reason, draggable safety exit, every check shown, warnings | yes; one row of positions that need something, the quiet ones listed under it, the platform tabs kept |
+| 9 | Snooze | yes |
+| 10 | Into your Journal: what was done and dismissed today; trades not taken kept in the Journal | yes; Journal, Review, "Trades not taken" |
+| 11 | George's view on the Flotilla ticket (agreed 29 Dec 01:33) | yes |
 
 ## How
 - **One new table, `george_decisions`** (member rows, written only by the service, member reads own; never updated except `undone_at`): subject idea/position, asset, side, connection, what (dismissed, planned, done, snoozed), the reason tapped, the words, agree yes/partly/no, score, six answers, price, the advice as it stood (action and reasons), breakout close it was about, snooze until. Serves 6, 9, 10. SQL applied by sql-apply.yml.
@@ -25,3 +25,8 @@ signals and Sets are final (30 Dec 01:21); all rules live in provided Groups, Se
 - **When:** worked out on request by `/george/case?id=<holding>` together with the six questions (same candles, kept 15 minutes), so no new job, no member data in shared stores or logs. The page asks for every holding in the background, two at a time.
 - 1R: entry to the original safety exit; not recorded for trades opened elsewhere, so 2 daily or 3 weekly ranges at the entry date, from stored candles. Best close since entry from the same candles.
 - **Execute for a real account** saves the plan (existing /trade/plan/save) or records the decision, says plainly "place it on eToro yourself", and shows Done only when the platform's next reading shows it. The day an executor exists, the same button sends.
+
+## Final rules (head-trader, 30 Dec 2026): provided.position_funnels and POSITION
+Close: safety exit passed; report due (swing equity, firm date); long trend gone (long-term); past its trail (crossed since 30 Dec). Part close: over 22% (down to 20%); twice the risk (swing, a third). Raise the safety exit: none set; first third sold; trail by a quarter range or more.
+Everything else that would sell early is a warning. Unknown never fires. HODL: never Close, own risk line. Not built: shape failed and the equity dip's own exit (neither agreed), "making room for a better idea" (needs its own agreement), shorts and other markets as new ideas (no provided funnel lets them through; signals and Sets are final).
+Known differences from the drawing: "Execute" saves a plan or a decision for real accounts; the demo ticket still trails swings at 2.5 ranges, this page at 3 (to align); George checks only while the page is open.

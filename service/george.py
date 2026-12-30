@@ -121,6 +121,8 @@ def holdings(rows: list[dict], styles: dict, total: float, chosen: dict | None =
 
 
 def positions(db, uid: str, now: datetime | None = None) -> dict:
+    import position_runner
+    import provided
     import tradelog_sync
 
     now = now or datetime.now(timezone.utc)
@@ -138,14 +140,21 @@ def positions(db, uid: str, now: datetime | None = None) -> dict:
     cash = sum(_num(c.get("cash_usd")) or 0 for c in conns)
     value = sum(_num(r.get("value_usd")) or 0 for r in rows)
     copied = [r for r in rows if r.get("copied")]
-    return {"ok": True, "copied_rows": copied, "money": {"total": round(cash + value, 2), "cash": round(cash, 2), "invested": round(value, 2),
+    mine_, lines = holdings(rows, _styles(db, uid), cash + value, _chosen(db, uid)), {"exits": 0.0, "crypto": 0.0, "held": 0.0, "unread": 0.0}
+    for h in mine_:
+        h["risk"] = position_runner.at_risk(h, None, cash + value)
+        lines[h["risk"]["line"]] += h["risk"]["now"]
+        if h["risk"]["line"] == "exits" and str(h["key"]).startswith("Crypto|"):
+            lines["crypto"] += h["risk"]["now"]
+    limits = {k: round((cash + value) * provided.POSITION[k] / 100, 2) for k in ("total_risk", "crypto_risk")}
+    return {"ok": True, "copied_rows": copied, "risk": {**{k: round(v, 2) for k, v in lines.items()}, "limit": limits["total_risk"], "crypto_limit": limits["crypto_risk"]}, "money": {"total": round(cash + value, 2), "cash": round(cash, 2), "invested": round(value, 2),
                                   "copied": round(sum(_num(r.get("value_usd")) or 0 for r in copied), 2), "copied_n": len(copied),
                                   # a value or a cash balance we don't have: the totals are too low, and the page says so
                                   "partial": any(_num(r.get("value_usd")) is None for r in rows) or any(_num(c.get("cash_usd")) is None for c in conns)},
             "platforms": [{"id": c["id"], "platform": c["platform"], "label": c.get("label"), "created_at": c.get("created_at"), "status": c.get("status"), "at": c.get("portfolio_at"),
                            "cash": _num(c.get("cash_usd")), "state": tradelog_sync.positions_state(c, now), "reading": bool(c.get("refresh_requested_at"))}
                           for c in conns],
-            "holdings": holdings(rows, _styles(db, uid), cash + value, _chosen(db, uid)), "updating": half(), "at": now.isoformat()}
+            "holdings": mine_, "updating": half(), "at": now.isoformat()}
 
 
 def _closed(frame):
@@ -357,6 +366,24 @@ def decisions(db, uid: str) -> list[dict]:
     return db.table("george_decisions").select(COLS_D).eq("user_id", uid).order("created_at", desc=True).limit(300).execute().data or []
 
 
+IDEA_RESTS, IDEA_WAITS, JUST = timedelta(days=10), timedelta(days=14), timedelta(hours=24)
+
+
+def told(rows: list[dict], now: datetime | None = None) -> list[dict]:
+    """The decisions as the page reads them. `stands`: it still counts. A dismissed idea rests past the three closes its breakout stays
+    fresh, so only a new breakout (at least 20 candles later) brings it back; a plan is waited for two weeks; a change that has
+    happened is drawn as done for a day."""
+    now, when = now or datetime.now(timezone.utc), lambda v: datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    out = []
+    for x in rows:
+        ok = not x.get("undone_at") and (when(x["done_at"]) + JUST > now if x.get("done_at") else when(x["created_at"]) + IDEA_WAITS > now if x["what"] == "acted"
+                                         else when(x["snooze_until"]) > now if x["what"] == "snoozed" else x["subject"] == "position" or when(x.get("breakout_at") or x["created_at"]) + IDEA_RESTS > now)
+        a = x.get("advice") or {}
+        out.append({k: x.get(k) for k in ("id", "subject", "what", "action", "asset_key", "symbol", "side", "style", "connection_id", "reason", "words", "agree", "score", "price", "snooze_until", "created_at", "undone_at", "done_at")}
+                   | {"stands": bool(ok), "name": a.get("name") or x.get("symbol"), "usd": a.get("usd"), "units": a.get("units"), "exit": a.get("exit"), "why": a.get("reasons") or []})
+    return out
+
+
 def happened(x: dict, holdings: list[dict], read_at: str | None) -> bool:
     """Has the platform shown it since? Judged on what it last told us, never on what was pressed here."""
     if not read_at or str(read_at) <= str(x["created_at"]):
@@ -441,13 +468,14 @@ def idea_row(db, have: dict, ask: dict) -> dict:
         raise ValueError("plan")
     if ask.get("connection_id") and ask["connection_id"] not in {p["id"] for p in have["positions"]["platforms"]}:
         raise ValueError("connection")
-    if ask.get("plan_id") and not (db.table("trade_ticket_plans").select("id").eq("id", ask["plan_id"]).limit(1).execute().data or []):
+    plan = (db.table("trade_ticket_plans").select("id,plan").eq("id", ask["plan_id"]).limit(1).execute().data or [None])[0] if ask.get("plan_id") else None
+    if ask.get("plan_id") and not plan:
         raise ValueError("plan")                                         # read as the member, so only their own plan is found
     c = x.get("case") or {}
     h = next((y for y in have["positions"]["holdings"] if y["key"] == x["key"] and y["side"] == "long" and y["connection"] == ask.get("connection_id")), None)
     return {"subject": "idea", "action": "buy", "asset_key": x["key"], "symbol": str(x.get("symbol") or x["key"].partition("|")[2])[:60], "side": "long", "style": x["style"], "connection_id": ask.get("connection_id"),
             "plan_id": ask.get("plan_id"), "score": c.get("score"), "answers": {q: r["answer"] for q, r in (c.get("questions") or {}).items()} or None,
-            "advice": {"funnel": x["funnel"], "stages": x.get("stages"), "name": x["name"]}, "price": (x.get("pictures") or {}).get("price"), "units_before": h["units"] if h else 0, "breakout_at": block["as_of"]}
+            "advice": {"funnel": x["funnel"], "stages": x.get("stages"), "name": x["name"], "usd": ((plan or {}).get("plan") or {}).get("total")}, "price": (x.get("pictures") or {}).get("price"), "units_before": h["units"] if h else 0, "breakout_at": block["as_of"]}
 
 
 def undo(uid: str, did: int) -> dict:

@@ -246,6 +246,8 @@ def amount(act: str, reasons: list[str], h: dict, extra: dict, *, money: float, 
         sign = 1 if h["side"] == "long" else -1
         follow = (extra["best"] or price) - sign * SPEC["trail_ranges"]["swing"] * extra["range"]
         then = max(follow, h["entry"]) if sign > 0 else min(follow, h["entry"])
+        if sign * (price - then) <= 0:                                                       # the price has already fallen back past the trail: what was paid, for now
+            then = h["entry"]
         floor = SPEC["venue_min"].get((h["platform"], h.get("kind")))
         then = (min if sign > 0 else max)(then, price * (1 - sign * floor)) if floor else then
     return {"units": sell, "of": units, "share": round(share, 4), "usd": round((h.get("value") or 0) * share, 2), "gain": round((h.get("pnl") or 0) * share, 2), "exit": then, "from": extra["exit"]}

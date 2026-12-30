@@ -1910,18 +1910,18 @@ def george_positions(response: Response, who: Member = Depends(member)):
     return out
 
 
-def _georges_case(who: Member, key: str, side: str, style: str | None, readings: bool = False):
+def _georges_case(who: Member, key: str, side: str, style: str | None, readings: bool = False, trade: str = "open"):
     """The case, the same for everyone who asks about this asset, side and style; with `readings`, also what the position funnels need."""
     from service import george
 
-    ask = (key, side, style)
+    ask = (key, side, style, trade)
     with _george_locks[hash(ask) % 64]:
         hit, base = _george_cases.get(ask), _george_bases.get(ask)
         if hit is not None and (base is not None or not readings):
             return (hit, base) if readings else hit
         try:
             with _george_build:
-                out = george.case(who.db, key, side, style, readings=readings)
+                out = george.case(who.db, key, side, style, trade, readings=readings)
         except Exception as exc:
             print(f"George case: failed ({type(exc).__name__})")
             raise HTTPException(502, "case")
@@ -1937,10 +1937,10 @@ def _georges_case(who: Member, key: str, side: str, style: str | None, readings:
 
 @app.get("/george/case")
 def george_case(key: str = Query(..., max_length=90, pattern=_KEY), side: str = Query("long", pattern="^(long|short)$"),
-                style: str | None = Query(None, pattern="^(swing|long|hold)$"), who: Member = Depends(member)):
+                style: str | None = Query(None, pattern="^(swing|long|hold)$"), trade: str = Query("open", pattern="^(open|breakout)$"), who: Member = Depends(member)):
     """🧭 The six questions and the score for one asset now (trade_case.py)."""
     _georges_owner(who)
-    return _georges_case(who, key, side, style)
+    return _georges_case(who, key, side, style, trade=trade)
 
 
 @app.get("/george/position")
@@ -2014,8 +2014,10 @@ def george_undo(decision_id: int, who: Member = Depends(member)):
 def george_decisions(response: Response, fresh: bool = False, who: Member = Depends(member)):
     """🧭 What the member decided on George's page, newest first, with what the platforms have shown since."""
     _georges_owner(who)
+    from service import george
+
     _own(response)
-    return {"ok": True, "decisions": _georges_book(who, fresh)["decisions"]}
+    return {"ok": True, "decisions": george.told(_georges_book(who, fresh)["decisions"])}
 
 
 _george_ideas = Cache(300, 1)

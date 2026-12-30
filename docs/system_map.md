@@ -50,7 +50,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Why that often | Intraday prices are not worth keeping |
 | From, in order | Coins: Binance (pair checked by price: binance_data.checked_pair), then Yahoo when the price is the same coin's. Everything else: Yahoo, asked again in batch jobs when refused. Bitcoin's hourly move for news: Coinbase |
 | Kept in | Memory only, 1 to 5 minutes |
-| Read by | Charts, Snapshot, funnels, scans, briefings |
+| Read by | Charts, Snapshot, funnels, scans, briefings, George's position funnels |
 | Checked by | Funnel stages: undecided and not evaluated (admin_watch.py) |
 | Still to change | One option later: Bitcoin hourly for news from the candle loader (Coinbase copies) |
 | Code | chart_data.py, chart_candles.py, binance_data.py, breaking_news.py, special_video.py, market_overview.py, web/src/lib/assets.js |
@@ -262,7 +262,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Why that often | Member data, never shared or logged |
 | From, in order | Each member's own platform |
 | Kept in | Database: trade tables |
-| Read by | Trade log, Trade page, George |
+| Read by | Trade log, Trade page, George (holdings, position funnels: closed trades tell what was already sold) |
 | Checked by | The page shows the last sync; admin_watch.py OPEN POSITIONS counts connections whose positions are old or were never read |
 | Code | tradelog.py, tradelog_sync.py, tradelog_spot.py, service/etoro_demo.py, service/app.py |
 
@@ -277,6 +277,18 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Read by | George's page (Trade, Autopilot) |
 | Checked by | admin_watch.py GEORGE IDEAS, a line per market; the job fails when a market fails; a market without its prices keeps its earlier ideas, dated |
 | Code | george_ideas.py, service/george.py |
+
+### What a member decided on George's page: dismissed (and why), snoozed, or went ahead with
+
+| | |
+|---|---|
+| How often | When decided; marked done when the platform's next reading shows it |
+| Why that often | A record that can't be rewritten lets trades taken and not taken be compared later |
+| From, in order | Made here when the member presses a button; the advice stored is the server's own |
+| Kept in | Database: george_decisions (written once by the service; only undone and done can be set later) |
+| Read by | George's page, Journal (Trades not taken) |
+| Checked by | The page says when it can't be read or saved |
+| Code | service/george.py, position_runner.py |
 
 ### Old raw price files for research and certification (Yahoo, Binance), up to Oct 2026
 

@@ -43,14 +43,3 @@ export function flow({ platforms, sales, ideas, on }) {
   const t = (l, d) => sum(l.filter((n) => !n.cash && (!d || n.done)), (n) => n.usd);
   return { src, dst, selling: t(src), sold: t(src, true), buying: t(dst), bought: t(dst, true), left: sum(dst.filter((n) => n.cash), (n) => n.usd) };
 }
-
-// Has a planned change shown up on the platform? The holdings are what the platform last said; `was` is the holding when it was planned.
-export function seen(d, holdings, readAt) {
-  if (!(readAt && Date.parse(readAt) > Date.parse(d.created_at))) return false;           // not read since
-  const now = holdings.find((h) => h.connection === d.connection_id && h.key === d.asset_key && h.side === d.side), was = (d.advice || {}).was || {};
-  if (d.subject === "idea") return !!now && (now.units || 0) > (was.units || 0) * 1.0001;
-  if (d.advice.act === "close") return !now;
-  if (d.advice.act === "part") return !now || now.units < (was.units || 0) * 0.995;
-  const to = d.advice.exit, s = now ? now.stops : [];
-  return !!now && now.no_stop === 0 && s.length > 0 && (d.side === "short" ? Math.max(...s) <= to * 1.005 : Math.min(...s) >= to * 0.995);
-}

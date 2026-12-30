@@ -1,3 +1,4 @@
+import NotTaken from "./NotTaken.jsx";
 import React, { useEffect, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
@@ -101,6 +102,7 @@ export default function Review({ account }) {
           );
         })}
       </section>
+      <NotTaken />
     </div>
   );
 }
