@@ -182,7 +182,7 @@ function Plans({ list, logos }) {
     // a safety exit the member set is kept (each order's may sit further out on a platform with a minimum: the nearest is the one set)
     const st = page.stop_why === "yours" ? (pl.orders || []).map((o) => o.stop).filter((v) => v > 0) : [];
     sessionStorage.setItem(`mn_ticket_${p.asset_key}`, JSON.stringify({ at: Date.now(), side: p.side, orders: pr.length, prices: pr, place: pr.length === 1 ? "single" : null,
-      style: page.style, risk_pct: page.risk, market: page.market, smaller: page.smaller, platform: c && c.platform, way: page.mode || (page.style ? "flotilla" : null), keep: true,
+      style: page.style, risk_pct: page.risk, ...(page.risk > 0 && ![0.5, 1, 2].includes(page.risk) && page.mode !== "bareboat" ? { risk: "custom", per: page.risk } : {}), half: page.half === true, exits: page.exits || null, notp: !!(page.exits && page.exits.tp === false), market: page.market, smaller: page.smaller, platform: c && c.platform, way: page.mode || (page.style ? "flotilla" : null), keep: true,
       stop: st.length ? (p.side === "short" ? Math.min(...st) : Math.max(...st)) : null, tp1: page.mode === "flotilla" ? page.tp1 : null })); } catch (e) { /* private mode */ } };
   const live = (rows || []).filter((p) => new Date(p.created_at).getTime() + (LINK_DAYS[p.style === "long" ? "long" : "swing"]) * 864e5 > now);
   if (!live.length) return null;

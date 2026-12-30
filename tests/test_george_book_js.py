@@ -70,3 +70,8 @@ def test_a_part_with_a_closer_exit_is_left_alone():
     js = f"import {{ moves }} from {json.dumps('file://' + os.path.join(ROOT, 'web/src/lib/george.js'))}; const r = {json.dumps(rows)}; console.log(JSON.stringify([moves(r, 'long', 57, 0), moves(r, 'long', 57, 1), moves(r, 'short', 57, 0), moves(r, 'long', null, 0), moves(r, 'long', 54.001, 0)].map((l) => l.map((p) => p.stop))));"
     out = subprocess.run([NODE, "--input-type=module", "-e", js], capture_output=True, text=True)
     assert json.loads(out.stdout) == [[54, None], [None], [60, None], [], [None]]
+
+
+def test_a_saved_plan_counts_even_when_the_cash_isnt_known():
+    b, _ = run([idea("w", conn="x", loss=2450, state="waiting"), idea("a", total=500, loss=100)])
+    assert b["why"]["a"]["code"] == "risk"

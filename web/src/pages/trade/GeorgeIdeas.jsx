@@ -144,7 +144,7 @@ export function Buy({ x, no, set, onDone, onClose }) {
       const sig = JSON.stringify([p.rows.map((r) => [r.price, r.amount, r.stop]), p.tp1, v]);
       if (!saved.current || saved.current.sig !== sig) {
         const got = await call("/trade/plan/save", { method: "POST", body: { key: x.key, side: "long", platform: x.pf.code, connection_id: x.conn, orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
-          note: { mode: "flotilla", style: p.style, risk: p.riskPct, place: x.ch.place, market: x.ch.market, smaller: !!x.ch.half, exits: { tp: !x.ch.notp, trail: x.ch.trails !== false }, regime: x.ctx.regime, readings: x.ctx.readings, events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr, break_even: p.breakEven, stop_why: p.why, atr: p.atr,
+          note: { mode: "flotilla", style: p.style, risk: p.riskPct, place: x.ch.place, market: x.ch.market, smaller: false, half: !!x.ch.half, rate: x.rate, exits: { tp: !x.ch.notp, trail: x.ch.trails !== false }, regime: x.ctx.regime, readings: x.ctx.readings, events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr, break_even: p.breakEven, stop_why: p.why, atr: p.atr,
             george: { score: x.case.score, answers: Object.fromEntries(Object.entries(x.case.questions).map(([q, r]) => [q, r.answer])), funnel: x.funnel }, purpose: purposeOf(v, x.ctx, p) } } });
         saved.current = { sig, id: got.plan_id };
       }

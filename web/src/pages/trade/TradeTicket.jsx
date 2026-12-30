@@ -670,7 +670,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
                   }{p.tooClose ? ` · ${T("Closer than {platform} allows: each order's safety exit sits {pct}% from its own price (shown in the orders above), and the size is worked out on those.", { platform: pf.name, pct: p.minPct })}` : ""}</span></td>
                   <td className="r" data-l={T("Price")}><PriceBox value={p.stop} label={T("Safety exit price")} onChange={(v) => setCh((c) => ({ ...c, stop: v }))} /></td><td className="r" data-l={T("Share")}>{T("all")}</td></tr>
                 {p.tp1 && <tr><td><b>{T("Take profit 1")}</b><span className="why">{T("{r}R from the average entry (R = the amount at risk)", { r: p.rr.toFixed(1) })}</span></td>
-                  <td className="r" data-l={T("Price")}><PriceBox value={p.tp1} label={T("Take profit 1 price")} onChange={(v) => setCh((c) => ({ ...c, tp1: v }))} /></td><td className="r" data-l={T("Share")}>{split === "all" ? T("all") : split === "none" ? T("none: the trail starts here") : T("a third")}</td></tr>}
+                  <td className="r" data-l={T("Price")}><PriceBox value={p.tp1} label={T("Take profit 1 price")} onChange={(v) => setCh((c) => ({ ...c, tp1: v }))} /></td><td className="r" data-l={T("Share")}>{ownWay ? T("a third") : split === "all" ? T("all") : split === "none" ? T("none: the trail starts here") : T("a third")}</td></tr>}
                 {ownWay ? <tr><td><b>{p.tp1 ? T("The rest") : T("All of it")}</b><span className="why">{ch.exits.trail ? T("The safety exit follows the price from the start, as in George's settings") : p.tp1 ? T("Sold at four times the risk, as in George's settings") : T("Stays until the safety exit, as in George's settings")}</span></td>
                   <td className="r" data-l={T("Price")}>{ch.exits.trail ? T("trails") : p.tp1 ? priceText(p.avg + ((p.tp1 - p.avg) / p.rr) * 4) : "—"}</td><td className="r" data-l={T("Share")}>{p.tp1 ? T("two thirds") : T("all")}</td></tr>
                 : (split !== "all" || !p.tp1 || p.style === "long") && <tr><td><b>{split === "none" ? T("Trail it all") : !p.tp1 ? T("All of it") : T("The rest")}</b><span className="why">{trailWhy}</span></td>
@@ -893,7 +893,7 @@ function Review({ ctx, p, ch = {}, george, pf, assetKey, store, onClose, onSent 
         orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
         note: { mode: p.mode || "flotilla", ...(george && george.side === p.side && george.style === p.style ? { george: { score: george.score, answers: george.answers } } : {}), style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
-          break_even: p.breakEven, stop_why: p.why, atr: p.atr, ...(ch.exits ? { exits: ch.exits } : {}), purpose: purposeOf(ch.purpose, ctx, p) } } });
+          break_even: p.breakEven, stop_why: p.why, atr: p.atr, ...(ch.exits ? { exits: ch.exits } : {}), ...(ch.half ? { half: true } : {}), purpose: purposeOf(ch.purpose, ctx, p) } } });
       setSaved(true);
     } catch (e) { setErr(why(e)); saving.current = false; }
     setBusy(false);

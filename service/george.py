@@ -452,7 +452,7 @@ def told(rows: list[dict], now: datetime | None = None) -> list[dict]:
                                          else when(x["snooze_until"]) > now if x["what"] == "snoozed" else x["subject"] == "position" or when(x.get("breakout_at") or x["created_at"]) + IDEA_RESTS > now)
         a = x.get("advice") or {}
         out.append({k: x.get(k) for k in ("id", "subject", "what", "action", "asset_key", "symbol", "side", "style", "connection_id", "reason", "words", "agree", "score", "price", "snooze_until", "created_at", "undone_at", "done_at")}
-                   | {"stands": bool(ok), "name": a.get("name") or x.get("symbol"), "usd": a.get("usd"), "loss": a.get("loss"), "units": a.get("units"), "exit": a.get("exit"), "why": a.get("reasons") or [], "dollars": a.get("dollars") is not False})
+                   | {"stands": bool(ok), "name": a.get("name") or x.get("symbol"), "usd": a.get("usd"), "loss": a.get("loss"), "rate": a.get("rate") if a.get("rate") in ("low", "med", "high") else None, "units": a.get("units"), "exit": a.get("exit"), "why": a.get("reasons") or [], "dollars": a.get("dollars") is not False})
     return out
 
 
@@ -555,7 +555,7 @@ def idea_row(db, have: dict, ask: dict) -> dict:
     h = next((y for y in have["positions"]["holdings"] if y["key"] == x["key"] and y["side"] == "long" and y["connection"] == ask.get("connection_id")), None)
     return {"subject": "idea", "action": "buy", "asset_key": x["key"], "symbol": str(x.get("symbol") or x["key"].partition("|")[2])[:60], "side": "long", "style": x["style"], "connection_id": ask.get("connection_id"),
             "plan_id": ask.get("plan_id"), "score": c.get("score"), "answers": {q: r["answer"] for q, r in (c.get("questions") or {}).items()} or None,
-            "advice": {"funnel": x["funnel"], "stages": x.get("stages"), "name": x["name"], "usd": ((plan or {}).get("plan") or {}).get("total"), "loss": _num((((plan or {}).get("plan") or {}).get("page") or {}).get("loss"))}, "price": (x.get("pictures") or {}).get("price"), "units_before": h["units"] if h else 0, "breakout_at": block["as_of"]}
+            "advice": {"rate": ((((plan or {}).get("plan") or {}).get("page") or {}).get("rate")), "funnel": x["funnel"], "stages": x.get("stages"), "name": x["name"], "usd": ((plan or {}).get("plan") or {}).get("total"), "loss": _num((((plan or {}).get("plan") or {}).get("page") or {}).get("loss"))}, "price": (x.get("pictures") or {}).get("price"), "units_before": h["units"] if h else 0, "breakout_at": block["as_of"]}
 
 
 def undo(uid: str, did: int) -> dict:

@@ -18,10 +18,10 @@ export function book({ platforms, sales, ideas, ticks = {}, risk, gates: G = nul
   const shut = (x) => (!g ? null : g.unread ? "unread" : x.release ? "release" : g.brake ? "brake" : g.open >= g.most.open ? "open" : g.today >= g.most.day ? "day" : (g.market[x.market] || 0) + x.total > g.most.market + 1 ? "market"
     : x.rate !== "low" && g.reading ? "reading" : x.rate !== "low" && (g.rate[x.rate] || 0) + x.total > g.most[x.rate] + 1 ? x.rate : (g.style[x.style] || 0) + x.total > g.most[x.style] + 1 ? "style" : g.cash - x.total < g.most.cash - 1 ? "spare" : null);
   const lacks = (x) => (room[x.conn] == null ? "cash" : x.total > room[x.conn] + 1 ? "money" : over(x) || shut(x));
-  const on = {}, why = {}, take = (x) => { on[x.key] = true; room[x.conn] -= x.total; at.all += x.loss; if (x.crypto) at.crypto += x.loss;
+  const on = {}, why = {}, take = (x) => { on[x.key] = true; if (room[x.conn] != null) room[x.conn] -= x.total; at.all += x.loss; if (x.crypto) at.crypto += x.loss;
     if (g) { g.open += 1; if (x.state !== "waiting") g.today += 1; g.cash -= x.total; g.market[x.market] = (g.market[x.market] || 0) + x.total; g.rate[x.rate] = (g.rate[x.rate] || 0) + x.total; g.style[x.style] = (g.style[x.style] || 0) + x.total; } };
   const live = ideas.filter((x) => x.total > 0 && x.state !== "out" && x.state !== "done");
-  for (const x of live.filter((y) => y.state === "waiting")) if (room[x.conn] != null) take(x);            // already planned: its money is spoken for
+  for (const x of live.filter((y) => y.state === "waiting")) take(x);            // already planned: its money and risk are spoken for
   const rest = live.filter((y) => y.state !== "waiting");
   for (const x of [...rest.filter((y) => ticks[y.key] === true), ...rest.filter((y) => ticks[y.key] === undefined)]) if (!lacks(x)) take(x);
   for (const x of rest) {
