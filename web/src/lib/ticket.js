@@ -105,11 +105,12 @@ export function plan(ctx, ch) {
   const after = capital && loss ? before + loss / capital * 100 : null;
   const cBefore = capital ? (acc.risk_usd || {}).crypto / capital * 100 : null;
   const cAfter = ctx.kind === "crypto" && capital && loss ? cBefore + loss / capital * 100 : null;
+  const overCrypto = after != null && after <= (ctx.limits || {}).total_risk && cAfter != null && cAfter > ctx.limits.cluster_risk;      // only the crypto limit is passed
   const overLimit = after != null && (after > (ctx.limits || {}).total_risk || (cAfter != null && cAfter > ctx.limits.cluster_risk));
   const cash = pf.cash;
   return {
     ok: true, style, side, atr, price, rows: legs.map((r) => ({ ...r, amount: total ? total * r.share : null })), avg, stop, why, badStop, badTp, farStop, tpSide, tpNear, farOrder, pastOrder, refused, ahead,
-    tooClose, realStop, minPct, stopMoves: R / atr, riskPct, riskAmt, halve, events, overLimit,
+    tooClose, realStop, minPct, stopMoves: R / atr, riskPct, riskAmt, halve, events, overLimit, overCrypto,
     units, total, capped, loss, fees, feesKnown: pf.fees_known !== false, costR: loss && fees != null ? (fees + total * slip / avg) / loss : null,
     tp1, share1, gain1, rr, breakEven,
     trail: TRAIL[style], before, after, cBefore, cAfter, limits: ctx.limits || {},

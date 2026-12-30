@@ -10,7 +10,7 @@ Logs print counts only."""
 from __future__ import annotations
 
 import math
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 STYLES = ("swing", "long", "hold")
 PURPOSE_STYLE = {"hold": "hold", "swing": "swing", "dip": "swing", "punt": "swing"}     # the Journal's purpose, when it settles it
@@ -220,5 +220,6 @@ def ideas(db, now: datetime | None = None) -> dict:
     for market in ("equity", "crypto"):
         block = doc["markets"].get(market) or {"market": market, "status": "never", "ideas": [], "counts": {}}
         want = price_health.last_finished("Crypto" if market == "crypto" else "Stock", now).isoformat()
-        out[market] = {**block, "ideas": block.get("ideas") or [], "late": block.get("as_of") != want, "want": want}
+        day = (datetime.fromisoformat(block["as_of"]) - timedelta(seconds=1)).date().isoformat() if block.get("as_of") else None      # a coin's day closes at 00:00 the next
+        out[market] = {**block, "ideas": block.get("ideas") or [], "day": day, "late": day != want or block.get("status") == "failed", "want": want}
     return {"ok": True, "markets": out, "min_score": george_ideas.MIN_SCORE}

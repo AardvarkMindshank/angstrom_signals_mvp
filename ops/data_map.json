@@ -478,21 +478,20 @@
   },
   {
    "id": "george-ideas",
-   "what": "George's new ideas and the strength ranking behind them",
+   "what": "George's new ideas: what the provided breakout funnels let through, scored",
    "hosts": [],
    "yahoo": false,
    "files": [
     "george_ideas.py",
-    "strength.py",
     "service/george.py"
    ],
-   "order": "Made here: equities from the saved daily prices, coins from the funnels' own candles (Binance)",
-   "store": "Private storage bucket: george (ideas.json; strength and history, one file per market and close, never overwritten)",
+   "order": "Made here by the funnels' own engine and shared answers (funnel_runner)",
+   "store": "Private storage bucket: george (ideas.json; history, one file per market and close, never overwritten)",
    "refresh": "Once after each daily close per market, tried again until complete",
    "why": "The funnels judge finished daily candles, so nothing changes in between",
    "readers": "George's page (Trade, Autopilot)",
    "check": "admin_watch.py GEORGE IDEAS, a line per market; the job fails when a market fails; a market without its prices keeps its earlier ideas, dated",
-   "planned": "A stored table and a signal for the ranking, then a Strongest Set members' funnels can use"
+   "planned": ""
   },
   {
    "id": "research-price-files",
@@ -729,7 +728,7 @@
   {
    "file": "george-ideas.yml",
    "when": "After each daily close (coins 01:35 UTC, equities 22:55 UTC), tried again through the night",
-   "makes": "George's new ideas and the strength ranking",
+   "makes": "George's new ideas from the provided breakout funnels",
    "late_after_hours": 30
   }
  ]

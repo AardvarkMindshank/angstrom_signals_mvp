@@ -91,6 +91,11 @@ target_room >= +30 / <= -30; insider_buying >= 30 / never (short: >= 30 Against)
 **Asked:** Crypto breakout 1-6 (Bitcoin not 6); Shares breakout 1 2 3 5 6; Shares dip 1 2 5; Commodities trend 1-5; Forex trend 1 2 4 5.
 **Not enough to judge:** more than half of the asked are Unknown. **Order of new ideas:** fewest Against, then the largest share of asked that are For.
 
+## B2. As built, 30 Dec 2026 (Angus: always the standard architecture)
+- **The questions are provided Groups** (provided.case_groups, run by signal_groups): Trend daily and weekly, Stage buying and shorting, Chart shape, Money, Crowd (coins, futures), News, Facts (company buying and shorting, oil, currencies), Market, Tide. trade_case.py reads their labels and does section F's sum; tests/test_trade_case.py fails if George's files name a signal or hold a threshold.
+- One engine addition, agreed in E as "is known": the rule word **sure** (an Unknown line counts as not met). Funding stays out of Crowd until its history passes.
+- **The ideas row:** george_ideas.py runs two provided funnels as members see them: Equity breakout (Outperforming its market, Fresh breakout, No earnings due) and Crypto breakout (Fresh breakout, Volatility not in its top fifth). No new signal or Set. The "strongest tenth / fifth" in A is not built: Outperforming its market does that job, more loosely. An idea is on the list while every Set says Yes at the newest close.
+
 ## C. Position funnels (pool: every open position except core holdings; any one reason fires)
 **CLOSE**
 | Reason | Which | Test |
@@ -122,7 +127,7 @@ target_room >= +30 / <= -30; insider_buying >= 30 / never (short: >= 30 Against)
 
 ## D. Chart shapes (Angus, 00:15: "commonly used inferences ... included in the best way")
 Found today (shape.classic): head and shoulders, its inverse, double top, double bottom; forming, confirmed (close through the neckline) or failed.
-- **Case:** inside Stage. A shape confirmed within 10 daily (4 weekly) candles moves the answer one step: with the trade, Mixed to For (Against stays); against it, For to Mixed, Mixed to Against. Newest wins; a tie, none, forming, failed or too little history changes nothing and is never Unknown.
+- **Case:** inside Stage. A shape confirmed within 10 daily (4 weekly) candles moves the answer one step: with the trade, Mixed to For (Against stays); against it, For to Mixed, Mixed to Against. If a shape each way is confirmed in the window neither counts (30 Dec 2026, was "newest wins": a Group can't compare the two ages); none, forming, failed or too little history changes nothing and is never Unknown.
 - **Plan (swing, shape with the trade):** enter after a close through the neckline, at most 1 daily range past it; stop a quarter range beyond the last low if that is 1.5 to 2 ranges from entry, else the normal stop; the measured target is a marker, with a warning if nearer than 2R. Shares dip keeps its own plan.
 - **Positions:** forming or confirmed against = warning; confirmed within 10 daily candles after Stretched also counts as a Tired move. Never closes or moves a stop by itself. Entered because of a shape that has `failed` = Close (save the shape at entry).
 - **No shape funnel yet:** Lo, Mamaysky and Wang (NBER w7613) find some information; head and shoulders alone made no money in S&P 500 shares (Savin et al.), and worked for two of six currencies, where simpler rules did better (Osler and Chang, NY Fed sr42). Record every shape; decide 30 June.

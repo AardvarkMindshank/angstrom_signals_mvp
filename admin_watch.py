@@ -270,21 +270,21 @@ def report(db, now: datetime | None = None) -> list[str]:
 def idea_lines(db, now: datetime) -> list[str]:
     """🧭 George's new ideas (george_ideas.py), a line per market: the close held against the close expected, and the counts."""
     import george_ideas
-    import price_health
+    from service import george
 
     try:
         if getattr(db.storage.get_bucket(george_ideas.BUCKET), "public", True):
             return ["GEORGE IDEAS: PROBLEM, the bucket is public"]
-        doc = george_ideas.read(db)
+        got = george.ideas(db, now)["markets"]
     except Exception as exc:
         return [f"GEORGE IDEAS: not read ({type(exc).__name__})"]
     out = []
     for market in ("equity", "crypto"):
-        b = doc["markets"].get(market) or {}
-        want, c = price_health.last_finished("Crypto" if market == "crypto" else "Stock", now).isoformat(), b.get("counts") or {}
-        late = b.get("as_of") != want and (market == "equity" and now.hour not in (21, 22, 23) or market == "crypto" and now.hour >= 3)
-        bad = b.get("status") == "failed" or c.get("set_differs") or c.get("faults") or c.get("report_unknown")
-        out.append(f"GEORGE IDEAS {market}: {'LATE' if late else 'PROBLEM' if bad else 'ok'}, close {b.get('as_of') or 'none'} (expected {want}), {json.dumps(c)}")
+        b = got[market]
+        c = b.get("counts") or {}
+        late = b["late"] and (market == "equity" and now.hour not in (21, 22, 23) or market == "crypto" and now.hour >= 3)
+        bad = b.get("status") == "failed" or c.get("faults") or (c.get("checked") and c["unknown"] > 0.1 * c["checked"])
+        out.append(f"GEORGE IDEAS {market}: {'LATE' if late else 'PROBLEM' if bad else 'ok'}, close of {b['day'] or 'none'} (expected {b['want']}), {json.dumps(c)}")
     return out
 
 
