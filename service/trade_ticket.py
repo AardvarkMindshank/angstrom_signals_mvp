@@ -301,7 +301,7 @@ def send_demo(db, uid: str, key: str, plan: dict) -> dict:
 
 
 NOTE_KEYS = ("style", "risk", "place", "regime", "readings", "events", "total", "loss", "avg", "tp1",
-             "rr", "break_even", "stop_why", "atr", "mode")      # mode: "bareboat" (typed by the member) or "flotilla"
+             "rr", "break_even", "stop_why", "atr", "mode", "market", "smaller")      # mode: "bareboat" (typed by the member) or "flotilla"
 
 
 def _note(raw) -> dict:

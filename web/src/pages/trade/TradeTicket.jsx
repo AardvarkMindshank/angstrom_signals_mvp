@@ -64,18 +64,19 @@ const snapAllowed = (ok, no, bad) => {
 const stored = (key, price) => {
   let s = null;
   try { s = JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`) || "null"); } catch (e) { return null; }
-  if (!s || typeof s !== "object" || !(Date.now() - Number(s.at) < (s.idea ? 864e5 : 600000))) return null;   // an idea carries choices, no prices, so it lasts the day
+  if (!s || typeof s !== "object" || !(Date.now() - Number(s.at) < (s.idea || s.keep ? 864e5 : 600000))) return null;   // an idea or a saved plan lasts the day
   const ok = (v) => typeof v === "number" && isFinite(v) && v > 0;
-  const orders = Number.isInteger(s.orders) && s.orders >= 2 && s.orders <= 5 ? s.orders : null;
+  const one = s.place === "single";
+  const orders = Number.isInteger(s.orders) && s.orders >= (one ? 1 : 2) && s.orders <= 5 ? s.orders : null;
   const prices = Array.isArray(s.prices) && s.prices.length === orders && s.prices.every((v) => ok(v) && Math.abs(v / price - 1) <= 0.5) ? s.prices : null;
   return { side: ["long", "short"].includes(s.side) ? s.side : null, market: ["trending", "consolidating"].includes(s.market) ? s.market : null,
-    place: ["moves", "fib", "single"].includes(s.place) ? (prices ? "moves" : s.place) : null, orders, deepest: ok(s.deepest) && s.deepest <= 3 ? s.deepest : null, prices,
+    place: ["moves", "fib", "single"].includes(s.place) ? (prices && !one ? "moves" : s.place) : null, orders, deepest: ok(s.deepest) && s.deepest <= 3 ? s.deepest : null, prices,
     // from George's new ideas (30 Dec 2026): the same plan his card shows
-    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold"].includes(s.risk) ? s.risk : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
+    style: ["swing", "long"].includes(s.style) ? s.style : null, risk: ["cautious", "balanced", "bold"].includes(s.risk) ? s.risk : null, smaller: typeof s.smaller === "boolean" ? s.smaller : null, risk_pct: ok(s.risk_pct) ? s.risk_pct : null, platform: typeof s.platform === "string" ? s.platform : null, idea: s.idea === true };
 };
 // A handed-over plan lasts until it is sent or the ticket is left, so a refresh keeps it
 const forget = (key) => { try { sessionStorage.removeItem(`mn_ticket_${key}`); } catch (e) { /* private window */ } };
-const fromIdea = (key) => { try { return !!JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`) || "{}").idea; } catch (e) { return false; } };
+const handed = (key) => { try { return JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`)) || {}; } catch (e) { return {}; } };
 
 // A price box that keeps what is typed until it's a number, then hands it up
 function PriceBox({ value, onChange, label, clearable }) {
@@ -478,9 +479,9 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const [ch, setCh] = useState(null);
   const [review, setReview] = useState(false);
   const [viewNew, setViewNew] = useState(askedView === "new");
-  // George's idea comes with his plan, so its ticket is the filled-in one, whatever way was used last (30 Dec 2026)
-  const [idea] = useState(() => fromIdea(assetKey));
-  ticketAs(idea ? "flotilla" : null);                    // set while drawing, so every part of this ticket reads the same way
+  // George's idea comes with his plan, so its ticket is the filled-in one, whatever way was used last; a saved plan opens the way it was made (30 Dec 2026)
+  const [{ idea, way }] = useState(() => { const s = handed(assetKey); return { idea: !!s.idea, way: s.idea || s.way === "flotilla" ? "flotilla" : s.way === "bareboat" ? "bareboat" : null }; });
+  ticketAs(way);                    // set while drawing, so every part of this ticket reads the same way
   useEffect(() => { window.scrollTo(0, 0); return () => { ticketAs(null); forget(assetKey); }; }, [assetKey]);
   const [round, setRound] = useState(0);                 // bumped to reload the context (after sending or closing)
   useEffect(() => {
@@ -494,7 +495,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       const platform = (pfs.some((x) => x.code === from.platform) && from.platform) || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
       setCh({ fromLadder: !!from.prices, side: from.side || "long", style: from.style || "swing", market: from.market || (trending ? "trending" : "consolidating"),
         orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: null, tp1: null,
-        risk: from.risk || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
+        risk: from.risk || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
     };
     const fail = () => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") });
     if (round) {                    // a reload after sending or closing: the full context, choices kept
@@ -607,7 +608,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
     <div className="page">
       <div className="tk-wrap">
         <div className="tk">
-          <a className="linkish tk-backtop" href={idea ? "#trade" : `#asset/${assetKey}/chart`}>← {idea ? T("Back to George's ideas") : T("Back to the chart")}</a>
+          <a className={`linkish tk-backtop ${idea ? "always" : ""}`} href={idea ? "#trade" : `#asset/${assetKey}/chart`}>← {idea ? T("Back to George's ideas") : T("Back to the chart")}</a>
           {head()}
           <TicketChart ctx={ctx} p={p} onMove={(k, i, v) => setCh((c) => k === "order" ? { ...c, prices: Object.assign(p.rows.map((x) => x.price), { [i]: v }) } : { ...c, [k]: v })} />
           <div className="ins tk-phonechecks">{checkFirst}</div>
@@ -864,7 +865,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
       const got = await call("/trade/demo/send", { method: "POST", timeout: 120000, body: { key: assetKey, side: p.side, more: !!more || !!res, whole: p.mode === "bareboat", split: p.mode === "bareboat" ? undefined : split,
         orders: p.rows.map((r, i) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null, requestId: ids.current[i] })),
         // what the ticket showed, kept with the write-once plan record for the Journal (never used for an order)
-        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
+        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
           break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
       const n = {}; (got.orders || []).forEach((o) => { n[o.n - 1] = o; }); setRes(n);
@@ -880,7 +881,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
     try {
       await call("/trade/plan/save", { method: "POST", body: { key: assetKey, side: p.side, platform: pf.code, connection_id: pf.connection || null,
         orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
-        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
+        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
           break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
       setSaved(true);

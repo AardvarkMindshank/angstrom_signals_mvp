@@ -3854,6 +3854,7 @@ button.tkbadge[data-tip]::after { content: ""; position: absolute; inset: -9px -
 .tk-ib.off:hover { border-color: var(--ang-border); }
 @media (max-width: 600px) { .tk table.lattbl.cards td:first-child { display: flex; justify-content: space-between; align-items: center; } }
 .tk-backtop, .tk-phonechecks { display: none; }
+.tk-backtop.always { display: inline-flex; align-items: center; min-height: 44px; }
 .tk-modal .bar .ghost.icon { min-width: 44px; min-height: 44px; }
 .fig .m.bad { color: var(--bad); }
 @media (max-width: 860px) {

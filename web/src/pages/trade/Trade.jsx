@@ -177,9 +177,10 @@ function Plans({ list, logos }) {
   const byKey = Object.fromEntries((list || []).map((a) => [a.key, a]));
   const now = Date.now();
   const logos2 = useLogos((rows || []).map((p) => p.asset_key));
-  // 🎫 the ticket opens with the plan's side and order prices (the hand-off the Ladder uses), then works out the rest
-  const open = (p) => { try { const pr = ((p.plan || {}).orders || []).map((o) => o.price);
-    sessionStorage.setItem(`mn_ticket_${p.asset_key}`, JSON.stringify({ at: Date.now(), side: p.side, orders: pr.length, prices: pr })); } catch (e) { /* private mode */ } };
+  // 🎫 the ticket opens as the plan was saved (side, style, risk, order prices, platform; the hand-off the Ladder uses), then works out the rest
+  const open = (p) => { try { const pl = p.plan || {}, pr = (pl.orders || []).map((o) => o.price), c = conns[p.connection_id];
+    sessionStorage.setItem(`mn_ticket_${p.asset_key}`, JSON.stringify({ at: Date.now(), side: p.side, orders: pr.length, prices: pr, place: pr.length === 1 ? "single" : null,
+      style: pl.style, risk_pct: pl.risk, market: pl.market, smaller: pl.smaller, platform: c && c.platform, way: pl.mode, keep: true })); } catch (e) { /* private mode */ } };
   const live = (rows || []).filter((p) => new Date(p.created_at).getTime() + (LINK_DAYS[p.style === "long" ? "long" : "swing"]) * 864e5 > now);
   if (!live.length) return null;
   return (
