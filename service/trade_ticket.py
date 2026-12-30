@@ -83,13 +83,35 @@ def _events(asset_type: str, aid: str, kind: str, now: datetime) -> list[dict]:
     return sorted(out, key=lambda e: e["at"])
 
 
+def risk_now(db, uid: str, opened: list[dict], money: float) -> dict:
+    """What is lost from today's prices if every safety exit is hit: the figure the 5% limit is about, the same here and on George's page
+    (position_runner.at_risk). HODLs, exits a platform doesn't give us and copied trades are named apart, outside it (agreed 29 Dec 2026)."""
+    import position_runner
+    from service import george
+    from service.signals import market_of_key
+
+    try:
+        styles, chosen = george._styles(db, uid), george._chosen(db, uid)
+    except Exception:     # noqa: BLE001  without the styles everything counts as a trade
+        styles, chosen = {}, {}
+    out = {"total": 0.0, "crypto": 0.0, "no_stop": 0, "held": 0.0, "unread": 0.0}
+    for h in george.holdings(opened, styles, money, chosen):
+        r = position_runner.at_risk(h, None, money)
+        if r["line"] != "exits":
+            out[r["line"]] += r["now"]
+            continue
+        out["total"] += r["now"]
+        out["no_stop"] += h["no_stop"] or 0
+        if h["key"] and market_of_key(h["key"]) == "crypto":
+            out["crypto"] += r["now"]
+    return out
+
+
 def _account(db, uid: str, key: str) -> dict:
     """The member's money and open risk across every connected platform (as at each platform's last sync), the
     holding in this asset if any, and each platform's free cash. Counts only; nothing printed."""
-    from service.signals import market_of_key
-
     cols = ("asset_key,name,symbol,direction,entry_price,current_price,units,invested_usd,value_usd,pnl_usd,leverage,"
-            "stop_loss,take_profit,platform,opened_at,position_id,connection_id")
+            "stop_loss,take_profit,platform,opened_at,position_id,connection_id,copied")
     try:
         try:
             opened = db.table("trade_open_positions").select(cols).eq("user_id", uid).execute().data or []
@@ -100,18 +122,7 @@ def _account(db, uid: str, key: str) -> dict:
         opened, conns = [], []
     value = sum(_num(p.get("value_usd")) or 0 for p in opened)
     cash = sum(_num(c.get("cash_usd")) or 0 for c in conns)
-    risk = {"total": 0.0, "crypto": 0.0, "no_stop": 0}
-    for p in opened:
-        cur, stop = _num(p.get("current_price")), _num(p.get("stop_loss"))
-        size = (_num(p.get("units")) or 0) * (cur or 0) or (_num(p.get("invested_usd")) or 0) * (_num(p.get("leverage")) or 1)
-        if not (cur and stop):
-            risk["no_stop"] += 1
-            loss = size                                   # a position without a stop counts at full size
-        else:
-            loss = max(0.0, size * ((cur - stop) / cur if p.get("direction") != "short" else (stop - cur) / cur))
-        risk["total"] += loss
-        if market_of_key(p.get("asset_key")) == "crypto":
-            risk["crypto"] += loss
+    risk = risk_now(db, uid, opened, value + cash)
     holding = [{"direction": p.get("direction"), "entry": _num(p.get("entry_price")), "units": _num(p.get("units")),
                 "value": _num(p.get("value_usd")), "invested": _num(p.get("invested_usd")), "pnl": _num(p.get("pnl_usd")),
                 "stop": _num(p.get("stop_loss")), "target": _num(p.get("take_profit")), "leverage": _num(p.get("leverage")), "platform": p.get("platform"),
@@ -301,7 +312,7 @@ def send_demo(db, uid: str, key: str, plan: dict) -> dict:
 
 
 NOTE_KEYS = ("style", "risk", "place", "regime", "readings", "events", "total", "loss", "avg", "tp1",
-             "rr", "break_even", "stop_why", "atr", "mode", "market", "smaller")      # mode: "bareboat" (typed by the member) or "flotilla"
+             "rr", "break_even", "stop_why", "atr", "mode", "market", "smaller", "george")      # mode: "bareboat" (typed by the member) or "flotilla"
 
 
 def _note(raw) -> dict:

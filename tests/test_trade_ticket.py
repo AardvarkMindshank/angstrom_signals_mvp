@@ -34,13 +34,13 @@ class _DB:
 def _db():
     return _DB({
         "trade_open_positions": [
-            {"user_id": "u1", "asset_key": "Crypto|bitcoin", "direction": "long", "current_price": 100.0, "stop_loss": 90.0,
+            {"connection_id": "c1", "position_id": "1", "user_id": "u1", "asset_key": "Crypto|bitcoin", "direction": "long", "current_price": 100.0, "stop_loss": 90.0,
              "units": 10, "value_usd": 1000, "invested_usd": 1100, "platform": "etoro", "name": "Bitcoin", "symbol": "BTC"},
-            {"user_id": "u1", "asset_key": "Stock|NVDA", "direction": "short", "current_price": 200.0, "stop_loss": 210.0,
+            {"connection_id": "c1", "position_id": "2", "user_id": "u1", "asset_key": "Stock|NVDA", "direction": "short", "current_price": 200.0, "stop_loss": 210.0,
              "units": 5, "value_usd": 1000, "platform": "etoro"},
-            {"user_id": "u1", "asset_key": "Crypto|solana", "direction": "long", "current_price": 50.0, "stop_loss": None,
+            {"connection_id": "c2", "position_id": "3", "user_id": "u1", "asset_key": "Crypto|solana", "direction": "long", "current_price": 50.0, "stop_loss": None,
              "units": 4, "value_usd": 200, "platform": "binance"},
-            {"user_id": "u2", "asset_key": "Crypto|bitcoin", "direction": "long", "current_price": 100.0, "units": 999, "value_usd": 99900},
+            {"connection_id": "c1", "position_id": "4", "user_id": "u2", "asset_key": "Crypto|bitcoin", "direction": "long", "current_price": 100.0, "units": 999, "value_usd": 99900},
         ],
         "trade_connections": [{"user_id": "u1", "platform": "etoro", "cash_usd": 800, "portfolio_at": "2026-12-20T10:00:00Z"},
                               {"user_id": "u2", "platform": "etoro", "cash_usd": 5000}],
@@ -54,10 +54,18 @@ def test_account_counts_only_this_member_and_a_missing_stop_at_full_size():
     a = tt._account(db, "u1", "Crypto|bitcoin")
     assert ("trade_open_positions", "user_id", "u1") in db.log
     assert a["capital"] == 3000.0 and a["cash"] == 800.0              # 2200 value + 800 cash, never u2's
-    assert a["risk_usd"]["total"] == 100 + 50 + 200                 # long to 90, short to 210, no stop = all of it
-    assert a["risk_usd"]["crypto"] == 300 and a["risk_usd"]["no_stop"] == 1
+    assert a["risk_usd"]["total"] == 100 + 50 and a["risk_usd"]["unread"] == 200    # long to 90, short to 210; Binance gives no safety exits: named apart
+    assert a["risk_usd"]["crypto"] == 100 and a["risk_usd"]["no_stop"] == 0
     assert [h["entry"] for h in a["holding"]] == [None] and a["holding"][0]["stop"] == 90.0
     assert a["platforms"]["etoro"]["cash"] == 800.0
+
+
+def test_a_missing_safety_exit_counts_in_full_and_a_hodl_on_its_own_line():
+    rows = [{"connection_id": "c", "position_id": str(i), "asset_key": k, "direction": "long", "current_price": 50.0, "stop_loss": None, "units": 4, "value_usd": 200, "platform": "etoro", "copied": c}
+            for i, (k, c) in enumerate((("Crypto|solana", False), ("Crypto|bitcoin", False), ("Stock|NVDA", True)))]
+    db = _DB({"user_preferences": [{"settings": {"george_styles": {"c|Crypto|bitcoin|long": {"s": "hold", "p": ["1"]}}}}]})
+    r = tt.risk_now(db, "u1", rows, 1000)
+    assert (r["total"], r["crypto"], r["no_stop"], r["held"]) == (200, 200, 1, 160)
 
 
 def test_names_from_the_universe_tables_then_the_holding():

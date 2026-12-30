@@ -601,3 +601,96 @@ def funnel_status(stages: list[tuple[str, str]], direction: str, market: str) ->
         return "Untested", None
     rank, i = min(found)
     return STATUSES[rank], i
+
+
+# ----------------------------------------------------------------------------------------------- Position funnels
+# The funnels every open position goes through on George's page (docs/design/whole_trade.md C; head-trader, 30 Dec 2026). Each asks for
+# one action; any one reason is enough, and Unknown never fires. Closing before the safety exit is only for what was agreed on
+# 19 Dec; every other early sale is a warning (Angus, 29 Dec, of the failed breakout). Rules read position facts (position_runner.py),
+# the provided Groups' labels and existing signals, and are run by the Sets' own decision engine.
+
+POSITION = {
+    "exit_ranges": {"swing": 2.0, "long": 3.0},          # a new safety exit: daily (swing) or weekly (long) ranges from the price
+    "trail_ranges": {"swing": 3.0, "long": 3.0},         # behind the best close; swing only once its first third is sold
+    "hold_exit_ranges": 3.0,                              # what Snooze watches for a HODL
+    "share_acts": 22.0,                                   # and what sets a sale off
+    "share_kept": 20.0,                                   # % of all the money in one asset, after selling down
+    "third": 3,                                           # the first sale at the target: a third of what was bought
+    "part_sold_from": 0.25,                               # sold at a profit since it opened, as a share of what was bought: counts as the first third
+    "acts_from": "2026-12-30",                            # a trail crossed before George watched it is a warning, not a sale
+    "entry_slack": 0.02,                                  # an entry this far outside its own day's candle isn't on our price scale
+    "breakout_channel": 55, "breakout_within": 3,         # the level broken, and how fresh the break was at the entry
+    "venue_min": {("etoro", "crypto"): 0.10},             # the closest safety exit the platform allows (unconfirmed)
+    "fall_if_held": {"fund": 0.5, "other": 0.8},          # a HODL's own line: what a bad fall could take
+    # Snooze wakes once for a fall since it was set of this many ranges, or this many more % of the money in the asset; dismissed advice
+    # comes back for a new reason, or for the same one as `again` says (never: not at all)
+    "wakes": {"swing": 2.0, "long": 3.0, "hold": 3.0}, "share_step": 3.0,
+    "again": {"trend_gone": "cross", "past_trail": "cross", "report_due": "report", "too_big": "share", "target": "never", "trail": "range", "first_third": "range"},
+    "total_risk": 5.0, "crypto_risk": 3.0,                # % of all the money, if every safety exit is hit (trade.md section 7)
+}
+
+
+def position_readings(kind: str, side: str, style: str) -> dict:
+    """What the position funnels read besides the case: {"signals": {key: (id, chart, params)}, "groups": {key: (alias, chart)}}."""
+    signals: dict = {"average": ("ma.line", "1W", {"kind": "SMA", "length": 43})} if style in ("long", "hold") else {}
+    out: dict = {"signals": signals, "groups": {}}
+    if style == "swing":
+        signals.update(divergence=("ta.divergence", "1D", {}), regime=("regime.state", "1D", {}))
+        out["groups"].update(break4h=("starter:breakout", "4h"), trend=("starter:trend", "1D"))
+        if kind == "equity":
+            signals["earnings"] = ("dates.earnings", "1D", {})
+    if kind == "forex":
+        signals["rates"] = ("drivers.rate_gap", "1D", {})
+    return out
+
+
+def position_funnels(side: str = "long") -> list[dict]:
+    """[{key, name, reasons: [{key, name, styles, kinds?, rule}]}] in the order they are acted on."""
+    is_ = lambda k, v=True, field=None: {"member": k, **({"field": field} if field else {}), "eq": v}      # noqa: E731
+    at_least, at_most = (lambda k, x, field=None: {"member": k, **({"field": field} if field else {}), "gte": x}), (lambda k, x, field=None: {"member": k, **({"field": field} if field else {}), "lte": x})      # noqa: E731
+    group = lambda k, *ids: {"group": k, "outcome": {"in": list(ids)}}                                       # noqa: E731
+    long = side == "long"
+    trend_gone = {"all": [is_("average", "below" if long else "above", "position"), is_("was_past_average")]}
+    third_sold = is_("part_sold", "yes")
+    S, L, H = "swing", "long", "hold"
+    return [
+        {"key": "close", "name": "Close", "reasons": [
+            {"key": "exit_passed", "name": "Safety exit passed", "styles": (S, L), "rule": at_least("parts_past_exit", 1)},
+            {"key": "report_due", "name": "Report due", "styles": (S,), "kinds": ("equity",),
+             "rule": {"all": [is_("earnings", False, "estimated"), {"member": "sessions_to_report", "between": [1, 2]}]}},
+            {"key": "trend_gone", "name": "Long trend gone", "styles": (L,), "rule": trend_gone},
+            {"key": "past_trail", "name": "Past its trail", "styles": (S, L), "rule": is_("closed_past_trail")}]},
+        {"key": "part", "name": "Part close", "reasons": [
+            {"key": "too_big", "name": "Over the size limit", "styles": (S, L, H), "rule": at_least("share_pct", POSITION["share_acts"])},
+            {"key": "target", "name": "Target reached", "styles": (S,), "rule": {"all": [at_least("profit_r", 2), is_("part_sold", "no")]}}]},
+        {"key": "raise", "name": "Raise the safety exit", "reasons": [
+            {"key": "no_exit", "name": "No safety exit set", "styles": (S, L), "rule": at_least("parts_without_exit", 1)},
+            {"key": "first_third", "name": "First third sold", "styles": (S,), "rule": {"all": [third_sold, is_("exit_worse_than_entry"), at_least("exit_gain", 0.25)]}},
+            {"key": "trail", "name": "Trail", "styles": (S, L), "rule": at_least("exit_gain", 0.25)}]},
+        {"key": "warn", "name": "Warnings", "reasons": [
+            {"key": "forced_close", "name": "Forced close is near", "styles": (S, L, H, None), "rule": {"any": [at_most("forced_close_ranges", 2), is_("forced_before_exit")]}},
+            {"key": "exit_unread", "name": "Safety exit can't be read", "styles": (S, L), "rule": is_("exits_unread")},
+            {"key": "trail_passed", "name": "Already past its trail", "styles": (S, L), "rule": is_("closed_past_trail_before")},
+            {"key": "breakout_failed", "name": "Breakout has failed", "styles": (S,), "rule": at_least("below_break_ranges", 1)},
+            {"key": "chart_turned", "name": "Chart has turned", "styles": (S,),
+             "rule": {"all": [group("break4h", *(("turned_down", "broke_down") if long else ("turned_up", "broke_up"))), group("trend", "bearish" if long else "bullish")]}},
+            {"key": "not_working", "name": "Not working yet", "styles": (S,), "kinds": ("equity", "commodity", "forex"),
+             "rule": {"all": [at_least("days_held", 20), at_most("profit_r", 0.999), {"not": third_sold}]}},
+            {"key": "not_working", "name": "Not working yet", "styles": (S,), "kinds": ("crypto",),
+             "rule": {"all": [at_least("days_held", 28), at_most("profit_r", 0.999), {"not": third_sold}]}},
+            {"key": "tired", "name": "Move looks tired", "styles": (S,),
+             "rule": {"all": [third_sold, {"any": [at_most("divergence", 10, "regular_bearish_ago" if long else "regular_bullish_ago"), is_("regime", "ranging", "state"), is_("stage", "failing")]}]}},
+            {"key": "rates_gone", "name": "Interest rates no longer help", "styles": (S, L, H), "kinds": ("forex",), "rule": at_most("rates", -1e-9, "gap") if long else at_least("rates", 1e-9, "gap")},
+            {"key": "shape_against", "name": "Chart shape against you", "styles": (S, L, H), "rule": is_("shape", "against")},
+            {"key": "trend_gone", "name": "Long trend gone", "styles": (H,), "rule": trend_gone},
+            {"key": "target", "name": "Twice the risk reached", "styles": (S,), "rule": {"all": [at_least("profit_r", 2), is_("part_sold", "unknown")]}},
+            {"key": "report_maybe", "name": "Report may be due", "styles": (S,), "kinds": ("equity",),
+             "rule": {"any": [is_("earnings", True, "overdue"), {"all": [is_("earnings", True, "estimated"), at_most("earnings", 7, "days_to_report")]}]}},
+            {"key": "reason_against", "name": "Reason is against it", "styles": (S, L, H), "rule": is_("reason", "A")},
+            {"key": "crowd_against", "name": "Crowd is against it", "styles": (S, L, H), "rule": is_("crowd", "A")},
+            {"key": "context_against", "name": "Context is against it", "styles": (S, L, H), "rule": is_("context", "A")},
+            {"key": "case_weaker", "name": "Case weakened", "styles": (S, L, H), "rule": {"all": [at_least("score_drop", 30), at_most("score", 19)]}},
+            {"key": "nearly_big", "name": "Nearly too big", "styles": (S, L, H, None), "rule": {"member": "share_pct", "between": [POSITION["share_kept"] + 0.001, POSITION["share_acts"] - 0.001]}},
+            {"key": "too_big", "name": "Over the size limit", "styles": (None,), "rule": at_least("share_pct", POSITION["share_acts"])},
+            {"key": "no_exit", "name": "No safety exit set", "styles": (None,), "rule": at_least("parts_without_exit", 1)}]},
+    ]

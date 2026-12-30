@@ -1878,38 +1878,144 @@ def _georges_owner(who: Member) -> None:
         raise HTTPException(403, "admin")
 
 
+_KEY = r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$"
+_george_bases = Cache(900, 150)            # the same asset's candles, labels and signals for the position funnels: nobody's own figures in it
+_george_mine = Cache(60, 40)               # one member's own holdings, sales and decisions, by member
+
+
+def _own(response: Response) -> None:
+    response.headers["Cache-Control"] = "no-store"
+
+
+def _georges_book(who: Member, fresh: bool = False) -> dict:
+    from service import george
+
+    hit = None if fresh else _george_mine.get(who.id)
+    if hit is None:
+        hit = george.mine(who.db, who.id)
+        george.settle(who.id, hit)
+        _george_mine.put(who.id, hit)
+    return hit
+
+
 @app.get("/george/positions")
-def george_positions(who: Member = Depends(member)):
+def george_positions(response: Response, who: Member = Depends(member)):
     """🧭 What the member owns on every connected real account (service/george.py)."""
     _georges_owner(who)
     from service import george
 
-    return george.positions(who.db, who.id)
+    _own(response)
+    out = george.positions(who.db, who.id)
+    out.pop("copied_rows", None)
+    return out
 
 
-@app.get("/george/case")
-def george_case(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$"),
-                side: str = Query("long", pattern="^(long|short)$"), style: str | None = Query(None, pattern="^(swing|long|hold)$"),
-                who: Member = Depends(member)):
-    """🧭 The six questions and the score for one asset now (trade_case.py)."""
-    _georges_owner(who)
+def _georges_case(who: Member, key: str, side: str, style: str | None, readings: bool = False):
+    """The case, the same for everyone who asks about this asset, side and style; with `readings`, also what the position funnels need."""
     from service import george
 
     ask = (key, side, style)
     with _george_locks[hash(ask) % 64]:
-        hit = _george_cases.get(ask)
-        if hit is not None:
-            return hit
+        hit, base = _george_cases.get(ask), _george_bases.get(ask)
+        if hit is not None and (base is not None or not readings):
+            return (hit, base) if readings else hit
         try:
             with _george_build:
-                out = george.case(who.db, key, side, style)
+                out = george.case(who.db, key, side, style, readings=readings)
         except Exception as exc:
             print(f"George case: failed ({type(exc).__name__})")
             raise HTTPException(502, "case")
+        out, base = out if readings else (out, None)
         if (out["case"] or {}).get("faults"):              # a signal that failed is asked again next time, not kept
             print(f"George case: {out['case']['faults']} signals failed")
-            return out
-        return _george_cases.put(ask, out)
+        else:
+            _george_cases.put(ask, out)
+            if base is not None:
+                _george_bases.put(ask, base)
+        return (out, base) if readings else out
+
+
+@app.get("/george/case")
+def george_case(key: str = Query(..., max_length=90, pattern=_KEY), side: str = Query("long", pattern="^(long|short)$"),
+                style: str | None = Query(None, pattern="^(swing|long|hold)$"), who: Member = Depends(member)):
+    """🧭 The six questions and the score for one asset now (trade_case.py)."""
+    _georges_owner(who)
+    return _georges_case(who, key, side, style)
+
+
+@app.get("/george/position")
+def george_position(response: Response, id: str = Query(..., max_length=160), fresh: bool = False, who: Member = Depends(member)):
+    """🧭 One of the member's own holdings through the position funnels, with its case (position_runner.py). Facts come only from their own rows."""
+    _georges_owner(who)
+    from service import george
+
+    _own(response)
+    have = _georges_book(who, fresh)
+    h = next((x for x in have["positions"]["holdings"] if x["id"] == id), None)
+    if h is None or not h["key"]:
+        raise HTTPException(404, "holding")
+    shown, base = _georges_case(who, h["key"], h["side"], h["style"], readings=True)
+    try:
+        return george.position(have, id, base, shown)
+    except Exception as exc:
+        print(f"George position: failed ({type(exc).__name__})")
+        raise HTTPException(502, "position")
+
+
+class GeorgeSays(BaseModel):
+    request_id: str = Field(..., pattern=r"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+    what: str = Field(..., pattern="^(dismissed|snoozed|acted)$")
+    id: str | None = Field(None, max_length=160)                         # a holding
+    key: str | None = Field(None, max_length=90, pattern=_KEY)            # or an idea
+    reason: str = Field("", max_length=30, pattern="^[a-z_]*$")
+    words: str = Field("", max_length=1000)
+    agree: str | None = Field(None, pattern="^(yes|partly|no)$")
+    days: int | None = Field(None, ge=1, le=92)
+    exit: float | None = Field(None, gt=0, allow_inf_nan=False)           # the safety exit the member dragged to
+    plan_id: int | None = None
+    connection_id: str | None = Field(None, pattern=r"^[0-9a-f-]{36}$")
+
+
+@app.post("/george/decide")
+def george_decide(ask: GeorgeSays, response: Response, who: Member = Depends(member)):
+    """🧭 Dismiss, snooze or go ahead with what George suggests. It records; it never places an order."""
+    _georges_owner(who)
+    from service import george
+
+    _own(response)
+    have = _georges_book(who)
+    try:
+        if ask.id:
+            h = next((x for x in have["positions"]["holdings"] if x["id"] == ask.id), None)
+            if h is None or not h["key"]:
+                raise HTTPException(404, "holding")
+            shown, base = _georges_case(who, h["key"], h["side"], h["style"], readings=True)
+            row = george.position_row(h, george.position(have, ask.id, base, shown), ask.model_dump())
+        else:
+            row = george.idea_row(who.db, have, ask.model_dump())
+        out = george.decide(who.id, ask.model_dump(), row)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
+    _george_mine.drop(lambda k: k != who.id)
+    return out
+
+
+@app.post("/george/undo/{decision_id}")
+def george_undo(decision_id: int, who: Member = Depends(member)):
+    _georges_owner(who)
+    from service import george
+
+    out = george.undo(who.id, decision_id)
+    _george_mine.drop(lambda k: k != who.id)
+    return out
+
+
+@app.get("/george/decisions")
+def george_decisions(response: Response, fresh: bool = False, who: Member = Depends(member)):
+    """🧭 What the member decided on George's page, newest first, with what the platforms have shown since."""
+    _georges_owner(who)
+    _own(response)
+    return {"ok": True, "decisions": _georges_book(who, fresh)["decisions"]}
 
 
 _george_ideas = Cache(300, 1)
