@@ -1,5 +1,5 @@
 # TEST BRANCH ONLY (swarm-tests, never merged): runs a tester's script on the live app as the demo account. Signing in is one
-# step; the script runs in the next, which has no secrets. Pictures are kept 3 days.
+# step; the script runs in the next, which has no secrets. Pictures go to a temporary branch, deleted once fetched.
 name: page-shots
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
       who: { description: "Tester", required: true }
       script: { description: "The script (gzip, base64)", required: true }
       mode: { description: "read or write", default: read }
-permissions: { contents: read }
+permissions: { contents: write }
 run-name: "swarm ${{ inputs.who }}"
 concurrency:
   group: ${{ inputs.mode == 'write' && 'swarm-write' || github.run_id }}
@@ -30,6 +30,11 @@ jobs:
         run: |
           printf '%s' "$SCRIPT" | base64 -d | gunzip > swarm/_test.js
           timeout 1500 node swarm/_test.js
-      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
+      - name: Hand over
         if: always()
-        with: { name: out, path: /tmp/out, retention-days: 3 }
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -d /tmp/out ] || exit 0
+          cd /tmp/out && git init -q . && git config user.name swarm && git config user.email swarm@localhost
+          git add -A && git commit -qm "swarm pictures (temporary)"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/swarm-out/$GITHUB_RUN_ID
