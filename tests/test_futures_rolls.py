@@ -286,3 +286,13 @@ def test_a_zero_in_yahoos_newest_row_is_never_a_price(saved):
         return raw
     got = r.daily("SI=F", fetch=no_hours).iloc[-1]
     assert [got[c] for c in ("Open", "High", "Low", "Close")] == [close] * 4
+
+
+def test_a_saved_session_is_not_replaced_by_a_row_with_zeros(saved, capsys):
+    a, raw = saved
+    raw = raw.copy()
+    day = r.held()[0]["SI=F"].index[-1]
+    at = raw.index[pd.DatetimeIndex(raw.index).tz_localize(None).normalize() == day][0]
+    raw.loc[at, ["Open", "High", "Low"]] = 0.0
+    got = r.daily("SI=F", fetch=lambda s, **kw: pd.DataFrame() if kw["interval"] == "1h" else raw)
+    assert float(got.loc[at, "High"]) == pytest.approx(float(a.loc[day, "high"])) and "none sent" in capsys.readouterr().out

@@ -440,12 +440,15 @@ def _no_zeros(live: pd.DataFrame, contract: str, fetch) -> pd.DataFrame:
             hours = hours[(hours[prices] > 0).all(axis=1)] if hours is not None and len(hours) else None
             # a session runs from 18:00 New York the evening before
             session = (hours.index.tz_convert(NY) + pd.Timedelta(hours=6)).tz_localize(None).normalize() if hours is not None else None
-        except Exception:      # noqa: BLE001  (the newest price alone is still a true price)
-            hours = None
+            why = "none sent"
+        except Exception as exc:      # noqa: BLE001  (the newest price alone is still a true price)
+            hours, why = None, type(exc).__name__
         for at in bad:
             close = float(live.at[at, "Close"])
             day = pd.Timestamp(at).tz_localize(None).normalize()
             own = hours[session == day] if hours is not None and len(hours) else None
+            if own is None or not len(own):
+                print(f"  {contract}: Yahoo's row for {day:%d %b} has no open, high or low, and no hourly bars ({why}): shown at its newest price")
             got = (float(own["Open"].iloc[0]), float(own["High"].max()), float(own["Low"].min())) if own is not None and len(own) else (close,) * 3
             live.loc[at, prices] = [got[0], max(got[1], close), min(got[2], close), close]
     return live.dropna(subset=prices)
@@ -459,6 +462,7 @@ def daily(ticker: str, start_day: str | None = None, period: str | None = None, 
     live = (fetch or _fetch)(now["contract"], period="1mo", interval="1d")
     if live is None or live.empty:
         raise RuntimeError(f"Yahoo has no prices for {ticker}'s contract ({now['contract']})")
+    whole = {pd.Timestamp(d).tz_localize(None).normalize() for d in live.index[(live[["Open", "High", "Low", "Close"]] != 0).all(axis=1)]}
     live = _no_zeros(live, now["contract"], fetch or _fetch)
     zone = live.index.tz or NY
     days = pd.DatetimeIndex(live.index).tz_localize(None).normalize()
@@ -466,7 +470,7 @@ def daily(ticker: str, start_day: str | None = None, period: str | None = None, 
     base = saved[[*OHLC, "volume"]].set_axis(YAHOO, axis=1)
     # the last sessions as they settled: a bar saved in the evening can be a last trade
     fresh = live[YAHOO].set_axis(days)
-    again = [d for d in base.index[-5:] if d in fresh.index and d >= pd.Timestamp(now["legs"][-1]["from"])]
+    again = [d for d in base.index[-5:] if d in fresh.index and d in whole and d >= pd.Timestamp(now["legs"][-1]["from"])]
     base.loc[again] = fresh.loc[again].to_numpy(dtype=float)
     base.index = pd.DatetimeIndex(base.index).rename(None).tz_localize(zone)
     out = pd.concat([base, newer[YAHOO]]).astype(float)
