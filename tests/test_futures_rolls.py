@@ -266,3 +266,23 @@ def test_a_missing_newest_session_says_what_yahoo_sent():
     assert r._raw_row(raw, date(2026, 12, 30)) == "open 0, high blank, low 0, close 76.36, volume 0"
     assert r._raw_row(raw, date(2026, 12, 31)) == "no row"
     assert r._raw_row(None, date(2026, 12, 30)) == "no answer"
+
+
+def test_a_zero_in_yahoos_newest_row_is_never_a_price(saved):
+    """31 Dec 2026: Yahoo's row for the session still trading held the newest price and 0 for the rest; 12 commodities showed a
+    52-week low of $0, and a price alert would have said "moved down 100%"."""
+    a, raw = saved
+    raw = raw.copy()
+    raw.iloc[-1, :3] = 0.0
+    day, close = raw.index[-1], float(raw["Close"].iloc[-1])
+    hours = pd.DataFrame({"Open": [close - 1, close], "High": [close + 2, close + 1], "Low": [close - 3, close - 1], "Close": [close, close],
+                          "Volume": [1, 1]}, index=pd.DatetimeIndex([day - pd.Timedelta(hours=5), day + pd.Timedelta(hours=9)]))
+    got = r.daily("SI=F", fetch=lambda s, **kw: hours if kw["interval"] == "1h" else raw).iloc[-1]
+    assert [got[c] for c in ("Open", "High", "Low", "Close")] == [close - 1, close + 2, close - 3, close]
+
+    def no_hours(s, **kw):
+        if kw["interval"] == "1h":
+            raise RuntimeError("refused")
+        return raw
+    got = r.daily("SI=F", fetch=no_hours).iloc[-1]
+    assert [got[c] for c in ("Open", "High", "Low", "Close")] == [close] * 4

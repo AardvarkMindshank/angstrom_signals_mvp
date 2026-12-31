@@ -143,3 +143,18 @@ def test_run_saves_state_then_notifies():
     assert out == {"checked": 1, "fired": 1, "no_prices": 0}
     assert [x[:2] for x in db.log] == [("price_alerts", "update"), ("user_notifications", "insert")]
     assert ("updated_at", alert["updated_at"]) in db.log[0][3] and db.log[1][2]["alert_type"] == "price"
+
+
+def test_a_price_of_zero_never_fires_an_alert():
+    """31 Dec 2026: gold's newest candle came with 0 for its open, high and low."""
+    import pandas as pd
+
+    import price_alerts as p
+
+    f = pd.DataFrame({"open": 3500.0, "high": 3550.0, "low": 3450.0, "close": 3520.0}, index=pd.date_range("2026-12-10", periods=22))
+    f.iloc[-1] = [0, 0, 0, 3594]
+    b = p._bar(f)
+    assert (b["low"], b["high"], b["close"]) == (3594, 3594, 3594) and b["atr"] < 110
+    level = {"kind": "level", "level": 3000, "direction": "down", "symbol": "XAU", "bar_day": "2026-12-30", "bar_low": 3450, "bar_high": 3550, "armed": True}
+    assert p.evaluate(level, b, False)[1] is None
+    assert p.evaluate({"kind": "move", "move_pct": 5, "symbol": "XAU", "asset_key": "Stock|GC=F"}, b, False)[1] is None

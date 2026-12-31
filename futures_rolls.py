@@ -426,6 +426,31 @@ def _fetch(symbol: str, **kw) -> pd.DataFrame:
     return raw if raw is None or raw.empty else _flatten_columns(raw)
 
 
+def _no_zeros(live: pd.DataFrame, contract: str, fetch) -> pd.DataFrame:
+    """Yahoo's daily rows without a price of 0. Its row for the session still trading can hold only the newest price, with 0 for the open,
+    high and low (31 Dec 2026: 12 commodities showed a 52-week low of $0). Those three come from the contract's own hourly bars of that
+    session, or from the newest price when there are none. A row with no close is left out, as before."""
+    prices = ["Open", "High", "Low", "Close"]
+    live = live[live["Close"].notna() & (live["Close"] != 0)].copy()
+    bad = live.index[(live[prices] == 0).any(axis=1)]
+    if len(bad):
+        live[prices] = live[prices].astype(float)
+        try:
+            hours = fetch(contract, period="5d", interval="1h", prepost=False)
+            hours = hours[(hours[prices] > 0).all(axis=1)] if hours is not None and len(hours) else None
+            # a session runs from 18:00 New York the evening before
+            session = (hours.index.tz_convert(NY) + pd.Timedelta(hours=6)).tz_localize(None).normalize() if hours is not None else None
+        except Exception:      # noqa: BLE001  (the newest price alone is still a true price)
+            hours = None
+        for at in bad:
+            close = float(live.at[at, "Close"])
+            day = pd.Timestamp(at).tz_localize(None).normalize()
+            own = hours[session == day] if hours is not None and len(hours) else None
+            got = (float(own["Open"].iloc[0]), float(own["High"].max()), float(own["Low"].min())) if own is not None and len(own) else (close,) * 3
+            live.loc[at, prices] = [got[0], max(got[1], close), min(got[2], close), close]
+    return live.dropna(subset=prices)
+
+
 def daily(ticker: str, start_day: str | None = None, period: str | None = None, fetch=None) -> pd.DataFrame:
     """Daily bars shaped like Yahoo's (Open..Volume, New York midnights): the saved history, then the same contract's own newer days."""
     ticker = str(ticker).upper()
@@ -434,7 +459,7 @@ def daily(ticker: str, start_day: str | None = None, period: str | None = None, 
     live = (fetch or _fetch)(now["contract"], period="1mo", interval="1d")
     if live is None or live.empty:
         raise RuntimeError(f"Yahoo has no prices for {ticker}'s contract ({now['contract']})")
-    live = live.dropna(subset=["Open", "High", "Low", "Close"])
+    live = _no_zeros(live, now["contract"], fetch or _fetch)
     zone = live.index.tz or NY
     days = pd.DatetimeIndex(live.index).tz_localize(None).normalize()
     newer = live[days > saved.index[-1]]

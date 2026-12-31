@@ -33,6 +33,12 @@ def _bar(frame) -> dict | None:
     """The latest daily candle and what the check needs from the ones before it."""
     if frame is None or len(frame) < 2:
         return None
+    # a price of 0 is a missing one, never a fall of 100% (31 Dec 2026): the candle's own close stands in for it
+    frame = frame.tail(ATR_DAYS + 2).copy()
+    for c in ("open", "high", "low"):
+        frame[c] = frame[c].where(frame[c] != 0, frame["close"])
+    if not float(frame["close"].iloc[-1]) or not float(frame["close"].iloc[-2]):
+        return None
     last, prev = frame.iloc[-1], frame.iloc[-2]
     try:
         tail = frame.tail(ATR_DAYS + 1)
