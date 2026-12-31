@@ -413,6 +413,8 @@ def probe(supabase, ticker: str) -> None:
     try:                                          # the same source's finer bars and quote, when its daily row is blank
         t = yf.Ticker(ticker)
         fine = t.history(period="5d", interval="5m", prepost=False)
+        if fine.empty:
+            raise ValueError("no 5-minute bars")
         for day, g in fine.groupby(fine.index.date):
             done = g.dropna(subset=["Close"])
             if len(done):
@@ -436,6 +438,9 @@ def probe(supabase, ticker: str) -> None:
         print(f"App's {name}, last 3: {[(str(i)[:10], *(round(float(v), 4) for v in r)) for i, r in zip(got.index[-3:], got.tail(3).to_numpy())]}")
     key = asset_market_key("Stock", ticker)
     frame = frame_from_row(load_shared_market(supabase, [key]).get(key))
+    if frame is None or "close" not in getattr(frame, "columns", []):      # a futures contract or a ticker the app doesn't keep
+        print("Stored rows: none (not kept by the app)")
+        return
     print(f"Stored rows: {len(frame)}; last 8: {[(str(i)[:10], round(float(c), 4)) for i, c in zip(frame.index[-8:], frame['close'].iloc[-8:])]}")
 
 
