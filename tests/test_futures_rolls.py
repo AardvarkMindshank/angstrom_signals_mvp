@@ -251,3 +251,18 @@ def test_the_switch_in_progress_follows_the_next_contract():
     assert out["close"].iloc[-1] / out["close"].iloc[-2] - 1 == pytest.approx(true.iloc[-1])
     with pytest.raises(RuntimeError):
         r.clean("CL=F", raw, {}, {"USO": fund})
+
+
+def test_a_missing_newest_session_says_what_yahoo_sent():
+    """31 Dec 2026: 30 Dec was missing for 12 commodities on both evening runs and complete by morning; the note now
+    shows Yahoo's own row, so a blank or part-filled row can be told from none."""
+    from datetime import date
+
+    import futures_rolls as r
+
+    idx = pd.DatetimeIndex(["2026-12-29", "2026-12-30"]).tz_localize("America/New_York")
+    raw = pd.DataFrame({"Open": [80.12, 0.0], "High": [81.18, float("nan")], "Low": [78.66, 0.0],
+                        "Close": [78.93, 76.36], "Volume": [146445, 0]}, index=idx)
+    assert r._raw_row(raw, date(2026, 12, 30)) == "open 0, high blank, low 0, close 76.36, volume 0"
+    assert r._raw_row(raw, date(2026, 12, 31)) == "no row"
+    assert r._raw_row(None, date(2026, 12, 30)) == "no answer"

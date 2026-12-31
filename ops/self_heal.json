@@ -2,6 +2,22 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-31",
+   "area": "Commodity drivers",
+   "what": "The weekly US oil, petrol and gas stock levels were left out of the commodity drivers on the last three runs (some or all of the three each time), and the daily check still said ok.",
+   "cause": "The US energy agency's data service sometimes took more than a minute to answer around the year end, and the app gave up after one try. Its old download files have refused the app since 10 December, so there was no second source.",
+   "fix": "A slow or busy answer is now asked again, up to three times. The daily check now says PROBLEMS, not ok, whenever any driver is missing. Tests cover both.",
+   "commit": "1bbdbb7"
+  },
+  {
+   "date": "2026-12-31",
+   "area": "Commodity prices",
+   "what": "Twelve commodities (oil, gas, metals, grains) had no price for 30 December after both evening updates; only coffee, cocoa, cotton and sugar had it.",
+   "cause": "Yahoo had not yet sent a complete row for that day in the New York evening. By morning it had. The app keeps out an incomplete row on purpose and fills it in on the next update.",
+   "fix": "The update was run again in the morning and all sixteen are up to date. The note for a missing day now shows exactly what Yahoo sent, so next time the cause can be proven. The daily check already caught it.",
+   "commit": "1bbdbb7"
+  },
+  {
    "date": "2026-12-29",
    "area": "Share prices",
    "what": "The daily price check reported Siemens (listed in Frankfurt) as missing its prices for 24 and 25 December, days the Frankfurt exchange was shut. It would have reported 31 December too, and kept listing them for a month.",

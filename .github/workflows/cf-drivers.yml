@@ -15,7 +15,7 @@ concurrency: { group: cf-drivers, cancel-in-progress: false }
 jobs:
   drivers:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25           # the EIA retries can add up to about 10 minutes (cf_drivers.EIA_TRIES)
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
