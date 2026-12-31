@@ -543,6 +543,21 @@ def _download(symbols: list[str], period: str) -> dict[str, pd.DataFrame]:
     return out
 
 
+def _raw_row(raw, last: date) -> str:
+    """Yahoo's own row for a day, as sent, before bars_of leaves out a blank or part-filled one (31 Dec 2026: the
+    session of 30 Dec was missing for 12 commodities on both evening runs and complete by morning)."""
+    if raw is None or len(raw) == 0:
+        return "no answer"
+    days = pd.DatetimeIndex(raw.index)
+    days = (days.tz_localize(None) if days.tz is not None else days).normalize()
+    rows = raw[days == pd.Timestamp(last)]
+    if not len(rows):
+        return "no row"
+    r = rows.iloc[-1]
+    return ", ".join(f"{c.lower()} {r[c]:g}" if r[c] == r[c] else f"{c.lower()} blank"
+                     for c in ("Open", "High", "Low", "Close", "Volume") if c in rows.columns)
+
+
 def _listed(ticker: str, today: date, count: int = 6) -> list[str]:
     return [c for c, _ in fr.contracts(ticker, today)][:count]
 
@@ -560,6 +575,9 @@ def nightly(db, now_ny: datetime, log=print) -> list[str]:
         try:
             bars = {c: _bars(got[c], last) for c in want[t] if c in got}
             new[t], new_states[t], said = step(t, frames[t], states[t], bars, last)
+            if new[t].index[-1] < pd.Timestamp(last):     # what Yahoo sent for it, to tell a blank row from a missing one
+                said = [f"{n} (Yahoo's row for {last:%d %b}: {_raw_row(got.get(new_states[t]['contract']), last)})"
+                        if n.startswith(f"{t}: no price for") else n for n in said]
             notes += said
         except Exception as exc:
             failed.append(f"{t}: {type(exc).__name__}: {str(exc)[:120]}")

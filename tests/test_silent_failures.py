@@ -123,3 +123,52 @@ def test_replay_driver_signal_reads_value_known_then_and_says_when_history_missi
                     drivers=lambda: {"assets": newest, "history": {}, "history_error": "The drivers history could not be loaded (HTTP 500)."})
     got = engine.evaluate([ref], bad.context("equity", "EURUSD=X", t))[ref.instance_key]
     assert any("history could not be loaded" in n for n in got.notes)
+
+
+def test_eia_timeouts_are_asked_again_and_a_wrong_key_is_not(monkeypatch):
+    """31 Dec 2026: the EIA's data service timed out on one or more stocks series three runs in a row, each series
+    loading on another run, and the stocks were left out of the drivers file. A timeout is now asked again."""
+    import pytest
+    import requests
+
+    import cf_drivers as cd
+
+    calls = []
+    def slow_then_fine(sid, start):
+        calls.append(sid)
+        if len(calls) < 3:
+            raise requests.ReadTimeout("slow")
+        return [("2026-12-25", 428269.0)]
+    assert cd.fetch_eia_api_retrying("WCESTUS1", "2020-01-01", fetch=slow_then_fine, wait=0) == [("2026-12-25", 428269.0)]
+    assert len(calls) == 3
+
+    calls.clear()
+    def no_key(sid, start):
+        calls.append(sid)
+        raise RuntimeError("no EIA_API_KEY")
+    with pytest.raises(RuntimeError):
+        cd.fetch_eia_api_retrying("WCESTUS1", "2020-01-01", fetch=no_key, wait=0)
+    assert len(calls) == 1
+
+    # every try timing out: recorded in the file's problems list, which the daily check reads
+    monkeypatch.setattr(cd, "EIA_WAIT", 0)
+    monkeypatch.setattr(cd, "fetch_eia_api", lambda sid, start: (_ for _ in ()).throw(requests.ReadTimeout("slow")))
+    monkeypatch.setattr(cd, "fetch_eia", lambda sid, start: (_ for _ in ()).throw(RuntimeError("403")))
+    monkeypatch.setattr(cd, "fetch_fred", lambda sid, key, start, get=None: [("2026-12-01", 4.0)])
+    monkeypatch.setattr(cd, "fetch_cot", lambda codes, since: {})
+    from datetime import date
+    out = cd.build("k", today=date(2026, 12, 31), log=lambda *_: None)
+    assert any(p.startswith("Stocks: WCESTUS1") and "3 tries" in p and "ReadTimeout" in p for p in out["problems"])
+
+
+def test_the_daily_drivers_line_is_not_ok_with_a_part_missing():
+    from datetime import datetime, timezone
+
+    import admin_watch
+
+    now = datetime(2026, 12, 31, 7, tzinfo=timezone.utc)
+    d = {"made_at": "2026-12-31T03:44:00+00:00", "assets": {"CL=F": {}}, "problems": ["Stocks: WCESTUS1 could not be loaded"]}
+    lines = admin_watch.drivers_lines(d, now)
+    assert "PROBLEMS" in lines[0] and lines[1].strip().startswith("Stocks: WCESTUS1")
+    assert ": ok," in admin_watch.drivers_lines({**d, "problems": []}, now)[0]
+    assert "STALE" in admin_watch.drivers_lines({**d, "made_at": "2026-12-29T03:44:00+00:00"}, now)[0]

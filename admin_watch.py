@@ -193,13 +193,7 @@ def report(db, now: datetime | None = None) -> list[str]:
 
         import cf_drivers
 
-        d = json.loads(db.storage.from_(cf_drivers.BUCKET).download(cf_drivers.PATH))
-        made = datetime.fromisoformat(str(d.get("made_at")).replace("Z", "+00:00"))
-        probs = d.get("problems") or []
-        age = (now - made).total_seconds() / 3600
-        out.append(f"DRIVERS {str(d.get('made_at'))[:16]} UTC: {'STALE' if age > 30 else 'ok'}, "
-                   f"{len(d.get('assets') or {})} assets, {len(probs)} problems")
-        out += [f"  {p}" for p in probs[:12]]
+        out += drivers_lines(json.loads(db.storage.from_(cf_drivers.BUCKET).download(cf_drivers.PATH)), now)
     except Exception as exc:
         out.append(f"DRIVERS: not read ({type(exc).__name__})")
     # shares' saved daily prices (price_store.py): the funnels' daily share stages wait until these are in
@@ -265,6 +259,17 @@ def report(db, now: datetime | None = None) -> list[str]:
     out.append(f"WAITING IN ADMIN: reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
                f"beta requests {_count(db, 'beta_requests', 'status', ['pending'])}")
     return out
+
+
+def drivers_lines(d: dict, now: datetime) -> list[str]:
+    """The drivers file's age and its problems list. A missing part is never "ok" (31 Dec 2026: the oil and gas stocks
+    were left out on two runs and the line still said ok, 3 problems)."""
+    made = datetime.fromisoformat(str(d.get("made_at")).replace("Z", "+00:00"))
+    probs = d.get("problems") or []
+    age = (now - made).total_seconds() / 3600
+    flag = "STALE" if age > 30 else "PROBLEMS" if probs else "ok"
+    return [f"DRIVERS {str(d.get('made_at'))[:16]} UTC: {flag}, {len(d.get('assets') or {})} assets, {len(probs)} problems",
+            *[f"  {p}" for p in probs[:12]]]
 
 
 def idea_lines(db, now: datetime) -> list[str]:

@@ -70,6 +70,10 @@ EIA_XLS = {"WCESTUS1": "https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls",
 
 
 EIA_API = {"WCESTUS1": "PET.WCESTUS1.W", "WGTSTUS1": "PET.WGTSTUS1.W", "NW2_EPG0_SWO_R48_BCF": "NG.NW2_EPG0_SWO_R48_BCF.W"}
+# The data service sometimes takes over a minute to answer (30-31 Dec 2026: one or more of the three series timed out on
+# three runs in a row, each loading on another run), so a timeout, a dropped connection or a busy answer is asked again.
+EIA_TRIES = 3
+EIA_WAIT = 15                                              # seconds between tries
 
 
 def fetch_eia_api(series_id: str, start: str, key: str | None = None, get=None) -> list[tuple[str, float]]:
@@ -86,6 +90,30 @@ def fetch_eia_api(series_id: str, start: str, key: str | None = None, get=None) 
     rows = (r.json().get("response") or {}).get("data") or []
     out = [(str(x["period"])[:10], float(x["value"])) for x in rows if x.get("value") not in (None, "")]
     return sorted(x for x in out if x[0] >= start)
+
+
+def fetch_eia_api_retrying(series_id: str, start: str, fetch=None, tries: int | None = None,
+                           wait: float | None = None) -> list[tuple[str, float]]:
+    """fetch_eia_api, asked again after a timeout, a dropped connection or a busy answer (429 or 5xx); any other error
+    (no key, a refused key, a wrong series) at once. The last error is raised when every try failed."""
+    import time
+
+    import requests
+
+    fetch, tries = fetch or fetch_eia_api, tries or EIA_TRIES
+    wait = EIA_WAIT if wait is None else wait
+    for attempt in range(tries):
+        try:
+            return fetch(series_id, start)
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            last = exc
+        except requests.HTTPError as exc:
+            if exc.response is None or exc.response.status_code not in (429, 500, 502, 503, 504):
+                raise
+            last = exc
+        if attempt < tries - 1:
+            time.sleep(wait)
+    raise last
 
 
 def fetch_eia(series_id: str, start: str) -> list[tuple[str, float]]:
@@ -282,7 +310,7 @@ def build(key: str, today: date | None = None, log=print) -> dict:
         if sid not in series:
             start = (today - timedelta(days=7 * 365)).isoformat()
             errors = []
-            for name, get in (("EIA API", lambda: fetch_eia_api(sid, start)), ("EIA file", lambda: fetch_eia(sid, start))):
+            for name, get in ((f"EIA API ({EIA_TRIES} tries)", lambda: fetch_eia_api_retrying(sid, start)), ("EIA file", lambda: fetch_eia(sid, start))):
                 try:
                     got = get()
                 except Exception as exc:
