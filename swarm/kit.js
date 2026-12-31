@@ -59,7 +59,7 @@ async function open(view = "desktop", { night = false, hash = "snapshot", settle
 }
 async function loaded(page, settle = 3000) {
   await page.waitForTimeout(settle);
-  await page.waitForFunction(() => !/Loading…|Drawing the chart|Getting /.test(document.querySelector(".main,main")?.innerText.slice(0, 600) || ""), null, { timeout: 60000 }).catch(() => log.notes.push("still loading after 60 s: " + page.url().split("#")[1]));
+  await page.waitForFunction(() => !/Loading…|Drawing the chart/.test(document.querySelector(".main,main")?.innerText.slice(0, 600) || ""), null, { timeout: 60000 }).catch(() => log.notes.push("still loading after 60 s: " + page.url().split("#")[1]));
   await page.waitForTimeout(700);
 }
 async function go(page, hash, settle = 4000) { await page.evaluate((h) => { location.hash = h; }, hash); await loaded(page, settle); }

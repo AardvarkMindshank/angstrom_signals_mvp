@@ -1,5 +1,5 @@
 # TEST BRANCH ONLY (swarm-tests, never merged): runs a tester's script on the live app as the demo account. Signing in is one
-# step; the script runs in the next, which has no secrets. Pictures go to a temporary branch, deleted once fetched.
+# step; the script runs in the next, which has no secrets. Pictures go to a temporary branch, one per tester, overwritten each run.
 name: page-shots
 on:
   workflow_dispatch:
@@ -32,9 +32,9 @@ jobs:
           timeout 1500 node swarm/_test.js
       - name: Hand over
         if: always()
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ github.token }}", WHO: "${{ inputs.who }}" }
         run: |
           [ -d /tmp/out ] || exit 0
           cd /tmp/out && git init -q . && git config user.name swarm && git config user.email swarm@localhost
           git add -A && git commit -qm "swarm pictures (temporary)"
-          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/swarm-out/$GITHUB_RUN_ID
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" -f HEAD:refs/heads/swarm-out/${WHO%%-*}
