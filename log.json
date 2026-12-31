@@ -1,0 +1,14 @@
+{
+ "errors": {},
+ "blocked": {
+  "POST /rest/v1/rpc/touch_activity": 2,
+  "POST /rest/v1/rpc/claim_invite_points": 2,
+  "POST /rest/v1/rpc/mark_seen": 1
+ },
+ "failed": {},
+ "notes": [
+  "still loading after 60 s: snapshot",
+  "Snapshot\n Getting started\noptional · 3 of 5 done\nChoose the markets you trade\nAdd a few assets you follow\nOpen an asset and its readings\nChoose how alerts reach you\nTry a Radar scan\n Daily video\nThu, Dec 31 · The First Mate · 3:15\nDaily video\nShore Leave\n Read it \nWatch on YouTube\n Morning Outlook\nT",
+  "controls 84"
+ ]
+}
