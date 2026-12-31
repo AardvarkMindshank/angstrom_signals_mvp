@@ -16,7 +16,9 @@ const POST_WRITE = [/^\/lattice\/(group|set)\/save$/, /^\/funnels\/(save|delete)
 const cors = (r) => ({ "access-control-allow-origin": r.request().headers().origin || "*", "access-control-allow-headers": "*", "access-control-allow-credentials": "true", "access-control-expose-headers": "*" });
 const log = { errors: [], blocked: [], failed: [], notes: [] };
 let auth = null, browser = null;
-const say = (...a) => { const s = a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" "); log.notes.push(s); console.log(s.slice(0, 1500)); };
+// an email address, a private feed link or a long token is never written down
+const clean = (s) => String(s).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]").replace(/(briefings\/)[\w-]{16,}/g, "$1[private]").replace(/\b[\w-]{32,}\b/g, "[long code]");
+const say = (...a) => { const s = clean(a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" ")); log.notes.push(s); console.log(s.slice(0, 1500)); };
 
 const VIEWS = { desktop: { viewport: { width: 1440, height: 900 } }, laptop: { viewport: { width: 1280, height: 720 } }, phone: devices["iPhone 13"], sideways: devices["iPhone 13 landscape"],
   small: devices["iPhone SE"], small_sideways: devices["iPhone SE landscape"], big: devices["iPhone 14 Pro Max"], ipad: devices["iPad Mini"] };
@@ -66,6 +68,8 @@ async function go(page, hash, settle = 4000) { await page.evaluate((h) => { loca
 // other members' words and names are blurred in every picture: these files can be seen by anyone
 async function shot(page, name, { full = false, clip } = {}) {
   await page.addStyleTag({ content: ".comments .cbody,.comments .chead,.comments .cav,.wlhits,.membercard{filter:blur(9px)!important}" }).catch(() => {});
+  await page.evaluate(() => { const bad = /[\w.+-]+@[\w-]+\.[\w.]+|briefings\/[\w-]{16,}/; document.querySelectorAll("input,textarea").forEach((e) => { if (bad.test(e.value) || bad.test(e.placeholder)) e.style.filter = "blur(9px)"; });
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (bad.test(w.currentNode.data)) w.currentNode.parentElement.style.filter = "blur(9px)"; }).catch(() => {});
   await page.screenshot({ path: path.join(OUT, name.replace(/[^\w-]+/g, "_") + ".jpg"), type: "jpeg", quality: 80, fullPage: full, clip });
 }
 async function text(page, sel = ".main,main") { return (await page.locator(sel).first().innerText().catch(() => "")).trim(); }
@@ -87,8 +91,8 @@ async function run(test) {
     say("settings and watchlists put back:", r.status);
   }
   for (const k of ["errors", "blocked", "failed"]) { const n = {}; log[k].forEach((x) => { n[x] = (n[x] || 0) + 1; }); log[k] = n; }
-  fs.writeFileSync(path.join(OUT, "log.json"), JSON.stringify(log, null, 1));
-  console.log("page errors:", JSON.stringify(log.errors).slice(0, 1500)); console.log("failed calls:", JSON.stringify(log.failed).slice(0, 1500));
+  fs.writeFileSync(path.join(OUT, "log.json"), clean(JSON.stringify(log, null, 1)));
+  console.log("page errors:", clean(JSON.stringify(log.errors)).slice(0, 1500)); console.log("failed calls:", clean(JSON.stringify(log.failed)).slice(0, 1500));
   if (browser) await browser.close(); process.exit(0);
 }
 module.exports = { open, go, loaded, shot, text, controls, say, run, log, devices, VIEWS, OUT, WRITE };
