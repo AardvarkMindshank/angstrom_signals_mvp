@@ -1,0 +1,12 @@
+{
+ "errors": {},
+ "blocked": {
+  "POST /rest/v1/rpc/touch_activity": 1,
+  "POST /rest/v1/rpc/claim_invite_points": 1
+ },
+ "failed": {},
+ "notes": [
+  "Settings\nAccount\nDisplay & language\nMarkets & watchlists\nAlerts & email\nLogbook & podcasts\nAI\nChat & communities\nCanvas\nRipples\nAbout & release notes\nYour profile\n\nHow other members see you in comments and chat.\n\nD\nChange\n0\nYour social score: 5 points a comment, 1 a reply, 10 for each thumbs up from",
+  "Settings\nAccount\nDisplay & language\nMarkets & watchlists\nAlerts & email\nLogbook & podcasts\nAI\nChat & communities\nCanvas\nRipples\nAbout & release notes\n Daily video\nPlay the daily video when I open the app\nOnce a day, the first time you open the app after the new video is out. You can always watch it in Snapshot or the Logbook.\n Your Passage Plan\n\nReady each day an hour before your morning time, which you set in Alerts & email.\n\nInclude my Journal: Your waypoints\nYesterday's closed trades, open positions near their plan's limits, and a reminder to chart today's course and check in. Money results appear only in the written plan, never in the spoken one.\nEmail me when my Passage Plan is ready\nThe daily summary email links it anyway.\n Passage Plan voice\nEmma (UK)\nGeorge (UK)\nHeart (US)\nMichael (US)\nYour morning time\nAlerts & email ›\n Listen in a podcast app\n\nAdd these feeds to Apple Podcasts "
+ ]
+}
