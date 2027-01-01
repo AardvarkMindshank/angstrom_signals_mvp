@@ -503,7 +503,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       const platform = (pfs.some((x) => x.code === from.platform) && from.platform) || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
       setCh({ fromLadder: !!from.prices, side: from.side || "long", style: from.style || "swing", market: from.market || (trending ? "trending" : "consolidating"),
         orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: from.stop ?? null, tp1: from.tp1 ?? null,
-        half: !!from.half, per: from.per || null, notp: !!from.notp, exits: from.exits || null, risk: from.risk || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.account && c.account.capital ? null : c.settings.capital || null, platform, smaller: from.smaller ?? true });
+        half: !!from.half, per: from.per || null, notp: !!from.notp, exits: from.exits || null, risk: from.risk || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", platform, smaller: from.smaller ?? true });
     };
     const fail = () => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") });
     if (round) {                    // a reload after sending or closing: the full context, choices kept
@@ -530,7 +530,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   // 🧪 On the eToro demo the plan is sized on the demo account's own money and risk, not the real account's
   const onDemo = !!(ch && ch.platform === "etoro_demo" && ctx && ctx.demo && ctx.demo.connected);
   const pctx = useMemo(() => (ctx && ctx.ok ? (onDemo ? { ...ctx, account: ctx.demo } : ctx) : ctx), [ctx, onDemo]);
-  const p = useMemo(() => (pctx && pctx.ok && ch && tradeMode() !== "bareboat" ? makePlan(pctx, onDemo ? { ...ch, capital: null } : ch) : null), [pctx, ch, onDemo]);   // Bareboat: no plan worked out
+  const p = useMemo(() => (pctx && pctx.ok && ch && tradeMode() !== "bareboat" ? makePlan(pctx, ch) : null), [pctx, ch]);   // Bareboat: no plan worked out
   const split = tp1Split();
   // how the trailing part is looked after: by MarketNavi after each close (eToro demo, the setting on), else by hand
   const autoOn = onDemo && autoTrail();
@@ -541,9 +541,6 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       : T("A trailing exit, by hand: once a week, move the safety exit to about 3 weekly moves behind the best close so far, only ever closer."))
     : (autoOn ? T("A trailing exit that MarketNavi moves for you: from take profit 1, after each daily close, to 2.5 daily moves behind the best close so far (never below your average entry plus costs), only ever closer. If a close is already past it, MarketNavi closes the position.")
       : T("A trailing exit, by hand: after take profit 1, move the safety exit to your average entry. Then once a day after the close, move it to 2.5 daily moves behind the best close so far, only ever closer."));
-  // no platform connected: the money the trade is sized on, typed once and kept for the next ticket
-  const capTimer = useRef(null);
-  const typeCapital = (v) => { setCh((c) => ({ ...c, capital: v })); clearTimeout(capTimer.current); capTimer.current = setTimeout(() => keepChoice({ trade_capital: v }), 800); };
   const sentIds = useRef({});                         // the request IDs of each plan's orders, kept across Review boxes
 
   if (ctx === undefined || (ctx && ctx.ok && !ch && !ctx.demo_pending)) return <div className="page"><TicketLoading /></div>;
@@ -694,8 +691,6 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           <div className="tk-sec">
             <h3><Icon n="shield" size={16} /> {T("Size")} <span className="m">{T("from your risk setting")}</span></h3>
             <Seg value={ch.risk} label={T("Risk per trade")} onPick={(v) => { setCh((c) => ({ ...c, risk: v, per: v === "custom" ? c.per || ctx.risk_levels.custom : null })); if (v !== "custom") keepChoice({ trade_risk: v }); }} options={riskOptions} />
-            {!onDemo && !(ctx.account || {}).capital && !(ctx.account || {}).unread && <div className="tk-cap"><span className="m">{T("Your trading capital, in US dollars")}</span>
-              <PriceBox amount clearable value={ch.capital} label={T("Your trading capital, in US dollars")} onChange={typeCapital} /></div>}
             <div className="figs">
               <div className="fig"><span className="m">{T("Total if all fill")}</span><span className="v">{usd(p.total)}</span></div>
               <div className="fig"><span className="m">{T("Average entry")}</span><span className="v">{priceText(p.avg)}</span></div>
@@ -703,7 +698,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               <div className="fig"><span className="m">{!p.tp1 ? T("Take profit 1") : split === "all" ? T("Take profit 1 (all of it sold)") : split === "none" ? T("Take profit 1 (nothing sold: it trails)") : T("Take profit 1 (on the third sold)")}</span>
                 <span className="v good">{p.gain1 != null && split !== "none" ? `+${usd(split === "all" && p.share1 ? p.gain1 / p.share1 : p.gain1)}` : "—"}</span></div>
             </div>
-            <p className="reason">{p.capital ? T("Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.", { capital: usd(p.capital) }) : (ctx.account || {}).unread ? T("Your account couldn't be read just now, so no size is worked out. Please try again in a minute.") : T("Type your trading capital above, or connect a platform, to size the trade.")}
+            <p className="reason">{p.capital ? T("Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.", { capital: usd(p.capital) }) : (ctx.account || {}).unread ? T("Your account couldn't be read just now, so no size is worked out. Please try again in a minute.") : T("Connect a platform to see how much to buy: the size is worked out from your account's own money.")}
               {p.halve ? ` ${T("Halved because {event} falls inside the holding time.", { event: major.name })}` : ""}{p.capped ? ` ${T("Capped at 20% of your capital in one position.")}` : ""}{ch.half ? <> {T("Half size: this plan was made close to a big release.")} <button type="button" className="linkish" onClick={() => setCh((c) => ({ ...c, half: false }))}>{T("Use the full size")}</button></> : null}</p>
             <div className={"lev" + (p.needsMore > 0 ? " bad" : "")}><b><Icon n={p.needsMore > 0 ? "triangle-exclamation-point" : "check"} size={15} /> {p.needsMore > 0 ? T("More than your free cash") : cfd ? T("No leverage, but a CFD") : T("No leverage")}</b>
               <span className="reason">{p.cash == null ? T("Your free cash on {platform} isn't known yet: it shows after the next sync.", { platform: pf.name }) : p.needsMore > 0
@@ -778,7 +773,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
   const overCash = pf.cash != null && total > pf.cash;
   // MarketNavi's own limits, checked again by the order service on every order: shown as you type
   const acct = (b.platform === "etoro_demo" ? ctx.demo : ctx.account) || {};
-  const cap = acct.capital || ctx.settings.capital || null, lim = (b.platform === "etoro_demo" && ctx.demo_limits) || ctx.limits || {};
+  const cap = acct.capital || null, lim = (b.platform === "etoro_demo" && ctx.demo_limits) || ctx.limits || {};
   const tiny = rows.some((r) => r.amount > 0 && r.amount < 10);
   const stopFar = b.stop != null && rows.some((r) => sign * (r.price - b.stop) > 0 && Math.abs(b.stop / r.price - 1) > 0.5);
   const missing = rows.some((r) => !(r.amount > 0));

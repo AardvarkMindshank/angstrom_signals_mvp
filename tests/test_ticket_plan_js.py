@@ -43,7 +43,7 @@ def test_the_20_percent_limit_is_for_the_whole_holding():
     assert size(capital=None)[0] is None
 
 
-def test_typed_capital_counts_only_without_a_connected_account():
-    assert size(capital=None, typed=5_000)[0] == 1000                       # 20% of what was typed
-    assert size(capital=2_000, typed=10_000)[0] == 400                      # the account's own money, never the typed figure
-    assert size(capital=None, typed=10_000, unread=True)[0] is None         # an account we couldn't read is not "no platform"
+def test_the_size_comes_only_from_the_connected_accounts_money():
+    """Angus, 1 Jan 2027: an account goes up and down, so a figure typed once and saved would be wrong. Nothing saved is ever used."""
+    assert size(capital=None, typed=5_000)[0] is None and size(capital=2_000, typed=10_000)[0] == 400
+    assert size(capital=2_000, unread=True)[0] is None

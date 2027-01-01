@@ -192,8 +192,11 @@ starts, and no signal has been tested on intraday prices; keep it to Bareboat un
 ## 5. Size, risk and leverage
 
 - Risk appetite: Cautious / Balanced / Bold = loss per trade 0.5 / 1 / 2% of capital. Size = risk amount ÷
-  (average price if every step fills − stop), after costs and a slippage allowance. "Capital" is defined once: the
-  trading money Angus enters, not each platform's balance.
+  (average price if every step fills − stop), after costs and a slippage allowance. "Capital" is what the connected
+  accounts are worth now (changed 1 Jan 2027 with Angus: a typed, saved figure goes out of date as the account moves).
+  With no platform connected: no size. In the members' planning ticket: ask "Most you'd lose on this trade (US$)", typed
+  each time and never saved, show the total to buy large, and say we can't see the account, so 20% in one position and
+  5% at risk in all are theirs to check.
 - The stop is not the worst case: for shares held overnight or through earnings and for forex over the weekend, also
   show the loss if the price gaps through the stop; shrink or block the trade if it's more than about 1.5× the risk
   setting.
