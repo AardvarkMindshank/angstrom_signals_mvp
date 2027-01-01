@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { T, lang } from "../../lib/i18n.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import { logos as loadLogos } from "../../lib/assets.js";
 import { usd, pct, dayMonth, moment, ago } from "../../lib/format.js";
 import { Logo, assetHref } from "../../components/Search.jsx";
+import Failed from "../../components/Failed.jsx";
 
 // 🔻 The funnel view (5 Dec 2026): the picked funnel drawn as a funnel on the left, top to bottom (the pool, each stage
 // reached, Candidates), with the assets' logos in each band. Click a band and its assets are charted on the right, as
@@ -52,7 +53,7 @@ export default function FunnelShape({ market, pick, onPick }) {
   const [armed, setArmed] = useState(null);
   const [width, setWidth] = useState(420);
   const box = useRef(null);
-  const [stage, setStage] = useState(null);
+  const [stage, setStage] = useState(null), [round, setRound] = useState(0);
   const [charts, setCharts] = useState({});
   const [top, setTop] = useState(null);
   const [pics, setPics] = useState({});
@@ -72,9 +73,9 @@ export default function FunnelShape({ market, pick, onPick }) {
       loadLogos(keys).then((l) => live && setPics(l || {})).catch(() => {});
       call(`/funnels/news?market=${market}&lang=${lang}${s.picked ? `&pick=${encodeURIComponent(s.picked)}` : ""}`, { timeout: 90000 })
         .then((n) => live && setLights((n && n.lights) || {})).catch(() => {});
-    }).catch(() => live && setShape({ error: true }));
+    }).catch(async (e) => { const error = await whyFailed(e); if (live) setShape({ error }); });
     return () => { live = false; };
-  }, [market, pick]);
+  }, [market, pick, round]);
 
   useEffect(() => {
     if (!box.current || typeof ResizeObserver === "undefined") return undefined;
@@ -89,12 +90,12 @@ export default function FunnelShape({ market, pick, onPick }) {
     let live = true;
     call(`/funnels/charts?market=${market}&pick=${encodeURIComponent(shape.picked)}&stage=${encodeURIComponent(stage)}`, { timeout: 120000 })
       .then((c) => live && setCharts((x) => ({ ...x, [stage]: c })))
-      .catch(() => live && setCharts((x) => ({ ...x, [stage]: { error: true } })));
+      .catch(async (e) => { const error = await whyFailed(e); if (live) setCharts((x) => ({ ...x, [stage]: { error } })); });
     return () => { live = false; };
-  }, [stage, shape]);
+  }, [stage, shape, !!charts[stage]]);
 
   if (!shape) return <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>;
-  if (shape.error) return <p className="note bad">{T("The funnel couldn't load just now. Please try again.")}</p>;
+  if (shape.error) return <Failed what={T("The funnel couldn't be read.")} why={shape.error} again={() => setRound((n) => n + 1)} />;
   if (!shape.bands || !shape.bands.length) return <p className="sub">{T("You have no funnels in this market yet.")} <a className="linkish" href="#canvas/funnels">{T("Make one in Canvas ›")}</a></p>;
 
   const bands = shape.bands;
@@ -201,7 +202,7 @@ export default function FunnelShape({ market, pick, onPick }) {
               )}
           {!band.count ? <p className="sub">{T("No assets hold this stage right now.")}</p>
             : !got ? <p className="sub">{T("Working out the charts… The first look each day can take up to half a minute.")}</p>
-            : got.error ? <p className="note bad">{T("The charts couldn't load just now. Please try again.")}</p>
+            : got.error ? <Failed what={T("The charts couldn't be read.")} why={got.error} again={() => setCharts((x) => { const n = { ...x }; delete n[stage]; return n; })} />
             : <Charts rows={got.rows} count={got.count} top={top} setTop={setTop} pics={pics} />}
         </section>
       </div>

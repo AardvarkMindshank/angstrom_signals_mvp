@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { moment, ago, usd, pct, dayMonthOf, weekdayOf } from "../../lib/format.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import Icon from "../../components/Icon.jsx";
 import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
+import Failed from "../../components/Failed.jsx";
 
 // 🔻 This asset in each of the member's funnels, with every moment spelled out (5 Dec 2026): when it reached its place,
 // the close each stage was checked at, when each began holding, whether a check is late, and when it is next checked.
@@ -14,7 +15,7 @@ export default function FunnelPlace({ assetKey }) {
   const [round, setRound] = useState(0);
   useEffect(() => {
     let live = true; setGot(null);
-    call(`/funnels/asset?key=${encodeURIComponent(assetKey)}`, { timeout: 60000 }).then((g) => live && setGot(g)).catch(() => live && setGot({ error: true }));
+    call(`/funnels/asset?key=${encodeURIComponent(assetKey)}`, { timeout: 60000 }).then((g) => live && setGot(g)).catch(async (e) => { const error = await whyFailed(e); if (live) setGot({ error }); });
     return () => { live = false; };
   }, [assetKey, round]);
   return (
@@ -22,7 +23,7 @@ export default function FunnelPlace({ assetKey }) {
       <h2>{T("Your funnels")}</h2>
       <p className="sub">{T("Each stage is a Set the asset has to pass, from the first filter to the final check.")}</p>
       {!got ? <p className="sub">{T("Loading…")}</p>
-        : got.error ? <p className="sub">{T("Your funnels couldn't be read just now.")} <button type="button" className="linkish" onClick={() => setRound(round + 1)}>{T("Try again")}</button></p>
+        : got.error ? <Failed what={T("Your funnels couldn't be read.")} why={got.error} again={() => setRound(round + 1)} />
         : !got.funnels.length ? <p className="sub">{T("This asset isn't in any of your funnels.")}</p>
         : got.funnels.map((f) => <Funnel key={f.id} f={f} now={got.now} />)}
     </section>

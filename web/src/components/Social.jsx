@@ -21,6 +21,7 @@ import Rich from "./Rich.jsx";
 import { TradeLine } from "./TradeShare.jsx";
 import { useLogos } from "./Fold.jsx";
 import { Suggest, Preview } from "./MentionHelp.jsx";
+import { extra } from "../lib/store.js";
 
 // 🔴 A count on a tab or filter, coloured by the most personal thing in it: red private, gold community, teal general.
 const Count = ({ n, kind, tip }) => (n > 0 ? <b className={"ucount " + kind} title={tip}>{n > 99 ? "99+" : n}</b> : null);
@@ -74,7 +75,7 @@ function Comments({ visible }) {
   const crew = useCrew();
   const [hideCrew, setHideCrew] = useState(false);
   useEffect(() => {
-    const prefs = () => acct.preferences().then((p) => setHideCrew(!!(p.settings || {}).hide_crew)).catch(() => {});
+    const prefs = () => extra(acct.preferences().then((p) => setHideCrew(!!(p.settings || {}).hide_crew)));
     prefs();
     window.addEventListener("mn:prefs", prefs);             // changed on a member card (9 Dec 2026)
     return () => window.removeEventListener("mn:prefs", prefs);
@@ -144,7 +145,7 @@ function Chat({ visible }) {
   const [text, setText] = useState("");
   const [who, setWho] = useState(""), [people, setPeople] = useState([]);
   const [err, setErr] = useState("");
-  const [mine, setMine] = useState({ favourites: [], blocked: [], blocked_names: {} });
+  const [mine, setMine] = useState(() => { const s = acct.currentSettings(); return { favourites: (s.favourites || []).map(String), blocked: (s.blocked || []).map(String), blocked_names: s.blocked_names || {} }; });
   const crew = useCrew();
   const [hideCrew, setHideCrew] = useState(false);
   const [q, setQ] = useState(""), [find, setFind] = useState("");
@@ -198,7 +199,7 @@ function Chat({ visible }) {
   });
   useEffect(() => {
     social.communities().then(setGroups);
-    const prefs = () => acct.preferences().then((p) => { const s = p.settings || {}; setHideCrew(!!s.hide_crew); setMine({ favourites: (s.favourites || []).map(String), blocked: (s.blocked || []).map(String), blocked_names: s.blocked_names || {} }); }).catch(() => {});
+    const prefs = () => extra(acct.preferences().then((p) => { const s = p.settings || {}; setHideCrew(!!s.hide_crew); setMine({ favourites: (s.favourites || []).map(String), blocked: (s.blocked || []).map(String), blocked_names: s.blocked_names || {} }); }));
     prefs();
     window.addEventListener("mn:prefs", prefs);             // changed on a member card (9 Dec 2026)
     return () => window.removeEventListener("mn:prefs", prefs);

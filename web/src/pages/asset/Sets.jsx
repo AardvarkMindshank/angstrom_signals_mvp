@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import FunnelPlace from "./FunnelPlace.jsx";
 import { moment } from "../../lib/format.js";
-import { assetSets } from "../../lib/service.js";
+import { assetSets, whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
 
 // Where this asset stands in the member's funnels, stage by stage, as the funnel job last checked it, and each of the
 // member's own Sets checked on it right now by MarketNavi's engine (the data service), the same answer as Prism gives.
@@ -17,15 +18,15 @@ export default function Sets({ assetKey }) {
 
 function LiveSets({ assetKey }) {
   const [got, setGot] = useState(null);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(null);
   const [open, setOpen] = useState(null);
   const [round, setRound] = useState(0);
   useEffect(() => {
     // The first check after the service wakes can stall, so one quiet retry before saying so; then a Try again button.
-    let live = true; setGot(null); setErr("");
+    let live = true; setGot(null); setErr(null);
     const go = (n) => assetSets(assetKey).then((g) => live && setGot(g)).catch((e) => {
       if (!live) return;
-      if (n < 1 && e.status !== 401 && e.status !== 403) go(n + 1); else setErr(e.status === 0 ? "down" : "fail");
+      if (n < 1 && e.status !== 401 && e.status !== 403) go(n + 1); else whyFailed(e).then((w) => live && setErr(w));
     });
     go(0);
     return () => { live = false; };
@@ -37,7 +38,7 @@ function LiveSets({ assetKey }) {
     <section className="card">
       <h2>{T("Your Sets on this asset")}</h2>
       <p className="sub">{T("Each of your own Sets checked on this asset right now, on its usual chart, long and short.")}</p>
-      {err ? <p className="sub">{err === "down" ? T("The service that checks Sets isn't reachable just now.") : T("Your Sets couldn't be checked just now. Please try again in a minute.")} <button type="button" className="linkish" onClick={() => setRound(round + 1)}>{T("Try again")}</button></p>
+      {err ? <Failed what={T("Your Sets couldn't be checked.")} why={err} again={() => setRound(round + 1)} />
         : !got ? <p className="sub">{T("Checking your Sets… this can take up to a minute the first time.")}</p>
         : !got.sets.length ? <p className="sub">{<a className="linkish" href="#canvas/sets">{T("You haven't made any Sets yet. Build one in Canvas › Signal Sets.")}</a>}</p> : (
           <ol className="fsteps">

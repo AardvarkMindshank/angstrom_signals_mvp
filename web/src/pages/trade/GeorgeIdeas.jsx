@@ -5,7 +5,7 @@ import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { dayMonth, moment, usd as px } from "../../lib/format.js";
 import { plan as makePlan } from "../../lib/ticket.js";
-import { currentSettings, saveSettings } from "../../lib/account.js";
+import { currentSettings, keepChoice } from "../../lib/account.js";
 import { call } from "../../lib/service.js";
 import { CaseView, Failed, Spark } from "./georgeCase.jsx";
 import { CaseTable, Fold, Modal, STYLE_COLOR, uuid, usd } from "./georgeKit.jsx";
@@ -162,7 +162,7 @@ export function Buy({ x, no, set, onDone, onClose }) {
 // d: /george/ideas, list: every idea dressed, book: what fits
 export default function Ideas({ d, again, list: every, book, total, pop, set, onFlip, onAsk, onUndo, againCtx, target }) {
   const [only, pick] = useState(["equity", "crypto"].includes(currentSettings().george_ideas) ? currentSettings().george_ideas : null), [all, setAll] = useState(place.all), [open, setOpen] = useState(null), row = useRef(null), drop = useRef(null);
-  const setOnly = (k) => { pick(k); showAll(false); saveSettings({ george_ideas: k || "all" }).catch(() => {}); }, showAll = (v) => { place.all = v; setAll(v); };
+  const setOnly = (k) => { pick(k); showAll(false); keepChoice({ george_ideas: k || "all" }); }, showAll = (v) => { place.all = v; setAll(v); };
   useEffect(() => { if (target) { pick(null); showAll(true); setOpen(target.key); } }, [target]);
   useEffect(() => { if (open && drop.current) drop.current.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [open]);
   const n = (b, k) => (b.counts || {})[k], M = d && !d.error ? d.markets : null, blocks = M ? [M.equity, M.crypto] : [];

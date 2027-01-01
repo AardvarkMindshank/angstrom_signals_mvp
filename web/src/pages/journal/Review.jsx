@@ -6,6 +6,9 @@ import { pct } from "../../lib/format.js";
 import { journalReviews, journalDays, saveJournalDay, blankDay, PLAN_MAX, todayIn, shiftDay, mondayOf, monthStart } from "../../lib/journal.js";
 import { PURPOSE, PurposeIcon } from "./Purpose.jsx";
 import { MK } from "../tradelog/TradesD.jsx";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
+import { extra } from "../../lib/store.js";
 
 // 📔 Journal › Review (29 Nov 2026, approved mock-up G): your week or month as a few charts (only those the data holds),
 // with a headline, questions to think about, what to carry into the next week, what's still gathering, and every review.
@@ -56,7 +59,8 @@ export default function Review({ account }) {
   const [list, setList] = useState(null);
   const [kind, setKind] = useState("week");
   const [pick, setPick] = useState(null);           // the start of the week or month shown
-  const load = () => journalReviews().then(setList).catch(() => setList([]));
+  const [bad, setBad] = useState(null);
+  const load = () => journalReviews().then((l) => { setList(l); setBad(null); }).catch(async (e) => setBad(await whyFailed(e)));
   useEffect(() => { load(); }, []);
   const rows = new Map((list || []).map((r) => [`${kindOf(r)}|${r.week_start}`, r]));
   const slots = slotsOf(kind, today).map((start) => {
@@ -65,6 +69,7 @@ export default function Review({ account }) {
   });
   const writing = ["week", "month"].some((k) => slotsOf(k, today).some((st) => stateOf(k, st, rows.get(`${k}|${st}`), today, hour) === "writing"));
   useEffect(() => { if (!writing) return; const t = setInterval(load, 20000); return () => clearInterval(t); }, [writing]);
+  if (list === null && bad) return <Failed what={T("Your reviews couldn't be read.")} why={bad} again={() => { setBad(null); load(); }} />;
   if (list === null) return <div className="empty">{T("Loading…")}</div>;
   // shown: the one picked, else the newest ready, else the newest finished
   const shown = slots.find((x) => x.start === pick) || slots.find((x) => x.st === "ready") || slots.find((x) => x.st !== "under") || slots[0];
@@ -174,19 +179,19 @@ const CARRY = () => ({ ran_past: T("Close each trade by its out-by time, or give
 function Carry({ ids, kind, today }) {
   const points = ids.map((id) => CARRY()[id]).filter(Boolean).slice(0, 2);
   const [row, setRow] = useState(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => { if (points.length && today) journalDays(today, today).then((d) => setRow(d[today] || blankDay(today))).catch(() => setRow(blankDay(today))); }, [today]);
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
+  useEffect(() => { if (points.length && today) extra(journalDays(today, today).then((d) => setRow(d[today] || blankDay(today)))); }, [today]);
   if (!points.length || !today) return null;
   const plan = (row && row.plan) || [];
   const add = async (t) => {
     if (!row || plan.length >= PLAN_MAX) return;
     setBusy(true);
-    try { setRow(await saveJournalDay({ ...row, plan: [...plan, { t, s: null }] }, false)); } catch (e) { /* stays as it was */ }
+    try { setRow(await saveJournalDay(row, { ...row, plan: [...plan, { t, s: null }] }, false)); setMsg(""); } catch (e) { setMsg(T("That didn't save. Please try again.")); }
     setBusy(false);
   };
   return (
     <section className="rvq rvcarry">
-      <span className="rvqh"><Icon n="ship-wheel" size={20} />{kind === "month" ? T("Carry into next month") : T("Carry into next week")}</span>
+      <span className="rvqh"><Icon n="ship-wheel" size={20} />{kind === "month" ? T("Carry into next month") : T("Carry into next week")}</span>{msg && <span className="m" role="status">{msg}</span>}
       {points.map((t) => {
         const has = plan.some((p) => p.t === t);
         return (

@@ -156,9 +156,13 @@ def save(db, uid: str, f: dict, lang: str) -> dict:
         if blocks:
             return {"status": "error", "message": blocks[0]}
         try:
-            res = db.rpc("funnel_save", fe.save_args(f)).execute()
+            # a funnel opened before someone (or another device) saved it is refused, never saved over (1 Jan 2027)
+            opened = f.get("updated_at") if f.get("id") else None
+            res = db.rpc("funnel_save_opened" if opened else "funnel_save", {**fe.save_args(f), **({"p_opened": opened} if opened else {})}).execute()
         except Exception as exc:
             text = str(exc)
+            if "changed_elsewhere" in text:
+                return {"status": "changed", "message": i18n.t("This funnel was changed on another device after you opened it. Your version isn't saved yet: open the newer one, or save yours as a copy.")}
             if "too_many_fast_funnels" in text:
                 return {"status": "error", "message": i18n.t("You already have 4 funnels checked every 15 minutes running: pause or delete one first.")}
             if "too_many_funnels" in text:

@@ -73,7 +73,7 @@ function MemberCard({ id, crewKey, onClose }) {
     let live = true;
     supabase.auth.getUser().then(({ data }) => live && setMe(String((data && data.user && data.user.id) || ""))).catch(() => {});
     memberCard(id).then((x) => live && setC(x || null)).catch(() => live && setC(null));
-    acct.preferences().then((p) => live && setMine(p.settings || {})).catch(() => live && setMine({}));
+    acct.preferences().then((p) => live && setMine(p.settings || {})).catch(() => live && setMine({ ...acct.currentSettings() }));
     const k = (e) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", k);
     return () => { live = false; window.removeEventListener("keydown", k); };

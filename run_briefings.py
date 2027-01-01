@@ -153,14 +153,8 @@ def due_rows(db, now=None) -> list[dict]:
 
 def _save_state(db, user_id: str, settings: dict, **changes) -> None:
     """Merge into settings["briefing_state"] / ["briefing"] on the member's row (the worker's service key)."""
-    fresh = (db.table("user_preferences").select("settings").eq("user_id", user_id).execute().data or [{}])[0]
-    s = (fresh.get("settings") if isinstance(fresh.get("settings"), dict)
-         else {k: v for k, v in (settings or {}).items() if k not in (briefing.ACCOUNT_TZ, briefing.ACCOUNT_HOUR)})
-    for key, value in changes.items():
-        part = dict(s.get(key) or {})
-        part.update(value)
-        s[key] = part
-    db.table("user_preferences").update({"settings": s}).eq("user_id", user_id).execute()
+    import member_settings
+    member_settings.change(db, user_id, lambda now: {k: {**(now.get(k) or {}), **v} for k, v in changes.items()}, job=True)
 
 
 def _episodes(db, url: str, token: str) -> list[dict]:

@@ -21,8 +21,17 @@ export const arrival = (() => {
     error: p.get("error_code") || p.get("error") || "" };
 })();
 
+// No request to the database waits for ever (1 Jan 2027: a database that never answered left "Loading…" on screen). Uploads have longer.
+export const WAIT = 30000;
+function timed(input, init = {}) {
+  const ctl = new AbortController(), given = init.signal;
+  if (given) { if (given.aborted) ctl.abort(); else given.addEventListener("abort", () => ctl.abort(), { once: true }); }
+  const timer = setTimeout(() => ctl.abort(new DOMException("timed out", "TimeoutError")), /\/storage\/v1\//.test(String((input && input.url) || input)) ? 4 * WAIT : WAIT);
+  return fetch(input, { ...init, signal: ctl.signal }).finally(() => clearTimeout(timer));
+}
+
 export const supabase = configured
-  ? createClient(SUPABASE_URL, KEY, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  ? createClient(SUPABASE_URL, KEY, { global: { fetch: timed }, auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 export const arrived = supabase && arrival && arrival.access_token
   ? supabase.auth.setSession({ access_token: arrival.access_token, refresh_token: arrival.refresh_token }).catch(() => null)

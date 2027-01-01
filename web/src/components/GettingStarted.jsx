@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { T } from "../lib/i18n.js";
 import { supabase, me } from "../lib/supabase.js";
-import { saveSettings } from "../lib/account.js";
+import { saveSettings, keepChoice } from "../lib/account.js";
 import { watchlists } from "../lib/assets.js";
 import Icon, { Tile } from "./Icon.jsx";
 
@@ -42,7 +42,7 @@ export default function GettingStarted({ account }) {
   const rows = STEPS().map(([k, icon, title, hint, href]) => ({ k, icon, title, hint, href, auto: AUTO.includes(k) && !!auto[k], done: (AUTO.includes(k) && !!auto[k]) || saved.done.includes(k) }));
   const count = rows.filter((r) => r.done).length;
   if (count === rows.length) return null;
-  const store = (next) => { setSaved(next); saveSettings({ onboarding: next }).catch(() => {}); };
+  const store = (next) => { setSaved(next); keepChoice({ onboarding: next }); };
   const tick = (k) => store({ ...saved, done: saved.done.includes(k) ? saved.done.filter((x) => x !== k) : [...saved.done, k] });
   return (
     <section className="gstart">

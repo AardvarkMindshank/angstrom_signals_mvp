@@ -15,11 +15,12 @@ import { VideoHost } from "./components/VideoPlayer.jsx";
 import Icon, { TONE } from "./components/Icon.jsx";
 import Snapshot from "./pages/snapshot/Snapshot.jsx";
 import Nda, { Signed } from "./components/Nda.jsx";
-import { call } from "./lib/service.js";
-import { settleZone, preferences, shareSettings, currentSettings, saveSettings } from "./lib/account.js";
+import { call, whyFailed } from "./lib/service.js";
+import { settleZone, preferences, shareSettings, currentSettings, keepChoice } from "./lib/account.js";
 import { play as playSound, soundFor } from "./lib/sound.js";
 import { useUnread, seen, adminCount } from "./lib/unread.js";
 import { warmAll } from "./lib/signalsCache.js";
+import Failed from "./components/Failed.jsx";
 
 // 🔴 The dot on a page's button (8 Dec 2026): Snapshot when "What changed" has a Trend crossing since you last
 // looked; Journal when new trades or a weekly review came in (amber when an exchange connection stopped syncing).
@@ -102,7 +103,7 @@ function watchMarket(asked) {
   // the market last opened: on this account (every device), and in this browser for a quick first draw
   if (ok(asked)) {
     try { localStorage.setItem("mn_watch_market", asked); } catch (e) { /* private mode */ }
-    if (currentSettings().watch_market !== asked && Object.keys(currentSettings()).length) saveSettings({ watch_market: asked }).catch(() => {});
+    if (currentSettings().watch_market !== asked && Object.keys(currentSettings()).length) keepChoice({ watch_market: asked });
     return asked;
   }
   if (ok(currentSettings().watch_market)) return currentSettings().watch_market;
@@ -119,7 +120,7 @@ function readRoute() {
 export default function App() {
   const [session, setSession] = useState(undefined);
   const [account, setAccount] = useState(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false), [noStart, setNoStart] = useState(null);
   const [route, setRoute] = useState(readRoute);
   // ⚡ The menu answers first: the pressed page is highlighted at once, with a thin bar under the menu, while its code
   // and content are on their way (the old page stays on screen until then).
@@ -153,7 +154,16 @@ export default function App() {
       // A barred account is signed out here too, as in the classic app.
       try { if (await api.rpc("account_barred")) { await supabase.auth.signOut(); return; } } catch (e) { /* no check function: carry on */ }
       // ✍️ Whether this tester still has to sign the beta NDA (checked on the data service, nda.py's own rules).
-      const [settings, plan, nda] = await Promise.all([api.settings(user.id), api.plan(user.id), call("/nda", { timeout: 45000 }).catch(() => null)]);
+      // Asked at every start; a device where this account was last told "nothing to sign" opens without waiting for the answer, and shows the NDA
+      // if it has changed (1 Jan 2027: one slow answer kept the whole app waiting 16 to 21 seconds).
+      const ask = call("/nda", { timeout: 45000 }).catch(() => null), known = `mn_nda_clear_${user.id}`;
+      const clear = (() => { try { return localStorage.getItem(known) === "1"; } catch (e) { return false; } })();
+      const note = (n) => { try { if (n && !n.needed) localStorage.setItem(known, "1"); else if (n) localStorage.removeItem(known); } catch (e) { /* private window */ } };
+      let settings, plan, nda;
+      try { [settings, plan, nda] = await Promise.all([api.settings(user.id), api.plan(user.id), clear ? null : ask]); }
+      catch (e) { const why = await whyFailed(e); if (live) { setNoStart(why); setReady(true); } return; }
+      ask.then((n) => { note(n); if (clear && live && n) setAccount((a) => a && { ...a, nda: n }); });
+      if (live) setNoStart(null);
       applyTheme(settings);
       shareSettings(settings);                        // saves update it in place (lib/account.js)
       await loadWords(pickLanguage(settings.language));
@@ -198,6 +208,7 @@ export default function App() {
   }, [!!account]);
 
   if (!ready) return <Boot />;
+  if (noStart && session) return <div className="boot"><div className="bootin"><Failed what={T("MarketNavi couldn't open.")} why={noStart} again={() => { setReady(false); setNoStart(null); setStepDone((n) => n + 1); }} /></div></div>;
   if (!configured) return <div className="boot">{T("The new app isn't set up yet.")}</div>;
   if (!session) return <SignIn />;
   if (needCode && session) return <TwoStepSignIn onDone={() => { setNeedCode(false); setReady(false); setStepDone((n) => n + 1); }} />;
@@ -217,6 +228,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <NotSaved />
       <LongPressTip />{/* a long press shows a control's explanation on a phone (21 Dec 2026) */}
       <SeenPage page={page} />{/* opening Snapshot or Journal clears its dot (21 Dec 2026: this sat in the NDA screen only, so the dots never cleared) */}
       {routing && <div className="navbusy" aria-hidden="true" />}
@@ -308,6 +320,18 @@ function Bell({ on }) {
 }
 
 // The loading screen: the full logo (day or night), and a quiet word under it.
+// A choice that couldn't be saved (lib/account.js keepChoice), said once at the foot of the screen
+function NotSaved() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let t;
+    const f = () => { setOn(true); clearTimeout(t); t = setTimeout(() => setOn(false), 5000); };
+    window.addEventListener("mn:notsaved", f);
+    return () => { window.removeEventListener("mn:notsaved", f); clearTimeout(t); };
+  }, []);
+  return <div className={"toast" + (on ? " show" : "")} role="status" aria-live="polite">{on ? T("That didn't save. Please try again.") : ""}</div>;
+}
+
 function Boot() {
   let night = false;
   try { const m = localStorage.getItem("mn_ui_mode") || "auto"; night = m === "night" || (m === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) { /* day */ }

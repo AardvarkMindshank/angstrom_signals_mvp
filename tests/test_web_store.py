@@ -1,0 +1,59 @@
+"""The web app reads and saves one way (docs/design/reading_and_saving.md, 1 Jan 2027). These stop the three habits that lost members' work or told a
+failure as a fact: taking an answer from the database without looking at its error, turning a failed read into "nothing", and saving a whole row."""
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+
+import pytest
+
+SRC = pathlib.Path(__file__).resolve().parent.parent / "web" / "src"
+FILES = [p for p in SRC.rglob("*.js*") if "generated" not in p.parts and "admin" not in p.parts]
+# Extras that say nothing when they can't be read, each looked at on 1 Jan 2027 (sign-in's own calls never say "none" either).
+LEFT_OUT = {"GettingStarted.jsx", "Push.jsx", "TradeShare.jsx", "MemberCard.jsx", "TwoStep.jsx", "Nda.jsx", "SignIn.jsx", "App.jsx", "founders.js", "crew.js", "unread.js", "mentions.js",
+            "service.js", "supabase.js", "Ripples.jsx", "TradeLog.jsx", "OpenNow.jsx", "DailyLog.jsx", "Snapshot.jsx", "Settings.jsx", "Mood.jsx", "Tides.jsx", "Trade.jsx", "TradeTicket.jsx"}
+
+
+def _hits(pattern, skip=()):
+    out = []
+    for p in FILES:
+        if p.name in skip:
+            continue
+        text = p.read_text()
+        out += [f"{p.relative_to(SRC)}:{text.count(chr(10), 0, m.start()) + 1} {m.group(0)[:80]}" for m in re.finditer(pattern, text)]
+    return out
+
+
+def test_no_answer_is_taken_without_its_error():
+    bad = _hits(r"const \{ data \} = await |\.then\(\(\{ data \}\)", LEFT_OUT)
+    assert not bad, "use read(), rows() or one() from lib/store.js:\n" + "\n".join(bad)
+
+
+def test_a_failed_read_is_never_turned_into_nothing():
+    bad = _hits(r"(?:journalDays|tradesByDay|connections|preferences|alertPrefs|profile|journalReviews|myPriceAlerts|loadNote|openPositions|drawings)\([^\n]{0,60}\)\.(?:then\([^\n]{0,80}\)\.)?catch\(\(\) => (?:\(?\{|\[|null|set\w+\((?:\[\]|\{\}|null))")
+    assert not bad, "show components/Failed.jsx, or mark it extra():\n" + "\n".join(bad)
+
+
+def test_rows_a_member_edits_are_saved_only_through_the_store():
+    tables = "user_preferences|journal_days|chart_drawings|trade_notes|trade_plans|profiles"
+    bad = [h for h in _hits(rf'from\("(?:{tables})"\)\s*\.(?:upsert|update|insert)\(') if not h.startswith("lib/store.js")]
+    assert not bad, "use save() or saveKeys() from lib/store.js:\n" + "\n".join(bad)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_merging_keeps_both_devices_work():
+    text = (SRC / "lib" / "store.js").read_text()
+    code = text[text.index("const same ="):text.index("// save(table, key")].replace("export function", "function")
+    cases = [  # before, after, stored now -> saved
+        ([], [1], [2], [2, 1]), ([1, 2], [1], [1, 2, 3], [1, 3]), ({"a": 1, "b": 2}, {"a": 1, "b": 3}, {"a": 9, "b": 2}, {"a": 9, "b": 3}),
+        ({"a": 1}, {}, {"a": 1, "c": 2}, {"c": 2}), ([1, 2], [2, 1], [1, 2], [2, 1]), (None, {"a": 1}, None, {"a": 1}), ("x", "y", "z", "y"), ("x", "x", "z", "z"),
+        # a point ticked here and a point added there
+        ([{"t": "x", "s": None}], [{"t": "x", "s": "k"}], [{"t": "x", "s": None}, {"t": "y", "s": None}], [{"t": "x", "s": "k"}, {"t": "y", "s": None}]),
+        # a drawing removed here, another moved there
+        ([{"id": 1, "p": 5}, {"id": 2, "p": 6}], [{"id": 1, "p": 5}], [{"id": 1, "p": 7}, {"id": 2, "p": 6}], [{"id": 1, "p": 7}]),
+        # two alert ticks under one setting
+        ({"n": {"mine": ["a"]}}, {"n": {"mine": ["a", "b"]}}, {"n": {"mine": ["a", "c"], "on": True}}, {"n": {"mine": ["a", "c", "b"], "on": True}})]
+    script = code + f"\nconst u=(x)=>x===null?undefined:x; console.log(JSON.stringify({json.dumps(cases)}.map(([b,a,n])=>merged(u(b),a,u(n)))))"
+    got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert got == [c[3] for c in cases]

@@ -1,6 +1,7 @@
 // The account's own settings, stored where the classic app keeps them, so a change here shows there too:
 // user_preferences.settings (merged, other keys kept), alert_preferences (alerts and emails) and profiles.
 import { supabase, me } from "./supabase.js";
+import { read, one, save, saveKeys } from "./store.js";
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 const uid = async () => { const data = await me(); return data.user.id; };
@@ -9,57 +10,42 @@ export async function preferences() {
   const id = await uid();
   const rows = must(await supabase.from("user_preferences").select("settings,crypto_watchlist,stock_watchlist").eq("user_id", id).limit(1)) || [];
   const r = rows[0] || {};
+  if (liveSettings && r.settings && !saving) Object.assign(liveSettings, copy(r.settings));      // what this page shows is what its next change is made from
   return { settings: r.settings || {}, crypto: r.crypto_watchlist || {}, equity: r.stock_watchlist || {} };
 }
 
-// Merge into the settings: read the row as it is now, change only these keys, write it back.
-// The settings the app loaded at sign-in (App.jsx hands its object here): every save changes it at once, so a page
-// opened again reads what was just chosen, not what was there at sign-in (20 Dec 2026: Equities went back to the
-// funnel). Saves run one after another, so two quick changes never overwrite each other.
-let liveSettings = null;
+// The settings the app loaded at sign-in (App.jsx hands its object here): every save changes it at once, so a page opened again reads what
+// was just chosen, not what was there at sign-in (20 Dec 2026: Equities went back to the funnel). What is stored changes only by what the
+// member changed (lib/store.js save), so a second device's choices stay, item by item.
+let liveSettings = null, saving = 0;
+const copy = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 export const shareSettings = (s) => { liveSettings = s; };
 export const currentSettings = () => liveSettings || {};
-let queue = Promise.resolve();
-export function saveSettings(updates) {
+export async function saveSettings(updates) {
+  const before = {}, live = liveSettings || (await preferences()).settings;
+  for (const k in updates) before[k] = copy(live[k]);
   if (liveSettings) Object.assign(liveSettings, updates);
-  const run = queue.then(() => writeSettings(updates));
-  queue = run.catch(() => {});
-  return run;
+  saving++;
+  let stored;
+  try { stored = await saveKeys(before, updates); }
+  catch (e) { if (liveSettings) for (const k in updates) if (liveSettings[k] === updates[k]) liveSettings[k] = before[k]; throw e; }      // as stored, so the next try isn't taken for "no change"
+  finally { saving--; }
+  if (liveSettings && !saving) for (const k in updates) if (stored[k] !== undefined) liveSettings[k] = stored[k];
+  return stored;
 }
 
-async function writeSettings(updates) {
-  const id = await uid();
-  const rows = must(await supabase.from("user_preferences").select("settings").eq("user_id", id).limit(1)) || [];
-  const merged = { ...((rows[0] && rows[0].settings) || {}), ...updates };
-  // An account with no row yet (made before sql/2027-01-01_new_member_rows.sql) gets one: an update would save nothing.
-  if (rows.length) must(await supabase.from("user_preferences").update({ settings: merged }).eq("user_id", id));
-  else must(await supabase.from("user_preferences").upsert({ user_id: id, settings: merged }, { onConflict: "user_id" }));
-  return merged;
-}
+// A choice kept for the account (a view, an order, a filter). It takes effect at once; if it couldn't be saved the app says so (App.jsx), so
+// nobody finds it forgotten later. Before 1 Jan 2027 each page threw that failure away.
+export const notSaved = () => window.dispatchEvent(new CustomEvent("mn:notsaved"));
+export const keepChoice = (updates) => saveSettings(updates).catch((e) => { console.warn("not saved:", e.message); notSaved(); });
 
-// One watchlist entry, added (name given) or removed (name null), changed in place by the database
-// (sql/2026-12-20_tradelog_autowatch.sql), so it never overwrites an asset added meanwhile from the Trade Log.
-// Before that SQL is run: the old way, the whole list read and written back.
-export async function watchSet(kind, id, name) {
-  const r = await supabase.rpc("watchlist_set", { p_kind: kind === "crypto" ? "crypto" : "equity", p_id: id, p_name: name == null ? null : name });
-  if (!r.error) return;
-  if (!/watchlist_set|function/i.test(String(r.error.message || ""))) throw r.error;
-  const p = await preferences();
-  const list = { ...(kind === "crypto" ? p.crypto : p.equity) };
-  if (name == null) delete list[id]; else list[id] = name;
-  await saveWatchlist(kind, list);
-}
-
-export async function saveWatchlist(kind, list) {
-  const id = await uid();
-  const col = kind === "crypto" ? "crypto_watchlist" : "stock_watchlist";
-  const got = must(await supabase.from("user_preferences").update({ [col]: list }).eq("user_id", id).select("user_id")) || [];
-  if (!got.length) must(await supabase.from("user_preferences").upsert({ user_id: id, [col]: list }, { onConflict: "user_id" }));
-}
+// One watchlist entry, added (name given) or removed (name null), changed in place by the database (sql/2026-12-20_tradelog_autowatch.sql), so
+// it never undoes an asset added meanwhile from another device or the Trade Log.
+export const watchSet = (kind, id, name) => read(supabase.rpc("watchlist_set", { p_kind: kind === "crypto" ? "crypto" : "equity", p_id: id, p_name: name == null ? null : name }));
 
 export async function alertPrefs() {
   const id = await uid();
-  try { return (must(await supabase.from("alert_preferences").select("*").eq("user_id", id).limit(1)) || [])[0] || null; } catch (e) { return null; }
+  return one(supabase.from("alert_preferences").select("*").eq("user_id", id).limit(1));
 }
 
 export async function saveAlertPrefs(updates) {
@@ -80,15 +66,15 @@ export async function profile() {
   const id = await uid();
   // Your own full row (with your country) comes through my_profile(): other members can't read the country column.
   if (!id) return {};
-  try { const r = must(await supabase.rpc("my_profile")); return (Array.isArray(r) ? r[0] : r) || {}; } catch (e) { return {}; }
+  const r = await read(supabase.rpc("my_profile"));
+  return (Array.isArray(r) ? r[0] : r) || {};
 }
 
-export async function saveProfile(updates) {
-  const id = await uid();
+export async function saveProfile(before, updates) {
   const { country, ...rest } = updates;
-  must(await supabase.from("profiles").upsert({ user_id: id, updated_at: new Date().toISOString(), ...rest }));
+  if (Object.keys(rest).length) await save("profiles", {}, before, rest, { cols: "user_id,display_name,bio,avatar_url,updated_at" });
   // The country is saved through its own function (sql/2027-02-11_profiles_country_private.sql).
-  if ("country" in updates) must(await supabase.rpc("save_my_country", { p_country: country ? String(country).toUpperCase() : null }));
+  if ("country" in updates && (country || null) !== (before.country || null)) must(await supabase.rpc("save_my_country", { p_country: country ? String(country).toUpperCase() : null }));
 }
 
 // A profile photo, made 512 px square-ish JPEG in the browser first, into the same storage the classic app uses.

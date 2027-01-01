@@ -2,6 +2,7 @@
 // own time zone (a trade closed at 02:00 in Bangkok belongs to that Bangkok day, not the day before in UTC).
 import { supabase, me } from "./supabase.js";
 import { TRADE_COLS } from "./api.js";
+import { rows, save } from "./store.js";
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
@@ -24,16 +25,16 @@ export async function journalDays(from, to) {
   return Object.fromEntries(rows.map((r) => [r.day, { ...blankDay(r.day), ...r, plan: Array.isArray(r.plan) ? r.plan : [] }]));
 }
 
-export async function saveJournalDay(row, checkingIn) {
-  const u = await me();
-  const plan = (row.plan || []).filter((p) => p && String(p.t || "").trim()).slice(0, PLAN_MAX)
-    .map((p) => ({ t: String(p.t).trim().slice(0, 160), s: ["k", "p", "n"].includes(p.s) ? p.s : null }));
-  const body = { user_id: u.user.id, day: row.day, mood: row.mood || null, plan, tags: (row.tags || []).slice(0, 12),
-    note: String(row.note || "").slice(0, 4000), updated_at: new Date().toISOString() };
-  if (checkingIn) body.checked_in_at = row.checked_in_at || new Date().toISOString();
-  if (tradedCol) body.traded = row.traded === true || row.traded === false ? row.traded : null;
-  const got = must(await supabase.from("journal_days").upsert(body, { onConflict: "user_id,day" }).select(COLS + (tradedCol ? ",traded" : "")));
-  return { ...blankDay(row.day), ...((got || [])[0] || body) };
+// What the member changed on a day: "before" is the day as the page showed it, "after" what they made of it. Only that is written, on the
+// day as stored now (lib/store.js save): a point added on a phone never wipes a check-in made on a computer (1 Jan 2027).
+const tidy = (row) => ({ mood: row.mood || null, tags: (row.tags || []).slice(0, 12), note: String(row.note || "").slice(0, 4000),
+  plan: (row.plan || []).filter((p) => p && String(p.t || "").trim()).slice(0, PLAN_MAX).map((p) => ({ t: String(p.t).trim().slice(0, 160), s: ["k", "p", "n"].includes(p.s) ? p.s : null })),
+  ...(tradedCol ? { traded: row.traded === true || row.traded === false ? row.traded : null } : {}) });
+export async function saveJournalDay(before, after, checkingIn) {
+  const at = new Date().toISOString();
+  const got = await save("journal_days", { day: after.day }, tidy(before), tidy(after), { cols: COLS + (tradedCol ? ",traded" : ""),
+    always: checkingIn ? { checked_in_at: before.checked_in_at || at } : undefined });
+  return { ...blankDay(after.day), ...got };
 }
 
 // ---- trades by day -------------------------------------------------------------------------------------------------
@@ -71,7 +72,8 @@ export async function tradesByDay(from, to, zone) {
     supabase.from("trade_round_trips").select("id", { count: "exact", head: true }).eq("copied", true).or(span),
   ]);
   const out = {};
-  let copies = copied.error ? 0 : copied.count || 0;
+  must(copied);
+  let copies = copied.count || 0;
   Object.defineProperty(out, "copies", { get: () => copies, enumerable: false });
   const slot = (d) => (out[d] = out[d] || { opened: [], closed: [] });
   const inside = (d) => d && d >= from && d <= to;
@@ -81,7 +83,7 @@ export async function tradesByDay(from, to, zone) {
     if (inside(o)) slot(o).opened.push({ ...t, live: false });
     if (inside(c)) slot(c).closed.push(t);
   });
-  if (!open.error) (open.data || []).forEach((p) => { const o = dayIn(p.opened_at, zone); if (!inside(o)) return; if (p.copied) copies += 1; else if (!rewardPosition(p)) slot(o).opened.push({ ...p, live: true }); });
+  (must(open) || []).forEach((p) => { const o = dayIn(p.opened_at, zone); if (!inside(o)) return; if (p.copied) copies += 1; else if (!rewardPosition(p)) slot(o).opened.push({ ...p, live: true }); });
   return out;
 }
 
@@ -99,7 +101,7 @@ export async function heldBetween(from, to, zone) {
     const o = dayIn(t.opened_at, zone), c = dayIn(t.closed_at, zone);
     if (!t.copied && o <= to && c >= from) out.push({ ...t, live: false, day: o });
   });
-  if (!open.error) (open.data || []).forEach((p) => {
+  (must(open) || []).forEach((p) => {
     const o = dayIn(p.opened_at, zone);
     if (!p.copied && !rewardPosition(p) && o <= to) out.push({ ...p, live: true, day: o });
   });
@@ -117,7 +119,7 @@ export async function heldOn(day, zone) {
   ]);
   const out = [];
   (must(trips) || []).forEach((t) => { if (dayIn(t.opened_at, zone) <= day && dayIn(t.closed_at, zone) >= day) out.push(t); });
-  if (!open.error) (open.data || []).forEach((p) => { if (!p.copied && !rewardPosition(p) && dayIn(p.opened_at, zone) <= day) out.push(p); });
+  (must(open) || []).forEach((p) => { if (!p.copied && !rewardPosition(p) && dayIn(p.opened_at, zone) <= day) out.push(p); });
   return out;
 }
 
@@ -176,17 +178,14 @@ export async function journalReviews() {
 // 💼 The portfolio's value at each day's close between two days (UTC dates; portfolio_daily.py works them out after
 // each sync): [{ day, value_usd, paid_usd, positions, unpriced, by_platform, by_asset }]. [] until the SQL is run.
 export async function portfolioDays(from, to) {
-  const r = await supabase.from("portfolio_daily").select("day,value_usd,paid_usd,positions,unpriced,by_platform,by_asset")
-    .gte("day", from).lte("day", to).order("day").limit(400);
-  if (r.error) return [];
-  return (r.data || []).map((x) => ({ ...x, day: String(x.day).slice(0, 10), value_usd: Number(x.value_usd), paid_usd: Number(x.paid_usd) }));
+  const got = await rows(supabase.from("portfolio_daily").select("day,value_usd,paid_usd,positions,unpriced,by_platform,by_asset")
+    .gte("day", from).lte("day", to).order("day").limit(400));
+  return got.map((x) => ({ ...x, day: String(x.day).slice(0, 10), value_usd: Number(x.value_usd), paid_usd: Number(x.paid_usd) }));
 }
 
 // The open positions' value now (today's point, still moving), as the Trade log shows it: { value, paid, n }.
 export async function portfolioNow() {
-  const r = await supabase.from("trade_open_positions").select("asset_class,symbol,direction,opened_at,invested_usd,value_usd,leverage,copied").limit(5000);
-  if (r.error) return null;
-  const own = (r.data || []).filter((p) => !p.copied && !rewardPosition(p));
+  const own = (await rows(supabase.from("trade_open_positions").select("asset_class,symbol,direction,opened_at,invested_usd,value_usd,leverage,copied").limit(5000))).filter((p) => !p.copied && !rewardPosition(p));
   if (!own.length) return null;
   const n = (v) => Number(v || 0);
   return { value: own.reduce((s, p) => s + n(p.value_usd != null ? p.value_usd : p.invested_usd), 0), paid: own.reduce((s, p) => s + n(p.invested_usd), 0), n: own.length };

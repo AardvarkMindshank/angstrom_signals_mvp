@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { T, lang } from "../../lib/i18n.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import ClassicComponent from "../../components/ClassicComponent.jsx";
 import Icon from "../../components/Icon.jsx";
 import { mapId, reportFocus } from "../../lib/mapfocus.js";
 import { marketLabel } from "../../lib/markets.js";
 import funnelStages, { css as funnelCss } from "../../generated/funnel_stages.js";
+import Failed from "../../components/Failed.jsx";
+import { merged } from "../../lib/store.js";
 
 // 🔻 Funnels: start from a provided funnel (read-only; make your own copy) or one of your own → change it → save and
 // activate. The browser keeps the working copy (and, in this browser, unsaved changes between visits); the data
@@ -25,7 +27,8 @@ export default function Funnels({ start }) {
       setList(l);
       const keys = [...l.own.map((x) => x.key), ...l.provided.map((x) => x.key)];
       setPick((p) => (want && keys.includes(want) ? want : keys.includes(p) ? p : keys[0]));
-    } catch (e) { setErr(T("Funnels aren't reachable just now. Please try again in a minute.")); }
+      setErr(null);
+    } catch (e) { setErr(await whyFailed(e)); }
   }, []);
   useEffect(() => { load(start); }, [load, start]);   // #canvas/funnels/<key>: opened from the map strip
   useEffect(() => {                                     // the map strip asks for the funnel already in the address
@@ -38,7 +41,7 @@ export default function Funnels({ start }) {
     const own = list.own.find((x) => x.key === pick);
     if (!own) reportFocus({ kind: "funnel", id: mapId(pick), name: "", up: [] });
   }, [list, pick]);
-  if (err) return <p className="note bad" style={{ marginTop: 16 }}>{err}</p>;
+  if (err && !list) return <Failed what={T("Your funnels couldn't be read.")} why={err} again={() => load(start)} />;
   if (!list) return <div className="empty" style={{ height: 300, marginTop: 16 }}>{T("Loading…")}</div>;
   const mine = list.own.find((x) => x.key === pick);
   const opener = (
@@ -126,6 +129,8 @@ function Provided({ kind, list, onMade }) {
 
 // Your own funnel: the working copy, changed here and on the stages board, saved when you choose.
 function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
+  const [round, setRound] = useState(0);
+  const [bad, setBad] = useState(null);
   const [saved, setSaved] = useState(null);
   const [f, setF] = useState(null);
   const [sc, setSc] = useState(null);
@@ -141,8 +146,8 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
       setSaved(r.saved);
       const kept = readDraft(id);
       if (kept && kept.f && kept.f.stages) { setF(kept.f); setRestored(kept.at); } else setF(r.funnel);
-    }).catch(() => setMsg(["error", T("Funnels aren't reachable just now. Please try again in a minute.")]));
-  }, [id]);
+    }).catch(async (e) => setBad(await whyFailed(e)));
+  }, [id, round]);
 
   useEffect(() => {                                         // check the working copy after each change
     if (!f || !saved) return;
@@ -155,14 +160,22 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
     return () => clearTimeout(timer);
   }, [f, saved]);
 
-  const apply = async (action) => {
+  // Changes are worked out by the service one after another, each on the funnel as it is by then; what was typed meanwhile stays (1 Jan 2027: a
+  // change made while the last was still being worked out was lost).
+  const now = useRef(null), turn = useRef(Promise.resolve());
+  now.current = f;
+  const put = (next) => { now.current = next; setF(next); };
+  const apply = (action) => {
     setMsg(null);
-    try {
-      const r = await call("/funnels/apply", { method: "POST", body: { funnel: f, action, lang } });
-      if (r.goto) { window.location.hash = r.goto.slice(1); return; }
-      if (r.problem) setMsg(["error", r.problem]);
-      setF(r.funnel);
-    } catch (e) { setMsg(["error", T("That didn't work just now. Please try again.")]); }
+    turn.current = turn.current.then(async () => {
+      const sent = now.current;
+      try {
+        const r = await call("/funnels/apply", { method: "POST", body: { funnel: sent, action, lang } });
+        if (r.goto) { window.location.hash = r.goto.slice(1); return; }
+        if (r.problem) setMsg(["error", r.problem]);
+        put(merged(sent, now.current, r.funnel));
+      } catch (e) { setMsg(["error", T("That didn't work just now. Please try again.")]); }
+    });
   };
   useEffect(() => {                                     // 🗺️ your own funnel on the map strip: by its stages' Sets
     if (!f) return;
@@ -172,16 +185,19 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
     }) });
   }, [f]);
   const onTrigger = (name, value) => { if (name === "action") { try { apply(JSON.parse(value)); } catch (e) { /* not JSON */ } } };
-  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const set = (k, v) => put({ ...now.current, [k]: v });
   const alerts = (f && f.alerts) || { in_app: true, email: false };
   const setAlert = (k, v) => set("alerts", (() => { const a = { ...alerts, [k]: v }; if (!a.first_matches) delete a.first_matches; return a; })());
   const save = async (which) => {
     setBusy(true); setMsg(null);
     try {
-      const body = which === "copy" ? { ...saved, id: null, name: `${saved.name} (copy)`.slice(0, 80) } : f;
+      const body = which === "this" ? f : { ...(which === "mine" ? f : saved), id: null, name: `${(which === "mine" ? f : saved).name} (copy)`.slice(0, 80) };
       const r = await call("/funnels/save", { method: "POST", body: { funnel: body, lang } });
       setMsg([r.status, r.message]);
-      if (r.status === "ok") { if (which !== "copy") writeDraft(id, null); onSaved(r.id); }
+      if (r.status === "ok") {
+        if (which !== "copy") { writeDraft(id, null); setRestored(null); setRound((n) => n + 1); }     // opened again, as saved
+        onSaved(r.id);
+      }
     } catch (e) { setMsg(["error", T("That didn't work just now. Please try again.")]); }
     setBusy(false);
   };
@@ -194,6 +210,7 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
     setBusy(false);
   };
 
+  if (!f && bad) return <Failed what={T("This funnel couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} />;
   if (!f) return msg ? <p className="note bad">{msg[1]}</p> : <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>;
   const market = f.market || "crypto";
   return (
@@ -226,7 +243,9 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
       )}
       {f.paused && <p className="m">{T("⏸ Paused: not checked until resumed on the Dynamic funnel page.")}</p>}
       <p className="sub">{T("Each stage checks one Set, only for the assets that hold every stage before it. The timeframe is **when the stage is checked**; the Set's readings keep their own timeframes. To change a threshold, edit a copy of the Set in Signal Sets, then pick it here.").replace(/\*\*/g, "")}</p>
-      {msg && msg[0] !== "ok" && <p className="note bad">{msg[1]}</p>}
+      {msg && msg[0] !== "ok" && <p className="note bad">{msg[1]} {msg[0] === "changed" && <>
+        <button type="button" className="linkish" onClick={() => { writeDraft(id, null); setRestored(null); setMsg(null); setRound((n) => n + 1); }}>{T("Open the newer one")}</button>{" "}
+        <button type="button" className="linkish" disabled={busy || count >= limit} onClick={() => save("mine")}>{T("Save mine as a copy")}</button></>}</p>}
       {sc ? <ClassicComponent fn={funnelStages} css={funnelCss} data={sc.board} onTrigger={onTrigger} className="funboard" /> : <div className="empty" style={{ height: 320 }}>{T("Loading…")}</div>}
       {sc && (
         <div className="funchecks">

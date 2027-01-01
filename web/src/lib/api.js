@@ -1,22 +1,13 @@
 // Everything the new app reads and writes, straight to the database with the member's own sign-in. The database's
 // row rules decide what each member can see and change, exactly as in the classic app.
 import { supabase } from "./supabase.js";
+import { one, save } from "./store.js";
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
-export async function settings(userId) {
-  try {
-    const rows = must(await supabase.from("user_preferences").select("settings").eq("user_id", userId).limit(1));
-    return (rows[0] && rows[0].settings) || {};
-  } catch (e) { return {}; }
-}
-
-export async function plan(userId) {
-  try {
-    const rows = must(await supabase.from("user_plans").select("plan").eq("user_id", userId).limit(1));
-    return (rows[0] && rows[0].plan) || "pro";
-  } catch (e) { return "pro"; }          // no row (or no table yet): the beta plan, as in the classic app
-}
+export const settings = async (userId) => ((await one(supabase.from("user_preferences").select("settings").eq("user_id", userId).limit(1))) || {}).settings || {};
+// no row: the beta plan, as in the classic app
+export const plan = async (userId) => ((await one(supabase.from("user_plans").select("plan").eq("user_id", userId).limit(1))) || {}).plan || "pro";
 
 // ---- Trade Log ---------------------------------------------------------------------------------------------------
 
@@ -84,10 +75,8 @@ export async function note(tripId) {
   return (rows && rows[0]) || { note: "", tags: [] };
 }
 
-export async function saveNote(trip, text, tags) {
-  must(await supabase.from("trade_notes").upsert({ round_trip_id: trip.id, user_id: trip.user_id, note: text.slice(0, 2000),
-    tags: tags.slice(0, 12), updated_at: new Date().toISOString() }, { onConflict: "round_trip_id" }));
-}
+export const saveNote = (trip, before, after) => save("trade_notes", { round_trip_id: trip.id }, before,
+  { ...after, note: after.note.slice(0, 2000), tags: (after.tags || []).slice(0, 12) }, { cols: "note,tags,updated_at" });
 
 // Daily closes for one asset MarketNavi follows (the shared price store), for the price around a trade.
 const closesCache = new Map();
@@ -98,7 +87,7 @@ export function closes(assetKey) {
         let p = ((must(r) || [])[0] || {}).prices || [];
         if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) { p = []; } }
         return (p || []).filter((x) => x && x.t && x.c != null).map((x) => [String(x.t).slice(0, 10), Number(x.c)]);
-      }).catch(() => []));
+      }).catch((e) => { closesCache.delete(assetKey); throw e; }));
   }
   return closesCache.get(assetKey);
 }

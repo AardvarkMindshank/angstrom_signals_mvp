@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Icon, { Lead, watchIcons } from "../../../components/Icon.jsx";
 import Ladder from "./Ladder.jsx";
 import { T, lang } from "../../../lib/i18n.js";
-import { call } from "../../../lib/service.js";
+import { call, whyFailed } from "../../../lib/service.js";
 import { supabase, me } from "../../../lib/supabase.js";
-import { saveSettings } from "../../../lib/account.js";
+import { keepChoice } from "../../../lib/account.js";
 import { drawingKey } from "../../../lib/assets.js";
 import { mount, startResize, forgetPriceHeight } from "./engine.js";
 import { Busy } from "../../../components/Switch.jsx";
+import { one, save } from "../../../lib/store.js";
+import Failed from "../../../components/Failed.jsx";
 
 // ⭐ Pro: the full classic chart. Every candle size from 5 minutes to a month, every indicator, Sonar and its
 // markers, chart shapes, fair value gaps, single prints, liquidation levels, Fed/CPI/jobs days, earnings days,
@@ -50,11 +52,12 @@ export default function Pro({ assetKey, who, title, account }) {
   const [px, setPx] = useState(() => Math.max(PRICE_MIN, Math.min(PRICE_MAX, Number(saved.chart_price_px) || PRICE_DEFAULT)));
   const [got, setGot] = useState(null);
   const [busy, setBusy] = useState(true);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(""), [chartRound, setChartRound] = useState(0);     // err: the service's own words, or why the read failed
   const [more, setMore] = useState(false);
   const [ink, setInk] = useState(0);              // bumps when day/night changes, to redraw in the new colours
   const host = useRef(null);
   const drawRec = useRef(null);
+  const [drawBad, setDrawBad] = useState(null), [drawRound, setDrawRound] = useState(0);
   const [drawReady, setDrawReady] = useState(0);
   const [ladderLines, setLadderLines] = useState([]);       // 🪜 the ladder helper's lines, when "Show on chart" is on
 
@@ -70,13 +73,13 @@ export default function Pro({ assetKey, who, title, account }) {
     drawRec.current = null;
     (async () => {
       try {
-        const u = await me();
-        const { data } = await supabase.from("chart_drawings").select("items, updated_at").eq("user_id", u.user.id).eq("asset_key", drawingKey(who.kind, who.id)).limit(1);
-        drawRec.current = { items: (data && data[0] && data[0].items) || [], updated: data && data[0] ? data[0].updated_at : null, user: u.user.id };
-      } catch (e) { drawRec.current = { items: [], updated: null, user: null }; }
+        const u = await me(), row = await one(supabase.from("chart_drawings").select("items, updated_at").eq("user_id", u.user.id).eq("asset_key", drawingKey(who.kind, who.id)).limit(1));
+        drawRec.current = { items: (row && row.items) || [], updated: row ? row.updated_at : null, user: u.user.id };
+        setDrawBad(null);
+      } catch (e) { drawRec.current = { items: [], updated: null, user: null }; setDrawBad(await whyFailed(e)); }
       setDrawReady((n) => n + 1);
     })();
-  }, [assetKey]);
+  }, [assetKey, drawRound]);
 
   const ask = useMemo(() => ({ ...pick, band: pick.band || null }), [pick]);
   useEffect(() => {
@@ -95,12 +98,12 @@ export default function Pro({ assetKey, who, title, account }) {
         if (out.error) { setErr(out.error); setGot(null); if (out.nearest) setPick((p) => ({ ...p, range: out.nearest })); }
         else setGot(out);
       } catch (e) {
-        if (live) setErr(e.status === 0 ? T("The chart service isn't reachable just now. Please try again in a minute.") : T("The chart couldn't load just now. Please try again."));
+        const w = await whyFailed(e); if (live) setErr(w);
       }
       if (live) setBusy(false);
     }, 120);
     return () => { live = false; clearTimeout(t); };
-  }, [assetKey, ask, px, ink]);
+  }, [assetKey, ask, px, ink, chartRound]);
 
   // Draw it (again) when the data, the colours or the drawings change.
   useEffect(() => {
@@ -113,10 +116,9 @@ export default function Pro({ assetKey, who, title, account }) {
     const key = drawingKey(who.kind, who.id);
     data.draw = { asset: key, items: rec ? rec.items : [], updated: rec ? rec.updated : null, share: false,
       save: async (items) => {
-        const u = await me();
-        const { error } = await supabase.from("chart_drawings").upsert({ user_id: u.user.id, asset_key: key, items, updated_at: new Date().toISOString() }, { onConflict: "user_id,asset_key" });
-        if (!error && drawRec.current) { drawRec.current.items = items; drawRec.current.updated = new Date().toISOString(); }
-        return !error;
+        const row = await save("chart_drawings", { asset_key: key }, { items: rec.items }, { items }, { cols: "items,updated_at" });     // drawing by drawing
+        rec.items = items; rec.updated = row.updated_at;
+        return true;
       } };
     const stop = mount(host.current, data), unwatch = watchIcons(host.current);
     return () => { unwatch(); if (stop) stop(); };
@@ -126,7 +128,7 @@ export default function Pro({ assetKey, who, title, account }) {
   const fresh = useRef(false);
   const set = (patch, store) => {
     if ("interval" in patch || "range" in patch) fresh.current = true;
-    setPick((p) => ({ ...p, ...patch })); if (store) saveSettings(store).catch(() => {});
+    setPick((p) => ({ ...p, ...patch })); if (store) keepChoice(store);
   };
   const has = (k) => pick.indicators.includes(k);
   const flip = (k) => {
@@ -149,7 +151,7 @@ export default function Pro({ assetKey, who, title, account }) {
     // The chart itself grows or shrinks as the bar moves (the whole chart, not just a line), then it is drawn again
     // at the new size when the bar is let go.
     const move = (ev) => { last = Math.max(PRICE_MIN, Math.min(PRICE_MAX, Math.round(h0 + ev.clientY - y0))); if (live) live(last - h0); else setPxLive(last); };
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); setPxLive(null); if (last !== h0) { forgetPriceHeight(); setPx(last); saveSettings({ chart_price_px: last }).catch(() => {}); } };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); setPxLive(null); if (last !== h0) { forgetPriceHeight(); setPx(last); keepChoice({ chart_price_px: last }); } };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   };
   const [pxLive, setPxLive] = useState(null);
@@ -220,7 +222,8 @@ export default function Pro({ assetKey, who, title, account }) {
           </div>
         </div>
       )}
-      {err && <p className="sub">{err}</p>}
+      {err && (err.kind ? <Failed what={T("The chart couldn't be read.")} why={err} again={() => setChartRound((n) => n + 1)} /> : <p className="sub">{err}</p>)}
+      {drawBad && <Failed what={T("Your drawings couldn't be read, so they aren't shown. They are safe, and anything you draw now is added to them.")} why={drawBad} again={() => setDrawRound((n) => n + 1)} />}
       {got && got.note && <p className="sub">{got.note}</p>}
       <div className="prochart" style={{ opacity: busy && got ? 0.55 : 1 }}>
         {!got && !err && <div className="empty" style={{ height: px + 120 }}>{busy ? T("Loading…") : ""}</div>}

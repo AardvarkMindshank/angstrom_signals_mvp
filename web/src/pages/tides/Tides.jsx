@@ -2,15 +2,16 @@ import React, { useEffect, useState } from "react";
 import { Rock, Rocks, rockCount } from "../../components/Rock.jsx";
 import Icon, { Arrow, Emo, Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import Mic from "../../components/Mic.jsx";
 import { supabase, me } from "../../lib/supabase.js";
-import { saveSettings } from "../../lib/account.js";
+import { keepChoice } from "../../lib/account.js";
 import { postComment } from "../../lib/assets.js";
 import { signed } from "../../lib/format.js";
 import StormTimeline from "./StormTimeline.jsx";
 import Waves from "./WavesPhone.jsx";
 import TidesHero from "./TidesHero.jsx";
+import Failed from "../../components/Failed.jsx";
 
 // 🌊 Tides: the macro picture. The sky and sea are drawn from the readings (calm to storm, the water level from the
 // Tide's score); then the Navigator's factual note, your take, the storm-warnings calendar, the waves and the
@@ -21,21 +22,23 @@ export default function Tides({ account }) {
   const saved = ((account && account.settings) || {}).tides_range;
   const [range, setRange] = useState(["3M", "6M", "1Y", "2Y"].includes(saved) ? saved : "1Y");
   const [d, setD] = useState(null);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(null), [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
     call(`/tides?lang=${lang}&range=${range}`).then((x) => live && setD(x))
-      .catch((e) => live && setErr(e.status === 0 ? T("Tides isn't reachable just now. Please try again in a minute.") : T("Tides couldn't load just now. Please try again.")));
+      .then(() => live && setErr(null)).catch(async (e) => { const w = await whyFailed(e); if (live) setErr(w); });
     return () => { live = false; };
-  }, [range]);
-  const pick = (r) => { setRange(r); saveSettings({ tides_range: r }).catch(() => {}); };
-  if (err) return <div className="page"><h1 className="ptitle"><Tile n="waves-horizontal" size={22} /> {T("Tides")}</h1><p className="note bad">{err}</p></div>;
+  }, [range, round]);
+  const failed = err && <Failed what={T("Tides couldn't be read.")} why={err} again={() => setRound((n) => n + 1)} />;
+  const pick = (r) => { setRange(r); keepChoice({ tides_range: r }); };
+  if (err && !d) return <div className="page"><h1 className="ptitle"><Tile n="waves-horizontal" size={22} /> {T("Tides")}</h1>{failed}</div>;
   if (!d) return <div className="page"><h1 className="ptitle"><Tile n="waves-horizontal" size={22} /> {T("Tides")}</h1><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>;
   if (!d.ready) return <div className="page"><h1 className="ptitle"><Tile n="waves-horizontal" size={22} /> {T("Tides")}</h1><p className="sub">{T("Tides has not got enough data yet.")}</p></div>;
   const h = d.hero;
   return (
     <div className="page tidesp">
       <h1 className="ptitle"><Tile n="waves-horizontal" size={22} /> {T("Tides")}</h1>
+      {failed}
       <TidesHero h={h} />
 
       <div className="tnoterow">

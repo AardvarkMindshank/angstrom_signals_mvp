@@ -5,7 +5,7 @@ import Icon from "../../components/Icon.jsx";
 import Mic from "../../components/Mic.jsx";
 import { T } from "../../lib/i18n.js";
 import { dayMonth, moment } from "../../lib/format.js";
-import { currentSettings, saveSettings } from "../../lib/account.js";
+import { currentSettings, keepChoice } from "../../lib/account.js";
 import { Answer, BAND, BANDS, QS, V, exact, sg, stageWord, usd } from "./georgeCase.jsx";
 export { exact, sg, usd };
 
@@ -19,7 +19,7 @@ export const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1
 // A section that folds to what matters; open or shut is remembered. First visit: only the first is open
 export function Fold({ name, icon, title, note, summary, first, force, children }) {
   const saved = (currentSettings().george_open || {})[name], [open, setOpen] = useState(saved === undefined ? !!first : !!saved);
-  const put = (v) => { setOpen(v); saveSettings({ george_open: { ...(currentSettings().george_open || {}), [name]: v } }).catch(() => {}); };
+  const put = (v) => { setOpen(v); keepChoice({ george_open: { ...(currentSettings().george_open || {}), [name]: v } }); };
   useEffect(() => { if (force && !open) put(true); }, [force]);                       // something tapped in the folded summary opens the section on it
   return <section className={"ge-fold" + (open ? "" : " shut")}><button type="button" className="ge-fh" aria-expanded={open} onClick={() => put(!open)}><Icon n={icon} size={18} /><h2>{title}</h2><span className="ge-note">{note}</span><span className="ge-tog"><span>{open ? T("Close") : T("Open")}</span><Icon n={open ? "chevron-up" : "chevron-down"} size={18} tone={false} /></span></button>{open ? children : summary}</section>;
 }

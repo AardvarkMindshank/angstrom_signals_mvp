@@ -3,6 +3,9 @@ import { T } from "../../lib/i18n.js";
 import { dayMonthYear, num } from "../../lib/format.js";
 import { supabase } from "../../lib/supabase.js";
 import Icon from "../../components/Icon.jsx";
+import { one } from "../../lib/store.js";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
 
 // Evidence (the classic app's long-run test, 5 Dec 2026): over this asset's own history, has a high or low Trend
 // reading been followed by matching moves? A plain verdict first, then the figures. The background worker
@@ -10,17 +13,18 @@ import Icon from "../../components/Icon.jsx";
 export const EVIDENCE_VERSION = 2;          // evidence.VERSION: an older record is waiting for its rebuild
 
 export default function Evidence({ assetKey, name }) {
-  const [rec, setRec] = useState(undefined);
+  const [rec, setRec] = useState(undefined), [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
     setRec(undefined);
-    supabase.from("asset_evidence").select("payload, computed_at").eq("asset_key", assetKey).maybeSingle()
-      .then(({ data }) => live && setRec(data && data.payload && data.payload.version === EVIDENCE_VERSION ? { ...data.payload, computed_at: data.computed_at } : null))
-      .catch(() => live && setRec(null));
+    one(supabase.from("asset_evidence").select("payload, computed_at").eq("asset_key", assetKey).limit(1))
+      .then((data) => live && setRec(data && data.payload && data.payload.version === EVIDENCE_VERSION ? { ...data.payload, computed_at: data.computed_at } : null))
+      .catch(async (e) => { const bad = await whyFailed(e); if (live) setRec({ bad }); });
     return () => { live = false; };
-  }, [assetKey]);
+  }, [assetKey, round]);
 
   if (rec === undefined) return <section className="card"><p className="sub">{T("Loading…")}</p></section>;
+  if (rec && rec.bad) return <section className="card"><Failed what={T("The long-run test couldn't be read.")} why={rec.bad} again={() => setRound((n) => n + 1)} /></section>;
   if (rec === null) return <section className="card"><p className="sub">{T("The long-run test for {name} hasn't been prepared yet. MarketNavi adds it within a few minutes of an asset being watched, then refreshes it daily.", { name })}</p></section>;
   if (rec.too_short) return <section className="card"><p className="sub">{T("{name} doesn't have enough price history to test yet. The test needs about two and a half years of daily prices.", { name })}</p></section>;
 

@@ -7,6 +7,7 @@ import MaxPainStack from "./MaxPainStack.jsx";
 import LiqMap from "./LiqMap.jsx";
 import OrderBookHeat from "./OrderBookHeat.jsx";
 import { Analysts, EarningsReaction, ExpectedMove, DvolCard, Insiders, Ownership, Crowd } from "./InsightCards.jsx";
+import { extra } from "../../lib/store.js";
 
 // Crypto: the futures market (funding, open interest, liquidations and where they cluster) and Max pain. Equities
 // ("Earnings & options"): the earnings dates, options positioning, Max pain and short interest.
@@ -195,7 +196,7 @@ function MaxPain({ assetKey, crypto, price }) {
       .finally(() => live && setBusy(false));
     return () => { live = false; };
   }, [assetKey, expiry]);
-  useEffect(() => { let live = true; maxPain(assetKey).then((p) => live && setSnap(p)); return () => { live = false; }; }, [assetKey]);
+  useEffect(() => { let live = true; extra(maxPain(assetKey)).then((p) => live && setSnap(p)); return () => { live = false; }; }, [assetKey]);
   const [stack, setStack] = useState(null);
   useEffect(() => { let live = true; setStack(null); assetMaxPainStack(assetKey, price).then((s) => live && setStack(s)).catch(() => {}); return () => { live = false; }; }, [assetKey]);
   // The expiry shown first: the nearest one, unless one of the next three holds at least three times its open

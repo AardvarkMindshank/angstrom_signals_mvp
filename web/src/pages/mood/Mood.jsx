@@ -6,6 +6,9 @@ import News from "../asset/News.jsx";
 import { asset, crowdRow, altStored } from "../../lib/assets.js";
 import Community from "../asset/Community.jsx";
 import { useSwitch, linkProps } from "../../components/Switch.jsx";
+import { one } from "../../lib/store.js";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
 
 // 🌤️ Market sentiment: the crypto market's and the stock market's news mood, read like an asset's news (the same
 // report shape), with the members' take and comments. Shared by everyone, updated about every 12 hours.
@@ -18,12 +21,13 @@ export default function Mood({ market: wanted, account }) {
   const [mk, goMk] = useSwitch(market);
   // ⚡ Switching market keeps the one on screen, dimmed, until the other has loaded (then everything below changes together).
   const [got, setGot] = useState({ market: null, row: undefined });
+  const [bad, setBad] = useState(null), [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
-    supabase.from("market_mood").select("market_key, sentiment_report, sentiment_updated_at").eq("market_key", market).limit(1)
-      .then(({ data }) => live && setGot({ market, row: (data || [])[0] || null }), () => live && setGot({ market, row: null }));
+    one(supabase.from("market_mood").select("market_key, sentiment_report, sentiment_updated_at").eq("market_key", market).limit(1))
+      .then((row) => { if (live) { setGot({ market, row }); setBad(null); } }, async (e) => { const w = await whyFailed(e); if (live) setBad(w); });
     return () => { live = false; };
-  }, [market]);
+  }, [market, round]);
   const row = got.row, shownMarket = got.market || market, waiting = got.market !== market;
   // The price behind the market's sentiment chart: Bitcoin for crypto, the S&P 500 fund (SPY) for stocks.
   const [proxy, setProxy] = useState(null);

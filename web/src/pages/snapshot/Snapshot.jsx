@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { sentStep } from "../../lib/sentiment.js";
 import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
 import { T, lang } from "../../lib/i18n.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed, ServiceError } from "../../lib/service.js";
 import { SUPABASE_URL, supabase } from "../../lib/supabase.js";
-import { saveSettings } from "../../lib/account.js";
+import { keepChoice } from "../../lib/account.js";
 import { usd, signed, weekday, moment } from "../../lib/format.js";
 import { assetHref, Logo } from "../../components/Search.jsx";
 import Icon, { Arrow, Emo, Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
@@ -15,11 +15,15 @@ import { sentimentHistory } from "../../lib/sentimentHistory.js";
 import { insightsOf, universe, watchlists } from "../../lib/assets.js";
 import { compact } from "../../lib/format.js";
 import { marketIcon } from "../../lib/markets.js";
+import Failed from "../../components/Failed.jsx";
+import { useRead } from "../../lib/store.js";
 
 // 📸 Snapshot: where a member starts the day. The daily video and the two spoken briefings, the Tides card, what
 // changed since the last visit, the two market moods, the highest and lowest Trend in your watchlist, your funnels and
 // the markets strip. The data service works each part out as the classic page does (service/snapshot.py).
 const MEDIA = (path) => `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/briefings/${path}`;
+// What has been made so far ({} when nothing yet); a read that failed is thrown, never "on its way"
+const made = (path) => fresh(path).then((r) => { if (r.ok) return r.json(); if (r.status === 400 || r.status === 404) return {}; throw new ServiceError(r.status, "media list"); }, () => { throw new ServiceError(0, "unreachable"); });
 export const fresh = (path) => fetch(`${MEDIA(path)}?fresh=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" });
 export const versioned = (path, madeAt) => { const v = String(madeAt || "").replace(/\D/g, "").slice(0, 14); return v ? `${MEDIA(path)}?v=${v}` : MEDIA(path); };
 export const clock = (s) => { s = Math.round(+s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -30,7 +34,7 @@ const keep = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } c
 
 export default function Snapshot({ account }) {
   const [snap, setSnap] = useState(() => { try { return JSON.parse(localStorage.getItem("mn_snap_last")); } catch (e) { return null; } });   // the last one seen, at once
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(null), [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
     // The first look of a browser session keeps this visit as the "last visit" for next time, as the classic page
@@ -42,11 +46,11 @@ export default function Snapshot({ account }) {
       else { const c = read("mn_snap_changes"); if (c) s.changes = c; }
       setSnap(s);
       try { localStorage.setItem("mn_snap_last", JSON.stringify(s)); } catch (e) { /* full or private */ }
-    }).catch((e) => live && setErr(e.status === 0 ? T("Snapshot isn't reachable just now. Please try again in a minute.") : T("Snapshot couldn't load just now. Please try again.")));
+    }).then(() => live && setErr(null)).catch(async (e) => { const w = await whyFailed(e); if (live) setErr(w); });
     load();
-    const timer = setInterval(() => { if (document.visibilityState === "visible") call(`/snapshot?lang=${lang}`).then((s) => { if (!live) return; const c = read("mn_snap_changes"); if (c) s.changes = c; setSnap(s); }).catch(() => {}); }, 5 * 60000);
+    const timer = setInterval(() => { if (document.visibilityState === "visible") call(`/snapshot?lang=${lang}`).then((s) => { if (!live) return; const c = read("mn_snap_changes"); if (c) s.changes = c; setSnap(s); setErr(null); }).catch((e) => console.warn("Snapshot kept as it was:", e.message)); }, 5 * 60000);
     return () => { live = false; clearInterval(timer); };
-  }, []);
+  }, [round]);
 
   // ↘️ The daily video's size, dragged from its corner and kept on this device (6 Dec 2026): a share of the row's
   // width. Up to 60% the other two columns share what's left; beyond that the video takes the row and they sit below.
@@ -68,9 +72,9 @@ export default function Snapshot({ account }) {
           <Outlook />
           <Passage account={account} />
         </div>
-        {snap ? <Tides card={snap.tides} /> : <div className="empty" style={{ minHeight: 240 }}>{err || T("Loading…")}</div>}
+        {snap ? <Tides card={snap.tides} /> : <div className="empty" style={{ minHeight: 240 }}>{err ? "" : T("Loading…")}</div>}
       </div>
-      {err && <p className="note bad">{err}</p>}
+      {err && <Failed what={snap ? T("Snapshot couldn't be read again, so this is the last one.") : T("Snapshot couldn't be read.")} why={err} again={() => setRound((n) => n + 1)} />}
       {snap && (
         <>
           <Changes c={snap.changes} />
@@ -88,7 +92,6 @@ export default function Snapshot({ account }) {
 // ---- 🎬 the daily video, and the once-a-day pop-up ---------------------------------------------------------------
 
 export function Video({ account, day: chosen, size }) {
-  const [meta, setMeta] = useState(undefined);
   const [text, setText] = useState(null);
   const [pop, setPop] = useState(false);
   // 🏮 Shore Leave, the Sunday video on commodities and currencies (27 Dec 2026): a second tab in the same box, there all
@@ -96,14 +99,14 @@ export function Video({ account, day: chosen, size }) {
   const [shores, setShores] = useState(undefined);        // {Sunday: its Shore Leave}; undefined until known
   const [tubes, setTubes] = useState({});
   const [tab, setTab] = useState(() => ((account && account.settings) || {}).video_tab === "shore" ? "shore" : "daily");
-  const pick = (k) => { setTab(k); if (!chosen) saveSettings({ video_tab: k }).catch(() => {}); };
+  const pick = (k) => { setTab(k); if (!chosen) keepChoice({ video_tab: k }); };
   useEffect(() => {
     // the daily video never waits more than 2 seconds for it; a late answer still brings the tabs
     const late = setTimeout(() => setShores((s) => s || {}), 2000);
     fresh("video/shore.json").then((r) => (r.ok ? r.json() : null)).then((s) => setShores(s || {})).catch(() => setShores({})).finally(() => clearTimeout(late));
     fresh("video/youtube.json").then((r) => (r.ok ? r.json() : {})).then((y) => setTubes(y || {})).catch(() => {});
   }, []);
-  useEffect(() => { fresh("video/videos.json").then((r) => (r.ok ? r.json() : {})).then(setMeta).catch(() => setMeta({})); }, []);
+  const { data: meta, why, again } = useRead(() => made("video/videos.json"), []);
   const top = meta ? (chosen ? (meta[chosen] && typeof meta[chosen] === "object" ? [chosen, meta[chosen]] : null) : newest(meta)) : null;
   const day = top ? top[0] : "", m = top ? top[1] : {};
   const urls = day ? { land: versioned(`video/${day}_land.mp4`, m.made_at), port: versioned(`video/${day}_port.mp4`, m.made_at),
@@ -117,7 +120,7 @@ export function Video({ account, day: chosen, size }) {
     if (seen === day || settings.daily_video_seen === day) return;
     setPop(true);
     try { localStorage.setItem("mn_dv_seen", day); } catch (e) { /* private window */ }
-    saveSettings({ daily_video_seen: day }).catch(() => {});
+    keepChoice({ daily_video_seen: day });
   }, [day]);
   const isDay = (d) => /^\d{4}-\d\d-\d\d$/.test(d || "") && !isNaN(new Date(d));
   const whole = (s, d) => s && s.day === d && isDay(s.day) && isDay(s.end);
@@ -130,7 +133,7 @@ export function Video({ account, day: chosen, size }) {
     <section className="media">
       <div className="mhead" title={tip}><b><Icon n="clapperboard" /> {T("Daily video")}</b>{day && <span className="m">{T("{day} · {who} · {length}", { day: weekday(day), who: T(String(m.presenter || "")), length: clock(m.seconds) })}</span>}{!day && meta === undefined && <span className="m">&nbsp;</span>}</div>
       {(shore || (shores === undefined && !chosen)) && <VideoTabs tab={tab} pick={pick} waiting={!shore} />}
-      {meta === undefined || shores === undefined ? <><div className="empty dvwait">{T("Loading…")}</div><div className="dvfoot" style={{ visibility: "hidden" }}><ReadIt text="" load={() => {}} /></div></>
+      {meta === undefined && why ? <Failed what={T("The daily video couldn't be read.")} why={why} again={again} /> : meta === undefined || shores === undefined ? <><div className="empty dvwait">{T("Loading…")}</div><div className="dvfoot" style={{ visibility: "hidden" }}><ReadIt text="" load={() => {}} /></div></>
         : !urls ? <p className="sub">{chosen ? T("None for this day.") : T("The first video is on its way.")}</p> : (
           <>
             <div className="dv">
@@ -243,10 +246,10 @@ function ReadIt({ text, load, start = false }) {
 const EDITION = () => ({ east: T("Asia & Europe edition"), west: T("Americas edition") });
 
 export function Outlook({ day: chosen }) {
-  const [meta, setMeta] = useState(undefined);
+  const { data: meta, why, again } = useRead(() => made("general/episodes.json"), []);
   const [text, setText] = useState(null);
   const [edition, setEdition] = useState(null);
-  useEffect(() => { fresh("general/episodes.json").then((r) => (r.ok ? r.json() : {})).then(setMeta).catch(() => setMeta({})); }, []);
+  
   useEffect(() => { setText(null); setEdition(null); }, [chosen]);
   const ofDay = chosen && meta ? Object.entries(meta).filter(([k, m]) => m && typeof m === "object" && k.slice(0, 10) === chosen)
     .sort((a, b) => String(b[1].made_at || "").localeCompare(String(a[1].made_at || ""))) : [];
@@ -256,7 +259,7 @@ export function Outlook({ day: chosen }) {
     <section className="media">
       <div className="mhead" title={tip}><b><Icon n="globe" /> {T("Morning Outlook")}</b>
         {top && <span className="m">{T("{day} · {edition} · {length}", { day: weekday(top[0].slice(0, 10)), edition: EDITION()[top[0].slice(11)] || "", length: clock(top[1].seconds) })}</span>}</div>
-      {meta === undefined ? <p className="sub">{T("Loading…")}</p> : !top ? <p className="sub">{chosen ? T("None for this day.") : T("The first edition is on its way.")}</p> : (
+      {meta === undefined ? (why ? <Failed what={T("The Morning Outlook couldn't be read.")} why={why} again={again} /> : <p className="sub">{T("Loading…")}</p>) : !top ? <p className="sub">{chosen ? T("None for this day.") : T("The first edition is on its way.")}</p> : (
         <>
           {ofDay.length > 1 && <div className="seg" style={{ marginBottom: 8, width: "fit-content" }}>{ofDay.map(([k]) => <button key={k} type="button" className={top[0] === k ? "on" : ""} onClick={() => { setEdition(k); setText(null); }}>{EDITION()[k.slice(11)] || k.slice(11)}</button>)}</div>}
           <audio key={top[0]} controls preload="none" src={versioned(`general/${top[0]}.mp3`, top[1].made_at)} />
@@ -270,9 +273,8 @@ export function Outlook({ day: chosen }) {
 export function Passage({ account, day: chosen, written }) {
   const pro = ["pro", "elite"].includes(account && account.plan);
   const b = ((account && account.settings) || {}).briefing || {};
-  const [meta, setMeta] = useState(undefined);
+  const { data: meta, why, again } = useRead(() => (pro && b.token ? made(`${b.token}/episodes.json`) : Promise.resolve({})), []);
   const [text, setText] = useState(null);
-  useEffect(() => { if (pro && b.token) fresh(`${b.token}/episodes.json`).then((r) => (r.ok ? r.json() : {})).then(setMeta).catch(() => setMeta({})); else setMeta({}); }, []);
   useEffect(() => { setText(null); }, [chosen]);
   const top = meta ? (chosen ? (Object.entries(meta).filter(([k, m]) => m && typeof m === "object" && k.slice(0, 10) === chosen)
     .sort((a, b) => String(b[1].made_at || "").localeCompare(String(a[1].made_at || "")))[0] || null) : newest(meta)) : null;
@@ -282,7 +284,7 @@ export function Passage({ account, day: chosen, written }) {
       <div className="mhead" title={tip}><b><Icon n="compass" /> {T("Your Passage Plan")}</b>
         {top && <span className="m">{T("{day} · {length}", { day: weekday(top[0].slice(0, 10)), length: clock(top[1].seconds) })}</span>}</div>
       {!pro ? <p className="sub">{T("Written and spoken for your own watchlist and funnels each morning. Comes with Pro.")}</p>
-        : meta === undefined ? <p className="sub">{T("Loading…")}</p>
+        : meta === undefined && !written ? (why ? <Failed what={T("Your Passage Plan couldn't be read.")} why={why} again={again} /> : <p className="sub">{T("Loading…")}</p>)
         : !top && !written ? <p className="sub">{chosen ? T("None for this day.") : T("Not made yet today. It is made ready each morning.")}</p> : (
           <>
             {top && <audio key={top[0]} controls preload="none" src={versioned(`${b.token}/${top[0]}.mp3`, top[1].made_at)} />}

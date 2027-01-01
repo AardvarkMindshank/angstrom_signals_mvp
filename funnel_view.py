@@ -21,11 +21,8 @@ PRICE_LIMIT = 40                        # per funnel, beyond its Candidates: ass
 
 
 def load_funnels(supabase, user_id) -> list[dict]:
-    try:
-        return (supabase.table("funnels").select("*").eq("owner_id", user_id).order("created_at")
-                .execute().data or [])
-    except Exception:                   # tables not installed yet
-        return []
+    return (supabase.table("funnels").select("*").eq("owner_id", user_id).order("created_at")
+            .execute().data or [])
 
 
 def load_coins(supabase, funnel_id) -> dict[str, dict]:

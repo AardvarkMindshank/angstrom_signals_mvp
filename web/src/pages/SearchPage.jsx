@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { sentStep } from "../lib/sentiment.js";
 import { T, lang } from "../lib/i18n.js";
-import { search } from "../lib/service.js";
+import { search, whyFailed } from "../lib/service.js";
 import { universe } from "../lib/assets.js";
 import { signed, tone, dayMonthYear } from "../lib/format.js";
 import { assetHref } from "../components/Search.jsx";
 import { openNavigator } from "../components/Navigator.jsx";
 import Pill from "../components/Pill.jsx";
+import Failed from "../components/Failed.jsx";
 
 const sc = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));
 const ago = (iso) => {
@@ -19,14 +20,14 @@ const ago = (iso) => {
 // mentioned, and the member's own Logbook. The Navigator can sum it up.
 export default function SearchPage({ q }) {
   const [got, setGot] = useState(null);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(null), [round, setRound] = useState(0);
   const [names, setNames] = useState({});
   useEffect(() => {
-    let live = true; setGot(null); setErr("");
-    search(q).then((g) => live && setGot(g)).catch((e) => live && setErr(e.status === 0 ? T("Search isn't reachable just now. Please try again in a minute.") : T("Search couldn't run just now.")));
+    let live = true; setGot(null); setErr(null);
+    search(q).then((g) => live && setGot(g)).catch((e) => live && (e.status === 400 || e.status === 422 ? setErr({ words: true }) : whyFailed(e).then((w) => live && setErr(w))));
     universe().then((u) => live && setNames(Object.fromEntries(u.map((a) => [a.key, a])))).catch(() => {});
     return () => { live = false; };
-  }, [q]);
+  }, [q, round]);
   const mood = got ? sc(got.mood) : null;
   const summarise = () => openNavigator({
     question: T("Summarise what the news says about “{q}” and what it means for the markets, citing the headlines.", { q }),
@@ -36,7 +37,8 @@ export default function SearchPage({ q }) {
     <div className="page">
       <div>
         <h1 className="ptitle">“{q}”</h1>
-        <p className="sub">{!got ? (err || T("Searching…")) : T("{n} headlines mention it, across every asset and market MarketNavi follows.", { n: got.count })}</p>
+        {err && !err.words && <Failed what={T("The search couldn't run.")} why={err} again={() => setRound((n) => n + 1)} />}
+        <p className="sub">{!got ? (err ? (err.words ? T("Search needs 2 to 80 letters or numbers.") : "") : T("Searching…")) : T("{n} headlines mention it, across every asset and market MarketNavi follows.", { n: got.count })}</p>
       </div>
       {got && got.count > 0 && (
         <section className="tiles closed">

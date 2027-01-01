@@ -21,6 +21,10 @@ import Pill from "../../components/Pill.jsx";
 import { sentimentHistory, onDay, localDay } from "../../lib/sentimentHistory.js";
 import { useSwitch } from "../../components/Switch.jsx";
 import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
+import { extra } from "../../lib/store.js";
+import { notSaved } from "../../lib/account.js";
 
 // 📔 Journal › Daily log (29 Nov 2026, approved mock-up B): one day. The week strip picks the day; then the morning (the
 // day's video, Morning Outlook and Passage Plan, and the member's own course), the market that day, the trades opened
@@ -39,6 +43,9 @@ const clock = (iso, zone) => { try { return new Intl.DateTimeFormat(loc(), { hou
 const REGIME = () => ({ trending_up: [T("Trending up"), "up"], trending_down: [T("Trending down"), "down"], trending_mixed: [T("Trending, mixed"), "side"],
   ranging: [T("Ranging"), "side"], transitional: [T("Transitional"), "side"] });
 const ARROW = { up: "arrow-up-right", down: "arrow-down-right", side: "arrow-right" };
+
+const half = { get: (day) => { try { return JSON.parse(sessionStorage.getItem("mn_checkin_" + day)) || {}; } catch (e) { return {}; } },
+  set: (day, k) => { try { if (Object.keys(k).length) sessionStorage.setItem("mn_checkin_" + day, JSON.stringify(k)); else sessionStorage.removeItem("mn_checkin_" + day); } catch (e) { /* private window */ } } };
 
 export default function DailyLog({ account, day: asked }) {
   const zone = account.zone;
@@ -60,25 +67,28 @@ export default function DailyLog({ account, day: asked }) {
   const [done, setDone] = useState(null);            // the trading day just checked in on this morning
   // 💼 the portfolio's value at each close this week (portfolio_daily) and now (7 Dec 2026)
   const [pf, setPf] = useState({ rows: [], now: null });
+  const [bad, setBad] = useState(null), [round, setRound] = useState(0);      // the days couldn't be read: nothing can be saved over them (1 Jan 2027)
   useEffect(() => {
     let live = true;
-    Promise.all([portfolioDays(week[0], week[6]).catch(() => []), week.includes(today) ? portfolioNow().catch(() => null) : null])
+    Promise.all([extra(portfolioDays(week[0], week[6]), []), week.includes(today) ? extra(portfolioNow()) : null])
       .then(([rows, now]) => live && setPf({ rows, now }));
     return () => { live = false; };
   }, [monday]);
-  useEffect(() => { connections().then(setConns).catch(() => setConns([])); loadPlans().then(setPlans).catch(() => setPlans({})); }, []);
+  useEffect(() => { extra(connections().then(setConns)); extra(loadPlans().then(setPlans)); }, []);
   useEffect(() => {
     let live = true;
     const from = monday < shiftDay(today, -90) ? monday : shiftDay(today, -90);
     const to = sunday > today ? sunday : today;
     // both arrive together, so a day is never shown as a day off before its trades are in
-    Promise.all([journalDays(from, to).catch(() => ({})), tradesByDay(from, to, zone).catch(() => ({}))])
-      .then(([d, t]) => { if (live) { setTrades(t); setDays(d); } });
+    Promise.all([journalDays(from, to), tradesByDay(from, to, zone)])
+      .then(([d, t]) => { if (live) { setTrades(t); setDays(d); setBad(null); } }, async (e) => { const w = await whyFailed(e); if (live) setBad(w); });
     return () => { live = false; };
-  }, [monday]);
+  }, [monday, round]);
   // The check-in's draft: set afresh when the day changes or the days arrive (not on every save, so a half-done
   // check-in survives adding a course point or marking the day).
-  useEffect(() => { setRow((days && days[day]) || blankDay(day)); }, [day, days === null]);
+  // What was typed and not saved yet is kept for each day while the app is open, so a look at another day or tab never loses it.
+  useEffect(() => { const d = days && days[day]; setRow({ ...(d || blankDay(day)), ...(days ? half.get(day) : {}) }); }, [day, days === null]);
+  const draft = (next) => { setRow(next); const d = (days && days[day]) || blankDay(day), k = Object.fromEntries(["mood", "tags", "note"].filter((x) => JSON.stringify(next[x]) !== JSON.stringify(d[x])).map((x) => [x, next[x]])); half.set(day, k); };
   const saved = (d) => (r) => {
     setDays((all) => ({ ...all, [d]: r }));
     if (d === day) setRow((cur) => ({ ...cur, traded: r.traded, checked_in_at: r.checked_in_at,
@@ -129,7 +139,7 @@ export default function DailyLog({ account, day: asked }) {
         [...c.slice(0, nc), ...e.slice(0, 6 - Math.min(nc, c.length))].forEach(([k, n, f]) => { names.set(k, n); fulls.set(k, f); watch.push(k); });
       } catch (e) { /* no watchlist */ }
       const keys = [...traded, ...held.slice(0, 40), ...watch];
-      const [got, hist] = await Promise.all([readingsOn(day, keys).catch(() => ({})), sentimentHistory(keys).catch(() => ({}))]);
+      const [got, hist] = await Promise.all([extra(readingsOn(day, keys), {}), extra(sentimentHistory(keys), {})]);
       // 📰 each asset's news sentiment that day (the last score on or before it, if within a week)
       const mood = (k) => { const p = onDay(hist[k], day); return p && localDay(p.at) >= shiftDay(day, -7) ? p.v : null; };
       const item = (k) => ({ key: k, name: names.get(k), full: fulls.get(k), r: got[k] || null, mood: mood(k) });
@@ -155,8 +165,10 @@ export default function DailyLog({ account, day: asked }) {
   // This morning's first step: the check-in on the last trading day (two weeks back at most), while it's still to do.
   const last = day === today ? lastTradingDay(days, traded, today, shiftDay(today, -14)) : null;
   const due = last && !checkedIn(days[last]) ? last : null;
+  if (days === null) return bad ? <Failed what={T("Your journal couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} /> : <div className="empty">{T("Loading…")}</div>;
   return (
     <>
+      {bad && <Failed what={T("This week couldn't be read.")} why={bad} again={() => setRound((n) => n + 1)} />}
       <div className="jtoprow">
       <div className="jweekcol">
       <div className="jweekbar">
@@ -238,7 +250,7 @@ export default function DailyLog({ account, day: asked }) {
 
           <AgainstPlan trades={trades} plans={plans} />
 
-          <CheckIn row={row} setRow={setRow} day={day} today={today} future={isFuture(day)} stored={stored(day)} auto={traded(day)} onSaved={saved(day)} />
+          <CheckIn row={row} setRow={draft} day={day} today={today} future={isFuture(day)} stored={stored(day)} auto={traded(day)} onSaved={saved(day)} />
         </div>
 
       </div>
@@ -255,7 +267,7 @@ function PlanBox({ stored, day, step, onSaved }) {
   const plan = stored.plan || [];
   const save = async (next) => {
     setMsg("");
-    try { onSaved(await saveJournalDay({ ...stored, plan: next }, false)); setMsg(T("Saved.")); setTimeout(() => setMsg(""), 2500); return true; }
+    try { onSaved(await saveJournalDay(stored, { ...stored, plan: next }, false)); setMsg(T("Saved.")); setTimeout(() => setMsg(""), 2500); return true; }
     catch (e) { setMsg(T("Could not save. Please try again.")); return false; }
   };
   // The words stay in the box until they are saved, so nothing typed is lost if the save fails.
@@ -397,7 +409,7 @@ function TradedMark({ stored, auto, onSaved }) {
   const now = tradingDay(stored, auto);
   const set = async (v) => {
     setBusy(true);
-    try { onSaved(await saveJournalDay({ ...stored, traded: stored.traded === v ? null : v }, false)); } catch (e) { /* stays as it was */ }
+    try { onSaved(await saveJournalDay(stored, { ...stored, traded: stored.traded === v ? null : v }, false)); } catch (e) { notSaved(); }
     setBusy(false);
   };
   return (
@@ -422,7 +434,7 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
   const words = STATE_WORD();
   const save = async () => {
     setBusy(true); setMsg("");
-    try { const r = await saveJournalDay({ ...row, traded: stored.traded }, true); onSaved(r); setMsg(T("Check-in saved.")); }
+    try { const r = await saveJournalDay(stored, { ...row, traded: stored.traded }, true); half.set(day, {}); onSaved(r); setMsg(T("Check-in saved.")); }
     catch (e) { setMsg(T("Could not save. Please try again.")); }
     setBusy(false);
   };

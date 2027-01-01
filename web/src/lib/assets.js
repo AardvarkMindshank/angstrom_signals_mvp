@@ -2,7 +2,9 @@
 // app and the background worker fill (asset_market, the crypto and equity universes, readings_daily, tides_daily),
 // so every number matches the rest of MarketNavi. Member rows (alerts, trades, watchlists) go through the row rules.
 import { supabase, me } from "./supabase.js";
+import { watchSet } from "./account.js";
 import { cfSearchList, cfOf } from "./markets.js";
+import { extra, one as row, rows as list } from "../lib/store.js";
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 const once = (fn) => { let p = null; const get = () => (p = p || fn().catch((e) => { p = null; throw e; })); get.reset = () => { p = null; }; return get; };
@@ -17,14 +19,14 @@ export const parseKey = (key) => {
 
 export const universe = once(async () => {
   const [c, e] = await Promise.all([
-    supabase.from("crypto_universe").select("coin_id,symbol,name,rank,pair").eq("included", true).order("rank").limit(1000),
-    supabase.from("equity_universe").select("ticker,name,sector,rank").eq("included", true).order("rank").limit(1000),
+    list(supabase.from("crypto_universe").select("coin_id,symbol,name,rank,pair").eq("included", true).order("rank").limit(1000)),
+    list(supabase.from("equity_universe").select("ticker,name,sector,rank").eq("included", true).order("rank").limit(1000)),
   ]);
-  const crypto = (c.data || []).map((r) => ({ key: keyFor("crypto", r.coin_id), kind: "crypto", id: r.coin_id, symbol: r.symbol,
+  const crypto = c.map((r) => ({ key: keyFor("crypto", r.coin_id), kind: "crypto", id: r.coin_id, symbol: r.symbol,
     // Only a real Binance pair: a coin priced from Yahoo is stored as "yahoo:XMR-USD", which was shown on its page as
     // "Binance yahoo:XMR-USD" and asked of Binance for its hourly candles (25 Dec 2026).
     name: r.name, rank: r.rank, pair: String(r.pair || "").startsWith("yahoo:") ? null : r.pair }));
-  const equity = (e.data || []).map((r) => ({ key: keyFor("equity", r.ticker), kind: "equity", id: r.ticker, symbol: r.ticker,
+  const equity = e.map((r) => ({ key: keyFor("equity", r.ticker), kind: "equity", id: r.ticker, symbol: r.ticker,
     name: r.name, rank: r.rank, sector: r.sector }));
   return [...crypto, ...cfSearchList(), ...equity.filter((a) => !cfOf(a.id))];
 });
@@ -140,76 +142,40 @@ export const tide = once(async () => {
 // Max pain for the next expiry after today (as the classic app opens it): the latest snapshot's rows, one per expiry,
 // and of those the soonest expiry not yet past (5 Dec 2026: the latest row alone could be yesterday's expiry).
 export async function maxPain(key) {
-  try {
-    const rows = must(await supabase.from("options_pain").select("recorded_at,expiry,spot,max_pain,call_oi,put_oi,strikes,source")
-      .eq("asset_key", key).order("recorded_at", { ascending: false }).limit(20)) || [];
+    const rows = await list(supabase.from("options_pain").select("recorded_at,expiry,spot,max_pain,call_oi,put_oi,strikes,source")
+      .eq("asset_key", key).order("recorded_at", { ascending: false }).limit(20));
     if (!rows.length) return null;
     const today = new Date().toISOString().slice(0, 10);
     const latest = rows.filter((r) => String(r.recorded_at).slice(0, 10) === String(rows[0].recorded_at).slice(0, 10));
     const ahead = rows.filter((r) => String(r.expiry) >= today).sort((a, b) => String(a.expiry).localeCompare(String(b.expiry))
       || String(b.recorded_at).localeCompare(String(a.recorded_at)));
     return ahead[0] || latest[0];
-  } catch (e) { return null; }
 }
 
 // 💵 A stock's dividend facts (asset_market.dividend, kept by the worker from Yahoo; 6 Dec 2026). Read on its own, so a
 // missing column (before sql/2027-01-08_dividends.sql) never stops the asset page.
-export async function dividendOf(assetKey) {
-  try {
-    const { data, error } = await supabase.from("asset_market").select("dividend").eq("asset_key", assetKey).limit(1);
-    return error ? null : ((data && data[0] && data[0].dividend) || null);
-  } catch (e) { return null; }
-}
+export const dividendOf = (assetKey) => extra(row(supabase.from("asset_market").select("dividend").eq("asset_key", assetKey).limit(1)).then((r) => (r && r.dividend) || null));
 
 // 🔎 Asset insights (6 Dec 2026, the "New asset insights" mock-ups): the extra facts the worker keeps for watched and
 // funnel assets (asset_insights.py): links, the 52-week range, analysts, director dealings, earnings reactions, the
 // expected move, ownership and short interest; for coins the links, all-time high and supply. "market:crypto" holds
 // the crypto sectors and trending coins. Null when not looked up yet (or before sql/2027-01-09_asset_insights.sql).
-export async function insightsOf(assetKey) {
-  try {
-    const { data, error } = await supabase.from("asset_insights").select("data,checked_at").eq("asset_key", assetKey).limit(1);
-    return error || !data || !data[0] ? null : { ...data[0].data, checked_at: data[0].checked_at };
-  } catch (e) { return null; }
-}
+export const insightsOf = (assetKey) => extra(row(supabase.from("asset_insights").select("data,checked_at").eq("asset_key", assetKey).limit(1)).then((r) => r && { ...r.data, checked_at: r.checked_at }));
 
 // The new readings, one row a day (insight_readings), oldest first.
-export async function insightReadings(assetKey, days = 120) {
-  try {
-    const { data, error } = await supabase.from("insight_readings").select("*").eq("asset_key", assetKey)
-      .order("day", { ascending: false }).limit(days);
-    return error ? [] : (data || []).reverse();
-  } catch (e) { return []; }
-}
+export const insightReadings = (assetKey, days = 120) => extra(list(supabase.from("insight_readings").select("*").eq("asset_key", assetKey)
+  .order("day", { ascending: false }).limit(days)).then((l) => l.reverse()), []);
 
-export async function earningsHistory(ticker) {
-  try {
-    const today = new Date().toISOString().slice(0, 10);       // past reports only (the table also holds the next one)
-    return must(await supabase.from("earnings_history").select("report_date").eq("ticker", ticker).lt("report_date", today)
-      .order("report_date", { ascending: false }).limit(8)) || [];
-  } catch (e) { return []; }
-}
+export const earningsHistory = (ticker) => extra(list(supabase.from("earnings_history").select("report_date").eq("ticker", ticker)
+  .lt("report_date", new Date().toISOString().slice(0, 10)).order("report_date", { ascending: false }).limit(8)), []);      // past reports only (the table also holds the next one)
 
 // ---- the member's own rows for one asset ---------------------------------------------------------------------------
 
-export async function alerts(id) {
-  try {
-    return must(await supabase.from("user_notifications").select("id,alert_type,message,created_at,is_read")
-      .eq("asset_symbol", id).order("created_at", { ascending: false }).limit(30)) || [];
-  } catch (e) { return []; }
-}
-
-export async function trades(key) {
-  try {
-    return must(await supabase.from("trade_round_trips").select("id,opened_at,closed_at,direction,net_result_usd,result_pct,copied,reward,connection_id,invested_usd,leverage")
-      .eq("asset_key", key).order("closed_at", { ascending: false }).limit(200)) || [];
-  } catch (e) { return []; }
-}
-
-export async function openPositions(key) {
-  try {
-    return must(await supabase.from("trade_open_positions").select("*").eq("asset_key", key)) || [];
-  } catch (e) { return []; }
-}
+export const alerts = (id) => list(supabase.from("user_notifications").select("id,alert_type,message,created_at,is_read")
+  .eq("asset_symbol", id).order("created_at", { ascending: false }).limit(30));
+export const trades = (key) => list(supabase.from("trade_round_trips").select("id,opened_at,closed_at,direction,net_result_usd,result_pct,copied,reward,connection_id,invested_usd,leverage")
+  .eq("asset_key", key).order("closed_at", { ascending: false }).limit(200));
+export const openPositions = (key) => list(supabase.from("trade_open_positions").select("*").eq("asset_key", key));
 
 // ---- intraday candles (crypto) ----------------------------------------------------------------------------------
 // Binance's public market-data address, read straight from the browser: no key, nothing about the member is sent.
@@ -247,19 +213,10 @@ export async function watchName(kind, id, fallback) {
 }
 
 // ---- the watchlist button -----------------------------------------------------------------------------------------
-// The classic app keeps each watchlist as {id: name} on the account's preferences row; this changes one entry.
+// The classic app keeps each watchlist as {id: name} on the account's preferences row; the database changes one entry in place.
 export async function setWatched(kind, id, name, on) {
-  // One entry changed in place by the database (sql/2026-12-20_tradelog_autowatch.sql); before that SQL, the old way.
-  const r = await supabase.rpc("watchlist_set", { p_kind: kind === "crypto" ? "crypto" : "equity", p_id: id, p_name: on ? await watchName(kind, id, name) : null });
-  if (!r.error) { watchlists.reset(); return; }
-  const u = await me();
-  const col = kind === "crypto" ? "crypto_watchlist" : "stock_watchlist";
-  const rows = must(await supabase.from("user_preferences").select(col).eq("user_id", u.user.id).limit(1)) || [];
-  const list = { ...((rows[0] && rows[0][col]) || {}) };
-  if (on) list[id] = await watchName(kind, id, name); else delete list[id];
-  must(await supabase.from("user_preferences").update({ [col]: list }).eq("user_id", u.user.id));
+  await watchSet(kind, id, on ? await watchName(kind, id, name) : null);
   watchlists.reset();
-  return list;
 }
 
 // ---- community: takes on the news mood, comments and replies (the same tables and functions as the classic app) --

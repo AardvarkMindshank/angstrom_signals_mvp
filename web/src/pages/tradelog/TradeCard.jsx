@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import { closes, note as loadNote, saveNote } from "../../lib/api.js";
 import { money, pct, price, tone, when, dayMonthYear } from "../../lib/format.js";
 import { LABEL } from "./Edge.jsx";
 import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
+import Failed from "../../components/Failed.jsx";
+import { useRead } from "../../lib/store.js";
 
 const REGIME = () => ({ trending_up: T("Trending up"), trending_down: T("Trending down"), trending_mixed: T("Trending, mixed"),
   ranging: T("Ranging"), transitional: T("Transitional"), trending: T("Trending") });
@@ -65,15 +67,18 @@ function Readings({ entry, exit }) {
 }
 
 function Note({ trip }) {
+  const { data: kept, why, again } = useRead(() => loadNote(trip.id), [trip.id]);
+  const was = useRef(null);
   const [text, setText] = useState("");
   const [tags, setTags] = useState("");
   const [saved, setSaved] = useState("");
-  useEffect(() => { let live = true; loadNote(trip.id).then((n) => { if (live) { setText(n.note || ""); setTags((n.tags || []).join(", ")); } }).catch(() => {}); return () => { live = false; }; }, [trip.id]);
+  useEffect(() => { if (kept) { was.current = kept; setText(kept.note || ""); setTags((kept.tags || []).join(", ")); } }, [kept]);
   const save = async (e) => {
     e.preventDefault();
     const clean = tags.split(",").map((x) => x.trim().slice(0, 30)).filter(Boolean);
-    try { await saveNote(trip, text, clean); setSaved(T("Note saved.")); } catch (err) { setSaved(T("Could not save the note. Please try again.")); }
+    try { was.current = await saveNote(trip, was.current, { ...was.current, note: text, tags: clean }); setSaved(T("Note saved.")); } catch (err) { setSaved(T("Could not save the note. Please try again.")); }
   };
+  if (!kept) return why ? <Failed what={T("Your note couldn't be read.")} why={why} again={again} /> : null;
   return (
     <form className="form" onSubmit={save} style={{ marginTop: 14 }}>
       <label>{T("Your note")}<textarea rows={3} maxLength={2000} value={text} onChange={(e) => { setText(e.target.value); setSaved(""); }} /></label>

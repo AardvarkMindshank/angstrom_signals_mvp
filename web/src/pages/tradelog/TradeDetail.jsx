@@ -11,6 +11,9 @@ import { Face, MOODS, TAGS, dayState } from "../journal/parts.jsx";
 import { PURPOSE, PurposeIcon, PlanSheet, outLabel } from "../journal/Purpose.jsx";
 import { outcome, steps } from "../../lib/planCheck.js";
 import { MK, stateOf } from "./TradesD.jsx";
+import Failed from "../../components/Failed.jsx";
+import { extra, one, useRead } from "../../lib/store.js";
+import { whyFailed } from "../../lib/service.js";
 
 // 📈 One trade's own page (29 Nov 2026, approved mock-up E): its purpose and result, the price while it was held with
 // the take-profit, the stop, the entry and the planned exit (shaded where it was held past the plan, with the high and
@@ -29,17 +32,17 @@ export default function TradeDetail({ account, tref, ask }) {
   const [mk, setMk] = useState({});
   const [conns, setConns] = useState([]);
   const [sheet, setSheet] = useState(false);
+  const [bad, setBad] = useState(null), [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
     const demo = String(tref || "").startsWith("d"), ref = demo ? String(tref).slice(1) : String(tref || "");
     const id = Number(ref.slice(1)), isOpen = ref.startsWith("p");
-    connections().then((c) => live && setConns(c)).catch(() => {});
+    extra(connections().then((c) => live && setConns(c)));
     (async () => {
       try {
         const q = isOpen ? supabase.from(demo ? "demo_open_positions" : "trade_open_positions").select("id,connection_id,position_id,asset_key,asset_class,name,symbol,direction,opened_at,entry_price,current_price,invested_usd,pnl_usd,copied").eq("id", id)
           : supabase.from(demo ? "demo_round_trips" : "trade_round_trips").select(TRADE_COLS).eq("id", id);
-        const { data } = await q.limit(1);
-        const row = data && data[0] ? { ...data[0], live: isOpen, demo } : null;
+        const found = await one(q.limit(1)), row = found ? { ...found, live: isOpen, demo } : null;
         if (!live) return;
         setT(row);
         if (!row) return;
@@ -51,13 +54,14 @@ export default function TradeDetail({ account, tref, ask }) {
         }).catch(() => {});
         if (row.asset_key) closes(row.asset_key).then((p) => live && setPts(p)).catch(() => setPts([]));
         const a = dayIn(row.opened_at, zone), b = row.closed_at ? dayIn(row.closed_at, zone) : todayIn(zone);
-        journalDays(a, b).then((d) => live && setDays(d)).catch(() => {});
+        extra(journalDays(a, b).then((d) => live && setDays(d)));
         readingsAt([{ key: row.asset_key, day: a }, { key: row.asset_key, day: b }]).then((r) => live && setMk({ a: r[`${row.asset_key}|${a}`], b: r[`${row.asset_key}|${b}`] })).catch(() => {});
-      } catch (e) { if (live) setT(null); }
+      } catch (e) { const w = await whyFailed(e); if (live) setBad(w); }
     })();
     return () => { live = false; };
-  }, [tref]);
+  }, [tref, round]);
 
+  if (t === undefined && bad) return <Failed what={T("This trade couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} />;
   if (t === undefined) return <div className="empty">{T("Loading…")}</div>;
   if (!t) return <div className="empty">{T("That trade isn't in your Trade log.")} <a className="linkish" href="#journal/trades">{T("Back to the Trade log")} ›</a></div>;
   const short = t.direction === "short", way = short ? -1 : 1;
@@ -219,20 +223,21 @@ function Lane({ a, b, days }) {
 }
 
 function TradeNote({ trip }) {
-  const [text, setText] = useState(null);
-  const [edit, setEdit] = useState(false);
+  const { data: kept, why, again } = useRead(() => loadNote(trip.id), [trip.id]);
+  const [text, setText] = useState(null);           // the words being changed; null: not editing
+  const [now, setNow] = useState(null);             // as last saved here
   const [msg, setMsg] = useState("");
-  useEffect(() => { loadNote(trip.id).then((n) => setText(n.note || "")).catch(() => setText("")); }, [trip.id]);
-  if (text === null) return null;
-  const save = async () => { try { await saveNote(trip, text, []); setEdit(false); setMsg(""); } catch (e) { setMsg(T("Could not save the note. Please try again.")); } };
+  if (!kept) return why ? <Failed what={T("Your note couldn't be read.")} why={why} again={again} /> : null;
+  const was = now || kept, edit = text !== null;
+  const save = async () => { try { setNow(await saveNote(trip, was, { ...was, note: text })); setText(null); setMsg(""); } catch (e) { setMsg(T("Could not save the note. Please try again.")); } };
   return (
     <div className="tdnote">
       <Icon n="pencil" size={18} />
       {edit ? (
         <span className="tdnoteedit"><textarea rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} aria-label={T("Your note")} />
-          <span className="bar"><button type="button" className="primary" onClick={save}>{T("Save note")}</button><button type="button" className="ghost" onClick={() => setEdit(false)}>{T("Cancel")}</button>{msg && <span className="m">{msg}</span>}</span></span>
-      ) : text ? <span><b>{T("Your note:")}</b> "{text}" <button type="button" className="linkish" onClick={() => setEdit(true)}>{T("Edit")}</button></span>
-        : <button type="button" className="linkish" onClick={() => setEdit(true)}>{T("Add a note about this trade")}</button>}
+          <span className="bar"><button type="button" className="primary" onClick={save}>{T("Save note")}</button><button type="button" className="ghost" onClick={() => { setText(null); setMsg(""); }}>{T("Cancel")}</button>{msg && <span className="m">{msg}</span>}</span></span>
+      ) : was.note ? <span><b>{T("Your note:")}</b> "{was.note}" <button type="button" className="linkish" onClick={() => setText(was.note)}>{T("Edit")}</button></span>
+        : <button type="button" className="linkish" onClick={() => setText("")}>{T("Add a note about this trade")}</button>}
     </div>
   );
 }

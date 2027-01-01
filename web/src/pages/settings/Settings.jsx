@@ -11,7 +11,7 @@ import { applyTheme } from "../../lib/theme.js";
 import { supabase, SUPABASE_URL } from "../../lib/supabase.js";
 import * as acct from "../../lib/account.js";
 import { universe, match, keyFor, watchlists, coinLabel } from "../../lib/assets.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import { assetHref } from "../../components/Search.jsx";
 import Communities from "../../components/Communities.jsx";
 import Push from "../../components/Push.jsx";
@@ -19,6 +19,8 @@ import Score from "../../components/Score.jsx";
 import { useSwitch, linkProps } from "../../components/Switch.jsx";
 import { ShareTrades } from "../../components/TradeShare.jsx";
 import { SOUNDS, DEFAULTS as SOUND_DEFAULTS, play as playSound } from "../../lib/sound.js";
+import Failed from "../../components/Failed.jsx";
+import { rows } from "../../lib/store.js";
 
 // ⚙️ Settings: one page, sections down the left, each choice saved the moment it changes. Everything is stored
 // where the classic app keeps it, so both apps stay in step.
@@ -49,21 +51,25 @@ export default function Settings({ account, section }) {
   const [alerts, setAlerts] = useState(undefined);
   const [saved, setSaved] = useState("");
   const timer = useRef(null);
-  useEffect(() => { acct.preferences().then(setPrefs).catch(() => setPrefs({ settings: {}, crypto: {}, equity: {} })); acct.alertPrefs().then(setAlerts); }, []);
+  // Nothing can be changed until it has been read: a blank form saved over what was stored (1 Jan 2027).
+  const [bad, setBad] = useState(null), [round, setRound] = useState(0);
+  useEffect(() => { Promise.all([acct.preferences(), acct.alertPrefs()]).then(([p, a]) => { setPrefs(p); setAlerts(a); setBad(null); }).catch(async (e) => setBad(await whyFailed(e))); }, [round]);
   // the trade ticket is admins-only for now, so its settings are too
   const sections = SECTIONS().filter(([k]) => k !== "trading" || (account && account.admin));
   const on = sections.some((s) => s[0] === section) ? section : "account";
   const [shown, go, pending] = useSwitch(on);                  // ⚡ the section lights up at once
   const flash = (ok) => { setSaved(ok ? T("Saved") : T("That didn't save. Please try again.")); clearTimeout(timer.current); timer.current = setTimeout(() => setSaved(""), 2200); };
   const set = async (updates) => {
+    const was = Object.fromEntries(Object.keys(updates).map((k) => [k, prefs.settings[k]]));
     setPrefs((p) => ({ ...p, settings: { ...p.settings, ...updates } }));
-    try { await acct.saveSettings(updates); flash(true); window.dispatchEvent(new Event("mn-settings")); } catch (e) { flash(false); }
+    try { await acct.saveSettings(updates); flash(true); window.dispatchEvent(new Event("mn-settings")); } catch (e) { setPrefs((p) => ({ ...p, settings: { ...p.settings, ...was } })); flash(false); }
   };
   const setAlert = async (updates) => {
+    const was = Object.fromEntries(Object.keys(updates).map((k) => [k, (alerts || {})[k]]));
     setAlerts((a) => ({ ...(a || {}), ...updates }));
-    try { await acct.saveAlertPrefs(updates); flash(true); } catch (e) { flash(false); }
+    try { await acct.saveAlertPrefs(updates); flash(true); } catch (e) { setAlerts((a) => ({ ...(a || {}), ...was })); flash(false); }
   };
-  if (!prefs) return <div className="empty">{T("Loading…")}</div>;
+  if (!prefs) return bad ? <div className="page"><h1>{T("Settings")}</h1><Failed what={T("Your settings couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} /></div> : <div className="empty">{T("Loading…")}</div>;
   const s = prefs.settings;
   const props = { s, set, alerts, setAlert, prefs, setPrefs, account, flash };
   return (
@@ -137,22 +143,23 @@ function Account({ s, set, account, flash }) {
   const [name, setName] = useState(""), [bio, setBio] = useState(""), [country, setCountry] = useState("");
   const [busy, setBusy] = useState(false);
   const file = useRef(null);
-  useEffect(() => { acct.profile().then((x) => { setP(x); setName(x.display_name || ""); setBio(x.bio || ""); setCountry(x.country || ""); }); }, []);
+  const [bad, setBad] = useState(null), [round, setRound] = useState(0);
+  useEffect(() => { acct.profile().then((x) => { setP(x); setName(x.display_name || ""); setBio(x.bio || ""); setCountry(x.country || ""); setBad(null); }).catch(async (e) => setBad(await whyFailed(e))); }, [round]);
   // The country goes only once it exists (sql/2027-01-20_member_card.sql adds the column; before that a save without it still works).
   const save = async (e) => {
     e.preventDefault(); setBusy(true);
-    try { await acct.saveProfile({ display_name: name.trim() || null, bio: bio.trim() || null, ...("country" in p || country ? { country: country || null } : {}) }); setP({ ...p, display_name: name.trim(), bio: bio.trim(), country }); flash(true); } catch (err) { flash(false); }
+    try { await acct.saveProfile(p, { display_name: name.trim() || null, bio: bio.trim() || null, ...("country" in p || country ? { country: country || null } : {}) }); setP({ ...p, display_name: name.trim(), bio: bio.trim(), country }); flash(true); } catch (err) { flash(false); }
     setBusy(false);
   };
   const photo = async (f) => {
     if (!f) return; setBusy(true);
-    try { const url = await acct.uploadAvatar(f); await acct.saveProfile({ avatar_url: url }); setP({ ...p, avatar_url: url }); flash(true); } catch (err) { flash(false); }
+    try { const url = await acct.uploadAvatar(f); await acct.saveProfile(p, { avatar_url: url }); setP({ ...p, avatar_url: url }); flash(true); } catch (err) { flash(false); }
     setBusy(false);
   };
   return (
     <>
       <Section title={T("Your profile")} sub={T("How other members see you in comments and chat.")}>
-        {p === null ? <p className="sub">{T("Loading…")}</p> : (
+        {p === null ? (bad ? <Failed what={T("Your profile couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} /> : <p className="sub">{T("Loading…")}</p>) : (
           <form className="profile" onSubmit={save}>
             <button type="button" className="avatar" onClick={() => file.current.click()} title={T("Change your photo")} aria-label={T("Change your photo")}>
               {p.avatar_url ? <img src={p.avatar_url} alt="" /> : <span>{(name || account.user.email || "?").slice(0, 1).toUpperCase()}</span>}
@@ -207,8 +214,9 @@ function InviteFriend({ account }) {
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [list, setList] = useState(null);
-  const load = () => supabase.from("invites").select("email, created_at, credited_at").order("created_at", { ascending: false }).limit(500)
-    .then(({ data }) => setList(data || []), () => setList([]));
+  const [bad, setBad] = useState(null);
+  const load = () => rows(supabase.from("invites").select("email, created_at, credited_at").order("created_at", { ascending: false }).limit(500))
+    .then((l) => { setList(l); setBad(null); }, async (e) => setBad(await whyFailed(e)));
   useEffect(() => { load(); }, []);
   const send = async (e) => {
     e.preventDefault();
@@ -326,7 +334,8 @@ function Watchlist({ kind, market, title, list, setList, flash }) {
   const ids = Object.keys(list || {});
   const hits = useMemo(() => match(all, q, new Set(), 6).filter((a) => !ids.includes(a.id)), [all, q, ids.join(",")]);
   // Each add or remove is saved on its own (acct.watchSet), so it never undoes an asset added meanwhile elsewhere.
-  const change = async (next, id, name) => { setList(next); try { await acct.watchSet(kind, id, name); watchlists.reset(); flash(true); } catch (e) { flash(false); } };
+  const save = async (id, name) => { try { await acct.watchSet(kind, id, name); watchlists.reset(); flash(true); } catch (e) { flash(false); throw e; } };
+  const change = (next, id, name) => { const was = latest.current; setList(next); save(id, name).catch(() => setList(was)); };
   const label = (id) => { const c = cfOf(id); if (c) return c.name; const v = list[id]; return typeof v === "string" ? v : id; };
   return (
     <Section title={title} sub={T("The app's tables, alerts and daily summary follow these.")}>
@@ -336,7 +345,7 @@ function Watchlist({ kind, market, title, list, setList, flash }) {
             <a href={assetHref(keyFor(kind, id))} className={later.held(id) ? "gone" : ""}>{label(id)}</a>
             {later.held(id) ? <UndoButton onUndo={() => later.undo(id)} />
               : <button type="button" aria-label={T("Remove from your watchlist")} title={T("Remove from your watchlist")}
-                onClick={() => later.run(id, () => { const n = { ...latest.current }; delete n[id]; change(n, id, null); })}><Icon n="x" size={14} /></button>}
+                onClick={() => { const nm = list[id]; later.run(id, () => save(id, null), () => save(id, nm), () => { const n = { ...latest.current }; delete n[id]; setList(n); }); }}><Icon n="x" size={14} /></button>}
           </span>
         ))}
         {!ids.length && <span className="m">{T("Nothing here yet.")}</span>}
@@ -567,12 +576,12 @@ function Feeds({ brief, set }) {
 // ---- AI ---------------------------------------------------------------------------------------------------------------
 
 function AI({ s, set }) {
-  const [got, setGot] = useState(null);
-  useEffect(() => { call("/ai").then(setGot).catch(() => setGot({ providers: [], default: "claude", down: true })); }, []);
+  const [got, setGot] = useState(null), [round, setRound] = useState(0);
+  useEffect(() => { call("/ai").then(setGot).catch(async (e) => setGot({ providers: [], default: "claude", down: await whyFailed(e) })); }, [round]);
   const chosen = s.ai_navigator || (got && got.default);
   return (
     <Section title={T("AI Navigator")} sub={T("Which AI answers your questions in the Navigator. News summaries and sentiment scores use one AI for everyone, chosen by MarketNavi.")}>
-      {!got ? <p className="sub">{T("Loading…")}</p> : got.down ? <p className="sub">{T("The AI choices couldn't load just now.")}</p> : (
+      {!got ? <p className="sub">{T("Loading…")}</p> : got.down ? <Failed what={T("The AI choices couldn't be read.")} why={got.down} again={() => { setGot(null); setRound((n) => n + 1); }} /> : (
         <Row title={T("Your Navigator AI")}>
           <Seg label={T("Your Navigator AI")} value={chosen} options={got.providers.map((p) => [p.id, p.label])} onChange={(v) => set({ ai_navigator: v })} />
         </Row>

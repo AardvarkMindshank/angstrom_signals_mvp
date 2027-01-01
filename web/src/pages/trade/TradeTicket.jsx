@@ -3,7 +3,7 @@ import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { usd, moment, dayMonthOf, dayOf, when as whenText } from "../../lib/format.js";
-import { saveSettings, currentSettings } from "../../lib/account.js";
+import { currentSettings, keepChoice } from "../../lib/account.js";
 import { exitWhy } from "../asset/pro/Ladder.jsx";
 import { plan as makePlan, checks as makeChecks } from "../../lib/ticket.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
@@ -242,7 +242,7 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel, locked }) {
   const inner = (el) => { const cs = getComputedStyle(el); return Math.round(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) || 900; };
   useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const ro = new ResizeObserver(() => setW(inner(el))); ro.observe(el); setW(inner(el)); return () => ro.disconnect(); }, []);
   const [range, setRange] = useState(() => (currentSettings().ticket_held_range === "3m" ? "3m" : "since"));
-  const pick = (v) => { setRange(v); saveSettings({ ticket_held_range: v }).catch(() => {}); };
+  const pick = (v) => { setRange(v); keepChoice({ ticket_held_range: v }); };
   const [drag, setDrag] = useState(null);       // {k: "stop"|"target", v, scale, bad}
   const [ghostWhy, setGhostWhy] = useState(false);   // the reason under a tapped ghost handle
   const since = ctx.held_chart && ctx.held_chart.c && ctx.held_chart.c.length > 1 ? ctx.held_chart : null;
@@ -636,7 +636,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           <div className="tk-row"><span className="m">{T("Platform")}</span>
             <div className="plats">{(ctx.platforms || []).map((x) => (
               <button key={x.code} type="button" className={"plat" + (x.code === ch.platform ? " on" : "")} aria-pressed={x.code === ch.platform}
-                onClick={() => { set("platform")(x.code); saveSettings({ trade_platforms: { ...(currentSettings().trade_platforms || {}), [ctx.kind]: x.code } }).catch(() => {}); }}>
+                onClick={() => { set("platform")(x.code); keepChoice({ trade_platforms: { ...(currentSettings().trade_platforms || {}), [ctx.kind]: x.code } }); }}>
                 {x.code === ch.platform && <Icon n="star" size={14} />} {x.name}
                 <span className="why">{x.connected ? (x.cash != null ? T("{cash} free", { cash: usd(x.cash) }) : T("connected")) : T("not connected")}{x.orders ? "" : ` · ${T("read only for now")}`}</span></button>))}
               {pf.note && <div className="reason" style={{ flexBasis: "100%" }}>{pf.note}</div>}</div></div>
@@ -680,7 +680,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
 
           <div className="tk-sec">
             <h3><Icon n="shield" size={16} /> {T("Size")} <span className="m">{T("from your risk setting")}</span></h3>
-            <Seg value={ch.risk} label={T("Risk per trade")} onPick={(v) => { setCh((c) => ({ ...c, risk: v, per: v === "custom" ? c.per || ctx.risk_levels.custom : null })); if (v !== "custom") saveSettings({ trade_risk: v }).catch(() => {}); }} options={riskOptions} />
+            <Seg value={ch.risk} label={T("Risk per trade")} onPick={(v) => { setCh((c) => ({ ...c, risk: v, per: v === "custom" ? c.per || ctx.risk_levels.custom : null })); if (v !== "custom") keepChoice({ trade_risk: v }); }} options={riskOptions} />
             <div className="figs">
               <div className="fig"><span className="m">{T("Total if all fill")}</span><span className="v">{usd(p.total)}</span></div>
               <div className="fig"><span className="m">{T("Average entry")}</span><span className="v">{priceText(p.avg)}</span></div>
@@ -789,7 +789,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
         <div className="tk tk-bare">
           <a className="linkish tk-backtop" href={`#asset/${assetKey}/chart`}>← {T("Back to the chart")}</a>
           {head()}
-          <p className="m tk-barenote"><Icon n="sailboat" size={15} /> {T("Bareboat: you type every number. Nothing is suggested.")} <button type="button" className="linkish" onClick={() => { saveSettings({ trade_mode: "flotilla" }).catch(() => {}); onSwitch(); }}>{T("Switch to Flotilla")}</button></p>
+          <p className="m tk-barenote"><Icon n="sailboat" size={15} /> {T("Bareboat: you type every number. Nothing is suggested.")} <button type="button" className="linkish" onClick={() => { keepChoice({ trade_mode: "flotilla" }); onSwitch(); }}>{T("Switch to Flotilla")}</button></p>
           {avg != null && <TicketChart ctx={ctx} p={p} />}
           <div className="tk-row"><span className="m">{T("Side")}</span>
             <div><Seg value={b.side} label={T("Side")} onPick={set("side")} options={[["long", T("Long"), "trending-up"], ["short", T("Short"), "trending-down", pf.can_short === false ? T("Short isn't possible on a spot account.") : null]]} />

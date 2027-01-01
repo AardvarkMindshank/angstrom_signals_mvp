@@ -8,7 +8,7 @@ import { sentimentHistory, stepAt } from "../../lib/sentimentHistory.js";
 import { Busy } from "../../components/Switch.jsx";
 import Icon from "../../components/Icon.jsx";
 import { popOut } from "../../lib/screen.js";
-import { preferences, saveSettings } from "../../lib/account.js";
+import { preferences, keepChoice } from "../../lib/account.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
 import { niceTicks, tickText } from "../../lib/axis.js";
 
@@ -38,7 +38,7 @@ export default function Chart({ row, meta, crypto, who, assetKey, account, title
   const pick = (m) => {
     picked.current = true; setMode(m);
     try { localStorage.setItem("mn_chart_mode", m); } catch (e) { /* private window */ }
-    saveSettings({ chart_mode: m }).catch(() => {});
+    keepChoice({ chart_mode: m });
   };
   const bars = (row.prices || []).filter((b) => b && b.t && b.c != null);
   return (

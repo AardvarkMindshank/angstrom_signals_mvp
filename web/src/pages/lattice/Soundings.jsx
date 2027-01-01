@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import * as LightweightCharts from "lightweight-charts";
 import { T, lang } from "../../lib/i18n.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import { reportFocus } from "../../lib/mapfocus.js";
 import ClassicComponent from "../../components/ClassicComponent.jsx";
 import Icon, { Glyphs } from "../../components/Icon.jsx";
 import Markdown from "../../components/Markdown.jsx";
 import soundingsChart from "../../generated/soundings_chart.js";
+import Failed from "../../components/Failed.jsx";
 
 // 🧭 Soundings (preview): what came before past rises and falls, found in the search years and checked on later years
 // the search never saw (service/soundings_page.py, from the last checked run). The chart is the classic one, drawn
@@ -20,11 +21,12 @@ export default function Soundings() {
   const [market, setMarket] = useState("crypto");
   const [tab, setTab] = useState("chart");
   const [rep, setRep] = useState(null);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(null), [round, setRound] = useState(0);
   useEffect(() => {
-    setRep(null);
-    call(`/soundings/report?market=${market}&lang=${lang}`).then(setRep).catch(() => setErr(T("Soundings isn't reachable just now. Please try again in a minute.")));
-  }, [market]);
+    let live = true; setRep(null); setErr(null);
+    call(`/soundings/report?market=${market}&lang=${lang}`).then((r) => live && setRep(r)).catch(async (e) => { const w = await whyFailed(e); if (live) setErr(w); });
+    return () => { live = false; };
+  }, [market, round]);
   return (
     <div className="sndp">
       <p className="sub">{T("Start from past rises and falls, and look back at what came before them.")} {T("Readings at the close before each move, compared with the same coin's usual chance of a move that year. Anything found in the search years must also hold on later years the search never saw. This describes the past: it is not a forecast or advice.")}</p>
@@ -38,7 +40,7 @@ export default function Soundings() {
           {[["chart", "map", T("Chart")], ["rise", "trending-up", T("📈 Before rises")], ["fall", "trending-down", T("📉 Before falls")]].map(([k, ic, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}><Icon n={ic} size={15} /> {l}</button>)}
         </div>
       </div>
-      {err ? <p className="note bad">{err}</p> : !rep ? <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>
+      {err ? <Failed what={T("Soundings couldn't be read.")} why={err} again={() => setRound((n) => n + 1)} /> : !rep ? <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>
         : !rep.ready ? <p className="sub">{rep.message}</p> : (
           <>
             <details className="latdet"><summary>{T("How this run was done")}</summary><Markdown text={rep.how} /></details>

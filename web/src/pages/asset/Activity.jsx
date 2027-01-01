@@ -6,19 +6,21 @@ import { money, pct, tone, stamp, dayOf, moment } from "../../lib/format.js";
 import { useFold } from "../../components/Fold.jsx";
 import Icon from "../../components/Icon.jsx";
 import { supabase } from "../../lib/supabase.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import { connections } from "../../lib/api.js";
+import { extra, rows as rows_ } from "../../lib/store.js";
+import Failed from "../../components/Failed.jsx";
 
 // What the member has to do with this asset: trades and alerts.
 // 💼 What you hold in this asset now, on each platform and the eToro demo, each with Manage (Angus, 21 Dec 2026)
 const PF = () => ({ etoro: "eToro", binance: "Binance", coinbase: "Coinbase", kraken: "Kraken" });
 function OpenHere({ assetKey, admin }) {
-  const [rows, setRows] = useState([]), [asAt, setAsAt] = useState(null);
+  const [rows, setRows] = useState([]), [asAt, setAsAt] = useState(null), [bad, setBad] = useState(null), [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
     Promise.all([
-      supabase.from("trade_open_positions").select("connection_id,direction,opened_at,invested_usd,value_usd,copied,read_at").eq("asset_key", assetKey).limit(200).then(({ data }) => data || [], () => []),
-      connections().catch(() => []),
+      rows_(supabase.from("trade_open_positions").select("connection_id,direction,opened_at,invested_usd,value_usd,copied,read_at").eq("asset_key", assetKey).limit(200)),
+      extra(connections(), []),
       admin ? call("/trade/demo/open").then((x) => x.open, () => null) : Promise.resolve(null),
     ]).then(([ps, cs, demo]) => {
       if (!live) return;
@@ -34,9 +36,11 @@ function OpenHere({ assetKey, admin }) {
       const d = demo && (demo.rows || []).find((x) => x.key === assetKey);
       if (d) out.push({ demo: true, platform: T("eToro demo"), side: d.side, positions: d.positions, invested: d.invested, value: d.value, since: d.since });
       setRows(out.map((g) => ({ ...g, pnl: g.value - g.invested, pnl_pct: g.invested ? (g.value / g.invested - 1) * 100 : null })));
-    });
+      setBad(null);
+    }, async (e) => { const w = await whyFailed(e); if (live) setBad(w); });
     return () => { live = false; };
-  }, [assetKey]);
+  }, [assetKey, round]);
+  if (bad) return <Failed what={T("Your open positions couldn't be read.")} why={bad} again={() => setRound((n) => n + 1)} />;
   if (!rows.length) return null;
   return (
     <>
@@ -58,13 +62,13 @@ function OpenHere({ assetKey, admin }) {
 export default function Activity({ assetKey, who, account }) {
   const admin = !!(account && account.admin);
   const slide = useFold();
-  const [al, setAl] = useState(null), [tr, setTr] = useState(null);
+  const [al, setAl] = useState(null), [tr, setTr] = useState(null), [bad, setBad] = useState(null), [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
-    alerts(who.id).then((x) => live && setAl(x));
-    trades(assetKey).then((x) => live && setTr((x || []).filter((t) => !t.reward)));
+    Promise.all([alerts(who.id), trades(assetKey)]).then(([a, t]) => { if (live) { setAl(a); setTr(t.filter((x) => !x.reward)); setBad(null); } }, async (e) => { const w = await whyFailed(e); if (live) setBad(w); });
     return () => { live = false; };
-  }, [assetKey]);
+  }, [assetKey, round]);
+  if (bad && !tr) return <Failed what={T("Your activity couldn't be read.")} why={bad} again={() => setRound((n) => n + 1)} />;
   const own = (tr || []).filter((t) => !t.copied);
   const net = own.reduce((a, t) => a + (t.net_result_usd || 0), 0);
   const wins = own.filter((t) => (t.net_result_usd || 0) > 0).length;

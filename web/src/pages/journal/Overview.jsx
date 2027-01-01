@@ -12,6 +12,9 @@ import { Face, MOODS, dayState, tradeName } from "./parts.jsx";
 import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
 import { PURPOSE, PurposeIcon, KINDS } from "./Purpose.jsx";
 import { useSwitch, linkProps } from "../../components/Switch.jsx";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
+import { extra } from "../../lib/store.js";
 
 // 📔 Journal › Overview (29 Nov 2026, approved mock-up A). The period switch and the month arrows sit in the Journal's
 // header (OverviewBar). Then: the latest weekly review, four rings for the period (each against the period before), week
@@ -141,19 +144,23 @@ export default function Overview({ account, route }) {
   const [loading, setLoading] = useState(true);     // ⚡ a new period keeps the old figures on screen, dimmed, until the new ones arrive
   const [trades, setTrades] = useState({});
   const [plans, setPlans] = useState({});
-  useEffect(() => { loadPlans().then(setPlans).catch(() => setPlans({})); }, []);
+  const [bad, setBad] = useState(null), [round, setRound] = useState(0);
+  useEffect(() => { extra(loadPlans().then(setPlans)); }, []);
   useEffect(() => {
     let live = true; setLoading(true);
-    Promise.all([journalDays(from, today).catch(() => ({})), tradesByDay(from, today, zone).catch(() => ({}))])
-      .then(([d, t]) => { if (live) { setDays(d); setTrades(t); setLoading(false); } });
+    Promise.all([journalDays(from, today), tradesByDay(from, today, zone)])
+      .then(([d, t]) => { if (live) { setDays(d); setTrades(t); setLoading(false); setBad(null); } }, async (e) => { const w = await whyFailed(e); if (live) { setBad(w); setLoading(false); } });
     return () => { live = false; };
-  }, [from]);
+  }, [from, round]);
+  const failed = bad && <Failed what={T("Your journal couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} />;
+  if (days === null && bad) return failed;
   if (days === null) return <div className="empty">{T("Loading…")}</div>;
   const traded = tradedOn(trades);
   // (2 Dec 2026) the Overview looks back over the period picked: today's card and the review card went (the Daily
   // log and the Review tab hold them; a new review shows as a dot on the Review tab).
   return (
     <div className={loading ? "switching" : ""}>
+      {failed}
       <PortfolioCard sp={sp} today={today} />
       <Rings days={days} trades={trades} traded={traded} sp={sp} period={period} plans={plans} today={today} />
       {trades.copies > 0 && <p className="m jcopynote"><Icon n="copy" size={14} /> {T("Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.")}</p>}
@@ -506,7 +513,7 @@ function PortfolioCard({ sp, today }) {
   const [hover, setHover] = useState(null);
   useEffect(() => {
     let live = true; setGot(null); setHover(null);
-    Promise.all([portfolioDays(sp.start, last).catch(() => []), last === today ? portfolioNow().catch(() => null) : null])
+    Promise.all([extra(portfolioDays(sp.start, last), []), last === today ? extra(portfolioNow()) : null])
       .then(([rows, now]) => live && setGot({ rows, now }));
     return () => { live = false; };
   }, [sp.start, last]);

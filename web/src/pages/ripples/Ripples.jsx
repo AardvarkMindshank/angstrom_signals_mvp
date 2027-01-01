@@ -7,7 +7,8 @@ import { rewardPosition } from "../../lib/journal.js";
 import { assetHref } from "../../components/Search.jsx";
 import { usd } from "../../lib/format.js";
 import { popOut } from "../../lib/screen.js";
-import { preferences, saveSettings } from "../../lib/account.js";
+import { currentSettings, keepChoice, notSaved, preferences, saveSettings } from "../../lib/account.js";
+import { extra } from "../../lib/store.js";
 
 // 🌊 Ripples (3 Dec 2026, from the approved News Flow prototype): every story the news wire (news_wire.py) keeps, as it
 // lands, on a timeline that flows right to left. A story is a dot on its rail (crypto, stocks, markets & policy):
@@ -136,8 +137,8 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     return () => m.disconnect();
   }, []);
   // ⚙️ the member's Ripples settings (Settings → Ripples): the You column's order, ripple strength, haze size
-  const [opt, setOpt] = useState({});
-  useEffect(() => { preferences().then((p) => setOpt(p.settings || {})).catch(() => {}); }, []);
+  const [opt, setOpt] = useState(() => ({ ...currentSettings() }));
+  useEffect(() => { extra(preferences().then((p) => setOpt(p.settings || {}))); }, []);
   const youLive = opt.ripples_you === "live";
   const ringK = ["subtle", "bold"].includes(opt.ripples_ring) ? opt.ripples_ring : "normal";
   const hazeK = { small: 0.65, wide: 1.45 }[opt.ripples_haze] || 1;
@@ -149,10 +150,11 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   const alertSearch = () => {
     if (!qText) return;
     const next = alerted ? savedQ.filter((x) => x.toLowerCase() !== qText.toLowerCase()) : [...savedQ, qText].slice(-5);
-    setOpt((o) => ({ ...o, ripple_alerts: next })); saveSettings({ ripple_alerts: next }).catch(() => {});
+    setOpt((o) => ({ ...o, ripple_alerts: next }));
+    saveSettings({ ripple_alerts: next }).catch(() => { setOpt((o) => ({ ...o, ripple_alerts: savedQ })); notSaved(); });      // gold only when alerts will come
   };
   const fyOpen = opt.ripples_fy !== false;           // For you, open or folded (kept for the account)
-  const foldFy = () => { const v = !fyOpen; setOpt((o) => ({ ...o, ripples_fy: v })); saveSettings({ ripples_fy: v }).catch(() => {}); };                     // fixed order: worked out once, when the news and your lists are in
+  const foldFy = () => { const v = !fyOpen; setOpt((o) => ({ ...o, ripples_fy: v })); keepChoice({ ripples_fy: v }); };                     // fixed order: worked out once, when the news and your lists are in
   const leftList = useRef(null);
   useEffect(() => {      // the article picked in the pond is brought into view in the list (the list scrolls, not the page)
     const el = leftList.current; if (!el) return;

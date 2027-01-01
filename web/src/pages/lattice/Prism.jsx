@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { mapId, reportFocus } from "../../lib/mapfocus.js";
 import { T, lang } from "../../lib/i18n.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import ClassicComponent from "../../components/ClassicComponent.jsx";
 import Icon from "../../components/Icon.jsx";
 import prismBoard, { css as prismCss } from "../../generated/prism_board.js";
 import { assetHref } from "../../components/Search.jsx";
 import { saveSettings, saveAlertPrefs } from "../../lib/account.js";
+import Failed from "../../components/Failed.jsx";
 
 // 🔎 Prism Scan: your saved scans on a board (the classic board, hosted), each a Set plus its assets, schedule and
 // alerts. Every press goes to the data service (service/prism_page.py), which does what the classic page does; a
@@ -17,7 +18,7 @@ export default function Prism() {
   const [got, setGot] = useState(null);
   const [flash, setFlash] = useState(null);
   const [busy, setBusy] = useState("");
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(null);
   const next = useRef({});
   const bells = useRef(Promise.resolve());          // bell saves, one after another
   const [hist, setHist] = useState(kept.history);
@@ -27,8 +28,8 @@ export default function Prism() {
       await bells.current;                           // a bell still saving is saved before the board is read again
       const d = await call("/prism/board", { method: "POST", body: { results: kept.results, history: kept.history, ...next.current, lang } });
       next.current = {};
-      setGot(d); setErr("");
-    } catch (e) { setErr(T("Radar isn't reachable just now. Please try again in a minute.")); }
+      setGot(d); setErr(null);
+    } catch (e) { setErr(await whyFailed(e)); }
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (got) focusScan(got); }, [got]);
@@ -68,7 +69,7 @@ export default function Prism() {
     finally { setBusy(""); }
   };
 
-  if (err) return <p className="note bad" style={{ marginTop: 16 }}>{err}</p>;
+  if (err) return <Failed what={T("Radar couldn't be read.")} why={err} again={() => { setErr(null); load(); }} />;
   if (!got) return <div className="empty" style={{ height: 360, marginTop: 16 }}>{T("Loading…")}</div>;
   if (!got.ready) return <p className="note bad" style={{ marginTop: 16 }}>{got.message}</p>;
   if (!got.has_assets) return <p className="sub" style={{ marginTop: 16 }}>{T("No assets in the watchlists.")} <a className="linkish" href="#settings/markets">{T("Add some in Settings ›")}</a></p>;

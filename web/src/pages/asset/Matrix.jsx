@@ -2,24 +2,25 @@ import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { dayMonth, usd, pct } from "../../lib/format.js";
 import { pillColours } from "../../lib/sentiment.js";
-import { assetMatrix } from "../../lib/service.js";
+import { assetMatrix, whyFailed } from "../../lib/service.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
+import Failed from "../../components/Failed.jsx";
 
 // ▦ The last 30 days (the classic app's Signal matrix, 5 Dec 2026): the daily close, then each reading on the same
 // dates, each day using only the prices up to that day, and how closely each row lined up with the move that followed
 // (its lead) over the next 1, 3 or 7 days. Worked out by the data service (service/matrix.py).
 export default function Matrix({ assetKey }) {
-  const [got, setGot] = useState(null);
+  const [got, setGot] = useState(null), [round, setRound] = useState(0);
   const [h, setH] = useState("3");
   useEffect(() => {
     let live = true;
     setGot(null);
-    assetMatrix(assetKey).then((g) => live && setGot(g)).catch(() => live && setGot({ status: "error" }));
+    assetMatrix(assetKey).then((g) => live && setGot(g)).catch(async (e) => { const why = await whyFailed(e); if (live) setGot({ status: "error", why }); });
     return () => { live = false; };
-  }, [assetKey]);
+  }, [assetKey, round]);
 
   if (!got) return <section className="card"><p className="sub">{T("Working out the last 30 days… The first look each day can take up to half a minute.")}</p></section>;
-  if (got.status === "error") return <section className="card"><p className="sub">{T("The last 30 days can't be worked out right now. Try again in a minute.")}</p></section>;
+  if (got.status === "error") return <section className="card"><Failed what={T("The last 30 days couldn't be worked out.")} why={got.why} again={() => setRound((n) => n + 1)} /></section>;
   if (got.status !== "ok") return <section className="card"><p className="sub">{T("Not enough daily prices yet for the last 30 days.")}</p></section>;
 
   const { dates, closes, rows } = got;

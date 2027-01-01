@@ -6,8 +6,8 @@ import Icon from "./Icon.jsx";
 // 🗑️ The app's two ways of guarding a delete, both right where you pressed:
 // · ConfirmButton: for what can't be undone or others see (a chat message, a comment, blocking someone). The button
 //   turns into "Delete? [Delete] [Cancel]" in its own place; it goes back by itself after a few seconds.
-// · useDelayed + UndoButton: for small things (a watchlist coin, clearing alerts). It happens on screen at once, an
-//   Undo button stands where you pressed for a few seconds, and only then is it saved (also when you leave the page).
+// · useDelayed + UndoButton: for small things (a watchlist coin, clearing alerts). It is saved at
+//   once, and an Undo button stands where you pressed for a few seconds; Undo saves it back.
 // The big ones (a Set, a funnel, a scan, Trade Log data) keep their red "Delete <name>" confirm in place.
 
 export function ConfirmButton({ children, ask = T("Delete?"), yes = T("Delete"), onYes, className = "linkish", title, label }) {
@@ -23,19 +23,20 @@ export function ConfirmButton({ children, ask = T("Delete?"), yes = T("Delete"),
   );
 }
 
-// later.run(key, commit) holds commit for a few seconds; later.undo(key) drops it; later.held(key) says if it is held.
+// later.run(key, commit, back, done): saves at once and offers Undo for a few seconds; Undo saves it back (back). done runs when the offer ends
+// (take the row off the list, say). A commit that fails takes the offer away: the page said so itself. later.held(key): Undo is on offer.
+// Before 1 Jan 2027 the save itself waited for those seconds, and was lost when the page was closed or reloaded meanwhile.
 export function useDelayed(ms = 6000) {
-  const jobs = useRef({});
+  const jobs = useRef({}), turn = useRef(Promise.resolve());
   const [, tick] = useState(0);
-  const finish = (key) => { const j = jobs.current[key]; if (!j) return; clearTimeout(j.t); delete jobs.current[key]; tick((n) => n + 1); j.commit(); };
-  useEffect(() => {
-    const flush = () => Object.keys(jobs.current).forEach(finish);
-    window.addEventListener("pagehide", flush);
-    return () => { window.removeEventListener("pagehide", flush); flush(); };
-  }, []);
+  const end = (key, finished) => { const j = jobs.current[key]; if (!j) return null; clearTimeout(j.t); delete jobs.current[key]; tick((n) => n + 1); if (finished && j.done) j.done(); return j; };
+  useEffect(() => () => Object.keys(jobs.current).forEach((k) => end(k, true)), []);
   return {
-    run: (key, commit) => { if (jobs.current[key]) clearTimeout(jobs.current[key].t); jobs.current[key] = { commit, t: setTimeout(() => finish(key), ms) }; tick((n) => n + 1); },
-    undo: (key) => { const j = jobs.current[key]; if (j) { clearTimeout(j.t); delete jobs.current[key]; tick((n) => n + 1); } },
+    run: (key, commit, back, done) => {
+      end(key); jobs.current[key] = { back, done, t: setTimeout(() => end(key, true), ms) }; tick((n) => n + 1);
+      turn.current = turn.current.then(commit).catch(() => end(key));
+    },
+    undo: (key) => { const j = end(key); if (j) turn.current = turn.current.then(j.back).catch(() => {}); },
     held: (key) => !!jobs.current[key],
   };
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { sentStep } from "../../lib/sentiment.js";
 import { T } from "../../lib/i18n.js";
-import { readingsPast } from "../../lib/service.js";
+import { readingsPast, whyFailed } from "../../lib/service.js";
 import { asset, universe, watchlists, readingsHistory, tide, parseKey, setWatched as saveWatch, insightsOf, dividendOf } from "../../lib/assets.js";
 import { HeadLinks, StockStrip, CoinStrip, coinMeta } from "./InsightsHead.jsx";
 import { usd, pct, signed, tone, dayMonthYear, stamp } from "../../lib/format.js";
@@ -26,6 +26,7 @@ import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import { cfOf, kindLine, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
 import { Range52, RateChip } from "./InsightsHead.jsx";
 import { useLiveTick } from "../../lib/live.js";
+import Failed from "../../components/Failed.jsx";
 
 // One page per asset: everything MarketNavi knows about it, reached from the search (and later from any table).
 export const mood = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));   // stored 0..100, shown −100..+100
@@ -40,7 +41,8 @@ export default function Asset({ assetKey, tab, account }) {
   const [busy, setBusy] = useState(false);
   const [ins, setIns] = useState(null);      // 🔎 asset insights (asset_insights.py), null until looked up
   const [div, setDiv] = useState(null);
-  const later = useDelayed();
+  const [bad, setBad] = useState(null), [round, setRound] = useState(0);
+  const later = useDelayed(), [note, setNote] = useState("");
 
   useEffect(() => {
     let live = true;
@@ -50,7 +52,7 @@ export default function Asset({ assetKey, tab, account }) {
     // The dividend comes with the page (or a second later at most), so its note never pushes the tabs down.
     const paid = assetKey.startsWith("Stock|") && !cfOf(assetKey) ? dividendOf(assetKey).then((x) => { if (live) setDiv(x); }) : null;
     asset(assetKey).then((r) => (paid ? Promise.race([paid, new Promise((ok) => setTimeout(ok, 1000))]).then(() => r) : r))
-      .then((r) => live && setRow(r)).catch(() => live && setRow(null));
+      .then((r) => { if (live) { setRow(r); setBad(null); } }).catch(async (e) => { const w = await whyFailed(e); if (live) setBad(w); });
     universe().then((u) => live && setMeta(u.find((a) => a.key === assetKey) || null)).catch(() => {});
     // The four-month line: the daily record (readings_daily, kept since 1 Dec 2026), and before it began, each day
     // worked out from the prices up to that day (the data service's replay), so the line always covers four months.
@@ -69,7 +71,7 @@ export default function Asset({ assetKey, tab, account }) {
     window.scrollTo(0, 0);
     announce(assetKey);              // 🖥️ a chart screen in another window follows this asset
     return () => { live = false; };
-  }, [assetKey]);
+  }, [assetKey, round]);
 
   // ⟳ Kept live while open: the price, today's change and readings come again every 5 minutes, quietly.
   const tick = useLiveTick();
@@ -86,6 +88,7 @@ export default function Asset({ assetKey, tab, account }) {
   useEffect(() => { let live = true; assetUnread(assetKey).then((n) => live && setFresh(n)); return () => { live = false; }; }, [assetKey]);
   useEffect(() => { if (askedTab === "community") { setFresh(0); seen(`asset:${assetKey}`); } }, [askedTab, assetKey]);
   if (!who) return <div className="empty">{T("That asset isn't one MarketNavi follows.")}</div>;
+  if (row === undefined && bad) return <Failed what={T("This asset couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} />;
   if (row === undefined) return <div className="empty">{T("Loading…")}</div>;
   if (row === null) return <div className="empty">{T("MarketNavi has no data for this asset yet.")}</div>;
 
@@ -118,10 +121,14 @@ export default function Asset({ assetKey, tab, account }) {
 
   // Adding saves at once; removing shows "Undo" beside the button for a few seconds before it is saved.
   const toggle = async () => {
-    if (watched) { setWatched(false); later.run("watch", () => saveWatch(who.kind, who.id, name, false).catch(() => {})); return; }
+    if (watched) {
+      setWatched(false);
+      later.run("watch", () => saveWatch(who.kind, who.id, name, false).catch((e) => { setWatched(true); setNote(T("That didn't save. Please try again.")); throw e; }), () => saveWatch(who.kind, who.id, name, true).catch((e) => { setWatched(false); throw e; }));
+      return;
+    }
     if (later.held("watch")) { later.undo("watch"); setWatched(true); return; }
     setBusy(true);
-    try { await saveWatch(who.kind, who.id, name, true); setWatched(true); } catch (e) { /* the row rules said no */ }
+    try { await saveWatch(who.kind, who.id, name, true); setWatched(true); setNote(""); } catch (e) { setNote(T("That didn't save. Please try again.")); }
     setBusy(false);
   };
   const arrow = (d) => (d == null || Math.round(d) === 0 ? "" : (d > 0 ? "▲ " : "▼ ") + Math.abs(Math.round(d)) + " " + T("in a week"));
@@ -143,6 +150,7 @@ export default function Asset({ assetKey, tab, account }) {
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill={watched ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
             {watched ? T("On your watchlist") : T("Add to watchlist")}
           </button>
+          {note && <span className="m" role="status">{note}</span>}
           {later.held("watch") && <UndoButton onUndo={() => { later.undo("watch"); setWatched(true); }} />}
           {account && account.admin && <a className="watch" href={`#trade/ticket/${encodeURIComponent(assetKey)}`} title={T("Plan a trade in this asset: size, safety exit and orders")}>
             <Icon n="ticket" size={16} /> {T("Trade now")}</a>}

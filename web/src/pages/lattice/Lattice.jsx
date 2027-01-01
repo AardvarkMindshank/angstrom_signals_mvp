@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Icon, { Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang, noEmoji } from "../../lib/i18n.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import { supabase } from "../../lib/supabase.js";
 import { watchlists } from "../../lib/assets.js";
 import { signed } from "../../lib/format.js";
@@ -16,6 +16,8 @@ import Soundings from "./Soundings.jsx";
 import { useSwitch, Busy } from "../../components/Switch.jsx";
 import MapStrip, { MapButton } from "../../components/MapStrip.jsx";
 import { mapId, reportFocus } from "../../lib/mapfocus.js";
+import Failed from "../../components/Failed.jsx";
+import { moment } from "../../lib/format.js";
 
 // 🧩 Lattice, the research workspace: Signal Groups (signals combined into one reading with labels) and Signal Sets
 // (Groups and signals connected into a Yes / No decision). The editors are the classic app's own (hosted by
@@ -62,6 +64,11 @@ export default function Lattice({ section, start }) {
 let staticCache = null;
 const groupStatic = () => (staticCache = staticCache || call(`/lattice/group/static?lang=${lang}`).catch((e) => { staticCache = null; throw e; }));
 
+// A half-made Group or Set, kept in this browser until it is saved or another one is opened (as Funnels does)
+const draftKey = (kind) => `mn_lattice_draft_${kind}`;
+const readDraft = (kind) => { try { const d = JSON.parse(localStorage.getItem(draftKey(kind)) || "null"); return d && d.model ? d : null; } catch (e) { return null; } };
+const keepDraft = (kind, d) => { try { if (d) localStorage.setItem(draftKey(kind), JSON.stringify({ ...d, at: new Date().toISOString() })); else localStorage.removeItem(draftKey(kind)); } catch (e) { /* private window */ } };
+
 function Editor({ kind, start: first }) {
   const word = kind === "group" ? T("Group") : T("Set");
   const [sources, setSources] = useState(null);
@@ -77,17 +84,18 @@ function Editor({ kind, start: first }) {
   const [undo, setUndo] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const seq = useRef(0);
+  const [bad, setBad] = useState(null), [round, setRound] = useState(0);
+  const seq = useRef(0), wanted = useRef(false);
   const model = screen && screen.model;
 
   const loadSources = useCallback(() => call(`/lattice/${kind}/sources?lang=${lang}`).then((d) => { setSources(d.sources); setItems(d.items || null); setSections(d.sections || null); }).catch(() => setSources([["new", kind === "group" ? T("➕ New Group") : T("➕ New Set")]])), [kind]);
-  useEffect(() => { loadSources(); groupStatic().then(setStat).catch(() => setErr(T("Canvas isn't reachable just now. Please try again in a minute."))); }, [loadSources]);
+  useEffect(() => { loadSources(); groupStatic().then(setStat).catch(async (e) => setBad(await whyFailed(e))); }, [loadSources, round]);
 
-  const check = useCallback(async (m) => {
+  const check = useCallback(async (m, edited) => {
     const n = ++seq.current;
     try {
       const s = await call(`/lattice/${kind}/screen`, { method: "POST", body: { model: m, lang } });
-      if (n === seq.current) setScreen(s);
+      if (n === seq.current) { setScreen(s); if (edited) keepDraft(kind, { model: s.model, start: edited.start, source: edited.source }); }
     } catch (e) { if (n === seq.current) setErr(T("That change couldn't be checked just now. Please try again.")); }
   }, [kind]);
 
@@ -100,13 +108,19 @@ function Editor({ kind, start: first }) {
       if (got && got.model) { setFlash(["ok", got.message]); await check(got.model); return; }
       key = "new";
     }
+    if (key === "new") {                                  // what was being made when you left comes back; New, chosen here, starts afresh
+      const half = wanted.current ? null : readDraft(kind);
+      if (half) { wanted.current = true; setStart(half.start || "new"); setSource(half.source || null); setFlash(["ok", T("Your unsaved changes from {when} are back.", { when: moment(half.at) })]); await check(half.model); return; }
+      if (wanted.current) keepDraft(kind, null);
+    }
+    wanted.current = true;
     try {
       const o = await call(`/lattice/${kind}/open`, { method: "POST", body: { start: key, lang } });
       setSource(o.source || null);
       setAbout(o.about || null);
       if (o.warning) setFlash(["warn", o.warning]);
       await check(o.model);
-    } catch (e) { setErr(T("Canvas isn't reachable just now. Please try again in a minute.")); }
+    } catch (e) { setBad(await whyFailed(e)); }
   }, [kind, check]);
   useEffect(() => { open(first || "new"); }, [open]);   // #canvas/sets/<start>: opened from Prism's Look inside
   useEffect(() => {                                     // the map strip asks for the item already in the address
@@ -116,7 +130,7 @@ function Editor({ kind, start: first }) {
   }, [kind, open]);
 
   const onTrigger = (name, value) => {
-    if (name === "model") { try { check(JSON.parse(value)); } catch (e) { /* not JSON */ } }
+    if (name === "model") { try { check(JSON.parse(value), { start, source }); } catch (e) { /* not JSON */ } }
     if (name === "search") {
       call("/lattice/set/search", { method: "POST", body: { raw: value, lang } }).then((r) => setSearch(r && Object.keys(r).length ? r : null)).catch(() => {});
     }
@@ -129,7 +143,7 @@ function Editor({ kind, start: first }) {
   }, [screen, stat, search, kind]);
 
   const afterSave = async (id, message) => {
-    setFlash(["ok", message]);
+    setFlash(["ok", message]); keepDraft(kind, null);
     await loadSources();
     if (id) await open(`saved:${id}`);
   };
@@ -178,7 +192,7 @@ function Editor({ kind, start: first }) {
       {kind === "group" && about && <AboutGroup about={about} />}
       {kind === "set" && about && <AboutSet about={about} />}
       {err && <p className="note bad">{err}</p>}
-      {!data ? <div className="empty" style={{ height: 360 }}>{T("Loading…")}</div>
+      {!data ? (bad ? <Failed what={T("Canvas couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); open(start); }} /> : <div className="empty" style={{ height: 360 }}>{T("Loading…")}</div>)
         : <ClassicComponent fn={kind === "group" ? latticeGroup : latticeSet} css={kind === "group" ? groupCss : setCss} data={data} onTrigger={onTrigger} className="latedit" />}
 
       {screen && (

@@ -12,6 +12,9 @@ import { names as platformNames } from "./Connections.jsx";
 import { Face, MOODS } from "../journal/parts.jsx";
 import { PURPOSE, PurposeIcon, PlanSheet } from "../journal/Purpose.jsx";
 import { useFold } from "../../components/Fold.jsx";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
+import { extra } from "../../lib/store.js";
 
 // 📒 Trade log › Trades (29 Nov 2026, approved mock-up D): every trade with its purpose, how long it was held against
 // its plan, the market when it was opened, its result and the mood that day. Open trades first, then the closed ones
@@ -49,11 +52,13 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns,
     trades({ scope, whose, since, offset, hideRewards }).then((got) => { setClosed((r) => (offset ? r.concat(got) : got)); setMore(got.length === 50); setBusy(false); })
       .catch(() => { setBusy(false); setMore(false); });
   };
+  const [bad, setBad] = useState(null);
+  const loadOpen = () => openPositions(scope, whose).then((l) => { setOpen(l); setBad(null); }).catch(async (e) => setBad(await whyFailed(e)));
   useEffect(() => {
     setOpen(null); setClosed([]);
-    openPositions(scope, whose).then(setOpen).catch(() => setOpen([]));
-    loadPlans().then(setPlans).catch(() => setPlans({}));
-    ticketPlans(supabase).then(setTps).catch(() => setTps({}));
+    loadOpen();
+    extra(loadPlans().then(setPlans));
+    extra(ticketPlans(supabase).then(setTps));
     load(0);
   }, [scope, whose, since]);
   const all = useMemo(() => [...(open || []), ...closed], [open, closed]);
@@ -93,6 +98,7 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns,
   return (
     <div className="tdwrap">
       <section className="tdmain">
+        {bad && <Failed what={T("Your open positions couldn't be read.")} why={bad} again={loadOpen} />}
         <div className="tdbar">
           {[["all", T("All {n}", { n: count.all }), null], ...(scope === "demo" ? [] : [["past", T("Ran past plan {n}", { n: count.past }), "past"], ["none", T("No purpose {n}", { n: count.none }), "none"]])].map(([k, l, dot]) => (
             <button key={k} type="button" className={"tdchip" + (chip === k ? " on" : "")} aria-pressed={chip === k} onClick={() => setChip(k)}>{dot && <i className={"tdcd " + dot} />}{l}</button>

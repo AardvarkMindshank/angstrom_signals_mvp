@@ -4,6 +4,9 @@ import { T } from "../../lib/i18n.js";
 import { supabase, me } from "../../lib/supabase.js";
 import Icon from "../../components/Icon.jsx";
 import { pageBefore, theme } from "../../lib/pagepicture.js";
+import { rows } from "../../lib/store.js";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
 
 // 💬 Feedback: an issue or an idea, with up to three screenshots (made smaller here, as the classic app does: JPEG,
 // at most 1600 px on the long side), saved to feedback_notes and the private feedback store. The admins see it in
@@ -43,8 +46,9 @@ export default function Feedback({ picture = null, where = null, onRepoint = nul
   const [busy, setBusy] = useState(false);
   const [mine, setMine] = useState(null);
   const pick = useRef(null);
-  const load = () => supabase.from("feedback_notes").select("id, kind, body, status, created_at").order("created_at", { ascending: false }).limit(20)
-    .then(({ data }) => setMine(data || [])).catch(() => setMine([]));
+  const [bad, setBad] = useState(null);
+  const load = () => rows(supabase.from("feedback_notes").select("id, kind, body, status, created_at").order("created_at", { ascending: false }).limit(20))
+    .then((l) => { setMine(l); setBad(null); }).catch(async (e) => setBad(await whyFailed(e)));
   useEffect(() => { load(); }, []);
   const add = (list) => {
     const next = [...files, ...Array.from(list || [])].slice(0, MAX);
@@ -112,6 +116,7 @@ export default function Feedback({ picture = null, where = null, onRepoint = nul
       <p className="m fbwith">{T("Sent with it: where you were ({page}), the build, day or night, your account and the date.", { page: decodeURIComponent(place).replace("|", " ") })}</p>
       {msg && <p className={"note " + (msg[0] === "ok" ? "good" : "bad")}>{msg[1]}</p>}
       <div><button type="button" className="primary" disabled={busy} onClick={submit}>{busy ? T("Sending…") : T("Submit")}</button></div>
+      {bad && !mine && <Failed what={T("Your earlier feedback couldn't be read.")} why={bad} again={load} />}
       {mine && mine.length > 0 && (
         <section className="fbmine">
           <div className="rowtitle">{T("Your feedback")}</div>

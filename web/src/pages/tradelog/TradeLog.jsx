@@ -14,6 +14,8 @@ import Review from "./Review.jsx";
 import DemoLog from "./DemoLog.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { Busy } from "../../components/Switch.jsx";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
 
 const TABS = [["perf", () => T("Performance")], ["edge", () => T("Edge")], ["risk", () => T("Risk & exits")],
   ["behav", () => T("Behaviour")], ["open", () => T("Open now")], ["trades", () => T("Trades")]];
@@ -47,7 +49,8 @@ export default function TradeLog({ account, view }) {
   const [fetching, setFetching] = useState(false);
   const tabShown = useDeferredValue(tab);
 
-  const loadConns = () => connections().then(setConns).catch(() => setConns([]));
+  const [bad, setBad] = useState(null);
+  const loadConns = () => connections().then((c) => { setConns(c); setBad(null); }).catch(async (e) => setBad(await whyFailed(e)));
   useEffect(() => { loadConns(); }, []);
   // 🧪 The eToro demo account gets its own tab once a demo key is saved (Admin › eToro demo lab), 21 Dec 2026
   const [hasDemo, setHasDemo] = useState(false);
@@ -90,6 +93,7 @@ export default function TradeLog({ account, view }) {
 
   const pick = (setter, key) => (v) => { setter(v); if (key) remember(key, v); };
 
+  if (conns === null && bad) return <Failed what={T("Your Trade log couldn't be read.")} why={bad} again={() => { setBad(null); loadConns(); }} />;
   if (conns === null) return <div className="empty">{T("Loading your Trade Log…")}</div>;
   if (!LIMIT[plan]) {
     return (

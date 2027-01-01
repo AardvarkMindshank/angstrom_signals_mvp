@@ -32,9 +32,8 @@ def _settings(db, uid: str) -> dict:
 
 
 def _save_settings(db, uid: str, updates: dict) -> None:
-    rows = db.table("user_preferences").select("settings").eq("user_id", uid).limit(1).execute().data or []
-    merged = {**((rows[0] or {}).get("settings") or {} if rows else {}), **updates}
-    db.table("user_preferences").update({"settings": merged}).eq("user_id", uid).execute()
+    import member_settings
+    member_settings.change(db, uid, lambda now: updates)
 
 
 def _num(v):

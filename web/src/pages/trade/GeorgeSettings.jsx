@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import "./georgeset.css";
 import Icon from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
-import { currentSettings, saveSettings } from "../../lib/account.js";
+import { currentSettings, keepChoice } from "../../lib/account.js";
 import { bandsOf, numbersOf, sharesOf } from "../../lib/george.js";
 
 export const marketOf = (key) => { const k = String(key || ""); return k.startsWith("Crypto|") ? "crypto" : /=F$/.test(k) ? "commodity" : /=X$/.test(k) ? "forex" : k ? "equity" : "other"; };
@@ -44,7 +44,7 @@ function Steps({ label, shown, less, more, note }) {
 // A section, folded to what it is set to
 function Sec({ id, n, title, sum, children }) {
   const key = "set_" + id, [open, setOpen] = useState(!!(currentSettings().george_open || {})[key]), [why, say] = useState("");
-  const flip = () => { setOpen(!open); saveSettings({ george_open: { ...(currentSettings().george_open || {}), [key]: !open } }).catch(() => {}); };
+  const flip = () => { setOpen(!open); keepChoice({ george_open: { ...(currentSettings().george_open || {}), [key]: !open } }); };
   return <section className={"gb-sec" + (open ? " open" : "")}><button type="button" className="gb-h" aria-expanded={open} onClick={flip}><span><b>{n} · {title}</b><small>{sum}</small></span><Icon n={open ? "chevron-up" : "chevron-down"} size={18} tone={false} /></button>
     {open && <div className="gb-in">{children}</div>}</section>;
 }

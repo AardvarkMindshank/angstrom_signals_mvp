@@ -4,8 +4,8 @@ import { sentStep } from "../../lib/sentiment.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
 import Icon, { Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
-import { call } from "../../lib/service.js";
-import { saveSettings, watchSet } from "../../lib/account.js";
+import { call, whyFailed, ServiceError } from "../../lib/service.js";
+import { saveSettings, watchSet, keepChoice, notSaved } from "../../lib/account.js";
 import { ConfirmPop } from "../../components/Confirm.jsx";
 import PriceAlertSheet, { AlertBell, TicketLink } from "../../components/PriceAlert.jsx";
 import { stopTone, LOCKS_TIP, STOP_TIP, RISK_TIP, PNL_TIP } from "../../lib/positions.js";
@@ -21,6 +21,7 @@ import FunnelShape from "./FunnelShape.jsx";
 import { keyOf, kept, keep, fresh, warm, savedView } from "../../lib/signalsCache.js";
 import { MARKETS, marketLabel, marketTitle, marketIcon, GROUPS, groupsOf, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
 import { useLiveTick } from "../../lib/live.js";
+import Failed from "../../components/Failed.jsx";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -53,7 +54,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
   const onSlide = useFold();          // the asset column folds as the table scrolls sideways (components/Fold.jsx)
   const [got, setGot] = useState(null);
   const [busy, setBusy] = useState(true);
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(null);
   const [view, setView] = useState(first);         // mode, pick, stage asked for (else the saved ones)
   const [sort, setSort] = useState({ by: "trend", dir: -1 });
   const [fold, setFold] = useState(() => { try { return JSON.parse(localStorage.getItem("mn_sig_fold")) || {}; } catch (e) { return {}; } });
@@ -71,7 +72,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
   const tick = useLiveTick();                         // ⟳ fetched again every 5 minutes while on screen (11 Dec 2026)
   const lastTick = useRef(0);
   useEffect(() => {
-    let live = true; setErr("");
+    let live = true; setErr(null);
     const have = kept(memoKey);
     const quiet = tick !== lastTick.current && !!have; // a live refresh: keep showing what's there, no spinner
     lastTick.current = tick;
@@ -83,6 +84,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
     const q = new URLSearchParams({ market, lang, ...(asked.mode ? { mode: asked.mode } : {}), ...(asked.pick ? { pick: asked.pick } : {}), ...(asked.stage ? { stage: asked.stage } : {}), ...(round ? { fresh: "true" } : {}) });
     call(`/signals?${q}`, { timeout: 60000 }).then((g) => {
       if (!live) return;
+      if (!g || !Array.isArray(g.rows) || !Array.isArray(g.columns)) throw new ServiceError(502, "table incomplete");      // never kept: it would fail on every visit
       setGot(g); setBusy(false); keep(memoKey, g);
       // every view you pick is saved as the one this market opens on, so it is also the table kept for the next visit
       // (20 Dec 2026: Equities opened on the funnel again after choosing My Watchlist)
@@ -90,7 +92,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
       // The other market, ready for the switch.
       traded.filter((m) => m !== market).forEach((other, i) => setTimeout(() => warm(other), 1500 + 1500 * i));
     })
-      .catch((e) => { if (live) { setBusy(false); setErr(e.status === 0 ? T("The table service isn't reachable just now. Please try again in a minute.") : T("The table couldn't load just now. Please try again.")); } });
+      .catch((e) => { if (live) { setBusy(false); whyFailed(e).then((w) => live && setErr(w)); } });
     return () => { live = false; };
   }, [market, view.mode, view.pick, view.stage, round, tick]);
 
@@ -100,15 +102,18 @@ export default function Signals({ market: wanted, mode: asked, account }) {
   const lookKey = `${market}_funnel_look`;
   const [looks, setLooks] = useState({});
   const look = looks[lookKey] || settings[lookKey] || "table";
-  const setLook = (v) => { setLooks((x) => ({ ...x, [lookKey]: v })); saveSettings({ [lookKey]: v }).catch(() => {}); };
+  const setLook = (v) => { setLooks((x) => ({ ...x, [lookKey]: v })); keepChoice({ [lookKey]: v }); };
   // A new choice: the table kept for this market's next visit is the old view, so it is dropped until the new one comes
   const forget = () => { try { localStorage.removeItem(keyOf(market)); } catch (e) { /* private window */ } };
-  const setMode = (mode) => { forget(); setView({ mode }); saveSettings({ [keys[2]]: mode }).catch(() => {}); };
-  const setPick = (pick, stage) => { forget(); setView({ mode: "funnel", pick, stage }); saveSettings({ [keys[0]]: pick, [keys[1]]: stage }).catch(() => {}); };
+  const setMode = (mode) => { forget(); setView({ mode }); keepChoice({ [keys[2]]: mode }); };
+  const setPick = (pick, stage) => { forget(); setView({ mode: "funnel", pick, stage }); keepChoice({ [keys[0]]: pick, [keys[1]]: stage }); };
   const toggleFold = (part) => setFold((f) => { const n = { ...f, [part]: !f[part] }; try { localStorage.setItem("mn_sig_fold", JSON.stringify(n)); } catch (e) { /* private window */ } return n; });
   // ⚡ The switch shows what was pressed straight away (the table follows when it arrives).
   const mode = view.mode || (got && got.mode) || "watchlist";
   const cols = got ? got.columns : [];
+  // The rows on screen belong to the table they came with: a view just picked never borrows another view's rows (1 Jan 2027: watchlist assets
+  // were listed as "Long" under My positions until its own table came).
+  const ours = !!got && (got.mode || "watchlist") === mode;
   const pos = mode === "positions";
   // How many assets each view holds in this market (Angus, 20 Dec 2026: "Positions (8)"). The server sends all three
   // with every answer; the one on screen is the table's own count, so they can never disagree.
@@ -154,7 +159,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
     if (by === "sets") return sets.filter((s) => (r.cells[s.key] || {}).answer === "yes").length;
     return r[by];
   };
-  const rows = useMemo(() => !got ? [] : [...got.rows].sort((a, b) => {
+  const rows = useMemo(() => !ours ? [] : [...got.rows].sort((a, b) => {
     const x = value(a, sort.by), y = value(b, sort.by);
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
     return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
@@ -216,10 +221,10 @@ export default function Signals({ market: wanted, mode: asked, account }) {
     setGot(g); keep(memoKey, g); keep(keyOf(market), g);
   };
   const drop = async (r) => {
-    try { await watchSet(crypto ? "crypto" : "equity", r.id, null); bump(r, -1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
+    try { await watchSet(crypto ? "crypto" : "equity", r.id, null); bump(r, -1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { notSaved(); }
   };
   const add = async (r) => {
-    try { const kind = crypto ? "crypto" : "equity"; await watchSet(kind, r.id, await watchName(kind, r.id, r.symbol)); bump(r, 1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
+    try { const kind = crypto ? "crypto" : "equity"; await watchSet(kind, r.id, await watchName(kind, r.id, r.symbol)); bump(r, 1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { notSaved(); }
   };
 
   return (
@@ -259,10 +264,10 @@ export default function Signals({ market: wanted, mode: asked, account }) {
         onPick={(id) => setPick(id, view.pick === id ? view.stage : undefined)} />}
       {!(mode === "funnel" && look === "funnel") && <>
       {mode === "funnel" && got && got.funnel && <FunnelBar f={{ ...got.funnel, picked: view.pick || got.funnel.picked, stage: view.pick ? view.stage : got.funnel.stage }} onPick={setPick} />}
-      {err && <p className="note bad">{err}</p>}
-      {!got && busy && <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>}
-      {got && !rows.length && !(mode === "funnel" && got.funnel && !got.funnel.funnels.length) && <p className="sub">{mode === "funnel" ? T("No assets hold this stage right now.") : mode === "positions" ? <>{T("No open positions in this market on your connected platforms.")} <a className="linkish" href="#tradelog/connections">{T("Trade Log › Connections")}</a></> : T("This watchlist is empty. Add assets in ⚙️ Settings.")}</p>}
-      {got && rows.length > 0 && (
+      {err && <Failed what={T("The table couldn't be read.")} why={err} again={() => setRound((n) => n + 1)} />}
+      {!ours && busy && <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>}
+      {ours && !rows.length && !(mode === "funnel" && got.funnel && !got.funnel.funnels.length) && <p className="sub">{mode === "funnel" ? T("No assets hold this stage right now.") : mode === "positions" ? <>{T("No open positions in this market on your connected platforms.")} <a className="linkish" href="#tradelog/connections">{T("Trade Log › Connections")}</a></> : T("This watchlist is empty. Add assets in ⚙️ Settings.")}</p>}
+      {ours && rows.length > 0 && (
         <>
           <p className="sub">{T("Click a column title to sort. 📈 Trend, 🎯 Stretch and 🔊 Flow each run from -100 to +100 (positive means up); they describe the market and are not forecasts. Hover a reading for what it means, click it for the breakdown. Click a name to open the asset.")}
             {cf && <> {fx ? T("Forex has no Flow: currencies have no central trading volume. Prices come from Yahoo; each daily candle closes at midnight London time.") : T("Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.")}</>}</p>
@@ -290,6 +295,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
               <thead>
                 <tr>
                   <Th by="name" cls="sticky">{T("Asset")}</Th>
+                  <Th by="price" cls="r">{T("Price")}</Th>
                   {pos && <>
                     <Th by="side" title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</Th>
                     <Th by="pnl_pct" cls="r" title={PNL_TIP()}>{T("Profit or loss")}</Th>
@@ -305,7 +311,6 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                   {sets.length > 0 && (fold.s ? <th className="fold"><button type="button" onClick={() => toggleFold("s")} title={T("Show the {name} columns", { name: "Signal Sets" })}>▸ {T("Sets")}</button></th>
                     : sets.map((c, i) => <Th key={c.key} by={c.key} title={c.hint} cls={"c" + (i === 0 ? " secfirst" : "")}>{i === 0 && <span className="foldbtn" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); toggleFold("s"); }} title={T("Fold the {name} columns", { name: "Signal Sets" })}>◂ </span>}{c.name}</Th>))}
                   {fx && <th className="c" title={T("Trading sessions open now: Asia, London and New York. Forex trades 24 hours a day, Sunday evening to Friday evening (UTC).")}><Icon n="clock" size={14} /> {T("Sessions open")}</th>}
-                  <Th by="price" cls="r">{T("Price")}</Th>
                   {rows.some((r) => r.line) && <Th by="change_1d" cls="r" title={crypto ? T("Price over the last 24 hours") : T("Price in the latest session")}>{crypto ? T("24h") : T("Latest session")}</Th>}
                   <Th by="change_30d" cls="r">{T("30-day trend")}</Th>
                   <Th by="rsi" cls="r">RSI</Th>
@@ -336,6 +341,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                       {r.cf && <div className="m cfgrp">{GROUPS()[r.cf.group]}</div>}
                       {r.problem && <div className="m">{r.problem}</div>}
                     </td>
+                    <td className="r num" title={r.cf ? unitHint(r.cf) : undefined}>{r.price == null ? "—" : r.cf ? cfPrice(r.cf, r.price) : usd(r.price)}</td>
                     {pos && <PosCells p={r.pos || {}} r={r} />}
                     {staged && <td title={r.stage ? r.stage.tip : ""} className="help">{r.stage ? <Glyphs text={r.stage.icon} /> : "—"}</td>}
                     {lit && <td className="nlcell" title={lights[r.key] ? [lights[r.key].why, lights[r.key].title].filter(Boolean).join(" · ") : ""}>
@@ -349,7 +355,6 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                       : sets.map((s) => <SetCell key={s.key} r={r} s={s} />))}
                     {fx && <td className="c" title={open.map(([k, on]) => `${sessionNames()[k]}: ${on ? T("open") : T("closed")}`).join("\n")}>
                       <span className="sessions">{open.map(([k, on]) => <i key={k} className={on ? "on" : ""} />)}</span></td>}
-                    <td className="r num" title={r.cf ? unitHint(r.cf) : undefined}>{r.price == null ? "—" : r.cf ? cfPrice(r.cf, r.price) : usd(r.price)}</td>
                     {rows.some((x) => x.line) && <td className="r" title={r.line ? (r.line_span === "24h" ? T("Price over the last 24 hours") : T("Price in the latest session")) + (r.line_at ? " · " + T("as of") + " " + new Date(r.line_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "") : undefined}>{r.line ? <Spark values={r.line} tone={pctTone(r.change_1d) === "good" ? 1 : pctTone(r.change_1d) === "bad" ? -1 : 0} /> : <span className="m">—</span>}</td>}
                     <td className="r"><Spark values={r.closes} tone={trendTone(r.change_30d)} /></td>
                     <td className="r num">{r.rsi == null ? "—" : r.rsi.toFixed(1)}</td>
@@ -448,19 +453,19 @@ function FunnelBar({ f, onPick }) {
 }
 
 function ColumnChooser({ onClose }) {
-  const [o, setO] = useState(null);
+  const [o, setO] = useState(null), [turn, setTurn] = useState(0), [unsaved, setUnsaved] = useState(false);
   const [pick, setPick] = useState(null);
   const [saving, setSaving] = useState(false);
-  useEffect(() => { call(`/signals/columns?lang=${lang}`).then((x) => { setO(x); setPick(x.chosen); }).catch(() => setO({ down: true })); }, []);
+  useEffect(() => { call(`/signals/columns?lang=${lang}`).then((x) => { setO(x); setPick(x.chosen); }).catch(async (e) => setO({ down: await whyFailed(e) })); }, [turn]);
   useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   const flip = (part, key) => setPick((p) => { const has = p[part].includes(key); if (!has && p[part].length >= o.max) return p; return { ...p, [part]: has ? p[part].filter((k) => k !== key) : [...p[part], key] }; });
-  const save = async () => { setSaving(true); try { await saveSettings({ table_columns: pick }); onClose(true); } catch (e) { setSaving(false); } };
+  const save = async () => { setSaving(true); try { await saveSettings({ table_columns: pick }); onClose(true); } catch (e) { setSaving(false); setUnsaved(true); } };
   return (
     <div className="dvpop" role="dialog" aria-modal="true" aria-label={T("Choose table columns")} onClick={(e) => { if (e.target === e.currentTarget) onClose(false); }}>
       <div className="modal">
         <div className="bar"><h2 style={{ margin: 0 }}>{T("Choose table columns")}</h2><button type="button" className="ghost icon" style={{ marginLeft: "auto" }} onClick={() => onClose(false)} aria-label={T("Close")}>✕</button></div>
         <p className="sub">{T("Pick up to {n} Signal Groups and {n} Signal Sets. Both tables show the same columns.", { n: o && o.max ? o.max : 12 })} {T("Drag ⠿ to put your columns in order.")}</p>
-        {!o ? <p className="sub">{T("Loading…")}</p> : o.down ? <p className="note bad">{T("The choices couldn't load just now.")}</p> : (
+        {!o ? <p className="sub">{T("Loading…")}</p> : o.down ? <Failed what={T("The choices couldn't be read.")} why={o.down} again={() => { setO(null); setTurn((n) => n + 1); }} /> : (
           <div className="choose">
             {[["groups", T("Signal Groups")], ["sets", T("Signal Sets")]].map(([part, title]) => (
               <div key={part}>
@@ -475,7 +480,7 @@ function ColumnChooser({ onClose }) {
             ))}
           </div>
         )}
-        <div className="bar" style={{ marginTop: 14 }}><div className="right"><button type="button" className="ghost" onClick={() => onClose(false)}>{T("Cancel")}</button><button type="button" className="primary" disabled={!pick || saving} onClick={save}>{T("Save")}</button></div></div>
+        <div className="bar" style={{ marginTop: 14 }}>{unsaved && <span className="bad" role="status">{T("That didn't save. Please try again.")}</span>}<div className="right"><button type="button" className="ghost" onClick={() => onClose(false)}>{T("Cancel")}</button><button type="button" className="primary" disabled={!pick || saving} onClick={save}>{T("Save")}</button></div></div>
       </div>
     </div>
   );

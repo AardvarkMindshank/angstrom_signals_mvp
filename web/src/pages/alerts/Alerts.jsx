@@ -11,6 +11,9 @@ import PriceAlertSheet from "../../components/PriceAlert.jsx";
 import { myPriceAlerts, deletePriceAlert, sheetAsset } from "../../lib/priceAlerts.js";
 import { ConfirmPop } from "../../components/Confirm.jsx";
 import { usd, dayMonth } from "../../lib/format.js";
+import { read, rows } from "../../lib/store.js";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
 
 // 🔔 Your alerts: unread first, then newest. A click opens what it is about (an asset on its chart, a market's
 // sentiment, a funnel's Candidates). Read alerts can be cleared; a reading still past its line stays latched, so it
@@ -49,31 +52,31 @@ const CATS = [
 const catOf = (t) => (CATS.find((c) => c[3](String(t || ""))) || [""])[0];
 
 export default function Alerts() {
-  const [rows, setRows] = useState(null);
+  const [got, setGot] = useState(null), [bad, setBad] = useState(null), [msg, setMsg] = useState("");
   const [wl, setWl] = useState({ crypto: {}, equity: {} });
   const [busy, setBusy] = useState(false);
   const load = async () => {
     try {
       const u = await me();
       try { await supabase.rpc("expire_my_group_invites"); } catch (e) { /* not installed */ }
-      const { data } = await supabase.from("user_notifications").select("*").eq("user_id", u.user.id)
-        .not("alert_type", "in", `(${[...HELD, "test"].join(",")})`).order("created_at", { ascending: false }).limit(60);
-      setRows(data || []);
-    } catch (e) { setRows([]); }
+      const l = await rows(supabase.from("user_notifications").select("*").eq("user_id", u.user.id)
+        .not("alert_type", "in", `(${[...HELD, "test"].join(",")})`).order("created_at", { ascending: false }).limit(60));
+      setGot(l); setBad(null);
+    } catch (e) { setBad(await whyFailed(e)); }
   };
   useEffect(() => { load(); watchlists().then(setWl).catch(() => {}); }, []);
   const isAlert = (n) => n.alert_type !== "group_invite";
   const act = async (what) => {
-    setBusy(true);
+    setBusy(true); setMsg("");
     try {
       const u = await me(), uid = u.user.id;
-      if (what === "read" || what === "all") await supabase.from("user_notifications").update({ is_read: true }).eq("user_id", uid).neq("alert_type", "group_invite");
+      if (what === "read" || what === "all") await read(supabase.from("user_notifications").update({ is_read: true }).eq("user_id", uid).neq("alert_type", "group_invite"));
       if (what === "clear" || what === "all") {
-        for (const k of OPEN) await supabase.from("user_notifications").update({ alert_type: k + "_HELD", is_read: true }).eq("user_id", uid).eq("is_read", true).eq("alert_type", k);
-        await supabase.from("user_notifications").delete().eq("user_id", uid).eq("is_read", true).neq("alert_type", "group_invite")
-          .not("alert_type", "in", `(${[...HELD, "moderation_warning", "report_update"].join(",")})`);
+        for (const k of OPEN) await read(supabase.from("user_notifications").update({ alert_type: k + "_HELD", is_read: true }).eq("user_id", uid).eq("is_read", true).eq("alert_type", k));
+        await read(supabase.from("user_notifications").delete().eq("user_id", uid).eq("is_read", true).neq("alert_type", "group_invite")
+          .not("alert_type", "in", `(${[...HELD, "moderation_warning", "report_update"].join(",")})`));
       }
-    } catch (e) { /* the list reloads as it is */ }
+    } catch (e) { setMsg(T("That didn't save. Please try again.")); }
     await load(); setBusy(false);
   };
   const open = async (n) => {
@@ -150,11 +153,12 @@ export default function Alerts() {
     if (e) return assetHref(`Stock|${e}`, "chart");
     return null;
   };
-  const list = (rows || []).slice().sort((a, b) => (Number(!!a.is_read && isAlert(a)) - Number(!!b.is_read && isAlert(b))) || String(b.created_at).localeCompare(String(a.created_at)));
+  const list = (got || []).slice().sort((a, b) => (Number(!!a.is_read && isAlert(a)) - Number(!!b.is_read && isAlert(b))) || String(b.created_at).localeCompare(String(a.created_at)));
   // Clearing hides those alerts at once and shows Undo where you pressed; they are cleared a few seconds later.
   const later = useDelayed();
   const [hold, setHold] = useState(null);
-  const clear = (what) => { setHold(what); later.run("clear", async () => { await act(what); setHold(null); }); };
+  const none = async () => {};                       // a deleted alert can't be put back, so these are deleted only when the Undo has gone
+  const clear = (what) => { setHold(what); later.run("clear", none, none, async () => { await act(what); setHold(null); }); };
   const [cat, setCat] = useState(() => { try { return sessionStorage.getItem("mn_alert_cat") || ""; } catch (e) { return ""; } });
   const pickCat = (k) => { const v = cat === k ? "" : k; setCat(v); try { sessionStorage.setItem("mn_alert_cat", v); } catch (e) { /* private window */ } };
   const counts = {};
@@ -177,7 +181,7 @@ export default function Alerts() {
         </div>
       </div>
       <p className="sub">{T("Alerts arrive here when a price alert you set is reached, a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
-      {rows !== null && (
+      {got !== null && (
         <div className="afilt" role="group" aria-label={T("Show")}>
           {kinds.map(([k, ic, label]) => (
             <button key={k} type="button" className={cat === k ? "on" : ""} aria-pressed={cat === k} disabled={!counts[k] && cat !== k}
@@ -188,7 +192,9 @@ export default function Alerts() {
         </div>
       )}
       <MyPriceAlerts />
-      {rows === null ? <div className="empty" style={{ height: 200 }}>{T("Loading…")}</div> : !shown.length ? <p className="sub">{T("No alerts yet.")}</p> : (
+      {bad && <Failed what={T("Your alerts couldn't be read.")} why={bad} again={load} />}
+      {msg && <p className="note bad" role="status">{msg}</p>}
+      {got === null ? (bad ? null : <div className="empty" style={{ height: 200 }}>{T("Loading…")}</div>) : !shown.length ? <p className="sub">{T("No alerts yet.")}</p> : (
         <ol className="alist">
           {shown.map((n) => {
             const href = target(n);
@@ -254,9 +260,10 @@ function Invite({ n, onDone }) {
 function MyPriceAlerts() {
   const [list, setList] = useState(null);
   const [open, setOpen] = useState(null);
-  const load = () => myPriceAlerts().then(setList, () => setList([]));
+  const [bad, setBad] = useState(null);
+  const load = () => myPriceAlerts().then((l) => { setList(l); setBad(null); }, async (e) => setBad(await whyFailed(e)));
   useEffect(() => { load(); }, []);
-  if (!list) return null;
+  if (!list) return bad ? <Failed what={T("Your price alerts couldn't be read.")} why={bad} again={load} /> : null;
   const old = (x) => (Date.now() - Date.parse(x.updated_at || x.created_at)) / 864e5 > 60;
   const what = (x) => (x.kind === "move" ? T("makes a move of more than {pct}", { pct: `${x.move}%` })
     : x.dir === "up" ? T("rises to {level}", { level: usd(x.level) }) : T("falls to {level}", { level: usd(x.level) }));

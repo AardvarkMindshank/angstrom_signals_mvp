@@ -3,6 +3,8 @@ import { supabase } from "../lib/supabase.js";
 import { T } from "../lib/i18n.js";
 import { dayOf } from "../lib/format.js";
 import Copyright from "./Copyright.jsx";
+import { whyFailed } from "../lib/service.js";
+import Failed from "./Failed.jsx";
 
 // 🔐 Two-step sign-in (6 Dec 2026, Angus: optional in Settings, enforced for trading keys). A six-digit code from an
 // authenticator app (Supabase Auth's TOTP: free, no SMS). After the password or Google, the app asks for the code;
@@ -97,7 +99,8 @@ export function TwoStepSettings({ flash }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const pending = useRef(null);
-  const load = () => authenticators().then(setList).catch(() => setList([]));
+  const [bad, setBad] = useState(null);             // never "Off" because it couldn't be read
+  const load = () => authenticators().then((l) => { setList(l); setBad(null); }).catch(async (e) => setBad(await whyFailed(e)));
   useEffect(() => { load(); return () => { if (pending.current) supabase.auth.mfa.unenroll({ factorId: pending.current }).catch(() => {}); }; }, []);
   const start = async () => {
     setErr(""); setBusy(true);
@@ -152,6 +155,7 @@ export function TwoStepSettings({ flash }) {
           {list && !setup && !off && <button type="button" className={on ? "ghost" : "primary"} onClick={start} disabled={busy}>{on ? T("Add a spare authenticator") : T("Turn on")}</button>}
         </div>
       </div>
+      {bad && !list && <Failed what={T("Your two-step sign-in couldn't be read.")} why={bad} again={load} />}
       {on && !setup && (
         <ul className="tslist">
           {list.map((f) => (

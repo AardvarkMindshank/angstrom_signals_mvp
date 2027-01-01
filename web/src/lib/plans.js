@@ -1,7 +1,8 @@
 // 🎯 A trade's purpose and plan (29 Nov 2026, the Journal's mock-ups C, D and E): what it's for, take-profit and stop,
 // how long it's meant to be held ("out by") and how sure. Kept in trade_plans, keyed like the Trade log's trades
 // (connection + the platform's position id), so a plan set while a trade is open stays with it once it closes.
-import { supabase, me } from "./supabase.js";
+import { supabase } from "./supabase.js";
+import { save } from "./store.js";
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 export const planKey = (t) => `${t.connection_id}|${t.position_id}`;
@@ -15,15 +16,13 @@ export async function plans(force) {
   return cache;
 }
 
+const PLAN = ["kind", "take_profit", "stop", "out_days", "sure", "why"];
 export async function savePlan(trade, p) {
-  const u = await me();
   const num = (v) => { const n = Number(String(v ?? "").replace(/,/g, "")); return Number.isFinite(n) && n > 0 ? n : null; };
-  const body = { user_id: u.user.id, connection_id: trade.connection_id, position_id: String(trade.position_id), kind: p.kind,
-    take_profit: num(p.take_profit), stop: num(p.stop), out_days: p.out_days || null, sure: p.sure || null,
-    why: String(p.why || "").slice(0, 1000), updated_at: new Date().toISOString() };
-  const got = must(await supabase.from("trade_plans").upsert(body, { onConflict: "user_id,connection_id,position_id" })
-    .select("connection_id,position_id,kind,take_profit,stop,out_days,sure,why,set_at,updated_at"));
-  const row = (got || [])[0] || body;
+  const after = { kind: p.kind, take_profit: num(p.take_profit), stop: num(p.stop), out_days: p.out_days || null, sure: p.sure || null, why: String(p.why || "").slice(0, 1000) };
+  const was = (cache || {})[planKey(trade)], before = was ? Object.fromEntries(PLAN.map((k) => [k, was[k]])) : {};
+  const row = await save("trade_plans", { connection_id: trade.connection_id, position_id: String(trade.position_id) }, before, after,
+    { cols: "connection_id,position_id,kind,take_profit,stop,out_days,sure,why,set_at,updated_at" });
   if (cache) cache[planKey(row)] = row;
   return row;
 }

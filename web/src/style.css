@@ -4191,3 +4191,7 @@ button.tk-wait::before { content: ""; position: absolute; inset: -11px -8px; }  
 .latcombos li > small { flex-basis: 100%; text-align: right; font-weight: 400; }
 .nt ul { list-style: none; margin: 0; padding: 0; } .nt li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 4px 16px; align-items: center; min-height: 48px; border-top: 1px solid var(--ang-border); font-size: 14px; } .nt a { font-weight: 600; color: inherit; } .nt em { display: block; color: var(--ang-soft); }
 @media (max-width: 720px) { .nt li { grid-template-columns: minmax(0, 1fr); padding: 8px 0; } }
+/* ⚠️ components/Failed.jsx: a read that failed, the same on every page */
+.failed { margin: 0; color: color-mix(in srgb, var(--warn) 76%, var(--ang-text)); }
+.failed .linkish { min-height: 44px; min-width: 44px; }
+.failed small { display: block; margin-top: 2px; font-size: 13px; color: var(--ang-soft); }

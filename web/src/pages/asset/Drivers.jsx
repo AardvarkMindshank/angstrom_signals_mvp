@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { T, lang } from "../../lib/i18n.js";
 import { dayMonth, dateWeekday, monthNames } from "../../lib/format.js";
-import { call } from "../../lib/service.js";
+import { call, whyFailed } from "../../lib/service.js";
 import { NewReading } from "./InsightCards.jsx";
+import Failed from "../../components/Failed.jsx";
 
 // 🧭 The Drivers tab of a commodity or currency (Commodities and Forex phase 2, 10 Dec 2026; mock-up "Commodities and
 // Forex: Drivers (phase 2)", approved): what is moving this asset and whether that is changing. A two-line summary,
@@ -15,16 +16,17 @@ const signed = (v, d = 0) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" :
 const k = (v) => (v == null ? "—" : Math.abs(v) >= 1000 ? `${signed(v / 1000)}k` : signed(v));
 
 export default function Drivers({ assetKey }) {
-  const [d, setD] = useState(undefined);
+  const [d, setD] = useState(undefined), [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
     setD(undefined);
     call(`/asset/drivers?key=${encodeURIComponent(assetKey)}&lang=${lang}`, { timeout: 90000 })
-      .then((x) => live && setD(x)).catch(() => live && setD({ available: false, error: true }));
+      .then((x) => live && setD(x)).catch(async (e) => { const error = await whyFailed(e); if (live) setD({ available: false, error }); });
     return () => { live = false; };
-  }, [assetKey]);
+  }, [assetKey, round]);
   if (d === undefined) return <div className="empty" style={{ height: 320 }}>{T("Working out what drives it…")}</div>;
-  if (!d.available) return <p className="sub">{d.error ? T("The drivers couldn't be loaded just now. Please try again in a minute.") : T("No drivers for this asset yet.")}</p>;
+  if (d.error) return <Failed what={T("The drivers couldn't be read.")} why={d.error} again={() => setRound((n) => n + 1)} />;
+  if (!d.available) return <p className="sub">{T("No drivers for this asset yet.")}</p>;
   const c = d.cards || {};
   return (
     <div className="incards drivers">

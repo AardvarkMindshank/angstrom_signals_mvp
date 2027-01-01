@@ -8,11 +8,12 @@ import { useLogos } from "../../components/Fold.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { universe, watchlists, keyFor, match } from "../../lib/assets.js";
 import { connections } from "../../lib/api.js";
-import { saveSettings, currentSettings } from "../../lib/account.js";
+import { currentSettings, keepChoice } from "../../lib/account.js";
 import { modeChoice, pageMode } from "../../lib/trademode.js";
 import { PURPOSE, PurposeIcon } from "../journal/Purpose.jsx";
 import OpenNow from "../tradelog/OpenNow.jsx";
 import { names } from "../tradelog/Connections.jsx";
+import { extra } from "../../lib/store.js";
 
 const GeorgePage = lazy(() => import("./George.jsx"));
 
@@ -126,7 +127,7 @@ function OpenBoth() {
   const [which, setWhich] = useState(() => currentSettings().trade_open_view || null);
   const [docs, setDocs] = useState({});
   useEffect(() => {
-    connections().then(setConns).catch(() => setConns([]));
+    extra(connections(), []).then(setConns);
     supabase.from("demo_trade_keys").select("user_id").limit(1).then(({ data }) => setHasDemo(!!(data && data.length)), () => setHasDemo(false));
   }, []);
   const label = names(conns || []);
@@ -137,7 +138,7 @@ function OpenBoth() {
   ];
   const ready = conns !== null && hasDemo !== null;     // both known before the tabs are drawn (QA: no jump)
   const on = tabs.some((t) => t[0] === which) ? which : (tabs[0] || [])[0];
-  const pick = (v) => { setWhich(v); saveSettings({ trade_open_view: v }).catch(() => {}); };
+  const pick = (v) => { setWhich(v); keepChoice({ trade_open_view: v }); };
   useEffect(() => {
     if (!ready || !on || docs[on] !== undefined) return;
     const put = (v) => setDocs((d) => ({ ...d, [on]: v }));
@@ -172,7 +173,7 @@ function Plans({ list, logos }) {
   useEffect(() => {
     supabase.from("trade_ticket_plans").select("id,asset_key,side,style,plan,created_at,connection_id").eq("status", "prepared")
       .order("created_at", { ascending: false }).limit(20).then(({ data }) => setRows(data || []), () => setRows([]));
-    connections().then((cs) => setConns(Object.fromEntries(cs.map((c) => [c.id, c])))).catch(() => {});
+    extra(connections().then((cs) => setConns(Object.fromEntries(cs.map((c) => [c.id, c])))));
   }, []);
   const byKey = Object.fromEntries((list || []).map((a) => [a.key, a]));
   const now = Date.now();
@@ -241,7 +242,7 @@ export default function Trade() {
   }, []);
   const logos = useLogos([...watched]);
   const [mode, setMode] = useState(pageMode());
-  const pick = (k) => { setMode(k); saveSettings(modeChoice(k)).catch(() => {}); };
+  const pick = (k) => { setMode(k); keepChoice(modeChoice(k)); };
   return (
     <div className="page trade"><div className="tk trfront">
       <div className="trtop"><h1>{T("Trade")}</h1><Modes mode={mode} onPick={pick} /></div>

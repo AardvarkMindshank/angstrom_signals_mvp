@@ -3,6 +3,8 @@ import { T, lang } from "../../lib/i18n.js";
 import { review as loadReview, requestReview } from "../../lib/api.js";
 import { dayMonth, dayMonthYear } from "../../lib/format.js";
 import { LABEL } from "./Edge.jsx";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
 
 // The last finished Monday-to-Sunday week, as the classic app counts it (tradelog_coach.week_of).
 function lastWeek() {
@@ -21,21 +23,22 @@ export default function Review({ account, classes }) {
   const [start, end] = lastWeek();
   const [scope, setScope] = useState("all");
   const [row, setRow] = useState(undefined);
-  const [asked, setAsked] = useState(false);
+  const [asked, setAsked] = useState(false), [bad, setBad] = useState(null);
   const L = LABEL();
   useEffect(() => {
     let live = true, timer;
     const look = () => loadReview(start, scope).then((r) => {
       if (!live) return;
-      setRow(r);
+      setRow(r); setBad(null);
       if (r && r.review && r.review.pending) timer = window.setTimeout(look, 30000);   // the job writes it within minutes
-    }).catch(() => live && setRow(null));
+    }).catch(async (e) => { const why = await whyFailed(e); if (live) setBad(why); });
     look();
     return () => { live = false; window.clearTimeout(timer); };
   }, [start, scope, asked]);
   if (!PRO.includes(account.plan)) {
     return <section className="card"><h2>{T("Weekly review")}</h2><p className="sub">{T("A short review of your week, written for you each week. Comes with Pro.")}</p></section>;
   }
+  if (bad && !row) return <section className="card"><h2>{T("Weekly review")}</h2><Failed what={T("Your review couldn't be read.")} why={bad} again={() => { setBad(null); setAsked((x) => !x); }} /></section>;
   const rv = row && row.review;
   const ask = async () => { await requestReview(account.user.id, start, scope, lang, account.zone); setAsked((x) => !x); };
   return (
