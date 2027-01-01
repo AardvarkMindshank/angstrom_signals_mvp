@@ -65,7 +65,7 @@ def bands(db, uid: str, market: str, pick: str | None) -> dict:
     import funnel_view as fv
     from service.funnel_asset import next_close
     try:
-        runs = [r for r in fv.last_runs(db, f["id"], len(stages)) if r and r.get("status") == "ok" and r.get("cutoff")]
+        runs = [r for r in fv.last_runs(db, f["id"], len(stages)) if fv.fr.answered(r) and r.get("cutoff")]
     except Exception:
         runs = []
     now = pd.Timestamp.now(tz="UTC")

@@ -195,20 +195,21 @@ def health(runs: list[dict | None], f: dict, now=None, states: dict | None = Non
     """A plain warning when a stage's last run failed or is late (more than two of its candles), else None.
     states: when given, a stage no coin reaches (none holds every stage before it) is not late: it has nothing to
     check, so its closes go unclaimed by design (funnel_runner.run_funnel)."""
-    now = pd.Timestamp.now(tz="UTC") if now is None else now
+    now, waiting = pd.Timestamp.now(tz="UTC") if now is None else now, None
     for i, r in enumerate(runs):
         stage = f["stages"][i]
         if r is None:
             continue
         if states is not None and i > 0 and not any(fn.reachable(st, i) for st in states.values()):
             continue
-        if fr.partial(r):
-            return t("⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.", n=fr.partial(r), stage_label=stage["label"])
-        if r.get("status") == "failed":
+        some = fr.partial(r) and fr.answered(r)           # waiting for a few assets' prices: said last, a real failure comes first
+        if r.get("status") == "failed" and not some:
             return t('⚠️ The last {stage_label} check failed: {r_get_error_or_120}', stage_label=stage['label'], r_get_error_or_120=(r.get('error') or '')[:120])
         if behind(stage, r, f.get("market") or "crypto", now):
             return t('⚠️ The {stage_label} stage has not been checked since {when_r_cutoff}.', stage_label=stage['label'], when_r_cutoff=_when(r['cutoff']))
-    return None
+        if some and not waiting and not f.get("paused"):
+            waiting = t("⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.", n=fr.partial(r), stage_label=stage["label"])
+    return waiting
 
 
 def watched_by_funnels(supabase) -> dict[tuple[str, str], str]:

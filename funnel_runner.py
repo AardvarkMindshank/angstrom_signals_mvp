@@ -164,6 +164,11 @@ def partial(run: dict | None) -> int:
     return int(a.get("not_evaluated") or 0) if (run or {}).get("status") == "failed" and a.get("tries") else 0
 
 
+def answered(run: dict | None) -> bool:
+    """A run that checked its close: finished, or waiting for the prices of only some of its assets."""
+    return (run or {}).get("status") == "ok" or 0 < partial(run) < int((run or {}).get("checked") or 0)
+
+
 def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Timestamp, log=print,
                out_of_time=lambda: False, must_stop=lambda: False) -> dict:
     """One pass of one funnel. universe: coin id -> {symbol, name}. evaluate(set_body, assets, cutoff) -> rows.
@@ -266,7 +271,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             again = bool(not_eval) and tries < LOAD_TRIES
             if run_id is not None:
                 store.finish(run_id, {"status": "failed" if again else "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
-                                      **({"error": f"{not_eval} assets had no prices; try {tries} of {LOAD_TRIES}"} if again else {}),
+                                      **({"error": f"assets without prices: {not_eval}; try {tries} of {LOAD_TRIES}"} if again else {}),
                                       "checked": len(coins), "answers": {**tally, "version": version, "tries": tries,
                                                                          "not_evaluated": not_eval,
                                                                          "not_applicable": not_apply}})
