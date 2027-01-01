@@ -294,7 +294,7 @@ def provided_line(db, now) -> str:
             if row is None:
                 bad["missing"].append(key)
                 continue
-            if (row.get("provided") or {}).get("definition") != fr._sha(f):
+            if any((row.get("provided") or {}).get(k) != v for k, v in fr.provided_note(f).items()):
                 bad["not the current version"].append(key)
             for k, run in enumerate(fv.last_runs(db, row["id"], len(f["stages"]))):
                 if k and not (db.table("funnel_coins").select("coin_id", count="exact").eq("funnel_id", row["id"])

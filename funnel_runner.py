@@ -276,13 +276,13 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                               flicker=f.get("flicker", True) and k < n - 1,     # the entry stage: one No ends it
                               holds=(plain_doc.get("holds") or {}).get("closes"))
             again = bool(not_eval) and tries < LOAD_TRIES
+            store.save_coins(f["id"], version, keep())     # before the run is called finished: a job stopped in between asks again
             if run_id is not None:
                 store.finish(run_id, {"status": "failed" if again else "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
                                       **({"error": f"assets without prices: {not_eval}; try {tries} of {LOAD_TRIES}"} if again else {}),
                                       "checked": len(coins), "answers": {**tally, "version": version, "tries": tries,
                                                                          "not_evaluated": not_eval,
                                                                          "not_applicable": not_apply}})
-            store.save_coins(f["id"], version, keep())
             if again:
                 summary["for_prices"] = summary.get("for_prices", 0) + 1
             log(f"Funnel {in_log(f)} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
@@ -452,43 +452,51 @@ def provided_wanted() -> dict[str, dict]:
             for key, f in json.loads(json.dumps(ft.running_funnels())).items()}
 
 
+def provided_note(row: dict) -> dict:
+    """Fingerprints of a funnel's definition, and of what it checks: each stage's settled Set and chart, and the pool, not names and notes."""
+    import what_followed
+
+    return {"definition": _sha(row),
+            "logic": _sha([[what_followed.logic_hash(stage_doc(row, s)), s["timeframe"]] for s in row["stages"]] + [row["pool"]])}
+
+
 def sync_provided(store, log=print) -> list[dict]:
     """Keep MarketNavi's own rows in `funnels` the same as their definition, and give back the funnels to run. A row's `provided` notes
     fingerprints of its definition and of what it checks, so a pass reads no stages from the database; assets start again only when
     what is checked has changed. One no longer provided is paused, never deleted. One that couldn't be written isn't run."""
-    import what_followed
-
     have, out, wrote = {r["provided_key"]: r for r in store.provided_rows()}, [], 0
     wanted = provided_wanted()
     for key, row in wanted.items():
-        old, definition = have.get(key), _sha(row)
+        old = have.get(key)
         note, version = (old or {}).get("provided") or {}, (old or {}).get("stages_version") or 1
         fid = (old or {}).get("id")
-        if old is None or note.get("definition") != definition or old.get("paused"):
-            try:
-                # names and notes don't count: each stage's settled Set and chart, and the pool
-                logic = _sha([[what_followed.logic_hash(stage_doc(row, s)), s["timeframe"]] for s in row["stages"]] + [row["pool"]])
-                if old is not None and note.get("logic") != logic:
+        try:
+            now = provided_note(row)              # worked out every pass: the code that settles a Set can change what is checked too
+            if old is None or old.get("paused") or any(note.get(k) != v for k, v in now.items()):
+                if old is not None and note.get("logic") != now["logic"]:
                     version += 1
-                note = {"definition": definition, "logic": logic}
+                note = now
                 fid = store.save_provided(fid, {**row, "provided_key": key, "provided": note, "stages_version": version,
                                                 "updated_at": datetime.now(timezone.utc).isoformat()})
                 wrote += 1
-            except Exception as exc:
-                log(f"MarketNavi's own funnel {key} could not be written, so it isn't run: {str(exc)[:160]}")
-                continue
+        except Exception as exc:
+            log(f"MarketNavi's own funnel {key} could not be written, so it isn't run: {str(exc)[:160]}")
+            continue
         out.append({**row, "id": fid, "owner_id": None, "provided_key": key, "provided": note, "stages_version": version})
     for key, old in have.items():
         if key not in wanted and not old.get("paused"):
-            store.save_provided(old["id"], {"paused": True})
-            wrote += 1
+            try:
+                store.save_provided(old["id"], {"paused": True})
+                wrote += 1
+            except Exception as exc:
+                log(f"MarketNavi's own funnel {key}, no longer provided, could not be paused: {str(exc)[:160]}")
     if wrote:
         log(f"MarketNavi's own funnels: {wrote} written, {len(wanted)} in all.")
     return out
 
 
 def run_provided(store, evaluate, now, log, universe, clock=time.monotonic) -> dict:
-    """MarketNavi's own funnels, after members' ones and with their own short time limit, so they never keep members' closes waiting.
+    """MarketNavi's own funnels, after members' ones and with their own short time limit, so they delay members' next pass by minutes at most.
     One whose newest closes were all finished is passed over without reading its assets (4,700 rows every 15 minutes otherwise)."""
     started, out = clock(), {"funnels": 0, "waiting": 0}
     funnels = sync_provided(store, log)
@@ -570,7 +578,8 @@ def run_all(store, evaluate, now=None, log=print, budget_seconds=BUDGET_SECONDS,
             out["funnels"] += 1
         except Exception as exc:
             log(f"Funnel {f['id']} failed: {str(exc)[:200]}")
-    if not only and not out["waiting"] and hasattr(store, "provided_rows"):
+    # only while the normal time isn't used up: 35 minutes and their 12 end well before the job is stopped at 55
+    if not only and not out["waiting"] and clock() - started < budget_seconds and hasattr(store, "provided_rows"):
         try:
             out["provided"] = run_provided(store, evaluate, now, log, universe, clock)
         except Exception as exc:

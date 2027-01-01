@@ -59,6 +59,61 @@ def test_sync_writes_once_and_only_a_changed_check_starts_again(monkeypatch):
     assert next(r for r in db.rows.values() if r["provided_key"] == "crypto-pullback:long")["paused"] is True
 
 
+def test_a_change_in_the_code_that_settles_a_set_starts_again_too(monkeypatch):
+    db = Db()
+    fr.sync_provided(db, quiet)
+    real = fr.stage_doc
+    monkeypatch.setattr(fr, "stage_doc", lambda f, s: {**real(f, s), "holds": {"closes": 9}})
+    import what_followed
+    monkeypatch.setattr(what_followed, "logic_hash", lambda doc: fr._sha(doc))
+    fr.sync_provided(db, quiet)
+    assert all(r["stages_version"] == 2 for r in db.rows.values())
+
+
+def test_they_do_not_start_when_members_used_up_the_time(monkeypatch):
+    clock, ran, db = [0.0], [], Db()
+    monkeypatch.setattr(fr, "run_funnel", lambda store, f, *a, **k: ran.append(f["id"]) or clock.__setitem__(0, 40 * 60.0) or {})
+    fr.run_all(db, None, now=NOW, log=quiet, clock=lambda: clock[0])
+    assert ran == ["f1"]
+
+
+class Q:
+    """A table as the admin line asks for it."""
+    def __init__(self, rows, count=0):
+        self.rows, self.n = rows, count
+
+    def __getattr__(self, _name):
+        return lambda *a, **k: self
+
+    def eq(self, col, v):
+        return Q([r for r in self.rows if r.get(col, v) == v], self.n)
+
+    def execute(self):
+        return type("R", (), {"data": self.rows, "count": self.n})()
+
+
+def _line(db, runs, reached=0):
+    import admin_watch
+
+    tables = {"funnels": Q(list(db.rows.values())), "funnel_runs": Q(runs), "funnel_coins": Q([], reached), "set_answers": Q([], 4500)}
+    return admin_watch.provided_line(type("D", (), {"table": lambda _s, n: tables[n]})(), NOW + pd.Timedelta(hours=1))
+
+
+def test_the_admin_line_says_what_is_wrong():
+    db = Db()
+    fr.sync_provided(db, quiet)
+    ids = {r["provided_key"]: r["id"] for r in db.rows.values()}
+    runs = [{"funnel_id": i, "stage": 0, "cutoff": "2026-11-10T00:00:00+00:00", "status": "ok"} for i in ids.values()]
+    assert _line(db, runs) == "PROVIDED FUNNELS: ok, 13 running, about 4500 shared answers kept"
+    assert "crypto-breakout:long stage 2" in _line(db, runs, reached=3)               # assets reached it and it never ran
+    bad = [{**r, "status": "failed"} if r["funnel_id"] == ids["equity-breakout:long"] else r for r in runs]
+    assert "failed or late equity-breakout:long stage 1" in _line(db, bad)
+    db.rows[ids["crypto-breakout:long"]]["provided"]["logic"] = "old"
+    db.rows[ids["crypto-pullback:long"]]["paused"] = True
+    got = _line(db, runs)
+    assert "missing crypto-pullback:long" in got and "not the current version crypto-breakout:long" in got
+
+
 def test_one_that_cannot_be_written_is_not_run():
     db = Db()
     db.save_provided = lambda *_: 1 / 0
