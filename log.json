@@ -1,0 +1,29 @@
+{
+ "errors": {},
+ "blocked": {
+  "POST /rest/v1/rpc/touch_activity": 1,
+  "POST /rest/v1/rpc/claim_invite_points": 1,
+  "PATCH /rest/v1/user_preferences": 1
+ },
+ "failed": {},
+ "notes": [
+  "S VOO “VOO” |  | 0 headlines mention it, across every asset and market MarketNavi follows. |  | The news |  | Nothing in the current news mentions it. Try a broader word.",
+  "TIME search VOO 5795",
+  "S VWRA.L “VWRA.L” |  | 0 headlines mention it, across every asset and market MarketNavi follows. |  | The news |  | Nothing in the current news mentions it. Try a broader word.",
+  "TIME search VWRA.L 5744",
+  "S HSBA.L “HSBA.L” |  | 0 headlines mention it, across every asset and market MarketNavi follows. |  | The news |  | Nothing in the current news mentions it. Try a broader word.",
+  "TIME search HSBA.L 5710",
+  "S QQQ “QQQ” |  | 0 headlines mention it, across every asset and market MarketNavi follows. |  | The news |  | Nothing in the current news mentions it. Try a broader word.",
+  "TIME search QQQ 5711",
+  "S Vanguard S&P 500 “Vanguard S&P 500” |  | 0 headlines mention it, across every asset and market MarketNavi follows. |  | The news |  | Nothing in the current news mentions it. Try a broader word.",
+  "TIME search Vanguard S&P 500 5712",
+  "S ASML “ASML” |  | 0 headlines mention it, across every asset and market MarketNavi follows. |  | The news |  | Nothing in the current news mentions it. Try a broader word.",
+  "TIME search ASML 5711",
+  "PRO ity\nSimple\nTechnical\nPro\nEvery indicator, Sonar and its markers, chart shapes and the drawing tools\n5m\n15m\n30m\n1h\n4h\n12h\n1D\n1W\n1M\n7D\n1M\n3M\n1Y\nAll\n SMA 200\n Ichimoku cloud\n Sonar\n Sonar markers\n Chart shapes\n RSI\n MACD\n Stochastic\n Stoch RSI\n ADX\n OBV\n Fair value gaps\n News sentiment\nMore options ▾\n\t\n\t\n\n\n\n\t\n\t\n\n\n\n\t\n\t\n\n\t\n\t\nMicrosoft (MSFT) · 1 day  31 Dec '26 last closed\nO 461.39 H 462.60 L 452.97 C 457.31 -1.05% V 14.55M\nSMA 20 452.28  SMA 50 489.88  BB upper 482.78  BB lower 421.78\n● Red diamond: the wave turned down\nSonar RSI 45.18 · Stoch RSI 87.12\nVolume 14.55M\n⟲\n⇥\nYahoo Finance 1 day candles. Scroll or pinch to zoom, drag to move back in time, double-click the price scale to reset it.\n Ladder helper · plan limit orders spaced by the daily range\n\nPrices from Yahoo Finance. Readings, news sentiment and Tides from MarketNavi, the same numbers as the rest of the app. Descriptive readings, not financial advice.",
+  "TIME pro 11877",
+  "ALERT  Price alert: MSFT\n✕\n\nPrice now $457.31 · MarketNavi's price, as of Fri, Jan 1, 09:15 AM. Your platform's price can differ a little.\n\n$457.31\nShaded: 1 and 2 usual daily ranges from today's price. Faint lines: the suggested levels below.\n It reaches a price\n It makes a big move\nPrice\n\nType a price, or tap one below.\n\n+1 daily range\n$469.40\n−1 daily range\n$445.20\n+2 daily ranges\n$481.50\n−2 daily ranges\n$433.20\nOnce, then off\nEvery time\nNote\n\nChecked about every 5 minutes against MarketNavi's prices (shares and futures can be about 15 minutes late), using the high and low since the last check, so a quick spike still counts. If the price is already past it when you set it, you get the alert at the next check. Shares can open past a level overnight: the alert then says \"opened below\" or \"opened above\". Not instant, and not protection: the stop on your platform protects the money.\n\nCancel\nSet alert",
+  "TIME alert 2601",
+  "SETS  is already past it when you set it, you get the alert at the next check. Shares can open past a level overnight: the alert then says \"opened below\" or \"opened above\". Not instant, and not protection: the stop on your platform protects the money.\n\nCancel\nSet alert\nPrice\n$457.31\n−1.1% today · −2.0% week\nTrend\n−45\nDowntrend\n▲ 15 in a week\nStretch\n+30\nStretched up\n▲ 20 in a week\nFlow\n+23\nBuying volume\n▲ 7 in a week\nNews sentiment\n+18\n8 articles\nTide for equities\nTailwind\nheld 7 trading days\n52-week range\n51% of the way up\nnow\n$349.20 low · Jun 25, 2026\n$559.15 high · Nov 4, 2026\n18.2% below the year's high. The shaded part is where the price spent most of the year.\nAnalysts\nStrong buy\n58 analysts\ntarget $635.32 (+38.9%)\nNext company event\nEarnings\nusually moves ±5.1%\nabout Thu, Jan 28, 04:00 AM your time\n\nDowntrend · Stretched up · Buying volume · news: mildly bullish coverage · the Tide is a tailwind · next earnings Jan 26, 2027\n\nChart\nReadings\nSets & funnels\nNews\nEarnings & options\nConditions\nYour activity\nCommunity\nYour funnels\n\nEach stage is a Set the asset has to pass, from the first filter to the final check.\n\nThis asset isn't in any of your funnels.\n\nYour Sets on this asset\n\nEach of your own Sets checked on this asset right now, on its usual chart, long and short.\n\nYou haven't made any Sets yet. Build one in Canvas › Signal Sets.\n\nPrices from Yahoo Finance. Readings, news sentiment and Tides from MarketNavi, the same numbers as the rest of the app. Descriptive readings, not financial advice.",
+  "TIME setsf 5711"
+ ]
+}
