@@ -16,6 +16,9 @@ Never send Angus anything about trading that head-trader does not stand behind i
 Costs (agreed 21 Dec 2026, docs/research/set_tests_plan_2026-12-21.md): judge an idea before platform fees. Never use eToro's costs as a reason for or against one;
 Angus can trade elsewhere. Fees matter when a platform is picked for a trade, from its own dated table.
 
+Never call variants signals: a signal is one question; other formulas and timeframes are variants and settings (docs/words.md). signal_families.py has the
+signals; the library's 64 entries are variants.
+
 Non-negotiables: research designs are reviewed by quant-reviewer and head-trader before running and results before reporting (George's trading rules too); app
 changes are checked by qa-tester (and ui-reviewer for anything visible) before Angus is told they are done.
 
