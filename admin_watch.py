@@ -246,6 +246,7 @@ def report(db, now: datetime | None = None) -> list[str]:
                    f"{unknown} Unknown ({share:.0%}), {notapply} not applicable, {noteval} not evaluated, {again} runs waiting for prices")
     except Exception as exc:
         out.append(f"FUNNEL STAGES: not read ({type(exc).__name__})")
+    out.append(provided_line(db, now))
     try:                                                   # 🧭 how old members' open positions are (30 Dec 2026)
         import tradelog_sync
 
@@ -274,6 +275,29 @@ def drivers_lines(d: dict, now: datetime) -> list[str]:
     flag = "STALE" if age > 30 else "PROBLEMS" if probs else "ok"
     return [f"DRIVERS {str(d.get('made_at'))[:16]} UTC: {flag}, {len(d.get('assets') or {})} assets, {len(probs)} problems",
             *[f"  {p}" for p in probs[:12]]]
+
+
+def provided_line(db, now) -> str:
+    """MarketNavi's own funnels: are all of them there and running, and is each one's first stage up to date? (It checks every asset, so
+    it is due at every close; a later stage with nothing to check is not late.)"""
+    try:
+        import pandas as pd
+
+        import funnel_templates as ft
+        import funnel_view as fv
+
+        rows = db.table("funnels").select("id, provided_key, market, stages, paused").is_("owner_id", "null").execute().data or []
+        live = {r["provided_key"]: r for r in rows if not r.get("paused")}
+        missing, late = sorted(set(ft.running_funnels()) - set(live)), []
+        for key, f in sorted(live.items()):
+            run = fv.last_runs(db, f["id"], len(f["stages"]))[0]
+            if run is None or run.get("status") == "failed" and not fv.fr.partial(run) or \
+                    fv.behind(f["stages"][0], run, f.get("market") or "crypto", pd.Timestamp(now)):
+                late.append(key)
+        what = [f"missing {', '.join(missing)}"] * bool(missing) + [f"failed or late {', '.join(late)}"] * bool(late)
+        return f"PROVIDED FUNNELS: {'PROBLEM, ' + '; '.join(what) if what else 'ok'}, {len(live)} running"
+    except Exception as exc:
+        return f"PROVIDED FUNNELS: not read ({type(exc).__name__})"
 
 
 def idea_lines(db, now: datetime) -> list[str]:

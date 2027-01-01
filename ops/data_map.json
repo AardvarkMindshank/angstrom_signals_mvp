@@ -477,6 +477,23 @@
    "planned": ""
   },
   {
+   "id": "provided-funnels",
+   "what": "MarketNavi's own swing and long-term funnels, long and short: which assets have passed each stage",
+   "hosts": [],
+   "yahoo": false,
+   "files": [
+    "funnel_runner.py",
+    "funnel_templates.py"
+   ],
+   "order": "Defined once in provided.FUNNELS; run by the members' funnel engine with the same shared answers",
+   "store": "Tables: funnels (no owner, provided_key), funnel_coins, funnel_runs, set_answers",
+   "refresh": "Each stage at its chart's close (daily; Crypto pullback's last stage every 4 hours), after members' funnels",
+   "why": "The funnels judge finished candles, so nothing changes in between",
+   "readers": "No page yet (being measured); then Today's Candidates and George",
+   "check": "admin_watch.py PROVIDED FUNNELS: missing, failed or late",
+   "planned": "George reads these instead of running the breakout funnels himself"
+  },
+  {
    "id": "george-ideas",
    "what": "George's new ideas: what the provided breakout funnels let through, scored",
    "hosts": [],
@@ -649,7 +666,7 @@
   {
    "file": "funnel.yml",
    "when": "Every 15 minutes",
-   "makes": "Saved funnels' due stages",
+   "makes": "Members' and MarketNavi's own funnels' due stages",
    "late_after_hours": 2
   },
   {

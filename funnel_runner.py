@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from i18n import t
 
+import json
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -292,12 +293,13 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     for st in states.values():
         st.quiet = st.quiet and fn.unfinished(st)
     # a first run alerts only when asked: Settings › Alerts & email (10 Dec 2026), or the funnel's own older switch
-    first_ok = (f.get("alerts") or {}).get("first_matches") or getattr(store, "first_run_alerts", lambda _o: False)(f["owner_id"])
+    owner = f.get("owner_id")                     # None: MarketNavi's own funnel, which alerts nobody
+    first_ok = bool(owner) and ((f.get("alerts") or {}).get("first_matches") or getattr(store, "first_run_alerts", lambda _o: False)(owner))
     if not first_ok and (first_pass or silent):
         summary["bootstrap"] = len(silent)
         log(f"Funnel {f['name']}: first look of this version; {len(silent)} Candidates set without alerts.")
         new = [c for c in new if c not in silent]
-    if new and (f.get("alerts") or {}).get("in_app", True) and getattr(store, "alerts_on", lambda _o: True)(f["owner_id"]):
+    if new and owner and (f.get("alerts") or {}).get("in_app", True) and getattr(store, "alerts_on", lambda _o: True)(owner):
         try:
             store.notify([{"user_id": f["owner_id"], "asset_symbol": f"funnel:{f['id']}", "asset_name": f["name"],
                            "alert_type": ALERT_TYPE,
@@ -313,7 +315,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     # reading is over 12 hours old). A coin that leaves the Candidates is no longer refreshed by the funnel.
     current = new + sorted(c for c, st in states.items()
                            if c not in new and fn.place(st)["status"] == fn.CANDIDATE and not fn.place(st)["pending"])
-    if current and hasattr(store, "refresh_sentiment"):
+    if current and owner and hasattr(store, "refresh_sentiment"):         # paid news reading: members' funnels only
         market = f.get("market") or "crypto"
         try:
             summary["sentiment"] = store.refresh_sentiment(
@@ -425,6 +427,44 @@ def fair_order(funnels: list[dict]) -> list[dict]:
     return out
 
 
+def _logic(f: dict) -> list:
+    """What a funnel checks: each stage's settled Set and chart, and the pool. Names and notes don't count."""
+    import what_followed
+
+    return [(what_followed.logic_hash(stage_doc(f, s)), s["timeframe"]) for s in f["stages"]] + [f.get("pool") or {}]
+
+
+def sync_provided(store, log=print) -> int:
+    """MarketNavi's own funnels in `funnels`, kept the same as provided.FUNNELS (the only place they are defined). Assets start again only
+    when what is checked has changed. One no longer provided is paused, never deleted. Returns how many rows were written."""
+    import funnel_templates as ft
+
+    wanted, have, wrote = json.loads(json.dumps(ft.running_funnels())), {r["provided_key"]: r for r in store.provided_rows()}, 0
+    for key, f in wanted.items():
+        row = {"name": f["name"], "direction": f["direction"], "market": f["market"], "stages": f["stages"], "pool": f["pool"],
+               "flicker": True, "alerts": {"in_app": False, "email": False}, "paused": False}
+        old = have.get(key)
+        if old is None:
+            store.save_provided(None, {**row, "provided_key": key})
+        elif any(old.get(k) != v for k, v in row.items()):
+            try:
+                same = _logic(old) == _logic(row)
+            except Exception:                     # the old one can't be read any more: start again
+                same = False
+            store.save_provided(old["id"], {**row, **({} if same else {"stages_version": (old.get("stages_version") or 1) + 1}),
+                                            "updated_at": datetime.now(timezone.utc).isoformat()})
+        else:
+            continue
+        wrote += 1
+    for key, old in have.items():
+        if key not in wanted and not old.get("paused"):
+            store.save_provided(old["id"], {"paused": True})
+            wrote += 1
+    if wrote:
+        log(f"MarketNavi's own funnels: {wrote} written, {len(wanted)} in all.")
+    return wrote
+
+
 def run_all(store, evaluate, now=None, log=print, budget_seconds=BUDGET_SECONDS, clock=time.monotonic,
             only: str | None = None) -> dict:
     """Every active funnel (or `only` that one: the app asks for it straight after a save)."""
@@ -437,7 +477,13 @@ def run_all(store, evaluate, now=None, log=print, budget_seconds=BUDGET_SECONDS,
             store.rename_old_names()
         except Exception as exc:
             log(f"Renaming ready-made funnels failed: {str(exc)[:160]}")
-    funnels = fair_order(store.active_funnels())
+    if not only and hasattr(store, "provided_rows"):
+        try:
+            sync_provided(store, log)
+        except Exception as exc:                  # members' funnels still run
+            log(f"MarketNavi's own funnels could not be updated: {str(exc)[:160]}")
+    active = store.active_funnels()               # members' first: MarketNavi's own take what time is left
+    funnels = fair_order([f for f in active if f.get("owner_id")]) + [f for f in active if not f.get("owner_id")]
     if only:
         funnels = [f for f in funnels if str(f.get("id")) == str(only)]
         log(f"Checking one funnel now: {funnels[0]['name'] if funnels else only + ' (not active)'}")
@@ -514,6 +560,14 @@ class SupabaseStore:
 
     def active_funnels(self) -> list[dict]:
         return self.db.table("funnels").select("*").eq("paused", False).execute().data or []
+
+    def provided_rows(self) -> list[dict]:
+        return self.db.table("funnels").select("*").is_("owner_id", "null").execute().data or []
+
+    def save_provided(self, funnel_id, fields: dict) -> None:
+        """A row without an owner only: never a member's funnel, whatever id is passed."""
+        q = self.db.table("funnels")
+        (q.insert(fields) if funnel_id is None else q.update(fields).eq("id", funnel_id).is_("owner_id", "null")).execute()
 
     def coins(self, funnel_id) -> dict[str, dict]:
         rows = self.db.table("funnel_coins").select("*").eq("funnel_id", funnel_id).execute().data or []

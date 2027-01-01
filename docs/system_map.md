@@ -266,6 +266,19 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Checked by | The page shows the last sync; admin_watch.py OPEN POSITIONS counts connections whose positions are old or were never read |
 | Code | tradelog.py, tradelog_sync.py, tradelog_spot.py, service/etoro_demo.py, service/app.py |
 
+### MarketNavi's own swing and long-term funnels, long and short: which assets have passed each stage
+
+| | |
+|---|---|
+| How often | Each stage at its chart's close (daily; Crypto pullback's last stage every 4 hours), after members' funnels |
+| Why that often | The funnels judge finished candles, so nothing changes in between |
+| From, in order | Defined once in provided.FUNNELS; run by the members' funnel engine with the same shared answers |
+| Kept in | Tables: funnels (no owner, provided_key), funnel_coins, funnel_runs, set_answers |
+| Read by | No page yet (being measured); then Today's Candidates and George |
+| Checked by | admin_watch.py PROVIDED FUNNELS: missing, failed or late |
+| Still to change | George reads these instead of running the breakout funnels himself |
+| Code | funnel_runner.py, funnel_templates.py |
+
 ### George's new ideas: what the provided breakout funnels let through, scored
 
 | | |
@@ -309,7 +322,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | alerts.yml | Every 5 minutes (Supabase's clock) | Watched prices, alerts, news, market strip, and starts the jobs below | 0.5 h |
 | briefing.yml | Every 15 minutes, when due | Morning Outlook and Passage Plans | 2 h |
 | derivatives.yml | Hourly | Derivatives and liquidation levels | 3 h |
-| funnel.yml | Every 15 minutes | Saved funnels' due stages | 2 h |
+| funnel.yml | Every 15 minutes | Members' and MarketNavi's own funnels' due stages | 2 h |
 | set-studies.yml | Every 30 minutes | Queued Set studies | 3 h |
 | crypto-universe.yml | 01:15 UTC daily | Coin list | 30 h |
 | price-health.yml | 02:20 and 06:20 UTC daily | Checks and mends watched prices | 30 h |

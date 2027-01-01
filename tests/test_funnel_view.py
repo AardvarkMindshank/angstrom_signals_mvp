@@ -107,13 +107,14 @@ class _DB:
 
 def test_price_refresh_takes_candidates_then_the_largest_of_the_rest(monkeypatch):
     monkeypatch.setattr(fv, "PRICE_LIMIT", 2)
-    funnels = [{"id": "f", "market": "crypto", "stages": [{}] * 4, "stages_version": 1}]
+    funnels = [{"id": "f", "owner_id": "u", "market": "crypto", "stages": [{}] * 4, "stages_version": 1}]
     coins = [{"coin_id": c, "depth": d, "stages_version": 1} for c, d in
              (("tiny", 3), ("btc", 3), ("eth", 3), ("sol", 4), ("doge", 3))]
     universe = [{"coin_id": c, "name": c.upper(), "rank": r, "included": True, "pair": None} for c, r in
                 (("btc", 1), ("eth", 2), ("sol", 5), ("doge", 8), ("tiny", 400))]
     got = fv.watched_by_funnels(_DB(funnels, coins, universe))
     assert set(got) == {("Crypto", "sol"), ("Crypto", "btc"), ("Crypto", "eth")}
+    assert fv.watched_by_funnels(_DB([{**funnels[0], "owner_id": None}], coins, universe)) == {}      # MarketNavi's own
 
 
 def test_daily_summary_shows_each_funnel():

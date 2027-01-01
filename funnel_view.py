@@ -179,6 +179,18 @@ def _when(iso: str | None) -> str:
     return f"{t_.day} {t_.strftime('%b %H:%M')} UTC"
 
 
+def behind(stage: dict, run: dict, market: str, now) -> bool:
+    """A stage is late only when a close that was already the newest two candles (and an hour) ago is still unchecked. The closes
+    follow the market's own calendar (funnel_runner.latest_close): an equity stage is not late over a weekend or a holiday such as
+    Thanksgiving, when New York makes no new candles."""
+    step = pd.Timedelta(fr.FREQ.get(stage["timeframe"], "7D")) if stage["timeframe"] != "1W" else pd.Timedelta(days=7)
+    try:
+        due = fr.latest_close(stage["timeframe"], now - 2 * step - pd.Timedelta(hours=1), market)
+    except Exception:
+        due = now - 2 * step - pd.Timedelta(hours=1)
+    return pd.Timestamp(run["cutoff"]) < due
+
+
 def health(runs: list[dict | None], f: dict, now=None, states: dict | None = None) -> str | None:
     """A plain warning when a stage's last run failed or is late (more than two of its candles), else None.
     states: when given, a stage no coin reaches (none holds every stage before it) is not late: it has nothing to
@@ -194,15 +206,7 @@ def health(runs: list[dict | None], f: dict, now=None, states: dict | None = Non
             return t("⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.", n=fr.partial(r), stage_label=stage["label"])
         if r.get("status") == "failed":
             return t('⚠️ The last {stage_label} check failed: {r_get_error_or_120}', stage_label=stage['label'], r_get_error_or_120=(r.get('error') or '')[:120])
-        step = pd.Timedelta(fr.FREQ.get(stage["timeframe"], "7D")) if stage["timeframe"] != "1W" else pd.Timedelta(days=7)
-        # Late only when a close that was already the newest two candles (and an hour) ago is still unchecked. The
-        # closes follow the market's own calendar (funnel_runner.latest_close): an equity stage is not late over a
-        # weekend or a holiday such as Thanksgiving, when New York makes no new candles.
-        try:
-            due = fr.latest_close(stage["timeframe"], now - 2 * step - pd.Timedelta(hours=1), f.get("market") or "crypto")
-        except Exception:
-            due = now - 2 * step - pd.Timedelta(hours=1)
-        if pd.Timestamp(r["cutoff"]) < due:
+        if behind(stage, r, f.get("market") or "crypto", now):
             return t('⚠️ The {stage_label} stage has not been checked since {when_r_cutoff}.', stage_label=stage['label'], when_r_cutoff=_when(r['cutoff']))
     return None
 
@@ -211,7 +215,8 @@ def watched_by_funnels(supabase) -> dict[tuple[str, str], str]:
     """{(kind, id): name} for every asset on a funnel's shortlist or beyond (Shortlist, Flagged, Candidate), in any
     account. The background worker keeps their shared prices fresh like watchlist assets (run_alerts.py), so a
     Dynamic funnel table fills in quickly. News sentiment stays with Candidates only (funnel_runner)."""
-    funnels = supabase.table("funnels").select("id, market, stages, stages_version").execute().data or []
+    funnels = [f for f in supabase.table("funnels").select("id, owner_id, market, stages, stages_version").execute().data or []
+               if f.get("owner_id")]                     # MarketNavi's own funnels don't add to the 5-minute price refresh
     out: dict[tuple[str, str], str] = {}
     names: dict = {}
     for f in funnels:

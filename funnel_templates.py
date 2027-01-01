@@ -729,6 +729,18 @@ def long_only(kind: str) -> str | None:
     return provided.FUNNEL_LONG_ONLY.get(FUNNEL_NAMES.get(kind, ""))
 
 
+def running_funnels() -> dict[str, dict]:
+    """{provided_key: funnel} of the provided funnels MarketNavi runs for everyone: the swing and long-term ones, long and short. The day
+    funnels come last (Angus, 28 Dec 2026); forex and commodities are held back until they have price history."""
+    out = {}
+    for kind in _table():
+        if FUNNEL_STYLE[kind] not in ("Swing", "Position") or FUNNEL_NOTE[kind].startswith("Held back"):
+            continue
+        for d in ("long",) if long_only(kind) else ("long", "short"):
+            out[f"{kind}:{d}"] = provided_funnel(kind, d)
+    return out
+
+
 def provided_funnel(kind: str, direction: str, market: str | None = None) -> dict:
     """One provided funnel for a direction. Its market is its own (a crypto funnel stays crypto)."""
     import provided
