@@ -63,5 +63,5 @@ owners = {c["id"]: c.get("owner_id") for c in cfg or []}
 report("analysis_configs (Groups and Sets)", cfg, lambda c: c.get("owner_id") is not None)
 report("analysis_config_versions", rows("analysis_config_versions"), lambda v: owners.get(v.get("config_id")) is not None)
 report("prism_scans (Radar)", rows("prism_scans"), lambda s: s.get("builtin") is None)
-report("funnels", rows("funnels"), lambda f: True)
+report("funnels", rows("funnels"), lambda f: f.get("owner_id") is not None)
 report("editor_drafts", rows("editor_drafts"), lambda d: True)

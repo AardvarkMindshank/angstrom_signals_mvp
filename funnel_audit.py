@@ -73,7 +73,7 @@ def uses_part(db, signal_id: str) -> dict:
         out[f"{kind}s"] = {"saved": len(mine), "using_it": hit}
     scans = db.table("prism_scans").select("set_body").execute().data or []
     out["radar_scans"] = {"saved": len(scans), "using_it": sum(needle in json.dumps(r.get("set_body") or {}) for r in scans)}
-    funnels = db.table("funnels").select("stages").execute().data or []
+    funnels = [f for f in db.table("funnels").select("owner_id, stages").execute().data or [] if f.get("owner_id")]
     out["funnels"] = {"saved": len(funnels), "using_it": sum(needle in json.dumps(r.get("stages") or []) for r in funnels)}
     return out
 
@@ -91,7 +91,7 @@ def configs_part(db) -> dict:
     scans = db.table("prism_scans").select("builtin").execute().data or []
     out["radar_scans"] = {"built_in_alert_switches": sum(r.get("builtin") is not None for r in scans),
                           "member_scans": sum(r.get("builtin") is None for r in scans)}
-    out["funnels"] = len(db.table("funnels").select("id").execute().data or [])
+    out["funnels"] = sum(bool(f.get("owner_id")) for f in db.table("funnels").select("owner_id").execute().data or [])
     out["editor_drafts"] = len(db.table("editor_drafts").select("kind").execute().data or [])
     return out
 

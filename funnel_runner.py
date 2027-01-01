@@ -164,6 +164,11 @@ def partial(run: dict | None) -> int:
     return int(a.get("not_evaluated") or 0) if (run or {}).get("status") == "failed" and a.get("tries") else 0
 
 
+def in_log(f: dict) -> str:
+    """How the job's public log names a funnel: MarketNavi's own by name, a member's by its id only."""
+    return f["name"] if not f.get("owner_id") and f.get("provided_key") else str(f.get("id"))[:8]
+
+
 def answered(run: dict | None) -> bool:
     """A run that checked its close: finished, or waiting for the prices of only some of its assets."""
     return (run or {}).get("status") == "ok" or 0 < partial(run) < int((run or {}).get("checked") or 0)
@@ -192,7 +197,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             gone[coin_id] = fn.CoinState(stages=fn.CoinState.new(n).stages, left_pool=True)
     if gone:
         store.save_coins(f["id"], version, gone)
-        log(f"Funnel {f['name']}: {len(gone)} left the pool.")
+        log(f"Funnel {in_log(f)}: {len(gone)} left the pool.")
     for coin_id, st in states.items():
         st.left_pool = False
     # A new or restarted version starts silently: its first pass sets every asset's place (and latches the Candidates
@@ -201,7 +206,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     filled |= backfill_tracks(store, f, {c: st for c, st in states.items() if c in saved}, f.get("market") or "crypto", now)
     if filled:
         store.save_coins(f["id"], version, {c: states[c] for c in filled})
-        log(f"Funnel {f['name']}: when {len(filled)} assets began holding their stages, worked out from stored answers.")
+        log(f"Funnel {in_log(f)}: when {len(filled)} assets began holding their stages, worked out from stored answers.")
     first_pass = not any(r.get("stages_version") == version for r in saved.values())
     for st in states.values():                    # set before any stage runs, so a pass that breaks off stays silent too
         st.quiet = st.quiet or first_pass
@@ -211,7 +216,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     charts = [s["timeframe"] for s in f["stages"]]
     for k, stage in enumerate(f["stages"]):
         if out_of_time():
-            log(f"Funnel {f['name']}: out of time; stages from {k + 1} wait for the next pass.")
+            log(f"Funnel {in_log(f)}: out of time; stages from {k + 1} wait for the next pass.")
             summary["waiting"] = True
             break
         market = f.get("market") or "crypto"
@@ -223,7 +228,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         # that passes when the prices arrive would find that close already checked (review of 25 Dec 2026).
         if market == "equity" and (cutoff == held or _waits(evaluate, f, stage, cutoff)):
             held = cutoff
-            log(f"Funnel {f['name']} · stage {k + 1}: waits for the night's saved prices of this session.")
+            log(f"Funnel {in_log(f)} · stage {k + 1}: waits for the night's saved prices of this session.")
             summary["for_prices"] = summary.get("for_prices", 0) + 1
             continue                              # unclaimed: the next pass tries again
         run_id = store.claim(f["id"], k, cutoff, now, version=version, saved_at=f.get("updated_at"))
@@ -250,7 +255,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                 if must_stop():        # fail the stage, so it is tried again, before the job is stopped
                     raise RuntimeError("out of time half way; tried again next pass")
                 part = [(cf_markets.engine(market), c, universe[c].get("name") or c) for c in coins[i:i + CHUNK]]
-                log(f"Funnel {f['name']} · stage {k + 1} ({stage['timeframe']}, close {cutoff:%d %b %H:%M} UTC): "
+                log(f"Funnel {in_log(f)} · stage {k + 1} ({stage['timeframe']}, close {cutoff:%d %b %H:%M} UTC): "
                     f"{i}/{len(coins)} checked, {time.monotonic() - began:.0f}s")
                 for row in shared_evaluate(store, evaluate, plain_doc, part, cutoff, summary):
                     answer = row.get("answer") if row.get("answer") in tally else fn.UNKNOWN
@@ -278,7 +283,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             store.save_coins(f["id"], version, keep())
             if again:
                 summary["for_prices"] = summary.get("for_prices", 0) + 1
-            log(f"Funnel {f['name']} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
+            log(f"Funnel {in_log(f)} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
                 + (f", {stale} with no new candle at this close (not counted again)" if stale else "")
                 + (f", NOT EVALUATED {not_eval} (candles could not be loaded)" if not_eval else ""))
             summary["stages_run"] += 1
@@ -302,7 +307,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     first_ok = bool(owner) and ((f.get("alerts") or {}).get("first_matches") or getattr(store, "first_run_alerts", lambda _o: False)(owner))
     if not first_ok and (first_pass or silent):
         summary["bootstrap"] = len(silent)
-        log(f"Funnel {f['name']}: first look of this version; {len(silent)} Candidates set without alerts.")
+        log(f"Funnel {in_log(f)}: first look of this version; {len(silent)} Candidates set without alerts.")
         new = [c for c in new if c not in silent]
     if new and owner and (f.get("alerts") or {}).get("in_app", True) and getattr(store, "alerts_on", lambda _o: True)(owner):
         try:
@@ -326,7 +331,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             summary["sentiment"] = store.refresh_sentiment(
                 market, [(c, universe[c].get("name") or c) for c in current[:MAX_SENTIMENT]], log)
         except Exception as exc:
-            log(f"Funnel {f['name']}: sentiment for new Candidates failed: {str(exc)[:160]}")
+            log(f"Funnel {in_log(f)}: sentiment for new Candidates failed: {str(exc)[:160]}")
     store.save_coins(f["id"], version, keep())                      # the alert latches
     return summary
 
@@ -491,7 +496,7 @@ def run_all(store, evaluate, now=None, log=print, budget_seconds=BUDGET_SECONDS,
     funnels = fair_order([f for f in active if f.get("owner_id")]) + [f for f in active if not f.get("owner_id")]
     if only:
         funnels = [f for f in funnels if str(f.get("id")) == str(only)]
-        log(f"Checking one funnel now: {funnels[0]['name'] if funnels else only + ' (not active)'}")
+        log(f"Checking one funnel now: {in_log(funnels[0]) if funnels else only + ' (not active)'}")
     universes: dict[str, dict] = {}
     for i, f in enumerate(funnels):
         if clock() - started > budget_seconds:
