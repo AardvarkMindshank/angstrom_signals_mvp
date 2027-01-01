@@ -153,7 +153,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     if (!qText) return;
     const next = alerted ? savedQ.filter((x) => x.toLowerCase() !== qText.toLowerCase()) : [...savedQ, qText].slice(-5);
     setOpt((o) => ({ ...o, ripple_alerts: next }));
-    saveSettings({ ripple_alerts: next }).catch(() => { setOpt((o) => ({ ...o, ripple_alerts: savedQ })); notSaved(); });      // gold only when alerts will come
+    saveSettings({ ripple_alerts: next }, { ripple_alerts: savedQ }).catch(() => { setOpt((o) => ({ ...o, ripple_alerts: savedQ })); notSaved(); });      // gold only when alerts will come
   };
   const fyOpen = opt.ripples_fy !== false;           // For you, open or folded (kept for the account)
   const foldFy = () => { const v = !fyOpen; setOpt((o) => ({ ...o, ripples_fy: v })); keepChoice({ ripples_fy: v }); };                     // fixed order: worked out once, when the news and your lists are in

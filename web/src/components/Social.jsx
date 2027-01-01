@@ -208,8 +208,8 @@ function Chat({ visible }) {
   const person = {
     groups, regroup: () => social.communities().then(setGroups),
     fav: (id) => mine.favourites.includes(String(id)),
-    star: (id) => act(async () => { const f = mine.favourites.includes(String(id)) ? mine.favourites.filter((x) => x !== String(id)) : [...mine.favourites, String(id)]; setMine({ ...mine, favourites: f }); await acct.saveSettings({ favourites: f }); }),
-    block: (id, name) => act(async () => { const b = [...new Set([...mine.blocked, String(id)])], n = { ...mine.blocked_names, [id]: name }; setMine({ ...mine, blocked: b, blocked_names: n }); await acct.saveSettings({ blocked: b, blocked_names: n }); }),
+    star: (id) => act(async () => { const f = mine.favourites.includes(String(id)) ? mine.favourites.filter((x) => x !== String(id)) : [...mine.favourites, String(id)]; setMine({ ...mine, favourites: f }); await acct.saveSettings({ favourites: f }, mine); }),
+    block: (id, name) => act(async () => { const b = [...new Set([...mine.blocked, String(id)])], n = { ...mine.blocked_names, [id]: name }; setMine({ ...mine, blocked: b, blocked_names: n }); await acct.saveSettings({ blocked: b, blocked_names: n }, mine); }),
   };
   useEffect(() => { if (visible) { load(); return social.realtime(load); } }, [visible]);
   useEffect(() => { let live = true; social.findPeople(who).then((p) => live && setPeople(p)); return () => { live = false; }; }, [who]);

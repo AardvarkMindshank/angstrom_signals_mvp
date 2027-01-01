@@ -52,9 +52,12 @@ def test_it_gives_up_out_loud():
 def test_a_funnel_changed_elsewhere_is_refused(monkeypatch):
     import funnel_editor
     import funnel_spec
+    import funnel_view
 
     monkeypatch.setattr(funnel_spec, "validate", lambda f: ([], []))
-    monkeypatch.setattr(funnel_editor, "save_args", lambda f: {"p_id": f.get("id")})
+    monkeypatch.setattr(funnel_editor, "save_args", lambda f: {"p_id": f.get("id"), **({"p_name": f["name"]} if "name" in f else {})})
+    there = {"id": "x", "name": "theirs"}
+    monkeypatch.setattr(funnel_view, "load_funnels", lambda db, uid: [there])
     seen = []
 
     class Db:
@@ -65,3 +68,5 @@ def test_a_funnel_changed_elsewhere_is_refused(monkeypatch):
     assert got["status"] == "changed" and seen == [("funnel_save_opened", {"p_id": "x", "p_opened": "2027-01-01T00:00:00+00:00"})]
     funnels_page.save(Db(), "u", {"id": None, "updated_at": "2027-01-01T00:00:00+00:00"}, "en")
     assert seen[1][0] == "funnel_save"
+    there.pop("name")                         # what is stored is what was sent: our own save, whose answer was lost
+    assert funnels_page.save(Db(), "u", {"id": "x", "updated_at": "2027-01-01T00:00:00+00:00"}, "en")["status"] == "ok"

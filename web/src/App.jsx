@@ -158,11 +158,11 @@ export default function App() {
       // if it has changed (1 Jan 2027: one slow answer kept the whole app waiting 16 to 21 seconds).
       const ask = call("/nda", { timeout: 45000 }).catch(() => null), known = `mn_nda_clear_${user.id}`;
       const clear = (() => { try { return localStorage.getItem(known) === "1"; } catch (e) { return false; } })();
-      const note = (n) => { try { if (n && !n.needed) localStorage.setItem(known, "1"); else if (n) localStorage.removeItem(known); } catch (e) { /* private window */ } };
-      let settings, plan, nda;
+      const note = (n) => { try { if (n && !n.needed && !n.unknown) localStorage.setItem(known, "1"); else if (n) localStorage.removeItem(known); } catch (e) { /* private window */ } };
+      let settings, plan, nda, late = null;
       try { [settings, plan, nda] = await Promise.all([api.settings(user.id), api.plan(user.id), clear ? null : ask]); }
       catch (e) { const why = await whyFailed(e); if (live) { setNoStart(why); setReady(true); } return; }
-      ask.then((n) => { note(n); if (clear && live && n) setAccount((a) => a && { ...a, nda: n }); });
+      ask.then((n) => { note(n); if (clear && live && n) { late = n; setAccount((a) => (a && a.user.id === user.id ? { ...a, nda: n } : a)); } });
       if (live) setNoStart(null);
       applyTheme(settings);
       shareSettings(settings);                        // saves update it in place (lib/account.js)
@@ -170,7 +170,7 @@ export default function App() {
       // The admin role only shows the Admin link; the admin lists themselves are checked by the database.
       let admin = false;
       try { admin = (await api.rpc("is_admin")) === true; } catch (e) { /* no check function: not an admin */ }
-      if (live) { setAccount({ user, settings, plan, admin, nda, zone: settings.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone }); setReady(true); }
+      if (live) { setAccount({ user, settings, plan, admin, nda: nda || late, zone: settings.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone }); setReady(true); }
       settleZone().catch(() => { /* tried again next sign-in */ });
     })();
     return () => { live = false; };

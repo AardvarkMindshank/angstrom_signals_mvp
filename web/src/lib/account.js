@@ -21,14 +21,17 @@ let liveSettings = null, saving = 0;
 const copy = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 export const shareSettings = (s) => { liveSettings = s; };
 export const currentSettings = () => liveSettings || {};
-export async function saveSettings(updates) {
+// shown: the settings as the page showed them (its own copy). A page that builds on currentSettings() needn't say. Without it, a list another
+// device had added to since would lose that addition, as the page never showed it.
+export async function saveSettings(updates, shown) {
   const before = {}, live = liveSettings || (await preferences()).settings;
-  for (const k in updates) before[k] = copy(live[k]);
+  for (const k in updates) before[k] = copy((shown || live)[k]);
+  const held = Object.fromEntries(Object.keys(updates).map((k) => [k, live[k]]));
   if (liveSettings) Object.assign(liveSettings, updates);
   saving++;
   let stored;
   try { stored = await saveKeys(before, updates); }
-  catch (e) { if (liveSettings) for (const k in updates) if (liveSettings[k] === updates[k]) liveSettings[k] = before[k]; throw e; }      // as stored, so the next try isn't taken for "no change"
+  catch (e) { if (liveSettings) for (const k in updates) if (liveSettings[k] === updates[k]) liveSettings[k] = held[k]; throw e; }      // as stored, so the next try isn't taken for "no change"
   finally { saving--; }
   if (liveSettings && !saving) for (const k in updates) if (stored[k] !== undefined) liveSettings[k] = stored[k];
   return stored;
@@ -37,7 +40,7 @@ export async function saveSettings(updates) {
 // A choice kept for the account (a view, an order, a filter). It takes effect at once; if it couldn't be saved the app says so (App.jsx), so
 // nobody finds it forgotten later. Before 1 Jan 2027 each page threw that failure away.
 export const notSaved = () => window.dispatchEvent(new CustomEvent("mn:notsaved"));
-export const keepChoice = (updates) => saveSettings(updates).catch((e) => { console.warn("not saved:", e.message); notSaved(); });
+export const keepChoice = (updates, shown) => saveSettings(updates, shown).catch((e) => { console.warn("not saved:", e.message); notSaved(); });
 
 // One watchlist entry, added (name given) or removed (name null), changed in place by the database (sql/2026-12-20_tradelog_autowatch.sql), so
 // it never undoes an asset added meanwhile from another device or the Trade Log.

@@ -110,44 +110,63 @@ def recently_active(db, now=None, days: int = ACTIVE_DAYS) -> set | None:
         return None
 
 
+def _due_row(db, p: dict, now, active_now) -> dict | None:
+    """This member's row if their briefing should be made now, or None."""
+    settings = p.get("settings") if isinstance(p.get("settings"), dict) else {}
+    if not briefing.due(settings, now):
+        return None
+    b = briefing.settings_of(settings)
+    state = settings.get("briefing_state") if isinstance(settings.get("briefing_state"), dict) else {}
+    asked = str(state.get("requested") or "")
+    if not asked:
+        # The morning plan made ahead: only for Pro and Elite members who used the app this past week.
+        if p["user_id"] not in active_now() or not briefing.personal_allowed(briefing.plan_of(db, p["user_id"])):
+            return None
+    if not b.get("token") and not asked:
+        b["token"] = briefing.new_token()          # first morning plan: the member's private folder and feed
+        _save_state(db, p["user_id"], settings, briefing={"token": b["token"]})
+        settings = {**settings, "briefing": {**(settings.get("briefing") or {}), "token": b["token"]}}
+        p = {**p, "settings": settings}
+    if not b.get("token"):
+        return None                                 # a button press: the app makes the token first
+    meta = _meta(db, b["token"])
+    made = max((m.get("made_at") or "" for m in meta.values() if isinstance(m, dict)), default="")
+    today = briefing.local_now(b["zone"], now).date().isoformat()
+    if (asked and asked > made) or (b["on"] and today not in meta
+                                    and briefing.local_now(b["zone"], now).hour >= b["hour"]):
+        if briefing.personal_allowed(briefing.plan_of(db, p["user_id"])):
+            return p
+        elif asked:
+            _save_state(db, p["user_id"], settings, briefing_state={"requested": None,
+                        "error": "The spoken Passage Plan comes with Pro and Elite.", "error_at": now.isoformat()})
+    return None
+
+
 def due_rows(db, now=None) -> list[dict]:
     """The members whose briefing should be made now. The settings say so (briefing.due); the bucket's own record
     (episodes.json: the days made and when) is the final word, as the app may save an older copy of the settings
     over the worker's note."""
     now = now or datetime.now(timezone.utc)
-    out = []
-    active = None
+    out, active, failed = [], None, 0
+
+    def active_now():
+        nonlocal active
+        if active is None:
+            found = recently_active(db, now)
+            active = found if found is not None else {q["user_id"] for q in _prefs(db)}
+        return active
+
     for p in _prefs(db):
-        settings = p.get("settings") if isinstance(p.get("settings"), dict) else {}
-        if not briefing.due(settings, now):
+        try:                                           # one member's odd settings never stop everyone else's
+            row = _due_row(db, p, now, active_now)
+        except Exception as exc:
+            failed += 1
+            print(f"A member's Passage Plan was skipped ({type(exc).__name__}).")
             continue
-        b = briefing.settings_of(settings)
-        state = settings.get("briefing_state") if isinstance(settings.get("briefing_state"), dict) else {}
-        asked = str(state.get("requested") or "")
-        if not asked:
-            # The morning plan made ahead: only for Pro and Elite members who used the app this past week.
-            if active is None:
-                active = recently_active(db, now)
-                active = active if active is not None else {q["user_id"] for q in _prefs(db)}
-            if p["user_id"] not in active or not briefing.personal_allowed(briefing.plan_of(db, p["user_id"])):
-                continue
-        if not b.get("token") and not asked:
-            b["token"] = briefing.new_token()          # first morning plan: the member's private folder and feed
-            _save_state(db, p["user_id"], settings, briefing={"token": b["token"]})
-            settings = {**settings, "briefing": {**(settings.get("briefing") or {}), "token": b["token"]}}
-            p = {**p, "settings": settings}
-        if not b.get("token"):
-            continue                                   # a button press: the app makes the token first
-        meta = _meta(db, b["token"])
-        made = max((m.get("made_at") or "" for m in meta.values() if isinstance(m, dict)), default="")
-        today = briefing.local_now(b["zone"], now).date().isoformat()
-        if (asked and asked > made) or (b["on"] and today not in meta
-                                        and briefing.local_now(b["zone"], now).hour >= b["hour"]):
-            if briefing.personal_allowed(briefing.plan_of(db, p["user_id"])):
-                out.append(p)
-            elif asked:
-                _save_state(db, p["user_id"], settings, briefing_state={"requested": None,
-                            "error": "The spoken Passage Plan comes with Pro and Elite.", "error_at": now.isoformat()})
+        if row:
+            out.append(row)
+    if failed:
+        print(f"::warning::{failed} Passage Plan(s) skipped: their settings couldn't be read or saved.")
     return out
 
 

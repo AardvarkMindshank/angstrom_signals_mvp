@@ -138,14 +138,15 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
-  const seq = useRef(0);
+  const seq = useRef(0), now = useRef(null), justSaved = useRef(null);
 
   useEffect(() => {
     call("/funnels/open", { method: "POST", body: { key: id, lang } }).then((r) => {
       if (r.status !== "ok") { setMsg(["error", r.message]); return; }
       setSaved(r.saved);
-      const kept = readDraft(id);
-      if (kept && kept.f && kept.f.stages) { setF(kept.f); setRestored(kept.at); } else setF(r.funnel);
+      const sent = justSaved.current, kept = sent ? null : readDraft(id);
+      justSaved.current = null;
+      if (kept && kept.f && kept.f.stages) { setF(kept.f); setRestored(kept.at); } else setF(sent ? merged(sent, now.current, r.funnel) : r.funnel);       // typed while it was saving: kept
     }).catch(async (e) => setBad(await whyFailed(e)));
   }, [id, round]);
 
@@ -162,7 +163,7 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
 
   // Changes are worked out by the service one after another, each on the funnel as it is by then; what was typed meanwhile stays (1 Jan 2027: a
   // change made while the last was still being worked out was lost).
-  const now = useRef(null), turn = useRef(Promise.resolve());
+  const turn = useRef(Promise.resolve());
   now.current = f;
   const put = (next) => { now.current = next; setF(next); };
   const apply = (action) => {
@@ -190,12 +191,13 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
   const setAlert = (k, v) => set("alerts", (() => { const a = { ...alerts, [k]: v }; if (!a.first_matches) delete a.first_matches; return a; })());
   const save = async (which) => {
     setBusy(true); setMsg(null);
+    const sent = now.current;
     try {
       const body = which === "this" ? f : { ...(which === "mine" ? f : saved), id: null, name: `${(which === "mine" ? f : saved).name} (copy)`.slice(0, 80) };
       const r = await call("/funnels/save", { method: "POST", body: { funnel: body, lang } });
       setMsg([r.status, r.message]);
       if (r.status === "ok") {
-        if (which !== "copy") { writeDraft(id, null); setRestored(null); setRound((n) => n + 1); }     // opened again, as saved
+        if (which !== "copy") { if (which === "this") justSaved.current = sent; writeDraft(id, null); setRestored(null); setRound((n) => n + 1); }     // opened again, as saved
         onSaved(r.id);
       }
     } catch (e) { setMsg(["error", T("That didn't work just now. Please try again.")]); }

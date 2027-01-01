@@ -50,5 +50,11 @@ export const CLASSIC = "https://app.marketnavi.ai";
 // every request anyway.)
 export async function me() {
   const { data } = await supabase.auth.getSession();
-  return { user: data && data.session ? data.session.user : null };
+  const user = data && data.session ? data.session.user : null;
+  who = user ? user.id : "";
+  return { user };
 }
+// Unsaved work kept in this browser carries its member's id, so the next person to sign in here never sees it.
+let who = "";
+if (supabase) supabase.auth.onAuthStateChange((_, session) => { who = session ? session.user.id : ""; });
+export const mineKey = (name) => `${name}_${who}`;

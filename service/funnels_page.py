@@ -146,6 +146,14 @@ def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) ->
                                 a_coin_if_market_crypto_=_one(market))}
 
 
+def _stored_already(db, uid: str, f: dict) -> bool:
+    import funnel_editor as fe
+    import funnel_view as fv
+
+    now = next((x for x in fv.load_funnels(db, uid) if x["id"] == f["id"]), None)
+    return bool(now) and fe.save_args(now) == fe.save_args(f)
+
+
 def save(db, uid: str, f: dict, lang: str) -> dict:
     """Save and activate (or create): funnel_save, then start its first check."""
     import funnel_editor as fe
@@ -161,6 +169,8 @@ def save(db, uid: str, f: dict, lang: str) -> dict:
             res = db.rpc("funnel_save_opened" if opened else "funnel_save", {**fe.save_args(f), **({"p_opened": opened} if opened else {})}).execute()
         except Exception as exc:
             text = str(exc)
+            if "changed_elsewhere" in text and _stored_already(db, uid, f):      # our own save, whose answer was lost on the way
+                return {"status": "ok", "id": f["id"], "message": i18n.t("Saved.")}
             if "changed_elsewhere" in text:
                 return {"status": "changed", "message": i18n.t("This funnel was changed on another device after you opened it. Your version isn't saved yet: open the newer one, or save yours as a copy.")}
             if "too_many_fast_funnels" in text:

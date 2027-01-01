@@ -62,7 +62,7 @@ export default function Settings({ account, section }) {
   const set = async (updates) => {
     const was = Object.fromEntries(Object.keys(updates).map((k) => [k, prefs.settings[k]]));
     setPrefs((p) => ({ ...p, settings: { ...p.settings, ...updates } }));
-    try { await acct.saveSettings(updates); flash(true); window.dispatchEvent(new Event("mn-settings")); } catch (e) { setPrefs((p) => ({ ...p, settings: { ...p.settings, ...was } })); flash(false); }
+    try { await acct.saveSettings(updates, was); flash(true); window.dispatchEvent(new Event("mn-settings")); } catch (e) { setPrefs((p) => ({ ...p, settings: { ...p.settings, ...was } })); flash(false); }
   };
   const setAlert = async (updates) => {
     const was = Object.fromEntries(Object.keys(updates).map((k) => [k, (alerts || {})[k]]));

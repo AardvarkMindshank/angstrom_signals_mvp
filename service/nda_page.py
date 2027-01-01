@@ -27,7 +27,10 @@ def info(db, token: str) -> dict:
     n = nd.current()
     if n is None:
         return {"needed": False}
-    state = _state(db, n)
+    found = nd.status(db, n)
+    if found is None:                                  # the check itself failed: open as before, but never remembered as clear
+        return {"needed": False, "unknown": True}
+    state = found
     email, made = _user(db, token)
     needed = bool(n["enforce"] and state and not state.get("is_admin") and not state.get("signed")
                   and nd.applies_to(n, email, made))

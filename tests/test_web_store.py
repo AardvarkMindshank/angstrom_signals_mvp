@@ -73,3 +73,23 @@ def test_no_text_hides_from_the_translators():
     """i18n.py's collector skips a text with a backslash in it, so the price alert's safety note stayed English in all 11 languages."""
     bad = [h for h in _hits(r'T\("(?:[^"\\]|\\.)*\\"(?:[^"\\]|\\.)*"') if "admin" not in h]
     assert not bad, "use “ ” inside a text, not \\\":\n" + "\n".join(bad)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_check_in_keeps_what_another_device_saved_meanwhile():
+    text = (SRC / "pages" / "journal" / "DailyLog.jsx").read_text()
+    code = text[text.index("const withEdits ="):text.index("function useCheckIn")]
+    script = code + """
+const d0 = {mood: null, note: "", tags: ["a"], plan: [{t: "x", s: null}]};
+let e = editsOf({...d0, mood: 4, tags: ["a", "b"], plan: [{t: "x", s: "k"}]}, d0);
+const d1 = {mood: null, note: "from the phone", tags: ["a", "c"], plan: [{t: "x", s: null}, {t: "y", s: null}]};      // stored meanwhile
+console.log(JSON.stringify([withEdits(d1, e), editsOf(withEdits(d1, e), withEdits(d1, e))]));"""
+    row, left = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert row == {"mood": 4, "note": "from the phone", "tags": ["a", "c", "b"], "plan": [{"t": "x", "s": "k"}, {"t": "y", "s": None}]} and left == {}
+
+
+def test_a_page_with_its_own_copy_of_a_list_says_what_it_showed():
+    """Without it, a second change takes out what another device added in between (the code review of 1 Jan 2027)."""
+    for file, call in (("pages/settings/Settings.jsx", "saveSettings(updates, was)"), ("components/Social.jsx", "{ favourites: f }, mine)"), ("components/Social.jsx", "blocked_names: n }, mine)"),
+                       ("components/MemberCard.jsx", "saveSettings(patch, mine"), ("pages/ripples/Ripples.jsx", "{ ripple_alerts: savedQ })"), ("pages/signals/Signals.jsx", "{ table_columns: o.chosen })")):
+        assert call in (SRC / file).read_text(), (file, call)

@@ -84,6 +84,10 @@ def settings_of(settings: dict | None) -> dict:
     out["minutes"] = min(LENGTHS, key=lambda m: abs(m - int(out.get("minutes") or 3)))
     out["hour"] = max(0, min(23, int(out.get("hour") if out.get("hour") is not None else DEFAULT_HOUR)))
     out["voice"] = out["voice"] if out.get("voice") in VOICES else "bf_emma"
+    # The token names the member's folder in the bucket and a member can write their own settings, so only one of the
+    # shape we make is accepted: never "general", the shared Morning Outlook's folder.
+    if not re.fullmatch(r"[A-Za-z0-9_-]{24}", str(out.get("token") or "")):
+        out["token"] = ""
     return out
 
 

@@ -81,14 +81,15 @@ const forget = (key) => { try { sessionStorage.removeItem(`mn_ticket_${key}`); }
 const handed = (key) => { try { return JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`)) || {}; } catch (e) { return {}; } };
 
 // A price box that keeps what is typed until it's a number, then hands it up
-function PriceBox({ value, onChange, label, clearable }) {
+// near: today's price, which says how "49.500" was meant; an amount in dollars has none
+function PriceBox({ value, onChange, label, clearable, near }) {
   // clearable (Bareboat): emptying the box clears the value, so an optional number can be removed again
   const [txt, setTxt] = useState(value == null ? "" : priceText(value));
-  const focused = useRef(false), was = useRef(value);               // the price when the box was opened: how "49.500" was meant
+  const focused = useRef(false);
   useEffect(() => { if (!focused.current) setTxt(value == null ? "" : priceText(value)); }, [value]);
-  return <input type="text" inputMode="decimal" value={txt} aria-label={label} onFocus={() => { focused.current = true; was.current = value; }}
-    onBlur={() => { focused.current = false; const n = num(txt, was.current); setTxt(n > 0 ? priceText(n) : clearable && !txt.trim() ? "" : value == null ? "" : priceText(value)); }}
-    onChange={(e) => { setTxt(e.target.value); const n = num(e.target.value, was.current); if (n > 0) onChange(n); else if (clearable && !e.target.value.trim()) onChange(null); }} />;
+  return <input type="text" inputMode="decimal" value={txt} aria-label={label} onFocus={() => { focused.current = true; }}
+    onBlur={() => { focused.current = false; const n = num(txt, near); setTxt(n > 0 ? priceText(n) : clearable && !txt.trim() ? "" : value == null ? "" : priceText(value)); }}
+    onChange={(e) => { setTxt(e.target.value); const n = num(e.target.value, near); if (n > 0) onChange(n); else if (clearable && !e.target.value.trim()) onChange(null); }} />;
 }
 
 // 📱 A finger on a draggable level must not scroll the page. iPhones and Chrome ignore touch-action on a shape inside a
@@ -652,7 +653,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               <thead><tr><th>{T("Order")}</th><th className="r">{T("Price")}</th><th className="r">{T("Share")}</th><th className="r">{T("Amount")}</th>{p.tooClose && <th className="r">{T("Safety exit")}</th>}<th className="r">{p.style === "long" ? T("Weekly moves") : T("Daily moves")}</th></tr></thead>
               <tbody>{p.rows.map((r, i) => (
                 <tr key={i}><td>{T("Order {n}", { n: i + 1 })}</td>
-                  <td className="r" data-l={T("Price")}><PriceBox value={r.price} label={T("Order {n} price", { n: i + 1 })} onChange={(v) => setCh((c) => { const prices = p.rows.map((x) => x.price); prices[i] = v; return { ...c, prices }; })} /></td>
+                  <td className="r" data-l={T("Price")}><PriceBox near={ctx.price} value={r.price} label={T("Order {n} price", { n: i + 1 })} onChange={(v) => setCh((c) => { const prices = p.rows.map((x) => x.price); prices[i] = v; return { ...c, prices }; })} /></td>
                   <td className="r" data-l={T("Share")}>{Math.round(r.share * 100)}%</td>
                   <td className="r" data-l={T("Amount")}>{usd(r.amount)}</td>
                   {p.tooClose && <td className="r bad" data-l={T("Safety exit")}>{priceText(r.stop)}</td>}
@@ -669,9 +670,9 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               <tbody>
                 <tr><td><b className="bad">{T("Safety exit")}</b><span className="why">{exitWhy(p.why, p.side, p.rows.length) || { weekly: T("3 weekly moves past your average"), yours: T("Your price") }[p.why]
                   }{p.tooClose ? ` · ${T("Closer than {platform} allows: each order's safety exit sits {pct}% from its own price (shown in the orders above), and the size is worked out on those.", { platform: pf.name, pct: p.minPct })}` : ""}</span></td>
-                  <td className="r" data-l={T("Price")}><PriceBox value={p.stop} label={T("Safety exit price")} onChange={(v) => setCh((c) => ({ ...c, stop: v }))} /></td><td className="r" data-l={T("Share")}>{T("all")}</td></tr>
+                  <td className="r" data-l={T("Price")}><PriceBox near={ctx.price} value={p.stop} label={T("Safety exit price")} onChange={(v) => setCh((c) => ({ ...c, stop: v }))} /></td><td className="r" data-l={T("Share")}>{T("all")}</td></tr>
                 {p.tp1 && <tr><td><b>{T("Take profit 1")}</b><span className="why">{T("{r}R from the average entry (R = the amount at risk)", { r: p.rr.toFixed(1) })}</span></td>
-                  <td className="r" data-l={T("Price")}><PriceBox value={p.tp1} label={T("Take profit 1 price")} onChange={(v) => setCh((c) => ({ ...c, tp1: v }))} /></td><td className="r" data-l={T("Share")}>{ownWay ? T("a third") : split === "all" ? T("all") : split === "none" ? T("none: the trail starts here") : T("a third")}</td></tr>}
+                  <td className="r" data-l={T("Price")}><PriceBox near={ctx.price} value={p.tp1} label={T("Take profit 1 price")} onChange={(v) => setCh((c) => ({ ...c, tp1: v }))} /></td><td className="r" data-l={T("Share")}>{ownWay ? T("a third") : split === "all" ? T("all") : split === "none" ? T("none: the trail starts here") : T("a third")}</td></tr>}
                 {ownWay ? <tr><td><b>{p.tp1 ? T("The rest") : T("All of it")}</b><span className="why">{ch.exits.trail ? T("The safety exit follows the price from the start, as in George's settings") : p.tp1 ? T("Sold at four times the risk, as in George's settings") : T("Stays until the safety exit, as in George's settings")}</span></td>
                   <td className="r" data-l={T("Price")}>{ch.exits.trail ? T("trails") : p.tp1 ? priceText(p.avg + ((p.tp1 - p.avg) / p.rr) * 4) : "—"}</td><td className="r" data-l={T("Share")}>{p.tp1 ? T("two thirds") : T("all")}</td></tr>
                 : (split !== "all" || !p.tp1 || p.style === "long") && <tr><td><b>{split === "none" ? T("Trail it all") : !p.tp1 ? T("All of it") : T("The rest")}</b><span className="why">{trailWhy}</span></td>
@@ -807,7 +808,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
               <tbody>{b.rows.map((r, i) => (
                 <tr key={i}><td><div className="tk-ordername">{T("Order {n}", { n: i + 1 })}{b.rows.length > 1 && <button type="button" className="ghost icon tk-del" aria-label={T("Remove order {n}", { n: i + 1 })} title={T("Remove order {n}", { n: i + 1 })}
                     onClick={() => setB((x) => ({ ...x, rows: x.rows.filter((_, j) => j !== i) }))}><Icon n="trash" size={16} /></button>}</div></td>
-                  <td className="r" data-l={T("Price")}><PriceBox value={r.price} label={T("Order {n} price", { n: i + 1 })} onChange={(v) => setRow(i, "price", v)} clearable /></td>
+                  <td className="r" data-l={T("Price")}><PriceBox near={ctx.price} value={r.price} label={T("Order {n} price", { n: i + 1 })} onChange={(v) => setRow(i, "price", v)} clearable /></td>
                   <td className="r" data-l={T("Amount")}><PriceBox value={r.amount} label={T("Order {n} amount in dollars", { n: i + 1 })} onChange={(v) => setRow(i, "amount", v)} clearable /></td></tr>))}</tbody>
             </table></div>
             {b.rows.length < 5 && <p><button type="button" className="ghost bordered tk-add" onClick={() => setB((x) => ({ ...x, rows: [...x.rows, { price: null, amount: null }] }))}><Icon n="plus" size={15} /> {T("Add an order")}</button></p>}
@@ -824,9 +825,9 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
                 <tr><td><b className="bad">{T("Safety exit")}</b>{noStop && total > 0 ? <span className="why">{T("MarketNavi's rule, not the platform's: its risk limits are measured from the safety exit, so every order needs one.")}</span> : null}{bad(stopSide, b.side === "long" ? T("A safety exit for a long sits below every order.") : T("A safety exit for a short sits above every order."))}
                   {bad(stopNear, T("{platform} keeps safety exits at least {pct}% from each order's price.", { platform: pf.name, pct: minPct }))}
                   {bad(stopFar, T("A safety exit more than half the price away isn't accepted."))}</td>
-                  <td className="r" data-l={T("Price")}><PriceBox value={b.stop} label={T("Safety exit price")} onChange={set("stop")} clearable /></td></tr>
+                  <td className="r" data-l={T("Price")}><PriceBox near={ctx.price} value={b.stop} label={T("Safety exit price")} onChange={set("stop")} clearable /></td></tr>
                 <tr><td><b>{T("Take profit")}</b>{bad(tpSide, b.side === "long" ? T("A take profit for a long sits above every order's price and today's price.") : T("A take profit for a short sits below every order's price and today's price."))}{bad(tpNear, T("A take profit must sit at least 0.2% past today's price, on the profit side."))}</td>
-                  <td className="r" data-l={T("Price")}><PriceBox value={b.tp} label={T("Take profit price")} onChange={set("tp")} clearable /></td></tr>
+                  <td className="r" data-l={T("Price")}><PriceBox near={ctx.price} value={b.tp} label={T("Take profit price")} onChange={set("tp")} clearable /></td></tr>
               </tbody></table></div>
           </div>
           <div className="tk-sec">
@@ -1235,7 +1236,7 @@ function MoveExit({ h, ctx, assetKey, onDone, onCancel }) {
     catch (e) { setErr(why(e)); }
     setBusy(false); going.current = false;
   };
-  return <div className="tk-actbox"><label className="m">{T("New safety exit")} <PriceBox value={v} label={T("New safety exit")} onChange={setV} /></label>
+  return <div className="tk-actbox"><label className="m">{T("New safety exit")} <PriceBox near={ctx.price} value={v} label={T("New safety exit")} onChange={setV} /></label>
     <span className="m">{T("Today {price}", { price: priceText(now) })}{minPct ? ` · ${T("at least {pct}% away", { pct: minPct })}` : ""}</span>
     <div className="tk-go"><button type="button" className="primary" disabled={busy || !(v > 0)} onClick={save}>{T("Move it")}</button><button type="button" className="ghost" onClick={onCancel}>{T("Cancel")}</button></div>
     {err && <p className="reason bad">{err}</p>}</div>;
@@ -1259,7 +1260,7 @@ function SetTarget({ h, ctx, assetKey, onDone, onCancel }) {
     catch (e) { setErr(why(e)); }
     setBusy(false); going.current = false;
   };
-  return <div className="tk-actbox"><label className="m">{T("Take profit")} <PriceBox value={v} label={T("Take profit")} onChange={setV} /></label>
+  return <div className="tk-actbox"><label className="m">{T("Take profit")} <PriceBox near={ctx.price} value={v} label={T("Take profit")} onChange={setV} /></label>
     <span className="m">{T("Today {price}", { price: priceText(now) })}</span>
     <div className="tk-go"><button type="button" className="primary" disabled={busy || !(v > 0) || same} onClick={() => send(v)}>{h.target ? T("Change it") : T("Set it")}</button>
       <button type="button" className="ghost" onClick={onCancel}>{T("Cancel")}</button>

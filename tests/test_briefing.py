@@ -191,7 +191,7 @@ def test_morning_plans_made_ahead_only_for_active_pro_and_elite(monkeypatch):
     zone = {"digest_tz": "Asia/Bangkok"}
     rows = [{"user_id": "pro_active", "settings": dict(zone)}, {"user_id": "pro_away", "settings": dict(zone)},
             {"user_id": "free_active", "settings": dict(zone)},
-            {"user_id": "free_asked", "settings": {**zone, "briefing": {"token": "t1"}, "briefing_state": {"requested": "2026-11-21T02:00:00+00:00"}}},
+            {"user_id": "free_asked", "settings": {**zone, "briefing": {"token": "t" * 24}, "briefing_state": {"requested": "2026-11-21T02:00:00+00:00"}}},
             {"user_id": "pro_off", "settings": {**zone, "briefing": {"on": False}}}]
     plans = {"pro_active": "pro", "pro_away": "elite", "free_active": "free", "free_asked": "free", "pro_off": "pro"}
     saved = []
@@ -211,10 +211,10 @@ def test_the_email_links_only_today_s_passage_plan(monkeypatch):
     """23 Nov 2026: Monday's email linked Sunday's plan. Only the plan for the member's own today is linked."""
     from datetime import datetime, timezone
 
-    store = {"general/episodes.json": {}, "tok/episodes.json": {"2026-11-22": {"made_at": "2026-11-22T06:02:00+00:00"}}}
+    store = {"general/episodes.json": {}, f"{'k' * 24}/episodes.json": {"2026-11-22": {"made_at": "2026-11-22T06:02:00+00:00"}}}
     monkeypatch.setattr(briefing, "stored_json", lambda db, path: store.get(path.replace(briefing.GENERAL, "general"), {}))
     monkeypatch.setattr(briefing, "personal_allowed", lambda plan: True)
-    settings = {"digest_tz": "Asia/Bangkok", "briefing": {"token": "tok"}}
+    settings = {"digest_tz": "Asia/Bangkok", "briefing": {"token": "k" * 24}}
     monday_morning = datetime(2026, 11, 23, 0, 30, tzinfo=timezone.utc)             # 07:30 in Bangkok
     assert briefing.listen_links(None, "https://b", settings, "pro", monday_morning) == []
     sunday_evening = datetime(2026, 11, 22, 12, 0, tzinfo=timezone.utc)

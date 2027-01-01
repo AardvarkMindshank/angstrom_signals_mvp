@@ -5,6 +5,7 @@
 /* eslint-disable */
 import * as L from "lightweight-charts";
 import { T } from "../../../lib/i18n.js";
+import { merged } from "../../../lib/store.js";
 
 const TM = (s) => s;      // marks text kept in a constant; translated with T(…) where it is shown
 
@@ -383,15 +384,23 @@ function hitItem(s, it, x, y, size) {
 
 // ------------------------------------------------------------------ saving
 
+// One save at a time, each worked out from what was stored when this chart's drawings were last read or saved (record.was). What another device
+// drew is in the answer and joins the chart; what was drawn here while the save was on its way stays (1 Jan 2027).
+const copied = (x) => JSON.parse(JSON.stringify(x || []));
 function saveDrawings(s) {
-  clearTimeout(s.saveTimer);
+  const record = DRAW_STORE.assets.get(s.asset);
   s.status(T("Saving…"));
-  s.saveTimer = setTimeout(async () => {
-    const record = DRAW_STORE.assets.get(s.asset);
-    if (record) record.savedAt = Date.now();
-    let ok = false;
-    try { ok = s.save ? await s.save(s.items) : false; } catch (e) { ok = false; }
-    s.status(ok ? T("Saved") : T("Not saved: sign in again to keep these drawings."));
+  clearTimeout(record.timer);
+  record.timer = setTimeout(() => {
+    record.saving = (record.saving || Promise.resolve()).then(async () => {
+      try {
+        const sent = copied(record.items), row = await s.save(sent, record.was);
+        const next = merged(sent, record.items, row.items || []);
+        record.was = copied(row.items); record.updated = row.updated_at;
+        if (JSON.stringify(next) !== JSON.stringify(record.items)) { record.items = next; if (record.live) { record.live.items = next; record.live.repaint(); } }
+        s.status(T("Saved"));
+      } catch (e) { s.status(T("Not saved: sign in again to keep these drawings.")); }
+    });
   }, 700);
 }
 
@@ -405,14 +414,12 @@ function setupDrawing(L, root, host, chart, candles, data, theme, hasOsc) {
   bar.innerHTML = "";
   if (!conf || !conf.asset) { bar.style.display = "none"; return; }
 
-  // The drawings of this asset: kept while the page is open (so a candle-size change keeps unsaved work), and
-  // replaced by the saved ones only when those are newer (drawn on another device).
+  // The drawings of this asset, kept while the page is open so unsaved work survives a candle-size change. A newer stored list (another
+  // device's drawings) is joined with them.
+  const stored = Array.isArray(conf.items) ? conf.items : [], at = (x) => Date.parse(x || 0) || 0;
   let record = DRAW_STORE.assets.get(conf.asset);
-  const savedAt = conf.updated ? Date.parse(conf.updated) : 0;
-  if (!record || (savedAt && savedAt > (record.savedAt || 0) + 2000)) {
-    record = { items: Array.isArray(conf.items) ? conf.items.slice() : [], savedAt: savedAt || Date.now() };
-    DRAW_STORE.assets.set(conf.asset, record);
-  }
+  if (!record) DRAW_STORE.assets.set(conf.asset, record = { items: stored.slice(), was: copied(stored), updated: conf.updated });
+  else if (at(conf.updated) > at(record.updated)) Object.assign(record, { items: merged(record.was, record.items, stored).slice(), was: copied(stored), updated: conf.updated });
 
   const TS = data.times, n = TS.length;   // not T: that is the translation helper
   const ts = chart.timeScale();
@@ -446,7 +453,7 @@ function setupDrawing(L, root, host, chart, candles, data, theme, hasOsc) {
   const layer = new DrawLayer(s);
   candles.attachPrimitive(layer);
   const repaint = () => layer.update();
-  s.repaint = repaint;
+  s.repaint = repaint; record.live = s;
 
   const setItems = (items, remember = true) => {
     if (remember) { s.history.push(s.items.slice()); if (s.history.length > 40) s.history.shift(); }

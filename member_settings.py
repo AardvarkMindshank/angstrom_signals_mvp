@@ -8,7 +8,8 @@ def change(db, user_id: str, fn, job: bool = False) -> dict:
     """fn(settings as they are now) -> {setting: new value}. job: the background jobs' service key, which names the member."""
     for _ in range(TRIES):
         rows = db.table("user_preferences").select("settings").eq("user_id", user_id).limit(1).execute().data or []
-        now = (rows[0].get("settings") if rows else None) or {}
+        now = rows[0].get("settings") if rows else None
+        now = now if isinstance(now, dict) else {}
         new = fn(now)
         if not new:
             return now

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import Mic from "../../components/Mic.jsx";
 import { T, lang } from "../../lib/i18n.js";
-import { supabase, me } from "../../lib/supabase.js";
+import { supabase, me, mineKey } from "../../lib/supabase.js";
 import { closes, connections } from "../../lib/api.js";
 import { watchlists, keyFor } from "../../lib/assets.js";
 import { price as fmtPrice, pct, tone, usd } from "../../lib/format.js";
@@ -44,8 +44,32 @@ const REGIME = () => ({ trending_up: [T("Trending up"), "up"], trending_down: [T
   ranging: [T("Ranging"), "side"], transitional: [T("Transitional"), "side"] });
 const ARROW = { up: "arrow-up-right", down: "arrow-down-right", side: "arrow-right" };
 
-const half = { get: (day) => { try { return JSON.parse(sessionStorage.getItem("mn_checkin_" + day)) || {}; } catch (e) { return {}; } },
-  set: (day, k) => { try { if (Object.keys(k).length) sessionStorage.setItem("mn_checkin_" + day, JSON.stringify(k)); else sessionStorage.removeItem("mn_checkin_" + day); } catch (e) { /* private window */ } } };
+// A check-in being written is kept as what the member changed, on top of the day as stored: {mood, note, tags: {tag: on}, s: {point: kept or not}}.
+// So a note or tag saved on another device is never wiped by a form that was opened before it arrived (1 Jan 2027). It is kept for each day while
+// the app is open, so a look at another day or tab never loses it.
+const half = { get: (day) => { try { return JSON.parse(sessionStorage.getItem(mineKey("mn_checkin_" + day))) || {}; } catch (e) { return {}; } },
+  set: (day, k) => { try { if (Object.keys(k).length) sessionStorage.setItem(mineKey("mn_checkin_" + day), JSON.stringify(k)); else sessionStorage.removeItem(mineKey("mn_checkin_" + day)); } catch (e) { /* private window */ } } };
+const blanks = {}, NONE = (d) => (blanks[d] = blanks[d] || blankDay(d));                // the same empty day each time it is asked for
+const withEdits = (d, e) => ({ ...d, ...("mood" in e ? { mood: e.mood } : {}), ...("note" in e ? { note: e.note } : {}),
+  tags: [...(d.tags || []).filter((t) => !e.tags || e.tags[t] !== false), ...Object.keys(e.tags || {}).filter((t) => e.tags[t] && !(d.tags || []).includes(t))],
+  plan: (d.plan || []).map((p) => (e.s && p.t in e.s ? { ...p, s: e.s[p.t] } : p)) });
+const editsOf = (row, d) => {
+  const e = {}, had = d.tags || [], has = row.tags || [], tags = {}, s = {};
+  if ((row.mood || null) !== (d.mood || null)) e.mood = row.mood || null;
+  if ((row.note || "") !== (d.note || "")) e.note = row.note || "";
+  for (const t of new Set([...had, ...has])) if (had.includes(t) !== has.includes(t)) tags[t] = has.includes(t);
+  for (const p of row.plan || []) { const q = (d.plan || []).find((x) => x.t === p.t); if (q && (q.s || null) !== (p.s || null)) s[p.t] = p.s || null; }
+  if (Object.keys(tags).length) e.tags = tags;
+  if (Object.keys(s).length) e.s = s;
+  return e;
+};
+function useCheckIn(day, stored, known) {
+  const [cur, setCur] = useState({ day: null, e: {} });
+  const e = cur.day === day ? cur.e : half.get(day), keep = (x) => { half.set(day, x); setCur({ day, e: x }); };
+  const row = withEdits(stored, e);
+  useEffect(() => { if (!known) return; const left = editsOf(row, stored); if (JSON.stringify(left) !== JSON.stringify(e)) keep(left); }, [day, stored, known]);      // what is stored now is no longer an edit
+  return [row, (next) => keep(editsOf(next, stored))];
+}
 
 export default function DailyLog({ account, day: asked }) {
   const zone = account.zone;
@@ -61,7 +85,7 @@ export default function DailyLog({ account, day: asked }) {
   const [conns, setConns] = useState([]);
   const [market, setMarket] = useState(null);
   const [written, setWritten] = useState(null);
-  const [row, setRow] = useState(blankDay(day));
+  const [have, setHave] = useState(null);           // the first day read
   const [plans, setPlans] = useState({});
   const [sheet, setSheet] = useState(null);          // the trade whose purpose is being set
   const [done, setDone] = useState(null);            // the trading day just checked in on this morning
@@ -81,19 +105,12 @@ export default function DailyLog({ account, day: asked }) {
     const to = sunday > today ? sunday : today;
     // both arrive together, so a day is never shown as a day off before its trades are in
     Promise.all([journalDays(from, to), tradesByDay(from, to, zone)])
-      .then(([d, t]) => { if (live) { setTrades(t); setDays(d); setBad(null); } }, async (e) => { const w = await whyFailed(e); if (live) setBad(w); });
+      .then(([d, t]) => { if (live) { setTrades(t); setDays(d); setHave(from); setBad(null); } }, async (e) => { const w = await whyFailed(e); if (live) setBad(w); });
     return () => { live = false; };
   }, [monday, round]);
-  // The check-in's draft: set afresh when the day changes or the days arrive (not on every save, so a half-done
-  // check-in survives adding a course point or marking the day).
-  // What was typed and not saved yet is kept for each day while the app is open, so a look at another day or tab never loses it.
-  useEffect(() => { const d = days && days[day]; setRow({ ...(d || blankDay(day)), ...(days ? half.get(day) : {}) }); }, [day, days === null]);
-  const draft = (next) => { setRow(next); const d = (days && days[day]) || blankDay(day), k = Object.fromEntries(["mood", "tags", "note"].filter((x) => JSON.stringify(next[x]) !== JSON.stringify(d[x])).map((x) => [x, next[x]])); half.set(day, k); };
-  const saved = (d) => (r) => {
-    setDays((all) => ({ ...all, [d]: r }));
-    if (d === day) setRow((cur) => ({ ...cur, traded: r.traded, checked_in_at: r.checked_in_at,
-      plan: r.plan.map((p) => ({ ...p, s: ((cur.plan || []).find((q) => q.t === p.t) || p).s })) }));
-  };
+  const ready = !!days && !!have && day >= have;                // this week's days are in: until then nothing can be written over them
+  const dayRow = (days && days[day]) || NONE(day), [row, draft] = useCheckIn(day, dayRow, ready);
+  const saved = (d) => (r) => setDays((all) => ({ ...all, [d]: r }));
   // The Passage Plan written by the Navigator that day, as the Logbook shows it.
   useEffect(() => {
     let live = true; setWritten(null);
@@ -156,11 +173,12 @@ export default function DailyLog({ account, day: asked }) {
     const el = strip.current && strip.current.querySelector(".jwday.on");
     if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [shownDay, days === null]);
+  if (days === null) return bad ? <Failed what={T("Your journal couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} /> : <div className="empty">{T("Loading…")}</div>;
 
   const label = platformNames(conns);
   const isFuture = (d) => d > today;
   const traded = tradedOn(trades), since = shiftDay(today, -90);
-  const stored = (d) => days[d] || blankDay(d);
+  const stored = (d) => days[d] || NONE(d);
   // This morning's first step: the check-in on the last trading day (two weeks back at most), while it's still to do.
   const last = day === today ? lastTradingDay(days, traded, today, shiftDay(today, -14)) : null;
   const due = last && !checkedIn(days[last]) ? last : null;
@@ -212,7 +230,7 @@ export default function DailyLog({ account, day: asked }) {
             {["pro", "elite"].includes(account.plan) && <p className="sub" style={{ margin: 0 }}><Icon n="mic" size={16} /> {T("Listen in a podcast app:")} <a className="linkish" href="#settings/logbook">{T("get the feed links in ⚙️ Settings")} ›</a></p>}
           </details>
           <section className="jmorning" aria-label={T("Morning")}>
-            <PlanBox stored={stored(day)} day={day} step={due ? 2 : 0} onSaved={saved(day)} />
+            {ready ? <PlanBox stored={dayRow} day={day} step={due ? 2 : 0} onSaved={saved(day)} /> : <div className="empty">{bad ? "—" : T("Loading…")}</div>}
           </section>
 
           <section className="jsec">
@@ -248,7 +266,7 @@ export default function DailyLog({ account, day: asked }) {
 
           <AgainstPlan trades={trades} plans={plans} />
 
-          <CheckIn row={row} setRow={draft} day={day} today={today} future={isFuture(day)} stored={stored(day)} auto={traded(day)} onSaved={saved(day)} />
+          {ready && <CheckIn row={row} setRow={draft} day={day} today={today} future={isFuture(day)} stored={dayRow} auto={traded(day)} onSaved={saved(day)} />}
         </div>
 
       </div>
@@ -432,7 +450,7 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
   const words = STATE_WORD();
   const save = async () => {
     setBusy(true); setMsg("");
-    try { const r = await saveJournalDay(stored, { ...row, traded: stored.traded }, true); half.set(day, {}); onSaved(r); setMsg(T("Check-in saved.")); }
+    try { onSaved(await saveJournalDay(stored, row, true)); setMsg(T("Check-in saved.")); }
     catch (e) { setMsg(T("Could not save. Please try again.")); }
     setBusy(false);
   };
@@ -492,7 +510,7 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
 // This morning's first step: the check-in on the last trading day, with that day's trades and how they went. Once it's
 // saved (or the day is marked a day off), the page moves on to today's course.
 function MorningCheckIn({ day, stored, trades, auto, zone, onSaved }) {
-  const [row, setRow] = useState(stored);
+  const [row, setRow] = useCheckIn(day, stored, true);
   const list = useMemo(() => {
     const seen = new Map();
     (trades ? trades.opened : []).forEach((t) => seen.set((t.live ? "p" : "t") + t.id, { t, closed: false }));
@@ -521,7 +539,7 @@ function MorningCheckIn({ day, stored, trades, auto, zone, onSaved }) {
     </>
   );
   return <div className="jmorningcheck"><CheckIn row={row} setRow={setRow} day={day} today="" future={false} stored={stored} auto={auto} head={head}
-    onSaved={(r) => { setRow((cur) => ({ ...cur, traded: r.traded, checked_in_at: r.checked_in_at })); onSaved(r); }} /></div>;
+    onSaved={onSaved} /></div>;
 }
 
 // This week's trading days: checked in (and how they went against their course), or still to check in, as one ring.

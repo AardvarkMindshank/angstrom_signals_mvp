@@ -459,7 +459,7 @@ function ColumnChooser({ onClose }) {
   useEffect(() => { call(`/signals/columns?lang=${lang}`).then((x) => { setO(x); setPick(x.chosen); }).catch(async (e) => setO({ down: await whyFailed(e) })); }, [turn]);
   useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   const flip = (part, key) => setPick((p) => { const has = p[part].includes(key); if (!has && p[part].length >= o.max) return p; return { ...p, [part]: has ? p[part].filter((k) => k !== key) : [...p[part], key] }; });
-  const save = async () => { setSaving(true); try { await saveSettings({ table_columns: pick }); onClose(true); } catch (e) { setSaving(false); setUnsaved(true); } };
+  const save = async () => { setSaving(true); try { await saveSettings({ table_columns: pick }, { table_columns: o.chosen }); onClose(true); } catch (e) { setSaving(false); setUnsaved(true); } };
   return (
     <div className="dvpop" role="dialog" aria-modal="true" aria-label={T("Choose table columns")} onClick={(e) => { if (e.target === e.currentTarget) onClose(false); }}>
       <div className="modal">

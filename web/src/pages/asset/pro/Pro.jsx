@@ -3,7 +3,7 @@ import Icon, { Lead, watchIcons } from "../../../components/Icon.jsx";
 import Ladder from "./Ladder.jsx";
 import { T, lang } from "../../../lib/i18n.js";
 import { call, whyFailed } from "../../../lib/service.js";
-import { supabase, me } from "../../../lib/supabase.js";
+import { supabase, me, mineKey } from "../../../lib/supabase.js";
 import { keepChoice } from "../../../lib/account.js";
 import { drawingKey } from "../../../lib/assets.js";
 import { mount, startResize, forgetPriceHeight } from "./engine.js";
@@ -114,11 +114,11 @@ export default function Pro({ assetKey, who, title, account }) {
       muted: css("--ang-muted") || data.theme.muted, grid: css("--ang-border") || data.theme.grid };
     const rec = drawRec.current;
     const key = drawingKey(who.kind, who.id);
-    data.draw = { asset: key, items: rec ? rec.items : [], updated: rec ? rec.updated : null, share: false,
-      save: async (items) => {
-        const row = await save("chart_drawings", { asset_key: key }, { items: rec.items }, { items }, { cols: "items,updated_at" });     // drawing by drawing
-        rec.items = items; rec.updated = row.updated_at;
-        return true;
+    data.draw = { asset: mineKey(key), items: rec ? rec.items : [], updated: rec ? rec.updated : null, share: false,
+      save: async (items, was) => {                          // drawing by drawing; the chart keeps what it was made from (engine.js)
+        const row = await save("chart_drawings", { asset_key: key }, { items: was }, { items }, { cols: "items,updated_at" });
+        rec.items = row.items || []; rec.updated = row.updated_at;
+        return row;
       } };
     const stop = mount(host.current, data), unwatch = watchIcons(host.current);
     return () => { unwatch(); if (stop) stop(); };
@@ -126,9 +126,9 @@ export default function Pro({ assetKey, who, title, account }) {
 
   // A candle size or range picked from the pills opens the chart on that range, not on a zoom kept from before.
   const fresh = useRef(false);
-  const set = (patch, store) => {
+  const set = (patch, store, shown) => {
     if ("interval" in patch || "range" in patch) fresh.current = true;
-    setPick((p) => ({ ...p, ...patch })); if (store) keepChoice(store);
+    setPick((p) => ({ ...p, ...patch })); if (store) keepChoice(store, shown);
   };
   const has = (k) => pick.indicators.includes(k);
   const flip = (k) => {
@@ -136,7 +136,7 @@ export default function Pro({ assetKey, who, title, account }) {
     set({ indicators: next }, {
       chart_indicators: next.filter((x) => !["fvg", "single_prints", "liq"].includes(x)),
       chart_fvg: next.includes("fvg"), chart_single_prints: next.includes("single_prints"), ...(crypto ? { chart_liq: next.includes("liq") } : {}),
-    });
+    }, { chart_indicators: pick.indicators.filter((x) => !["fvg", "single_prints", "liq"].includes(x)) });
   };
   const iv = IV_WORDS(), rw = RANGE_WORDS(), sw = SONAR_WORDS();
   const inds = (opts && opts.indicators ? opts.indicators : []).filter(([k]) => k !== "single_prints" || (opts.single_print_intervals || []).includes(pick.interval));

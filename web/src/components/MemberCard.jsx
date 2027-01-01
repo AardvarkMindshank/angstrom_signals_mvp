@@ -83,7 +83,7 @@ function MemberCard({ id, crewKey, onClose }) {
   const fav = favs.includes(id);
   const save = async (patch) => {
     setErr("");
-    try { await acct.saveSettings(patch); setMine({ ...mine, ...patch }); window.dispatchEvent(new Event("mn:prefs")); }
+    try { await acct.saveSettings(patch, mine || {}); setMine({ ...mine, ...patch }); window.dispatchEvent(new Event("mn:prefs")); }
     catch (e) { setErr(T("That didn't save. Please try again.")); }
   };
   const star = () => save({ favourites: fav ? favs.filter((x) => x !== id) : [...favs, id] })

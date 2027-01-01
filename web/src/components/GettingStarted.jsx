@@ -42,7 +42,7 @@ export default function GettingStarted({ account }) {
   const rows = STEPS().map(([k, icon, title, hint, href]) => ({ k, icon, title, hint, href, auto: AUTO.includes(k) && !!auto[k], done: (AUTO.includes(k) && !!auto[k]) || saved.done.includes(k) }));
   const count = rows.filter((r) => r.done).length;
   if (count === rows.length) return null;
-  const store = (next) => { setSaved(next); keepChoice({ onboarding: next }); };
+  const store = (next) => { setSaved(next); keepChoice({ onboarding: next }, { onboarding: saved }); };
   const tick = (k) => store({ ...saved, done: saved.done.includes(k) ? saved.done.filter((x) => x !== k) : [...saved.done, k] });
   return (
     <section className="gstart">

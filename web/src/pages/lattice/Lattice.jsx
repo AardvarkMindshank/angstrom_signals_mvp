@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import Icon, { Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang, noEmoji } from "../../lib/i18n.js";
 import { call, whyFailed } from "../../lib/service.js";
-import { supabase } from "../../lib/supabase.js";
+import { supabase, mineKey } from "../../lib/supabase.js";
 import { watchlists } from "../../lib/assets.js";
 import { signed } from "../../lib/format.js";
 import { preferences, saveSettings } from "../../lib/account.js";
@@ -65,7 +65,7 @@ let staticCache = null;
 const groupStatic = () => (staticCache = staticCache || call(`/lattice/group/static?lang=${lang}`).catch((e) => { staticCache = null; throw e; }));
 
 // A half-made Group or Set, kept in this browser until it is saved or another one is opened (as Funnels does)
-const draftKey = (kind) => `mn_lattice_draft_${kind}`;
+const draftKey = (kind) => mineKey(`mn_lattice_draft_${kind}`);
 const readDraft = (kind) => { try { const d = JSON.parse(localStorage.getItem(draftKey(kind)) || "null"); return d && d.model ? d : null; } catch (e) { return null; } };
 const keepDraft = (kind, d) => { try { if (d) localStorage.setItem(draftKey(kind), JSON.stringify({ ...d, at: new Date().toISOString() })); else localStorage.removeItem(draftKey(kind)); } catch (e) { /* private window */ } };
 
@@ -85,7 +85,7 @@ function Editor({ kind, start: first }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [bad, setBad] = useState(null), [round, setRound] = useState(0);
-  const seq = useRef(0), wanted = useRef(false);
+  const seq = useRef(0), wanted = useRef(false), fromDraft = useRef(false);
   const model = screen && screen.model;
 
   const loadSources = useCallback(() => call(`/lattice/${kind}/sources?lang=${lang}`).then((d) => { setSources(d.sources); setItems(d.items || null); setSections(d.sections || null); }).catch(() => setSources([["new", kind === "group" ? T("➕ New Group") : T("➕ New Set")]])), [kind]);
@@ -100,7 +100,7 @@ function Editor({ kind, start: first }) {
   }, [kind]);
 
   const open = useCallback(async (key) => {
-    setStart(key); setScreen(null); setSearch(null); setErr(""); setAbout(null);
+    setStart(key); setScreen(null); setSearch(null); setErr(""); setAbout(null); fromDraft.current = false;
     if (key === "fromsoundings") {                       // 🧩 Open as Set from Soundings: a new, unsaved Set
       let got = null;
       try { got = JSON.parse(window.sessionStorage.getItem("mn_new_set") || "null"); window.sessionStorage.removeItem("mn_new_set"); } catch (e) { /* private window */ }
@@ -110,7 +110,7 @@ function Editor({ kind, start: first }) {
     }
     if (key === "new") {                                  // what was being made when you left comes back; New, chosen here, starts afresh
       const half = wanted.current ? null : readDraft(kind);
-      if (half) { wanted.current = true; setStart(half.start || "new"); setSource(half.source || null); setFlash(["ok", T("Your unsaved changes from {when} are back.", { when: moment(half.at) })]); await check(half.model); return; }
+      if (half) { wanted.current = true; fromDraft.current = true; setStart(half.start || "new"); setSource(half.source || null); setFlash(["ok", T("Your unsaved changes from {when} are back.", { when: moment(half.at) })]); await check(half.model); return; }
       if (wanted.current) keepDraft(kind, null);
     }
     wanted.current = true;
@@ -192,7 +192,7 @@ function Editor({ kind, start: first }) {
       {kind === "group" && about && <AboutGroup about={about} />}
       {kind === "set" && about && <AboutSet about={about} />}
       {err && <p className="note bad">{err}</p>}
-      {!data ? (bad ? <Failed what={T("Canvas couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); open(start); }} /> : <div className="empty" style={{ height: 360 }}>{T("Loading…")}</div>)
+      {!data ? (bad ? <Failed what={T("Canvas couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); if (!screen) { const d = fromDraft.current; if (d) wanted.current = false; open(d ? "new" : start); } }} /> : <div className="empty" style={{ height: 360 }}>{T("Loading…")}</div>)
         : <ClassicComponent fn={kind === "group" ? latticeGroup : latticeSet} css={kind === "group" ? groupCss : setCss} data={data} onTrigger={onTrigger} className="latedit" />}
 
       {screen && (
