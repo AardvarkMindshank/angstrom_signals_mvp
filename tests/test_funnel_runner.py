@@ -1,6 +1,7 @@
 """The funnel job (funnel_runner.py) with a fake database and fake Set answers."""
 
 import pandas as pd
+import pytest
 
 import funnel as fn
 import funnel_runner as fr
@@ -468,3 +469,34 @@ def test_an_asset_let_through_late_is_checked_even_if_the_job_stops_in_between()
     assert checked[b] == ["bitcoin", "solana"] and all(s.held for s in store.saved["solana"][1].stages)
     _pass(store, f, ev, 120)
     assert checked[b] == ["bitcoin", "solana"]
+
+
+def test_a_member_who_asked_for_first_run_alerts_gets_the_late_one_too():
+    store, (f, a, b), yes = Retrying(), _two(), {"bitcoin": "yes", "solana": "yes"}
+    f = {**f, "alerts": {"in_app": True, "first_matches": True}}
+    down = {b: {"solana"}}
+    ev, _ = _with_missing({a: yes, b: yes}, down)
+    _pass(store, f, ev, 0)
+    assert len(store.notes) == 1
+    down.clear()
+    _pass(store, f, ev, 30)
+    assert len(store.notes) == 2
+    _pass(store, f, ev, 60)
+    assert len(store.notes) == 2
+
+
+def test_a_first_pass_that_breaks_off_stays_silent_when_it_is_finished():
+    store, (f, a, b), yes = Retrying(), _two(), {"bitcoin": "yes", "solana": "yes"}
+    ev, _ = _with_missing({a: yes, b: yes}, {})
+    real = store.claim
+
+    def claim(funnel, stage, *rest, **kw):
+        if stage == 1:
+            raise RuntimeError("database away")
+        return real(funnel, stage, *rest, **kw)
+    store.claim = claim
+    with pytest.raises(RuntimeError):
+        _pass(store, f, ev, 0)
+    store.claim = real
+    _pass(store, f, ev, 30)
+    assert all(s.held for s in store.saved["solana"][1].stages) and not store.notes

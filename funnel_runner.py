@@ -197,6 +197,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         store.save_coins(f["id"], version, {c: states[c] for c in filled})
         log(f"Funnel {f['name']}: when {len(filled)} assets began holding their stages, worked out from stored answers.")
     first_pass = not any(r.get("stages_version") == version for r in saved.values())
+    for st in states.values():                    # set before any stage runs, so a pass that breaks off stays silent too
+        st.quiet = st.quiet or first_pass
     summary = {"stages_run": 0, "failed": 0, "alerted": 0}
     keep = lambda: {c: st for c, st in states.items() if st.to_dict() != fn.CoinState.new(n).to_dict() or c in saved}
     held = None                                   # the close a stage is waiting for prices at
@@ -286,15 +288,15 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                 store.finish(run_id, {"status": "failed", "error": str(exc)[:500], "answers": {"version": version, "tries": before_now},
                                       "finished_at": datetime.now(timezone.utc).isoformat()})
     new = [c for c, st in states.items() if fn.alert_due(st)]
-    new = [c for c in new if not states[c].quiet]                   # its silent first look had not finished until now
+    silent = {c for c in new if states[c].quiet}                    # its first look had not finished until now
     for st in states.values():
-        st.quiet = (first_pass or st.quiet) and fn.unfinished(st)
+        st.quiet = st.quiet and fn.unfinished(st)
     # a first run alerts only when asked: Settings › Alerts & email (10 Dec 2026), or the funnel's own older switch
     first_ok = (f.get("alerts") or {}).get("first_matches") or getattr(store, "first_run_alerts", lambda _o: False)(f["owner_id"])
-    if first_pass and not first_ok:
-        summary["bootstrap"] = len(new)
-        log(f"Funnel {f['name']}: first pass of this version; {len(new)} Candidates set without alerts.")
-        new = []
+    if not first_ok and (first_pass or silent):
+        summary["bootstrap"] = len(silent)
+        log(f"Funnel {f['name']}: first look of this version; {len(silent)} Candidates set without alerts.")
+        new = [c for c in new if c not in silent]
     if new and (f.get("alerts") or {}).get("in_app", True) and getattr(store, "alerts_on", lambda _o: True)(f["owner_id"]):
         try:
             store.notify([{"user_id": f["owner_id"], "asset_symbol": f"funnel:{f['id']}", "asset_name": f["name"],
