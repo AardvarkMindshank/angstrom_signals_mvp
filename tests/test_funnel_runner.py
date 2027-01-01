@@ -350,3 +350,60 @@ def test_prices_that_cannot_be_read_and_a_bad_set_fail_only_their_stage(monkeypa
     monkeypatch.setattr(fr, "stage_doc", lambda f, s: 1 / 0)
     out = fr.run_funnel(store, SHARES, store.universe("equity"), ev, now=pd.Timestamp("2026-12-22 23:10", tz="UTC"))
     assert out["failed"] == 1
+
+
+class Retrying(Store):
+    """Claims as the database does: a failed close can be taken again."""
+    def claim(self, fid, stage, cutoff, started, **kw):
+        key = (fid, stage, cutoff)
+        if key in self.runs and self.runs[key].get("status") != "failed":
+            return None
+        self.runs.setdefault(key, {})
+        return key
+
+    def tries(self, run_id, version):
+        a = self.runs[run_id].get("answers") or {}
+        return a.get("tries", 0) if a.get("version") == version else 0
+
+
+def _with_missing(answers, down):
+    ev, checked = _evaluate(answers)
+
+    def evaluate(doc, assets, cutoff):
+        return [{**r, "answer": "unknown", "reason": "Not evaluated: provider down"} if r["id"] in down.get(doc["n"], ()) else r
+                for r in ev(doc, assets, cutoff)]
+    return evaluate, checked
+
+
+def test_an_asset_without_prices_is_asked_again_and_then_meets_the_next_stage():
+    """1 Jan 2027: the close was marked done, so the asset lost the day; and the next stage ran without it."""
+    store, yes = Retrying(), {"bitcoin": "yes", "solana": "yes"}
+    stages = [{**STAGES[0], "timeframe": "1D"}, {**STAGES[1], "timeframe": "1D"}]
+    f = {**FUNNEL, "stages": stages}
+    a, b = stages[0]["set_body"]["n"], stages[1]["set_body"]["n"]
+    now = pd.Timestamp("2026-11-10 00:20", tz="UTC")
+    down = {a: {"solana"}}
+    ev, checked = _with_missing({a: yes, b: yes}, down)
+    first = fr.run_funnel(store, f, UNIVERSE, ev, now, log=lambda *_: None)
+    assert first["for_prices"] and b not in checked                       # the second stage waits for the first to finish
+    assert store.saved["bitcoin"][1].stages[0].held and "solana" not in store.saved
+    down.clear()
+    fr.run_funnel(store, f, UNIVERSE, ev, now + pd.Timedelta(minutes=15), log=lambda *_: None)
+    assert {"bitcoin", "solana"} <= set(checked[b])
+    assert all(s.held for s in store.saved["solana"][1].stages)
+
+
+def test_after_three_tries_it_is_unknown_and_the_funnel_goes_on():
+    store = Retrying()
+    stages = [{**STAGES[0], "timeframe": "1D"}, {**STAGES[1], "timeframe": "1D"}]
+    a, b = stages[0]["set_body"]["n"], stages[1]["set_body"]["n"]
+    ev, checked = _with_missing({a: {"bitcoin": "yes"}, b: {"bitcoin": "yes"}}, {a: {"solana"}})
+    now = pd.Timestamp("2026-11-10 00:20", tz="UTC")
+    for i in range(3):
+        assert b not in checked
+        fr.run_funnel(store, {**FUNNEL, "stages": stages}, UNIVERSE, ev, now + pd.Timedelta(minutes=15 * i), log=lambda *_: None)
+    assert "bitcoin" in checked[b] and [r["status"] for r in store.runs.values()] == ["ok", "ok"]
+    n = len(checked[a])
+    fr.run_funnel(store, {**FUNNEL, "stages": stages}, UNIVERSE, ev, now + pd.Timedelta(hours=1), log=lambda *_: None)
+    assert len(checked[a]) == n                                           # done for this close
+

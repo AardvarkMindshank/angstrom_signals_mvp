@@ -153,6 +153,9 @@ def stage_doc(f: dict, stage: dict) -> dict:
     return st.settle_set(doc, stage.get("timeframe"), f.get("direction") or "long", f.get("market") or "crypto")
 
 
+LOAD_TRIES = 3         # passes an asset whose prices could not be loaded is asked again at one close, before it counts as Unknown
+
+
 def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Timestamp, log=print,
                out_of_time=lambda: False, must_stop=lambda: False) -> dict:
     """One pass of one funnel. universe: coin id -> {symbol, name}. evaluate(set_body, assets, cutoff) -> rows.
@@ -202,9 +205,9 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             continue                              # coins promoted later (at this close) are still checked
         # A later stage at the same close waits too: run now, it would use the earlier stage's old answers, and a share
         # that passes when the prices arrive would find that close already checked (review of 25 Dec 2026).
-        if market == "equity" and (cutoff == held or _waits(evaluate, f, stage, cutoff)):
+        if cutoff == held or (market == "equity" and _waits(evaluate, f, stage, cutoff)):
             held = cutoff
-            log(f"Funnel {f['name']} · stage {k + 1}: waits for the night's saved prices of this session.")
+            log(f"Funnel {f['name']} · stage {k + 1}: waits for prices at this close.")
             summary["for_prices"] = summary.get("for_prices", 0) + 1
             continue                              # unclaimed: the next pass tries again
         run_id = store.claim(f["id"], k, cutoff, now, version=version, saved_at=f.get("updated_at"))
@@ -218,6 +221,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             stale = 0
             not_apply = 0                        # the question can't be asked of this asset (counted apart from Unknown)
             not_eval = 0                         # candles could not be loaded (counted, reported, not stored)
+            tries = store.tries(run_id, version) + 1 if hasattr(store, "tries") else LOAD_TRIES
             # Commodities and forex have breaks (grain sessions, the CME daily break, weekends) where a close has no
             # candle; crypto has a candle at every close and equities' closes follow their sessions, so only those two
             # markets read candle times (newest_close), from the candles the check has just loaded.
@@ -233,6 +237,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                     tally[answer] += 1
                     if str(row.get("reason") or "").startswith("Not evaluated"):
                         not_eval += 1
+                        if tries < LOAD_TRIES:       # asked again next pass: an answer we didn't get is not an Unknown yet
+                            continue
                     if str(row.get("reason") or "").startswith("Not applicable"):
                         not_apply += 1
                     at = (newest(cf_markets.engine(market), row["id"], stage["timeframe"], cutoff) if newest
@@ -242,11 +248,16 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                     fn.record(states[row["id"]], k, answer, at.isoformat(), row.get("reason"),
                               flicker=f.get("flicker", True) and k < n - 1,     # the entry stage: one No ends it
                               holds=(plain_doc.get("holds") or {}).get("closes"))
-            store.finish(run_id, {"status": "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
-                                  "checked": len(coins), "answers": {**tally, "version": version,
+            again = bool(not_eval) and tries < LOAD_TRIES
+            store.finish(run_id, {"status": "failed" if again else "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
+                                  **({"error": f"{not_eval} assets had no prices; try {tries} of {LOAD_TRIES}"} if again else {}),
+                                  "checked": len(coins), "answers": {**tally, "version": version, "tries": tries,
                                                                      "not_evaluated": not_eval,
                                                                      "not_applicable": not_apply}})
             store.save_coins(f["id"], version, keep())
+            if again:                            # the answers we have are kept; an asset let through on the next try must still meet the stages after
+                held = cutoff
+                summary["for_prices"] = summary.get("for_prices", 0) + 1
             log(f"Funnel {f['name']} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
                 + (f", {stale} with no new candle at this close (not counted again)" if stale else "")
                 + (f", NOT EVALUATED {not_eval} (candles could not be loaded)" if not_eval else ""))
@@ -255,8 +266,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         except Exception as exc:                 # this stage only; its coins keep their places
             for c, st in before.items():
                 states[c] = st
-            if market == "equity":
-                held = cutoff                    # later stages at this close wait for it, as for prices still to come
+            held = cutoff                        # later stages at this close wait for it, as for prices still to come
             summary["failed"] += 1
             log(f"Funnel {f['id']} stage {k + 1} failed: {str(exc)[:200]}")
             store.finish(run_id, {"status": "failed", "error": str(exc)[:500],
@@ -521,6 +531,12 @@ class SupabaseStore:
                                                      "error": None, "finished_at": None})
                .eq("id", r["id"]).eq("started_at", r["started_at"]).execute().data or [])
         return r["id"] if got else None
+
+    def tries(self, run_id, version) -> int:
+        """How many times this version has already checked this stage at this close with prices missing."""
+        rows = self.db.table("funnel_runs").select("answers").eq("id", run_id).execute().data or []
+        a = (rows[0].get("answers") if rows else None) or {}
+        return int(a.get("tries") or 0) if a.get("version") == version else 0
 
     def finish(self, run_id, fields: dict) -> None:  # noqa: D401
         self.db.table("funnel_runs").update(fields).eq("id", run_id).execute()
