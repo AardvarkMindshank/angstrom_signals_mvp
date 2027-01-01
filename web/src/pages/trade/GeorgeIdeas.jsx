@@ -18,7 +18,7 @@ const NAME = () => ({ "Equity breakout": T("Equity breakout"), "Crypto breakout"
 export const ctxUrl = (key) => `/trade/context?${new URLSearchParams({ key, lang, fast: "1" })}`;
 // The set-up an idea starts with, from George's settings: how much it may lose, where, and how it is bought and sold (lib/george.js)
 export const choice = (x, ctx, use) => ({ side: "long", style: x.style, ...startOf(use.s, ctx.regime), deepest: null, prices: [], stop: null, tp1: null, per: use.n.per, risk: levelOf(use.n.per), smaller: false, trails: x.style !== "swing" || use.s.ladder.trail,
-  half: x.style === "swing" && use.s.releases === "half" && !!use.near, notp: x.style === "swing" && !use.s.ladder.tp, capital: ctx.settings.capital || null, platform: placeOf(use.s, use.on, x.market, ctx.settings.platform) });
+  half: x.style === "swing" && use.s.releases === "half" && !!use.near, notp: x.style === "swing" && !use.s.ladder.tp, platform: placeOf(use.s, use.on, x.market, ctx.settings.platform) });
 const LEVELS = { cautious: 0.5, balanced: 1, bold: 2 }, levelOf = (per) => (Object.entries(LEVELS).find(([, v]) => v === per) || ["custom"])[0];
 
 // What the member already holds decides whether an idea is a buy, an add, or left out with its reason

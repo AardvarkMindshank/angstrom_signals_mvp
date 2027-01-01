@@ -274,7 +274,6 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
         events, events_read = _events(asset_type, aid, kind, now)
         lap("events")
         print(f"ticket context: {took}", flush=True)
-        cap = _num(settings.get("trade_capital"))
         mine = george_settings.clean(settings.get("george"))            # the limits follow George's settings; the demo's order service keeps its own
         most, per = george_settings.limits(mine), mine["numbers"]["per"]
         pick = (settings.get("trade_platforms") or {}).get(kind) if isinstance(settings.get("trade_platforms"), dict) else None
@@ -289,7 +288,6 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                 "risk_levels": {**RISK, **({} if per in RISK.values() else {"custom": per})},
                 "limits": {**LIMITS, "total_risk": most["total_risk"], "cluster_risk": most["crypto_risk"]}, "demo_limits": LIMITS,
                 "settings": {"risk": settings.get("trade_risk") if settings.get("trade_risk") in RISK else "balanced",
-                             "capital": cap if cap and cap > 0 else None,
                              "platform": pick if pick in PLATFORMS else None}}
 
 
