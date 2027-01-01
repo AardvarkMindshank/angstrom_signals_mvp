@@ -16,6 +16,9 @@ const POST_WRITE = [/^\/lattice\/(group|set)\/save$/, /^\/funnels\/(save|delete)
 const cors = (r) => ({ "access-control-allow-origin": r.request().headers().origin || "*", "access-control-allow-headers": "*", "access-control-allow-credentials": "true", "access-control-expose-headers": "*" });
 const log = { errors: [], blocked: [], failed: [], notes: [] };
 let auth = null, browser = null;
+// useTrade(): shows the Trade menu and ticket in this browser only (they are kept for the owner while in testing). The service still treats the demo account
+// as an ordinary member: no orders, no owner data, no Admin pages.
+let trade = false; const useTrade = () => { trade = true; };
 // an email address, a private feed link or a long token is never written down
 const clean = (s) => String(s).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]").replace(/(briefings\/)[\w-]{16,}/g, "$1[private]").replace(/\b[\w-]{32,}\b/g, "[long code]");
 const say = (...a) => { const s = clean(a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" ")); log.notes.push(s); console.log(s.slice(0, 1500)); };
@@ -31,6 +34,7 @@ async function guard(route) {
     if (u.pathname.startsWith("/auth/v1/token") && /refresh_token/.test(u.search)) return route.fallback();
     if (u.pathname.startsWith("/auth/v1/")) return no({}, 200);                       // never sign out, change a password or an email
     let g = u.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/);
+    if (g && g[1] === "is_admin" && trade) return no(true);
     if (g) return RPC_READ.has(g[1]) || (WRITE && RPC_WRITE.has(g[1])) ? route.fallback() : no(null);
     g = u.pathname.match(/^\/rest\/v1\/(\w+)/);
     if (g && WRITE && TABLE_WRITE.has(g[1])) return route.fallback();
@@ -64,7 +68,7 @@ async function loaded(page, settle = 3000) {
   await page.waitForFunction(() => !/Loading…|Drawing the chart/.test(document.querySelector(".main,main")?.innerText.slice(0, 600) || ""), null, { timeout: 60000 }).catch(() => log.notes.push("still loading after 60 s: " + page.url().split("#")[1]));
   await page.waitForTimeout(700);
 }
-async function go(page, hash, settle = 4000) { await page.evaluate((h) => { location.hash = h; }, hash); await loaded(page, settle); }
+async function go(page, hash, settle = 4000) { if (/^admin/.test(hash)) throw new Error("no Admin pages"); await page.evaluate((h) => { location.hash = h; }, hash); await loaded(page, settle); }
 // other members' words and names are blurred in every picture: these files can be seen by anyone
 async function shot(page, name, { full = false, clip } = {}) {
   await page.addStyleTag({ content: ".comments .cbody,.comments .chead,.comments .cav,.wlhits,.membercard{filter:blur(9px)!important}" }).catch(() => {});
@@ -95,4 +99,4 @@ async function run(test) {
   console.log("page errors:", clean(JSON.stringify(log.errors)).slice(0, 1500)); console.log("failed calls:", clean(JSON.stringify(log.failed)).slice(0, 1500));
   if (browser) await browser.close(); process.exit(0);
 }
-module.exports = { open, go, loaded, shot, text, controls, say, run, log, devices, VIEWS, OUT, WRITE };
+module.exports = { useTrade, open, go, loaded, shot, text, controls, say, run, log, devices, VIEWS, OUT, WRITE };
