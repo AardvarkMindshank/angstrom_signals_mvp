@@ -8,7 +8,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const RPC_READ = new Set(["account_barred", "app_setting_get", "chat_feed", "chat_feed_page", "email_is_barred", "is_admin", "market_mood_crowd",
   "member_card", "my_groups", "my_profile", "sentiment_comments", "sentiment_crowd", "sentiment_replies", "shared_trades", "signup_is_open", "tides_crowd",
   "unread_asset", "unread_marks"]);
-const RPC_WRITE = new Set(["watchlist_set", "analysis_archive_config", "analysis_rename_config", "analysis_restore_config"]);
+const RPC_WRITE = new Set(["settings_put", "watchlist_set", "analysis_archive_config", "analysis_rename_config", "analysis_restore_config"]);
 const TABLE_WRITE = new Set(["user_preferences", "price_alerts", "alert_preferences", "journal_days", "chart_drawings", "trade_plans", "user_notifications"]);
 const POST_READ = [/^\/sonar$/, /^\/chart$/, /^\/prism\/(board|history\/\w+)$/, /^\/lattice\/(group|set)\/(open|screen|try|search|study|delete-check)$/,
   /^\/funnels\/(open|screen|apply|provided)$/, /^\/navigator(\/stream)?$/];
@@ -36,6 +36,7 @@ async function guard(route) {
     if (u.pathname.startsWith("/auth/v1/")) return no({}, 200);                       // never sign out, change a password or an email
     let g = u.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/);
     if (g && g[1] === "is_admin" && trade) return no(true);
+    if (g && g[1] === "settings_put" && !WRITE) return no(JSON.parse(q.postData() || "{}").p_set || {});
     if (g) return RPC_READ.has(g[1]) || (WRITE && RPC_WRITE.has(g[1])) ? route.fallback() : no(null);
     g = u.pathname.match(/^\/rest\/v1\/(\w+)/);
     if (g && WRITE && TABLE_WRITE.has(g[1])) return route.fallback();
