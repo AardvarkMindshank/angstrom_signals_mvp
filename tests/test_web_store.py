@@ -118,3 +118,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms)), ids = (x) => x.map((
 })();"""
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert got == ["XY", "XY", "Y", "Y"]
+
+
+def test_each_day_has_its_own_check_in_form():
+    """Without the key, saving Friday and tapping Thursday before the answer put Thursday's note on Friday (code review, 1 Jan 2027)."""
+    assert "<CheckIn key={day} row={row}" in (SRC / "pages" / "journal" / "DailyLog.jsx").read_text()

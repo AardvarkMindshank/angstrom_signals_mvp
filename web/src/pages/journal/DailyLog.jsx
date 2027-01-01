@@ -268,7 +268,7 @@ export default function DailyLog({ account, day: asked }) {
 
           <AgainstPlan trades={trades} plans={plans} />
 
-          {ready && <CheckIn row={row} setRow={draft} settled={settled} day={day} today={today} future={isFuture(day)} stored={dayRow} auto={traded(day)} onSaved={saved(day)} />}
+          {ready && <CheckIn key={day} row={row} setRow={draft} settled={settled} day={day} today={today} future={isFuture(day)} stored={dayRow} auto={traded(day)} onSaved={saved(day)} />}
         </div>
 
       </div>
