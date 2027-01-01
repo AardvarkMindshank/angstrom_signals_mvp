@@ -1,6 +1,7 @@
 # 🛢️ Futures recorder (futures_recorder.py): every active futures contract of each commodity in the next 13 months,
 # one close a day, kept for the futures curve and roll adjustment (phase 5, 14 Dec 2026). Yahoo drops expired contracts,
-# so days can't be fetched later. Runs at 23:41 UTC on weekdays (evening in New York, after every settlement); a late
+# so days can't be fetched later. Runs at 23:41 UTC on weekdays (evening in New York, after every settlement) and again at 05:11 and 06:11 UTC
+# Tuesday to Saturday, started by alerts.yml: Yahoo's commodity row for the day is complete only by morning (1 Jan 2027); a late
 # run is safe: a day's close is only kept once that day has settled. "probe" writes nothing: it prints counts and what
 # Yahoo really sends for report dates, bar dates and open interest (recorder_probe.py).
 name: futures-recorder

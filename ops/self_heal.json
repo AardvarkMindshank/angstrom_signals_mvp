@@ -2,6 +2,14 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2027-01-01",
+   "area": "Commodity prices",
+   "what": "Twelve commodities (oil, gas, metals, grains) again had no price for the last trading day (31 December) after both evening updates, the second night running.",
+   "cause": "Yahoo sends each day's commodity row blank (no open, high, low or volume) in the New York evening and completes it only in the early morning UK time. Both updates ran before that, so the app correctly kept the blank row out, and nothing updated again until the next evening.",
+   "fix": "The update now also runs at 05:11 and 06:11 UTC on the mornings after each trading day, once Yahoo's row is complete. 31 December was filled this morning. A test fails if the morning updates are ever removed, and the daily check still says STALE if a day is missing.",
+   "commit": "a81b9c0"
+  },
+  {
    "date": "2026-12-31",
    "area": "Commodity drivers",
    "what": "The weekly US oil, petrol and gas stock levels were left out of the commodity drivers on the last three runs (some or all of the three each time), and the daily check still said ok.",
