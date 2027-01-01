@@ -6858,5 +6858,6 @@
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "美国重要数据发布和利率决议只检查未来 2 周；而长线交易可能持续数月。",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "刚才我们无法查全该资产的所有日期。交易前，请自行查看是否有财报发布或利率决议。",
   "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "刚才无法读取您的账户，因此未计算仓位大小。请一分钟后再试。",
-  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "连接交易平台后，即可查看该买多少：买入数量根据您账户里的资金计算得出。"
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "连接交易平台后，即可查看该买多少：买入数量根据您账户里的资金计算得出。",
+  "⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.": "⏳ 上次{stage_label}检查时没有价格的资产：{n} 个。下一轮会再次请求它们的价格；其他资产已是最新。"
 }

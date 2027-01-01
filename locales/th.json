@@ -6858,5 +6858,6 @@
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "เราตรวจสอบการประกาศข้อมูลสำคัญของสหรัฐฯ และการตัดสินใจเรื่องดอกเบี้ยล่วงหน้าเพียง 2 สัปดาห์เท่านั้น แต่การเทรดระยะยาวอาจกินเวลาหลายเดือน",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "ตอนนี้เราตรวจสอบวันสำคัญของสินทรัพย์นี้ได้ไม่ครบ ก่อนเทรด ให้คุณตรวจดูเองว่ามีการประกาศผลประกอบการหรือการตัดสินใจเรื่องดอกเบี้ยหรือไม่",
   "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "ตอนนี้อ่านข้อมูลบัญชีของคุณไม่ได้ จึงยังไม่ได้คำนวณขนาดการเทรด กรุณาลองใหม่ในอีกสักครู่",
-  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "เชื่อมต่อแพลตฟอร์มเพื่อดูว่าควรซื้อเท่าไร: ขนาดการซื้อคำนวณจากเงินในบัญชีของคุณเอง"
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "เชื่อมต่อแพลตฟอร์มเพื่อดูว่าควรซื้อเท่าไร: ขนาดการซื้อคำนวณจากเงินในบัญชีของคุณเอง",
+  "⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.": "⏳ สินทรัพย์ที่ไม่มีราคาในการตรวจ {stage_label} ครั้งล่าสุด: {n} ระบบจะขอราคาอีกครั้งในรอบถัดไป ส่วนรายการอื่นเป็นข้อมูลล่าสุดแล้ว"
 }

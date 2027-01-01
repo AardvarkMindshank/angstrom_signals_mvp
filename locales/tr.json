@@ -6858,5 +6858,6 @@
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Önemli ABD verileri ve faiz kararları yalnızca önümüzdeki 2 hafta için kontrol edilir; uzun vadeli bir işlem ise aylarca sürebilir.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Şu anda bu varlık için tüm tarihleri kontrol edemedik. İşlem yapmadan önce bir kazanç raporu veya faiz kararı olup olmadığına kendin bak.",
   "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Hesabın şu anda okunamadı, bu yüzden işlem büyüklüğü hesaplanmadı. Lütfen bir dakika sonra tekrar dene.",
-  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Ne kadar alacağınızı görmek için bir platform bağlayın: miktar, hesabınızdaki kendi paranıza göre hesaplanır."
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Ne kadar alacağınızı görmek için bir platform bağlayın: miktar, hesabınızdaki kendi paranıza göre hesaplanır.",
+  "⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.": "⏳ Son {stage_label} kontrolünde fiyatı olmayan varlık sayısı: {n}. Bunlar bir sonraki turda tekrar sorulur; diğerleri güncel."
 }

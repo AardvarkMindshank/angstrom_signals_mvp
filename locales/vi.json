@@ -6858,5 +6858,6 @@
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Các công bố lớn của Mỹ và quyết định lãi suất chỉ được kiểm tra cho 2 tuần tới; một giao dịch dài hạn có thể kéo dài nhiều tháng.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Hiện chúng tôi chưa thể kiểm tra hết các ngày quan trọng của tài sản này. Trước khi giao dịch, bạn hãy tự xem có báo cáo lợi nhuận hoặc quyết định lãi suất nào không.",
   "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Hiện không đọc được tài khoản của bạn, nên chưa tính được khối lượng lệnh. Vui lòng thử lại sau một phút.",
-  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Kết nối một nền tảng để xem nên mua bao nhiêu: khối lượng được tính dựa trên chính số tiền trong tài khoản của bạn."
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Kết nối một nền tảng để xem nên mua bao nhiêu: khối lượng được tính dựa trên chính số tiền trong tài khoản của bạn.",
+  "⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.": "⏳ Số tài sản chưa có giá ở lần kiểm tra {stage_label} gần nhất: {n}. Chúng sẽ được hỏi lại ở lượt sau; các tài sản khác đã được cập nhật."
 }

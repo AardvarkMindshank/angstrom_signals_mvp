@@ -6858,5 +6858,6 @@
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Wichtige US-Daten und Zinsentscheidungen prüfen wir nur für die nächsten 2 Wochen. Ein langfristiger Trade kann Monate dauern.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Wir konnten gerade nicht alle Termine für diesen Wert prüfen. Schau vor dem Trade selbst nach, ob ein Quartalsbericht oder eine Zinsentscheidung ansteht.",
   "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Dein Konto konnte gerade nicht gelesen werden, daher wird keine Positionsgröße berechnet. Bitte versuche es in einer Minute noch einmal.",
-  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Verbinde eine Plattform, um zu sehen, wie viel du kaufen kannst: Die Größe wird aus dem Geld auf deinem eigenen Konto berechnet."
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Verbinde eine Plattform, um zu sehen, wie viel du kaufen kannst: Die Größe wird aus dem Geld auf deinem eigenen Konto berechnet.",
+  "⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.": "⏳ Werte ohne Kurse beim letzten Check ({stage_label}): {n}. Sie werden beim nächsten Durchlauf erneut abgefragt; die anderen sind aktuell."
 }

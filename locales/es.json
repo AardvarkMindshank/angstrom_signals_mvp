@@ -6858,5 +6858,6 @@
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Los grandes datos de EE. UU. y las decisiones sobre tipos de interés solo se revisan para las próximas 2 semanas; una operación a largo plazo puede durar meses.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Ahora mismo no hemos podido comprobar todas las fechas de este activo. Antes de operar, busca tú si hay un informe de resultados o una decisión sobre tipos de interés.",
   "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Ahora mismo no hemos podido leer tu cuenta, así que no se ha calculado ningún tamaño. Vuelve a intentarlo en un minuto.",
-  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Conecta una plataforma para ver cuánto comprar: el tamaño se calcula a partir del dinero de tu propia cuenta."
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Conecta una plataforma para ver cuánto comprar: el tamaño se calcula a partir del dinero de tu propia cuenta.",
+  "⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.": "⏳ Activos sin precios en la última revisión de {stage_label}: {n}. Se volverán a consultar en la próxima pasada; los demás están al día."
 }

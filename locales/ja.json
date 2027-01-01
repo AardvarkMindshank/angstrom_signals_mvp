@@ -6858,5 +6858,6 @@
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "米国の重要な経済指標の発表と金利決定は、今後2週間分しか確認していません。長期取引は数か月続くことがあります。",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "現在、この銘柄のすべての日程は確認できませんでした。取引の前に、決算発表や金利決定の予定をご自身で確認してください。",
   "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "現在、口座を読み込めなかったため、取引数量は計算されていません。1分ほどしてからもう一度お試しください。",
-  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "プラットフォームを接続すると、購入する量がわかります。数量は、あなたの口座の資金をもとに計算されます。"
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "プラットフォームを接続すると、購入する量がわかります。数量は、あなたの口座の資金をもとに計算されます。",
+  "⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.": "⏳ 前回の{stage_label}チェックで価格が取れなかった銘柄: {n}。次の回でもう一度取得します。ほかの銘柄は最新です。"
 }
