@@ -1,0 +1,39 @@
+{
+ "errors": {},
+ "blocked": {
+  "POST /rest/v1/rpc/is_admin": 6,
+  "POST /rest/v1/rpc/touch_activity": 7,
+  "POST /rest/v1/rpc/claim_invite_points": 6,
+  "PATCH /rest/v1/user_preferences": 2,
+  "POST /rest/v1/rpc/mark_seen": 3
+ },
+ "failed": {
+  "403 GET marketnavi-data/george/ideas on #trade/ticket/Crypto%7Cbitcoin/new": 2,
+  "403 GET marketnavi-data/george/case on #trade/ticket/Crypto%7Cbitcoin/new": 8
+ },
+ "notes": [
+  "Take profit 1 | Safety exit | ⠿ 55,552 | Now 49,231 | ⠿ 1 · 47,099 | ⠿ 2 · 46,016 | ⠿ 3 · 44,473 | ⠿ 40,025 | Nov 9 | Dec 15 | plan",
+  "ok fib",
+  "Take profit 1 | Safety exit | ⠿ 55,130 | Now 49,231 | ⠿ 1 · 48,183 | ⠿ 2 · 47,099 | ⠿ 3 · 46,016 | ⠿ 4 · 45,722 | ⠿ 5 · 44,473 | ⠿ 40,025 | Nov 9 | Dec 15 | plan",
+  "ok 5 orders",
+  "Take profit 1 | Safety exit | ⠿ 59,078 | Now 49,231 | ⠿ 1 · 49,231 | ⠿ 44,308 | Nov 9 | Dec 15 | plan",
+  "ok one",
+  "ok risk",
+  "Take profit 1 | Safety exit | ⠿ 54,154 | Now 49,231 | ⠿ 1 · 49,231 | ⠿ 39,385 | Nov 9 | Dec 15 | plan ← Back to the chart\nBitcoin BTC\n$49,231\neToro\nPrice as of Fri, Jan 1, 09:15 AM\nTake profit 1\nSafety exit\n⠿ 54,154\nNow 49,231\n⠿ 1 · 49,231\n⠿ 39,385\nNov 9\nDec 15\nplan\n\nDrag a price on the right (⠿) to move it.\n\nOrders\nSafety exit\nTake profit 1\nAverage if all fill\nCHECK FIRST\neToro keeps safety exits at least 10% from the order's price, so it sits at 54,154, and the size is worked out on that (to be confirmed on the demo).\nA short on eToro is a CFD, not the asset itself: it pays an overnight fee every night, weekends included. That fee isn't counted in this plan yet.\nBACKGROUND\nTrend -40 (firm)\nShown, not tested\nStretch +37 (firm)\nShown, not tested\nFlow -19 (weak)\nShown, not tested\nStyle\nDay\nSwing\nLong-term\nMeasured on the daily chart; days to weeks.\nSide\nLong\nShort\nPlatform\neToro\nnot connected\nBinance\nnot connected · read only for now\nCoinbase\nnot connected · read only for now\neToro's clos",
+  "ok short",
+  "Safety exit | Now 49,231 | ⠿ 1 · 49,231 | ⠿ 26,050 | Nov 9 | Dec 15 | plan",
+  " this trade\nShown, not tested\nStretch +37 (firm)\nShown, not tested\nFlow -19 (weak)\nShown, not tested\nStyle\nDay\nSwing\nLong-term\nMeasured on the weekly chart; months. A trailing exit only.\nSide\nLong\nShort\nPlatform\neToro\nnot connected\nBinance\nnot connected · read only for now\nCoinbase\nnot connected · read only for now\neToro's closest allowed safety exit on crypto is taken as 10% from each order's price, to be confirmed on the demo.\nEntry: one order\nworked out by the ladder engine · change any price\nDaily move\nFibonacci\nOne price\nOrder 1\n100%\n—\n0.00\nExits\nsuggested for a long-term trade · change any\nSafety exit\n3 weekly moves past your average\nall\nAll of it\nA trailing exit, by hand: once a week, move the safety exit to about 3 weekly moves behind the best close so far, only ever closer.\ntrails\nall\nSize\nfrom your risk setting\nCautious 0.5%\nBalanced 1%\nAdventurous 2%\nTotal if all fill\n—\nAverage entry\n49,231\nLoss at the safety exit\n—\nTake profit 1\n—\n\nConnect a platform or set your trading capital to size the trade.\n\nNo leverage\nYour free cash on eToro isn't known yet: it shows after the next sync.\nPurpose, for your Journal\noptional\n\nSaved with the plan: the Journal entry fills itself when an order fills.\n\nWhat's it for?\nSuggested from today's reading (Trending down): tap it to confirm, or pick another.\n\nTrend\nDip\nSwing\nLong hold\nHedge\nPunt\n\nOut by\nNo limit\n\n1 day\n2 weeks\nNo limit\n\nHow sure?\n\nWhy?\nType it, or press the microphone and say it.\n\nReview the order\n Insights\nTHE PLAN\nSafety exit 3.0 weekly moves from the average entry.\nWeekends: crypto books are thin, and a price can jump through the safety exit. The loss could then be bigger than planned.\nNext: CPI inflation on Wed, Jan 13, 08:30 PM.",
+  "ok long-term",
+  " Price alert: BTC\n✕\n\nPrice now $49,248 · MarketNavi's price, as of Fri, Jan 1, 09:15 AM. Your platform's price can differ a little.\n\n$49,248\nShaded: 1 and 2 usual daily ranges from today's price. Faint lines: the suggested levels below.\n It reaches a price\n It makes a big move\nPrice\n\nType a price, or tap one below.\n\n+1 daily range\n$51,630\n−1 daily range\n$46,870\n+2 daily ranges\n$54,010\n−2 daily ranges\n$44,490\nOnce, then off\nEvery time\nNote\n\nChecked about every 5 minutes against MarketNavi's prices (shares and futures can be about 15 minutes late), using the high and low since the last check, so a quick spike still counts. If the price is already past it when you set it, you get the alert at the next check. Shares can open past a level overnight: the alert then says \"opened below\" or \"opened above\". Not instant, and not protection: the stop on your platform protects the money.\n\nCancel\nSet alert",
+  "ok alert",
+  "ok screen portrait",
+  "ok screen side",
+  "Crypto Watchlist & Signals\nCrypto\nEquities\nCommodities\nForex\n (8)\n (0)\n (0)\n Table\n Funnel\nColumns\n\nYou have no funnels in this market yet. Make one in Canvas ›",
+  "ok funnel table",
+  "Crypto Watchlist & Signals\nCrypto\nEquities\nCommodities\nForex\n (8)\n (0)\n (0)\n Table\n Funnel\nColumns\n\nYou have no funnels in this market yet. Make one in Canvas ›",
+  "ok positions table",
+  "ok desk",
+  "nav Why did Nvidia fall this week? And with $20,000, risking 1%, buying at 134.85 with a safety exit at 125, how many shares is that?\n\nWhy it fell: I can't say for certain. The top story I found is \"Stock Market Today, Dec. 31: Nvidia Ends 2026 Down Amid AI Chip Probe Fallout\", carried by 3 outlets and read as bad news. That points to the chip probe as one likely factor, but I only have the headline, and a headline doesn't prove what moved the price.\n\nThe last close was $134.85, down 1.3% on the day. I didn't get a figure for the whole week, so check it on the chart:\n\nNVDA last 30 days\n134.85 −11%\nNov 18\nDec 31\nOpen the chart ›\n\nThe weakness is also wider than one story. The app shows Trend -61, Stretch +14 and Flow +13, with the price trending down. For more headlines, open the News tab on Nvidia's page.\n\nYour share count: 20 shares\n\n1% of $20,000 = $200 at risk.\n$134.85 − $125 = $9.85 at risk per share.\n$200 ÷ $9.85 = 20.3, rounded down to 20 shares.\nCost to buy: 20 × $134.85 = $2,697, about 13.5% of the $20,000.\nLoss if you exit at $125: 20 × $9.85 = $197, before fees, spread or currency conversion. Those could take the total past $200.\nGap risk: a safety exit doesn't guarantee its price. If Nvidia opened at $115, for example, and you were filled there, the loss would be about $397.\n\n$134.85 is the last close, so your actual buy price may differ. If it does, redo step 2 with the new price. This is just the arithmetic on your numbers, not a view on the trade.\n\n＋\nAsk",
+  "ok nav2"
+ ]
+}
