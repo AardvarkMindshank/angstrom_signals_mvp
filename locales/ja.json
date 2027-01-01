@@ -5479,7 +5479,6 @@
   "Loss at the safety exit": "セーフティエグジットでの損失",
   "Take profit 1 (on the third sold)": "利確1（売却する3分の1）",
   "Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.": "平均エントリーからセーフティエグジットまで、コスト込みで、取引資本{capital}を基にサイズを算出。",
-  "Connect a platform or set your trading capital to size the trade.": "プラットフォームを接続するか取引資本を設定すると、サイズを算出できます。",
   "Halved because {event} falls inside the holding time.": "{event}が保有期間内にあるため半分にしています。",
   "Capped at 20% of your capital in one position.": "1つのポジションは資本の20%までに制限。",
   "More than your free cash": "余剰資金を超えています",
@@ -5503,7 +5502,6 @@
   "Background": "背景",
   "Shown, not tested": "表示のみ、未検証",
   "against this trade": "このトレードに逆行",
-  "Next: {event} on {when}.": "次：{when}に{event}。",
   "Sell short": "空売り",
   "{platform} · {asset} · {style}": "{platform} · {asset} · {style}",
   "{buy} {amount} at {price} (limit)": "{buy} {amount}、{price}（指値）",
@@ -6849,5 +6847,12 @@
   "Your Trade log couldn't be read.": "あなたのTrade Logを読み込めませんでした。",
   "Changed here, but not saved for next time.": "ここでは変更されましたが、次回のためには保存されていません。",
   "The newest table couldn't be read. This one is from {when}.": "最新の表を読み込めませんでした。この表は{when}のものです。",
-  "Not saved yet: your drawings are kept here and saved with your next change.": "まだ保存されていません。描いた内容はここに残り、次の変更と一緒に保存されます。"
+  "Not saved yet: your drawings are kept here and saved with your next change.": "まだ保存されていません。描いた内容はここに残り、次の変更と一緒に保存されます。",
+  "Opens it in Canvas, not saved yet: check it, change it, then save it": "Canvasで開きます（まだ未保存です）。確認して、変更してから保存してください",
+  "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigatorが作成した下書きで、まだ未保存です。各行を確認してから保存してください。",
+  "Open the draft Set": "下書きのSetを開く",
+  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "この資産は現在、通常の1週間で約{pct}%動きます。そのため長期の安全決済は50%を超えて離れた位置になり、送信できません。Swingを選ぶか、もっと近い安全決済を自分で設定してください。",
+  "on {when}, while you'd still hold this.": "{when}、まだこのポジションを保有している期間中です。",
+  "Your trading capital, in dollars": "あなたの取引資金（ドル）",
+  "Type your trading capital above, or connect a platform, to size the trade.": "取引サイズを計算するには、上に取引資金を入力するか、プラットフォームを接続してください。"
 }

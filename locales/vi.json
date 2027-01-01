@@ -5479,7 +5479,6 @@
   "Loss at the safety exit": "Lỗ tại điểm thoát an toàn",
   "Take profit 1 (on the third sold)": "Chốt lời 1 (trên phần ba đã bán)",
   "Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.": "Tính khối lượng từ giá vào trung bình đến điểm thoát an toàn, sau chi phí, trên vốn giao dịch {capital}.",
-  "Connect a platform or set your trading capital to size the trade.": "Kết nối một nền tảng hoặc đặt vốn giao dịch để tính khối lượng.",
   "Halved because {event} falls inside the holding time.": "Giảm một nửa vì {event} rơi vào thời gian nắm giữ.",
   "Capped at 20% of your capital in one position.": "Giới hạn ở 20% vốn của bạn trong một vị thế.",
   "More than your free cash": "Nhiều hơn tiền mặt rảnh",
@@ -5503,7 +5502,6 @@
   "Background": "Bối cảnh",
   "Shown, not tested": "Chỉ hiển thị, chưa kiểm định",
   "against this trade": "ngược với giao dịch này",
-  "Next: {event} on {when}.": "Tiếp theo: {event} vào {when}.",
   "Sell short": "Bán khống",
   "{platform} · {asset} · {style}": "{platform} · {asset} · {style}",
   "{buy} {amount} at {price} (limit)": "{buy} {amount} tại {price} (giới hạn)",
@@ -6849,5 +6847,12 @@
   "Your Trade log couldn't be read.": "Không đọc được Trade Log của bạn.",
   "Changed here, but not saved for next time.": "Đã đổi ở đây, nhưng chưa được lưu cho lần sau.",
   "The newest table couldn't be read. This one is from {when}.": "Không đọc được bảng mới nhất. Bảng này là từ {when}.",
-  "Not saved yet: your drawings are kept here and saved with your next change.": "Chưa lưu: các hình vẽ của bạn vẫn được giữ ở đây và sẽ được lưu cùng thay đổi tiếp theo."
+  "Not saved yet: your drawings are kept here and saved with your next change.": "Chưa lưu: các hình vẽ của bạn vẫn được giữ ở đây và sẽ được lưu cùng thay đổi tiếp theo.",
+  "Opens it in Canvas, not saved yet: check it, change it, then save it": "Mở trong Canvas, chưa được lưu: hãy kiểm tra, chỉnh sửa rồi lưu lại",
+  "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Bản nháp do AI Navigator soạn và chưa được lưu. Hãy kiểm tra từng dòng rồi lưu lại.",
+  "Open the draft Set": "Mở Set nháp",
+  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "Hiện một tuần bình thường của tài sản này biến động khoảng {pct}%, nên điểm thoát an toàn dài hạn sẽ cách xa hơn 50% và không thể gửi được. Hãy chọn Swing, hoặc tự đặt điểm thoát an toàn gần hơn.",
+  "on {when}, while you'd still hold this.": "vào {when}, khi bạn vẫn còn đang giữ vị thế này.",
+  "Your trading capital, in dollars": "Vốn giao dịch của bạn, tính bằng đô la",
+  "Type your trading capital above, or connect a platform, to size the trade.": "Nhập vốn giao dịch của bạn ở trên, hoặc kết nối một nền tảng, để tính khối lượng lệnh."
 }

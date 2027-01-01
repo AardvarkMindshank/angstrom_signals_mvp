@@ -25,7 +25,7 @@ const keepPast = (l) => { try { localStorage.setItem(PAST, JSON.stringify(l.slic
 export function filePast(id, msgs) {
   if (!id || !msgs || !msgs.some((m) => m.role === "user")) return;
   const first = msgs.find((m) => m.role === "user").content;
-  keepPast([{ id, title: String(first).slice(0, 140), at: Date.now(), msgs: msgs.slice(-30).map(({ role, content }) => ({ role, content: String(content).slice(0, 6000) })) },
+  keepPast([{ id, title: String(first).slice(0, 140), at: Date.now(), msgs: msgs.slice(-30).map(({ role, content, draft }) => ({ role, content: String(content).slice(0, 6000), ...(draft ? { draft } : {}) })) },
     ...pastChats().filter((c) => c.id !== id)]);
 }
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);

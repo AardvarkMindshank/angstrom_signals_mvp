@@ -5479,7 +5479,6 @@
   "Loss at the safety exit": "Güvenlik çıkışında zarar",
   "Take profit 1 (on the third sold)": "Kâr al 1 (satılan üçte birde)",
   "Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.": "Ortalama girişten güvenlik çıkışına kadar, maliyetler sonrası, {capital} işlem sermayesi üzerinden boyutlandırıldı.",
-  "Connect a platform or set your trading capital to size the trade.": "İşlemi boyutlandırmak için bir platform bağlayın ya da işlem sermayenizi girin.",
   "Halved because {event} falls inside the holding time.": "{event} tutma süresine denk geldiği için yarıya indirildi.",
   "Capped at 20% of your capital in one position.": "Tek pozisyonda sermayenizin %20'si ile sınırlı.",
   "More than your free cash": "Boş nakitinizden fazla",
@@ -5503,7 +5502,6 @@
   "Background": "Arka plan",
   "Shown, not tested": "Gösterilir, test edilmedi",
   "against this trade": "bu işleme karşı",
-  "Next: {event} on {when}.": "Sıradaki: {when} tarihinde {event}.",
   "Sell short": "Açığa sat",
   "{platform} · {asset} · {style}": "{platform} · {asset} · {style}",
   "{buy} {amount} at {price} (limit)": "{buy} {amount}, {price} (limit)",
@@ -6849,5 +6847,12 @@
   "Your Trade log couldn't be read.": "Trade Log'unuz okunamadı.",
   "Changed here, but not saved for next time.": "Burada değişti, ama bir dahaki sefer için kaydedilmedi.",
   "The newest table couldn't be read. This one is from {when}.": "En yeni tablo okunamadı. Bu tablonun zamanı: {when}.",
-  "Not saved yet: your drawings are kept here and saved with your next change.": "Henüz kaydedilmedi: çizimlerin burada tutuluyor ve bir sonraki değişikliğinle kaydedilecek."
+  "Not saved yet: your drawings are kept here and saved with your next change.": "Henüz kaydedilmedi: çizimlerin burada tutuluyor ve bir sonraki değişikliğinle kaydedilecek.",
+  "Opens it in Canvas, not saved yet: check it, change it, then save it": "Canvas'ta açılır, henüz kaydedilmez: kontrol edin, değiştirin, sonra kaydedin",
+  "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigator tarafından taslak olarak hazırlandı ve henüz kaydedilmedi. Her satırı kontrol edin, sonra kaydedin.",
+  "Open the draft Set": "Taslak Set'i aç",
+  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "Bu varlık artık normal bir haftada yaklaşık %{pct} hareket ediyor. Bu yüzden uzun vadeli güvenlik çıkışı %50'den daha uzakta kalır ve gönderilemez. Swing'i seçin ya da daha yakın bir güvenlik çıkışını kendiniz belirleyin.",
+  "on {when}, while you'd still hold this.": "{when} tarihinde, siz bunu hâlâ elinizde tutarken.",
+  "Your trading capital, in dollars": "Dolar cinsinden işlem sermayeniz",
+  "Type your trading capital above, or connect a platform, to size the trade.": "İşlem büyüklüğünü belirlemek için yukarıya işlem sermayenizi yazın ya da bir platform bağlayın."
 }

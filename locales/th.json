@@ -5479,7 +5479,6 @@
   "Loss at the safety exit": "ขาดทุนที่จุดออกปลอดภัย",
   "Take profit 1 (on the third sold)": "จุดทำกำไร 1 (ส่วนหนึ่งในสามที่ขาย)",
   "Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.": "คำนวณขนาดจากราคาเข้าเฉลี่ยถึงจุดออกปลอดภัย หลังหักต้นทุน บนทุนเทรด {capital}",
-  "Connect a platform or set your trading capital to size the trade.": "เชื่อมต่อแพลตฟอร์มหรือตั้งทุนเทรดเพื่อคำนวณขนาด",
   "Halved because {event} falls inside the holding time.": "ลดครึ่งหนึ่งเพราะ {event} อยู่ในช่วงถือ",
   "Capped at 20% of your capital in one position.": "จำกัดที่ 20% ของทุนคุณในหนึ่งสถานะ",
   "More than your free cash": "มากกว่าเงินสดว่างของคุณ",
@@ -5503,7 +5502,6 @@
   "Background": "ภูมิหลัง",
   "Shown, not tested": "แสดงเท่านั้น ยังไม่ทดสอบ",
   "against this trade": "สวนทางกับเทรดนี้",
-  "Next: {event} on {when}.": "ถัดไป: {event} วันที่ {when}",
   "Sell short": "ขายชอร์ต",
   "{platform} · {asset} · {style}": "{platform} · {asset} · {style}",
   "{buy} {amount} at {price} (limit)": "{buy} {amount} ที่ {price} (limit)",
@@ -6849,5 +6847,12 @@
   "Your Trade log couldn't be read.": "อ่าน Trade Log ของคุณไม่ได้",
   "Changed here, but not saved for next time.": "เปลี่ยนที่นี่แล้ว แต่ไม่ได้บันทึกไว้สำหรับครั้งหน้า",
   "The newest table couldn't be read. This one is from {when}.": "อ่านตารางล่าสุดไม่ได้ ตารางนี้เป็นข้อมูลจาก {when}",
-  "Not saved yet: your drawings are kept here and saved with your next change.": "ยังไม่ได้บันทึก: ภาพที่คุณวาดยังเก็บอยู่ที่นี่ และจะบันทึกพร้อมการเปลี่ยนแปลงครั้งถัดไปของคุณ"
+  "Not saved yet: your drawings are kept here and saved with your next change.": "ยังไม่ได้บันทึก: ภาพที่คุณวาดยังเก็บอยู่ที่นี่ และจะบันทึกพร้อมการเปลี่ยนแปลงครั้งถัดไปของคุณ",
+  "Opens it in Canvas, not saved yet: check it, change it, then save it": "เปิดใน Canvas โดยยังไม่บันทึก: ตรวจดู แก้ไข แล้วค่อยบันทึก",
+  "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigator ร่างให้ และยังไม่ได้บันทึก ตรวจดูทีละบรรทัด แล้วค่อยบันทึก",
+  "Open the draft Set": "เปิด Set ฉบับร่าง",
+  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "ตอนนี้สินทรัพย์นี้มักเคลื่อนไหวประมาณ {pct}% ต่อสัปดาห์ จุดออกเพื่อความปลอดภัยแบบระยะยาวจึงจะอยู่ห่างเกิน 50% และส่งคำสั่งไม่ได้ ให้เลือก Swing หรือตั้งจุดออกเพื่อความปลอดภัยที่ใกล้กว่านี้เอง",
+  "on {when}, while you'd still hold this.": "ใน {when} ซึ่งเป็นช่วงที่คุณยังถือสินทรัพย์นี้อยู่",
+  "Your trading capital, in dollars": "เงินทุนสำหรับเทรดของคุณ หน่วยเป็นดอลลาร์",
+  "Type your trading capital above, or connect a platform, to size the trade.": "พิมพ์เงินทุนสำหรับเทรดด้านบน หรือเชื่อมต่อแพลตฟอร์ม เพื่อคำนวณขนาดการเทรด"
 }

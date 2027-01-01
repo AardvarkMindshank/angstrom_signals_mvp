@@ -176,3 +176,33 @@ def test_fast_context_skips_only_the_demo_read(monkeypatch):
     monkeypatch.setattr(A, "_claims", lambda token: {"aal": "aal1"})
     assert A.trade_context(key="Crypto|bitcoin", lang="en", fast=True, who=admin) == {"ok": True}
     assert seen == [False, True, False]
+
+
+def test_the_ticket_sees_a_shares_own_earnings_report(monkeypatch):
+    """It read a field earnings_box never had, so no ticket ever showed an earnings report (found 1 Jan 2027)."""
+    from datetime import datetime, timezone
+
+    import macro_calendar
+    import rocks
+    now = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    monkeypatch.setattr(macro_calendar, "upcoming", lambda *a, **k: [])
+    monkeypatch.setattr(rocks, "asset_rocks", lambda *a, **k: [])
+    box = {"report_date": "2027-01-10", "at": "2027-01-10T21:00:00+00:00", "estimated": False, "overdue": False}
+    monkeypatch.setattr(rocks, "earnings_box", lambda *a: box)
+    got, read = tt._events("Stock", "X", "equity", now)
+    assert read and [(e["at"], e["major"], e["when"]) for e in got] == [(box["at"], True, None)]
+    monkeypatch.setattr(rocks, "earnings_box", lambda *a: {**box, "overdue": True})
+    assert tt._events("Stock", "X", "equity", now)[0][0]["when"] == "any_day"
+
+    def broken(*a):
+        raise RuntimeError("down")
+    monkeypatch.setattr(rocks, "earnings_box", broken)
+    assert tt._events("Stock", "X", "equity", now) == ([], False)            # said on the ticket, never "nothing blocks this plan"
+
+
+def test_an_account_that_cannot_be_read_is_not_no_platform():
+    class Down:
+        def table(self, name):
+            raise RuntimeError("down")
+    got = tt._account(Down(), "me", "Crypto|bitcoin")
+    assert got["unread"] and got["capital"] is None

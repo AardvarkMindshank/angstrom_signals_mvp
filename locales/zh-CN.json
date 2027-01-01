@@ -5479,7 +5479,6 @@
   "Loss at the safety exit": "安全退出位处的亏损",
   "Take profit 1 (on the third sold)": "止盈 1（卖出的三分之一）",
   "Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.": "从平均入场价到安全退出位，扣除成本，按 {capital} 交易资本计算仓位。",
-  "Connect a platform or set your trading capital to size the trade.": "连接一个平台或设置交易资本，即可计算仓位。",
   "Halved because {event} falls inside the holding time.": "因为 {event} 在持有期内，仓位减半。",
   "Capped at 20% of your capital in one position.": "单个仓位上限为资本的 20%。",
   "More than your free cash": "超过你的可用现金",
@@ -5503,7 +5502,6 @@
   "Background": "背景",
   "Shown, not tested": "仅展示，未测试",
   "against this trade": "与本次交易相反",
-  "Next: {event} on {when}.": "下一项：{when} 的 {event}。",
   "Sell short": "卖空",
   "{platform} · {asset} · {style}": "{platform} · {asset} · {style}",
   "{buy} {amount} at {price} (limit)": "{buy} {amount}，价格 {price}（限价）",
@@ -6849,5 +6847,12 @@
   "Your Trade log couldn't be read.": "无法读取你的 Trade Log。",
   "Changed here, but not saved for next time.": "这里已更改，但不会保存到下次使用。",
   "The newest table couldn't be read. This one is from {when}.": "无法读取最新的表格。当前表格的时间是 {when}。",
-  "Not saved yet: your drawings are kept here and saved with your next change.": "尚未保存：你的绘图会保留在这里，并在你下次更改时一起保存。"
+  "Not saved yet: your drawings are kept here and saved with your next change.": "尚未保存：你的绘图会保留在这里，并在你下次更改时一起保存。",
+  "Opens it in Canvas, not saved yet: check it, change it, then save it": "在 Canvas 中打开，尚未保存：先检查，再修改，然后保存",
+  "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "由 AI Navigator 起草，尚未保存。请逐行检查后再保存。",
+  "Open the draft Set": "打开 Set 草稿",
+  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "该资产目前通常一周波动约 {pct}%，因此长线的保护性退出位会超过 50% 的距离，无法发送。请选择 Swing，或自行设置更近的保护性退出位。",
+  "on {when}, while you'd still hold this.": "时间是 {when}，届时你仍会持有它。",
+  "Your trading capital, in dollars": "你的交易本金（美元）",
+  "Type your trading capital above, or connect a platform, to size the trade.": "请在上方输入你的交易本金，或连接一个平台，以计算这笔交易的仓位大小。"
 }

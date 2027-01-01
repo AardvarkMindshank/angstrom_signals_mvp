@@ -5479,7 +5479,6 @@
   "Loss at the safety exit": "Rugi di exit pengaman",
   "Take profit 1 (on the third sold)": "Take profit 1 (pada sepertiga yang dijual)",
   "Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.": "Diukur dari rata-rata masuk sampai exit pengaman, setelah biaya, pada modal trading {capital}.",
-  "Connect a platform or set your trading capital to size the trade.": "Hubungkan platform atau atur modal trading Anda untuk menghitung ukuran trade.",
   "Halved because {event} falls inside the holding time.": "Dibagi dua karena {event} jatuh dalam masa pegang.",
   "Capped at 20% of your capital in one position.": "Dibatasi 20% modal Anda dalam satu posisi.",
   "More than your free cash": "Lebih dari kas bebas Anda",
@@ -5503,7 +5502,6 @@
   "Background": "Latar belakang",
   "Shown, not tested": "Ditampilkan, belum diuji",
   "against this trade": "berlawanan dengan trade ini",
-  "Next: {event} on {when}.": "Berikutnya: {event} pada {when}.",
   "Sell short": "Jual short",
   "{platform} · {asset} · {style}": "{platform} · {asset} · {style}",
   "{buy} {amount} at {price} (limit)": "{buy} {amount} di {price} (limit)",
@@ -6849,5 +6847,12 @@
   "Your Trade log couldn't be read.": "Trade Log Anda tidak bisa dibaca.",
   "Changed here, but not saved for next time.": "Sudah diubah di sini, tetapi tidak disimpan untuk lain kali.",
   "The newest table couldn't be read. This one is from {when}.": "Tabel terbaru tidak bisa dibaca. Tabel ini dari {when}.",
-  "Not saved yet: your drawings are kept here and saved with your next change.": "Belum tersimpan: gambar Anda tetap ada di sini dan akan disimpan bersama perubahan Anda berikutnya."
+  "Not saved yet: your drawings are kept here and saved with your next change.": "Belum tersimpan: gambar Anda tetap ada di sini dan akan disimpan bersama perubahan Anda berikutnya.",
+  "Opens it in Canvas, not saved yet: check it, change it, then save it": "Dibuka di Canvas, belum disimpan: periksa, ubah, lalu simpan",
+  "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Draf dibuat oleh AI Navigator dan belum disimpan. Periksa tiap baris, lalu simpan.",
+  "Open the draft Set": "Buka draf Set",
+  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "Aset ini sekarang biasanya bergerak sekitar {pct}% dalam seminggu, jadi exit pengaman jangka panjang akan berjarak lebih dari 50% dan tidak bisa dikirim. Pilih Swing, atau atur sendiri exit pengaman yang lebih dekat.",
+  "on {when}, while you'd still hold this.": "pada {when}, saat kamu masih memegang ini.",
+  "Your trading capital, in dollars": "Modal trading kamu, dalam dolar",
+  "Type your trading capital above, or connect a platform, to size the trade.": "Ketik modal trading kamu di atas, atau hubungkan platform, untuk menentukan ukuran trade."
 }

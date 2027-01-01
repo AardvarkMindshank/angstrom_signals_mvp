@@ -3776,7 +3776,7 @@ th.bellc svg { display: block; margin: 0 auto; }   /* the heading's bell sits ov
 .tk table.lattbl input { width: 92px; min-height: 32px; border: 1px solid var(--ang-border); border-radius: 8px; padding: 2px 6px; font: inherit; text-align: right; background: var(--ang-field); color: var(--ang-text); }
 .tk-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0; }
 .tk-cap .m { font-size: 13px; }
-.tk-cap input { width: 120px; min-height: 44px; padding: 8px 10px; text-align: right; font: 400 16px Inter, sans-serif; color: var(--ang-text); background: var(--ang-surface-2, var(--ang-surface)); border: 1px solid var(--ang-border); border-radius: 8px; }
+.tk-cap input { width: 120px; min-height: 44px; padding: 8px 10px; text-align: right; font: 400 16px Inter, sans-serif; color: var(--ang-text); background: var(--ang-field); border: 1px solid var(--ang-border); border-radius: 8px; }
 .figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .fig { display: flex; flex-direction: column; gap: 2px; justify-content: center; }
 .fig .v { font: 700 18px Montserrat, Inter, sans-serif; }

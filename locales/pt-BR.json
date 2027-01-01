@@ -5479,7 +5479,6 @@
   "Loss at the safety exit": "Perda na saída de segurança",
   "Take profit 1 (on the third sold)": "Take profit 1 (no terço vendido)",
   "Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.": "Dimensionado da entrada média até a saída de segurança, após custos, sobre {capital} de capital de trading.",
-  "Connect a platform or set your trading capital to size the trade.": "Conecte uma plataforma ou defina seu capital de trading para dimensionar a operação.",
   "Halved because {event} falls inside the holding time.": "Cortado pela metade porque {event} cai dentro do prazo da operação.",
   "Capped at 20% of your capital in one position.": "Limitado a 20% do seu capital em uma posição.",
   "More than your free cash": "Mais do que seu caixa livre",
@@ -5503,7 +5502,6 @@
   "Background": "Contexto",
   "Shown, not tested": "Mostrado, não testado",
   "against this trade": "contra esta operação",
-  "Next: {event} on {when}.": "Próximo: {event} em {when}.",
   "Sell short": "Vender a descoberto",
   "{platform} · {asset} · {style}": "{platform} · {asset} · {style}",
   "{buy} {amount} at {price} (limit)": "{buy} {amount} a {price} (limitada)",
@@ -6849,5 +6847,12 @@
   "Your Trade log couldn't be read.": "Não foi possível ler seu Trade Log.",
   "Changed here, but not saved for next time.": "Alterado aqui, mas não foi salvo para a próxima vez.",
   "The newest table couldn't be read. This one is from {when}.": "Não foi possível ler a tabela mais recente. Esta é de {when}.",
-  "Not saved yet: your drawings are kept here and saved with your next change.": "Ainda não salvo: seus desenhos ficam guardados aqui e serão salvos na sua próxima alteração."
+  "Not saved yet: your drawings are kept here and saved with your next change.": "Ainda não salvo: seus desenhos ficam guardados aqui e serão salvos na sua próxima alteração.",
+  "Opens it in Canvas, not saved yet: check it, change it, then save it": "Abre no Canvas, ainda sem salvar: confira, mude e depois salve",
+  "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Rascunho feito pelo AI Navigator e ainda não salvo. Confira cada linha e depois salve.",
+  "Open the draft Set": "Abrir o rascunho do Set",
+  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "Hoje, este ativo costuma se mover cerca de {pct}% por semana. Por isso, uma saída de segurança de longo prazo ficaria a mais de 50% de distância e não pode ser enviada. Escolha Swing ou defina você uma saída de segurança mais próxima.",
+  "on {when}, while you'd still hold this.": "em {when}, enquanto você ainda estaria com esta posição.",
+  "Your trading capital, in dollars": "Seu capital para operar, em dólares",
+  "Type your trading capital above, or connect a platform, to size the trade.": "Digite acima seu capital para operar, ou conecte uma plataforma, para calcular o tamanho da operação."
 }

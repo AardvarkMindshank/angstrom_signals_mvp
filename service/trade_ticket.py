@@ -55,13 +55,13 @@ def _weekly_atr(frame) -> float | None:
         return None
 
 
-def _events(asset_type: str, aid: str, kind: str, now: datetime) -> list[dict]:
-    """Events inside the next two weeks that matter for this asset: the big US releases for everything, its own
-    central banks (forex, and shares listed abroad), and a share's next earnings."""
+def _events(asset_type: str, aid: str, kind: str, now: datetime) -> tuple[list[dict], bool]:
+    """(events, whether all could be read). The big US releases and the asset's own central banks for the next two weeks, and a share's next
+    earnings report whenever it is (the ticket keeps those inside the trade's holding time). when: "about" an estimated date, "any_day" overdue."""
     import macro_calendar
     import rocks
 
-    out = []
+    out, read = [], True
     for e in macro_calendar.upcoming(now, days=EVENT_DAYS):
         if e.get("tier") in (2, "flag") and e["at"] >= now:
             out.append({"at": e["at"].isoformat(), "name": e["name"], "what": "macro", "major": False})  # shown; no halving
@@ -70,17 +70,20 @@ def _events(asset_type: str, aid: str, kind: str, now: datetime) -> list[dict]:
             if r.get("at"):
                 out.append({"at": r["at"].isoformat(), "name": i18n.t("{bank} rate decision", bank=r["name"]),
                             "what": "bank", "major": True})
-    except Exception:     # noqa: BLE001
-        pass
+    except Exception as exc:     # noqa: BLE001
+        read = False
+        print(f"ticket: rate decisions not read ({type(exc).__name__})", flush=True)
     if kind == "equity":
         try:
-            box = rocks.earnings_box(aid, now)
-            nxt = (box or {}).get("next") or {}
-            if nxt.get("date"):
-                out.append({"at": str(nxt["date"]), "name": i18n.t("Earnings report"), "what": "earnings", "major": True})
-        except Exception:     # noqa: BLE001
-            pass
-    return sorted(out, key=lambda e: e["at"])
+            box = rocks.earnings_box(aid, now) or {}
+            if box.get("report_date"):
+                late = bool(box.get("overdue"))
+                out.append({"at": now.isoformat() if late else box["at"], "name": i18n.t("Earnings report"), "what": "earnings", "major": True,
+                            "when": "any_day" if late else "about" if box.get("estimated") else None})
+        except Exception as exc:     # noqa: BLE001
+            read = False
+            print(f"ticket: earnings date not read ({type(exc).__name__})", flush=True)
+    return sorted(out, key=lambda e: e["at"]), read
 
 
 def risk_now(db, uid: str, opened: list[dict], money: float) -> dict:
@@ -118,8 +121,9 @@ def _account(db, uid: str, key: str) -> dict:
         except Exception:     # noqa: BLE001  before the take-profit SQL has run
             opened = db.table("trade_open_positions").select(cols.replace("take_profit,", "")).eq("user_id", uid).execute().data or []
         conns = db.table("trade_connections").select("id,platform,label,cash_usd,portfolio_at").eq("user_id", uid).execute().data or []
-    except Exception:     # noqa: BLE001
-        opened, conns = [], []
+    except Exception as exc:     # noqa: BLE001  never taken for "no platform connected": no size is worked out on a guess
+        print(f"ticket: the account could not be read ({type(exc).__name__})", flush=True)
+        return {"unread": True, "capital": None, "cash": None, "invested": None, "risk_usd": {}, "holding": [], "platforms": {}, "at": None}
     value = sum(_num(p.get("value_usd")) or 0 for p in opened)
     cash = sum(_num(c.get("cash_usd")) or 0 for c in conns)
     risk = risk_now(db, uid, opened, value + cash)
@@ -267,7 +271,7 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                                  else i18n.t("This asset wasn't found on eToro, so it can't be sent to the demo.") if demo_state.get("connected")
                                  else i18n.t("The demo account couldn't be reached: check its key in Admin › eToro demo lab."),
                                  "cash": demo_state.get("cash")})
-        events = _events(asset_type, aid, kind, now)
+        events, events_read = _events(asset_type, aid, kind, now)
         lap("events")
         print(f"ticket context: {took}", flush=True)
         cap = _num(settings.get("trade_capital"))
@@ -281,7 +285,7 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                 "styles": ladder.get("styles"), "stop_beyond": ladder.get("stop_beyond"), "fib_sets": ladder.get("fib_sets"),
                 "fib_stop_beyond": ladder.get("fib_stop_beyond"), "chart": chart, "held_chart": held_chart,
                 "readings": {k: _num(fields.get(k)) for k in ("trend", "stretch", "flow", "atr_pct", "change_1d")},
-                "events": events, "timings": took, "account": account, "platforms": platforms, "demo": demo_state,
+                "events": events, "events_read": events_read, "timings": took, "account": account, "platforms": platforms, "demo": demo_state,
                 "risk_levels": {**RISK, **({} if per in RISK.values() else {"custom": per})},
                 "limits": {**LIMITS, "total_risk": most["total_risk"], "cluster_risk": most["crypto_risk"]}, "demo_limits": LIMITS,
                 "settings": {"risk": settings.get("trade_risk") if settings.get("trade_risk") in RISK else "balanced",

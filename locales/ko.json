@@ -5479,7 +5479,6 @@
   "Loss at the safety exit": "안전 청산선에서의 손실",
   "Take profit 1 (on the third sold)": "익절 1 (매도하는 3분의 1)",
   "Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.": "평균 진입가에서 안전 청산선까지, 비용 포함, 거래 자본 {capital} 기준으로 크기를 정했습니다.",
-  "Connect a platform or set your trading capital to size the trade.": "플랫폼을 연결하거나 거래 자본을 설정하면 크기를 정할 수 있습니다.",
   "Halved because {event} falls inside the holding time.": "{event}이(가) 보유 기간 안에 있어 절반으로 줄였습니다.",
   "Capped at 20% of your capital in one position.": "한 포지션은 자본의 20%로 제한.",
   "More than your free cash": "여유 현금보다 많음",
@@ -5503,7 +5502,6 @@
   "Background": "배경",
   "Shown, not tested": "표시만, 미검증",
   "against this trade": "이 거래와 반대",
-  "Next: {event} on {when}.": "다음: {when} {event}.",
   "Sell short": "공매도",
   "{platform} · {asset} · {style}": "{platform} · {asset} · {style}",
   "{buy} {amount} at {price} (limit)": "{buy} {amount}, {price} (지정가)",
@@ -6849,5 +6847,12 @@
   "Your Trade log couldn't be read.": "내 Trade Log를 불러오지 못했어요.",
   "Changed here, but not saved for next time.": "여기에서는 바뀌었지만, 다음번에 쓸 수 있게 저장되지는 않았어요.",
   "The newest table couldn't be read. This one is from {when}.": "최신 표를 읽지 못했어요. 이 표는 {when} 기준이에요.",
-  "Not saved yet: your drawings are kept here and saved with your next change.": "아직 저장되지 않았어요. 그린 내용은 여기에 남아 있고, 다음에 변경할 때 함께 저장돼요."
+  "Not saved yet: your drawings are kept here and saved with your next change.": "아직 저장되지 않았어요. 그린 내용은 여기에 남아 있고, 다음에 변경할 때 함께 저장돼요.",
+  "Opens it in Canvas, not saved yet: check it, change it, then save it": "Canvas에서 열려요. 아직 저장 전이니 확인하고 수정한 뒤 저장하세요",
+  "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigator가 작성한 초안이며 아직 저장되지 않았어요. 한 줄씩 확인한 뒤 저장하세요.",
+  "Open the draft Set": "초안 Set 열기",
+  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "이 자산은 요즘 보통 일주일에 약 {pct}% 움직여요. 그래서 장기용 안전 청산 지점은 50% 넘게 떨어지게 되어 보낼 수 없어요. Swing을 선택하거나, 더 가까운 안전 청산 지점을 직접 설정하세요.",
+  "on {when}, while you'd still hold this.": "날짜는 {when}이며, 그때는 아직 보유 중일 때예요.",
+  "Your trading capital, in dollars": "내 거래 자금(달러)",
+  "Type your trading capital above, or connect a platform, to size the trade.": "거래 규모를 계산하려면 위에 거래 자금을 입력하거나 플랫폼을 연결하세요."
 }
