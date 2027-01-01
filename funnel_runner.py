@@ -200,7 +200,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     summary = {"stages_run": 0, "failed": 0, "alerted": 0}
     keep = lambda: {c: st for c, st in states.items() if st.to_dict() != fn.CoinState.new(n).to_dict() or c in saved}
     held = None                                   # the close a stage is waiting for prices at
-    late: set[str] = set()                        # assets answered on a later try at this close
+    charts = [s["timeframe"] for s in f["stages"]]
     for k, stage in enumerate(f["stages"]):
         if out_of_time():
             log(f"Funnel {f['name']}: out of time; stages from {k + 1} wait for the next pass.")
@@ -219,11 +219,11 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             summary["for_prices"] = summary.get("for_prices", 0) + 1
             continue                              # unclaimed: the next pass tries again
         run_id = store.claim(f["id"], k, cutoff, now, version=version, saved_at=f.get("updated_at"))
-        if run_id is None:                       # done at this close: only an asset an earlier stage let through just now is left
-            coins = [c for c in coins if c in late and states[c].stages[k].checked_at != cutoff.isoformat()]
+        if run_id is None:                       # done at this close, except for an asset an earlier stage let through since
+            coins = [c for c in coins if fn.owed(states[c], k, charts)]
             if not coins:
                 continue
-        began = time.monotonic()
+        began, before_now = time.monotonic(), 0
         before = {c: fn.CoinState.from_dict(states[c].to_dict(), n) for c in coins}   # put back if the stage fails
         try:
             plain_doc = stage_doc(f, stage)      # settled for this stage's chart and the funnel's direction
@@ -234,7 +234,6 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             asks = run_id is not None and stage["timeframe"] in TRY_AGAIN and hasattr(store, "tries")
             before_now = store.tries(run_id, version) if asks else 0
             tries = before_now + 1 if asks else LOAD_TRIES
-            missing = {c for c in coins if states[c].stages[k].checked_at != cutoff.isoformat()} if before_now else set()
             # Commodities and forex have breaks (grain sessions, the CME daily break, weekends) where a close has no
             # candle; crypto has a candle at every close and equities' closes follow their sessions, so only those two
             # markets read candle times (newest_close), from the candles the check has just loaded.
@@ -262,7 +261,6 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                               flicker=f.get("flicker", True) and k < n - 1,     # the entry stage: one No ends it
                               holds=(plain_doc.get("holds") or {}).get("closes"))
             again = bool(not_eval) and tries < LOAD_TRIES
-            late |= missing                      # asked again at this close: the stages after this one check them too
             if run_id is not None:
                 store.finish(run_id, {"status": "failed" if again else "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
                                       **({"error": f"{not_eval} assets had no prices; try {tries} of {LOAD_TRIES}"} if again else {}),
@@ -285,11 +283,12 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             summary["failed"] += 1
             log(f"Funnel {f['id']} stage {k + 1} failed: {str(exc)[:200]}")
             if run_id is not None:
-                store.finish(run_id, {"status": "failed", "error": str(exc)[:500], "answers": {},
+                store.finish(run_id, {"status": "failed", "error": str(exc)[:500], "answers": {"version": version, "tries": before_now},
                                       "finished_at": datetime.now(timezone.utc).isoformat()})
     new = [c for c, st in states.items() if fn.alert_due(st)]
-    if not first_pass:                            # a first answer that came late belongs to the silent first pass
-        new = [c for c in new if not (c in late and c not in saved)]
+    new = [c for c in new if not states[c].quiet]                   # its silent first look had not finished until now
+    for st in states.values():
+        st.quiet = (first_pass or st.quiet) and fn.unfinished(st)
     # a first run alerts only when asked: Settings › Alerts & email (10 Dec 2026), or the funnel's own older switch
     first_ok = (f.get("alerts") or {}).get("first_matches") or getattr(store, "first_run_alerts", lambda _o: False)(f["owner_id"])
     if first_pass and not first_ok:

@@ -55,6 +55,7 @@ class CoinState:
     stages: list[StageState] = field(default_factory=list)
     latched: bool = False                # a Candidate alert went out and the coin is still a Candidate
     left_pool: bool = False              # no longer in the funnel's pool: not checked, never alerted, not a failure
+    quiet: bool = False                  # its first look in this version isn't finished (prices missing, out of time): no alert until it is
     tracked: bool = True                 # each stage's track is complete (False: saved before tracks were kept)
 
     @classmethod
@@ -72,12 +73,24 @@ class CoinState:
         stages = [StageState(**{k: v for k, v in s.items() if k in known}) for s in (d.get("stages") or [])][:n]
         stages += [StageState() for _ in range(n - len(stages))]
         return cls(stages=stages, latched=bool(d.get("latched")), left_pool=bool(d.get("left_pool")),
-                   tracked=bool(d.get("tracked", False)))
+                   quiet=bool(d.get("quiet")), tracked=bool(d.get("tracked", False)))
 
 
 def reachable(state: CoinState, k: int) -> bool:
     """Is stage k checked at all? Only when every stage before it holds."""
     return all(s.held for s in state.stages[:k])
+
+
+def unfinished(state: CoinState) -> bool:
+    """A stage it can be checked at has never been answered."""
+    return any(reachable(state, k) and s.checked_at is None for k, s in enumerate(state.stages))
+
+
+def owed(state: CoinState, k: int, timeframes: list[str]) -> bool:
+    """Stage k has no answer yet at a close where an earlier stage on the same chart has: the asset got through after stage k ran there."""
+    at = state.stages[k].checked_at
+    return reachable(state, k) and any(timeframes[j] == timeframes[k] and s.checked_at is not None and (at is None or _later(s.checked_at, at))
+                                       for j, s in enumerate(state.stages[:k]))
 
 
 def record(state: CoinState, k: int, answer: str, at: str, line: str | None = None, flicker: bool = True,

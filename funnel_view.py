@@ -191,7 +191,7 @@ def health(runs: list[dict | None], f: dict, now=None, states: dict | None = Non
         if states is not None and i > 0 and not any(fn.reachable(st, i) for st in states.values()):
             continue
         if fr.partial(r):
-            return t("⏳ {n} assets had no prices at the last {stage_label} check. They are asked again at the next pass; the others are up to date.", n=fr.partial(r), stage_label=stage["label"])
+            return t("⏳ Assets without prices at the last {stage_label} check: {n}. They are asked again at the next pass; the others are up to date.", n=fr.partial(r), stage_label=stage["label"])
         if r.get("status") == "failed":
             return t('⚠️ The last {stage_label} check failed: {r_get_error_or_120}', stage_label=stage['label'], r_get_error_or_120=(r.get('error') or '')[:120])
         step = pd.Timedelta(fr.FREQ.get(stage["timeframe"], "7D")) if stage["timeframe"] != "1W" else pd.Timedelta(days=7)

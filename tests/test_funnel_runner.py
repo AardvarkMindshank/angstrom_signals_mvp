@@ -390,7 +390,7 @@ def test_an_asset_without_prices_is_asked_again_and_then_meets_the_next_stage():
     down = {a: {"solana"}}
     ev, checked = _with_missing({a: yes, b: yes}, down)
     _pass(store, f, ev, 0)
-    assert checked[b] == ["bitcoin"] and "solana" not in store.saved         # the others don't wait for it
+    assert checked[b] == ["bitcoin"] and store.saved["solana"][1].stages[0].answer is None         # the others don't wait for it
     assert fr.partial(store.runs[next(iter(store.runs))]) == 1
     down.clear()
     _pass(store, f, ev, 30)
@@ -432,3 +432,39 @@ def test_a_candidate_found_on_a_later_try_is_alerted_once_the_funnel_is_running(
     down.clear()
     _pass(store, f, ev, day + 30)
     assert len(store.notes) == 1 and "SOL" in store.notes[0]["message"].upper()
+
+
+def test_a_first_look_that_ends_late_stays_silent_even_when_only_its_second_stage_was_missing():
+    for old in (False, True):                                                # a new funnel, and one edited since
+        store, (f, a, b), yes = Retrying(), _two(), {"bitcoin": "yes", "solana": "yes"}
+        down = {}
+        ev, _ = _with_missing({a: yes, b: {} if old else yes}, down)
+        if old:
+            _pass(store, {**f, "stages_version": 7}, ev, -3 * 24 * 60)
+            ev, _ = _with_missing({a: yes, b: yes}, down)
+        down[b] = {"solana"}
+        _pass(store, f, ev, 0)
+        down.clear()
+        _pass(store, f, ev, 30)
+        assert all(s.held for s in store.saved["solana"][1].stages) and not store.notes, old
+
+
+def test_an_asset_let_through_late_is_checked_even_if_the_job_stops_in_between():
+    """What is still to be checked is read from each asset's own saved answers, so nothing is lost between passes."""
+    store, (f, a, b), yes = Retrying(), _two(), {"bitcoin": "yes", "solana": "yes"}
+    down = {a: {"solana"}}
+    ev, checked = _with_missing({a: yes, b: yes}, down)
+    now = pd.Timestamp("2026-11-10 00:20", tz="UTC")
+    _pass(store, f, ev, 0)
+    down.clear()
+    stages = iter([False, True])
+    fr.run_funnel(store, f, UNIVERSE, ev, now + pd.Timedelta(minutes=30), log=lambda *_: None, out_of_time=lambda: next(stages))   # stops after stage 1
+    assert checked[b] == ["bitcoin"]
+
+    def broken(doc, assets, cutoff):
+        raise RuntimeError("down")
+    fr.run_funnel(store, f, UNIVERSE, broken, now + pd.Timedelta(minutes=60), log=lambda *_: None)
+    _pass(store, f, ev, 90)
+    assert checked[b] == ["bitcoin", "solana"] and all(s.held for s in store.saved["solana"][1].stages)
+    _pass(store, f, ev, 120)
+    assert checked[b] == ["bitcoin", "solana"]
