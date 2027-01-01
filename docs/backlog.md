@@ -3,6 +3,7 @@
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
 
+- **1 Jan 2027:** watchlist_names.py:70 (the job that fills in coin names) still writes a whole crypto watchlist back; an asset added in that same second could be lost. Use watchlist_set.
 - **28 Dec 2026, funnel descriptions are English only:** the "about" line on the 11 provided funnels (funnel_editor.ABOUT, built from
   provided.FUNNELS and its notes) isn't in the 11 language files. Register it with i18n_terms and translate when the funnel list is settled.
 - **28 Dec 2026, AGREED by Angus (21:12):** Crypto breakout buys without the 10-month market check; shorts keep it (built the same day). For George, on

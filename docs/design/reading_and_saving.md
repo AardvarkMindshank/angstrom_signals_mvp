@@ -9,17 +9,29 @@ funnels clean." Source: the app test (docs/test_wave1/2/3_2027-01-01.md). Nothin
 3. The same fact is worked out in two places (earnings date, price figures, which market an asset is in, the Tide's direction).
 
 ## Rules
-**Read.** `lib/store.js read(query)` is the only way the web app takes an answer from the database: it returns the rows or throws (kind, status). The client has a time limit. A page uses `useRead(fn, deps)`:
-`{data, error, loading, again}`. It reads again when the connection returns. A failure is drawn by `components/Failed.jsx` (moved out of George's page, same words). A page may only say "none" when a read succeeded.
-An extra that isn't the page's subject (a logo, a count) may be left out on failure, marked `extra()`, which says so in the console.
+**Read.** `lib/store.js read(query)` (and `rows`, `one`) is the only way the web app takes an answer from the database: the answer, or a thrown ReadError with its status. Every database request has a 30-second limit.
+A page uses `useRead(fn, deps)` or its own load with `whyFailed`; `components/Failed.jsx` draws the failure with Try again. A page may only say "none" when a read succeeded. An extra that isn't the page's subject
+(a logo, a count) may be left out on failure, marked `extra()`.
 
-**Save.** `lib/store.js change(table, key, fn)`: read the row as it is now, apply the member's change to THAT row, write only the columns that changed. If the read fails nothing is saved and the page says so. Journal days,
-chart drawings, settings lists, profile and trade notes use it. Funnels are saved by the service, which refuses when the funnel changed since it was opened, as Groups and Sets already do.
-A failed save always says so and puts the control back (`saveChoice`).
+**Save.** `lib/store.js save(table, key, before, after)`: reads the row as it is now, puts only what the member changed into it (`merged`: lists item by item), and writes only if the row's `updated_at` is still the one read; else it
+reads again (four tries). "before" is always **what this page showed**, never a newer copy from elsewhere: a page with its own copy of a list passes it (`saveSettings(updates, shown)`), a form keeps the member's edits on top of the
+stored row (the Journal check-in), and the chart keeps the list its drawings were made from. A failed save says so and puts the control back.
+- Settings: `settings_put` in the database (sql/2027-02-16) changes only the settings named, only if still as read. The web, the service and the background jobs (`member_settings.change`) all use it.
+- Your funnels: `funnel_save_opened` refuses a save when the funnel changed after it was opened, and the page offers the newer one or saving yours as a copy.
+- Unsaved work kept in the browser carries the member's id (`mineKey`), so the next person to sign in there never sees it.
 
-**Facts.** One function per fact, used by every page: price figures, market of an asset (`cf_markets`), next earnings date, the confirmed Tide, an asset's name.
+**Checks.** tests/test_web_store.py fails when a page takes an answer without its error, turns a failed read into nothing, or writes a member's row outside the store.
 
-**Checks.** A test fails when a page reads the database outside `read`, swallows a failed read without `extra`, or saves outside `change`. So the rule is kept by the tests, not by memory.
+## One source for each fact (step 2)
+| Fact | Worked out once in | Used wrongly today in |
+|---|---|---|
+| Price | `signals_view.row_fields`, full figures kept, rounded only when drawn | the watchlist's rounding (currencies show 1.17 for 1.1732) |
+| Which market an asset is in | `cf_markets.market_of`, web `marketOfKey` | snapshot "extremes" and lists, run_alerts, Radar |
+| The Tide | `tides.latest()["tide"]["label"]` | TidesHero's arrow (raw score) |
+| Each current's push on the Tide | `tides_view.pull_of`, stored with the snapshot | the help text's own ±0.2 |
+| Asset name | `crypto_universe.coin_label`, `cf_markets.display_name`, `equity_universe.name`, through one `assetName(key)` | several pages |
+| Next earnings | `earnings_dates.answer(rules=2)`, stored by `market_extras.refresh_due`; the US date everywhere, local time as an extra | rocks.py, InsightsHead, Asset (one day out: the time zone) |
+| An asset nobody watches | `shared_refresh.refresh_price_catalog` for that one asset when opened, through one service call; until then the last price with its date, never "today" | asset pages |
 
 ## Not in scope
-Signals, Groups, Sets, funnel stages and their certified files. No new table, job or data source.
+Signals, Groups, Sets, funnel stages and their certified files. Two small database functions are added (sql/2027-02-16); no new table or job. Step 2 adds one on-demand price refresh, entered in ops/data_map.json in the same commit.
