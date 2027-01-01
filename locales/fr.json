@@ -6850,7 +6850,6 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "S'ouvre dans Canvas, pas encore enregistré : vérifiez, modifiez, puis enregistrez",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Brouillon créé par l'AI Navigator, pas encore enregistré. Vérifiez chaque ligne, puis enregistrez.",
   "Open the draft Set": "Ouvrir le brouillon du Set",
-  "Type your trading capital above, or connect a platform, to size the trade.": "Saisissez votre capital de trading ci-dessus, ou connectez une plateforme, pour calculer la taille du trade.",
   "any day now": "d'un jour à l'autre",
   "about {when}, not confirmed yet": "vers {when}, pas encore confirmé",
   "inside this trade's holding time.": "pendant la durée de détention de ce trade.",
@@ -6858,6 +6857,6 @@
   "within the 10 days we allow for a swing trade.": "dans les 10 jours que nous prévoyons pour un swing trade.",
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Les grandes publications américaines et les décisions sur les taux sont vérifiées pour les 2 prochaines semaines seulement ; un trade à long terme peut durer des mois.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Nous n'avons pas pu vérifier toutes les dates pour cet actif à l'instant. Avant de trader, vérifiez vous-même si une publication de résultats ou une décision sur les taux est prévue.",
-  "Your trading capital, in US dollars": "Votre capital de trading, en dollars américains",
-  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Impossible de lire votre compte à l'instant, donc aucune taille n'est calculée. Veuillez réessayer dans une minute."
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Impossible de lire votre compte à l'instant, donc aucune taille n'est calculée. Veuillez réessayer dans une minute.",
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Connectez une plateforme pour voir combien acheter : la taille est calculée à partir de l'argent de votre propre compte."
 }

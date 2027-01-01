@@ -6850,7 +6850,6 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "在 Canvas 中打开，尚未保存：先检查，再修改，然后保存",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "由 AI Navigator 起草，尚未保存。请逐行检查后再保存。",
   "Open the draft Set": "打开 Set 草稿",
-  "Type your trading capital above, or connect a platform, to size the trade.": "请在上方输入你的交易本金，或连接一个平台，以计算这笔交易的仓位大小。",
   "any day now": "随时可能",
   "about {when}, not confirmed yet": "大约{when}，尚未确认",
   "inside this trade's holding time.": "在这笔交易的持仓时间内。",
@@ -6858,6 +6857,6 @@
   "within the 10 days we allow for a swing trade.": "在我们为波段交易设定的 10 天之内。",
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "美国重要数据发布和利率决议只检查未来 2 周；而长线交易可能持续数月。",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "刚才我们无法查全该资产的所有日期。交易前，请自行查看是否有财报发布或利率决议。",
-  "Your trading capital, in US dollars": "您的交易本金（美元）",
-  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "刚才无法读取您的账户，因此未计算仓位大小。请一分钟后再试。"
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "刚才无法读取您的账户，因此未计算仓位大小。请一分钟后再试。",
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "连接交易平台后，即可查看该买多少：买入数量根据您账户里的资金计算得出。"
 }

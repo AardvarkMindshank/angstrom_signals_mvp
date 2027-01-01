@@ -6850,7 +6850,6 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "เปิดใน Canvas โดยยังไม่บันทึก: ตรวจดู แก้ไข แล้วค่อยบันทึก",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigator ร่างให้ และยังไม่ได้บันทึก ตรวจดูทีละบรรทัด แล้วค่อยบันทึก",
   "Open the draft Set": "เปิด Set ฉบับร่าง",
-  "Type your trading capital above, or connect a platform, to size the trade.": "พิมพ์เงินทุนสำหรับเทรดด้านบน หรือเชื่อมต่อแพลตฟอร์ม เพื่อคำนวณขนาดการเทรด",
   "any day now": "ได้ทุกเมื่อ",
   "about {when}, not confirmed yet": "ประมาณ {when} ยังไม่ยืนยัน",
   "inside this trade's holding time.": "อยู่ในช่วงที่คุณถือเทรดนี้",
@@ -6858,6 +6857,6 @@
   "within the 10 days we allow for a swing trade.": "อยู่ในช่วง 10 วันที่เรากำหนดไว้สำหรับการเทรดแบบ swing",
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "เราตรวจสอบการประกาศข้อมูลสำคัญของสหรัฐฯ และการตัดสินใจเรื่องดอกเบี้ยล่วงหน้าเพียง 2 สัปดาห์เท่านั้น แต่การเทรดระยะยาวอาจกินเวลาหลายเดือน",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "ตอนนี้เราตรวจสอบวันสำคัญของสินทรัพย์นี้ได้ไม่ครบ ก่อนเทรด ให้คุณตรวจดูเองว่ามีการประกาศผลประกอบการหรือการตัดสินใจเรื่องดอกเบี้ยหรือไม่",
-  "Your trading capital, in US dollars": "เงินทุนสำหรับเทรดของคุณ เป็นดอลลาร์สหรัฐ",
-  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "ตอนนี้อ่านข้อมูลบัญชีของคุณไม่ได้ จึงยังไม่ได้คำนวณขนาดการเทรด กรุณาลองใหม่ในอีกสักครู่"
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "ตอนนี้อ่านข้อมูลบัญชีของคุณไม่ได้ จึงยังไม่ได้คำนวณขนาดการเทรด กรุณาลองใหม่ในอีกสักครู่",
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "เชื่อมต่อแพลตฟอร์มเพื่อดูว่าควรซื้อเท่าไร: ขนาดการซื้อคำนวณจากเงินในบัญชีของคุณเอง"
 }

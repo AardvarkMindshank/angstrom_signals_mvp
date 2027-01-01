@@ -6850,7 +6850,6 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Mở trong Canvas, chưa được lưu: hãy kiểm tra, chỉnh sửa rồi lưu lại",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Bản nháp do AI Navigator soạn và chưa được lưu. Hãy kiểm tra từng dòng rồi lưu lại.",
   "Open the draft Set": "Mở Set nháp",
-  "Type your trading capital above, or connect a platform, to size the trade.": "Nhập vốn giao dịch của bạn ở trên, hoặc kết nối một nền tảng, để tính khối lượng lệnh.",
   "any day now": "bất cứ ngày nào",
   "about {when}, not confirmed yet": "khoảng {when}, chưa được xác nhận",
   "inside this trade's holding time.": "nằm trong thời gian nắm giữ của lệnh này.",
@@ -6858,6 +6857,6 @@
   "within the 10 days we allow for a swing trade.": "nằm trong 10 ngày mà chúng tôi tính cho một giao dịch swing.",
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Các công bố lớn của Mỹ và quyết định lãi suất chỉ được kiểm tra cho 2 tuần tới; một giao dịch dài hạn có thể kéo dài nhiều tháng.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Hiện chúng tôi chưa thể kiểm tra hết các ngày quan trọng của tài sản này. Trước khi giao dịch, bạn hãy tự xem có báo cáo lợi nhuận hoặc quyết định lãi suất nào không.",
-  "Your trading capital, in US dollars": "Vốn giao dịch của bạn, tính bằng đô la Mỹ",
-  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Hiện không đọc được tài khoản của bạn, nên chưa tính được khối lượng lệnh. Vui lòng thử lại sau một phút."
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Hiện không đọc được tài khoản của bạn, nên chưa tính được khối lượng lệnh. Vui lòng thử lại sau một phút.",
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Kết nối một nền tảng để xem nên mua bao nhiêu: khối lượng được tính dựa trên chính số tiền trong tài khoản của bạn."
 }
