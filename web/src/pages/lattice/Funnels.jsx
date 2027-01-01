@@ -246,7 +246,7 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
       {f.paused && <p className="m">{T("⏸ Paused: not checked until resumed on the Dynamic funnel page.")}</p>}
       <p className="sub">{T("Each stage checks one Set, only for the assets that hold every stage before it. The timeframe is **when the stage is checked**; the Set's readings keep their own timeframes. To change a threshold, edit a copy of the Set in Signal Sets, then pick it here.").replace(/\*\*/g, "")}</p>
       {msg && msg[0] !== "ok" && <p className="note bad">{msg[1]} {msg[0] === "changed" && <>
-        <button type="button" className="linkish" onClick={() => { writeDraft(id, null); setRestored(null); setMsg(null); setRound((n) => n + 1); }}>{T("Open the newer one")}</button>{" "}
+        <button type="button" className="linkish" onClick={() => { justSaved.current = null; writeDraft(id, null); setRestored(null); setMsg(null); setRound((n) => n + 1); }}>{T("Open the newer one")}</button>{" "}
         <button type="button" className="linkish" disabled={busy || count >= limit} onClick={() => save("mine")}>{T("Save mine as a copy")}</button></>}</p>}
       {sc ? <ClassicComponent fn={funnelStages} css={funnelCss} data={sc.board} onTrigger={onTrigger} className="funboard" /> : <div className="empty" style={{ height: 320 }}>{T("Loading…")}</div>}
       {sc && (
@@ -259,7 +259,7 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
       )}
       <div className="latacts">
         <button type="button" className="primary" disabled={busy || !sc || sc.blocks.length > 0 || sc.unchanged} onClick={() => save("this")}><Icon n="save" size={16} /> {T("Save and activate")}</button>
-        <button type="button" className="ghost bordered" disabled={busy || !sc || sc.unchanged} onClick={() => { writeDraft(id, null); setRestored(null); setF({ ...saved, pool: saved.pool || {} }); }}
+        <button type="button" className="ghost bordered" disabled={busy || !sc || sc.unchanged} onClick={() => { justSaved.current = null; writeDraft(id, null); setRestored(null); setF({ ...saved, pool: saved.pool || {} }); }}
           title={T("Discard changes")} aria-label={T("Discard changes")}><Icon n="undo-2" /></button>
         <button type="button" className="ghost bordered" disabled={busy || count >= limit} onClick={() => save("copy")}
           title={T("A copy to experiment with; this one keeps running.")} aria-label={T("Duplicate")}><Icon n="copy" /></button>

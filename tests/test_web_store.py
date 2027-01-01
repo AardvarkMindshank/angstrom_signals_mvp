@@ -91,5 +91,30 @@ console.log(JSON.stringify([withEdits(d1, e), editsOf(withEdits(d1, e), withEdit
 def test_a_page_with_its_own_copy_of_a_list_says_what_it_showed():
     """Without it, a second change takes out what another device added in between (the code review of 1 Jan 2027)."""
     for file, call in (("pages/settings/Settings.jsx", "saveSettings(updates, was)"), ("components/Social.jsx", "{ favourites: f }, mine)"), ("components/Social.jsx", "blocked_names: n }, mine)"),
-                       ("components/MemberCard.jsx", "saveSettings(patch, mine"), ("pages/ripples/Ripples.jsx", "{ ripple_alerts: savedQ })"), ("pages/signals/Signals.jsx", "{ table_columns: o.chosen })")):
+                       ("components/MemberCard.jsx", "saveSettings(patch, mine"), ("pages/ripples/Ripples.jsx", "{ ripple_alerts: savedQ })"), ("pages/signals/Signals.jsx", "{ table_columns: o.chosen })"),
+                       ("pages/trade/George.jsx", "{ george: six(was) })"), ("pages/trade/George.jsx", "{ george_counted: counted })"), ("pages/asset/pro/Pro.jsx", 'chart_liq: has("liq") })'), ("components/GettingStarted.jsx", "{ onboarding: saved })")):
         assert call in (SRC / file).read_text(), (file, call)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_drawings_from_two_devices_survive_saving_and_undo():
+    store = (SRC / "lib" / "store.js").read_text()
+    engine = (SRC / "pages" / "asset" / "pro" / "engine.js").read_text()
+    code = store[store.index("const same ="):store.index("// save(table, key")].replace("export function", "function")
+    code += engine[engine.index("const copied ="):engine.index("// ------------------------------------------------------------------ the toolbar")]
+    script = code + """
+const T = (x) => x, DRAW_STORE = { assets: new Map() };
+let db = [{ id: "Y" }];                                            // the phone drew Y after this chart was opened
+const s = { asset: "k", items: [], history: [], status: () => {}, repaint: () => {}, save: async (items, was) => { await new Promise((r) => setTimeout(r, 30)); db = merged(was, items, db); return { items: db, updated_at: "x" }; } };
+const rec = { items: [], was: [], live: s }; DRAW_STORE.assets.set("k", rec);
+const set = (items, remember = true) => { if (remember) s.history.push(s.items.slice()); s.items = items; rec.items = items; saveDrawings(s); };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), ids = (x) => x.map((i) => i.id).sort().join("");
+(async () => {
+  const out = [];
+  set([{ id: "X" }]); await wait(850); out.push(ids(db), ids(s.items));
+  set(s.history.pop(), false); await wait(850); out.push(ids(db));   // Undo
+  set([...s.items, { id: "Z" }]); await wait(715); set(s.items.filter((i) => i.id !== "Z")); await wait(900); out.push(ids(db));   // erased while it was saving
+  console.log(JSON.stringify(out));
+})();"""
+    got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert got == ["XY", "XY", "Y", "Y"]

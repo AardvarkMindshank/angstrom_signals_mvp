@@ -325,11 +325,11 @@ function NotSaved() {
   const [on, setOn] = useState(false);
   useEffect(() => {
     let t;
-    const f = () => { setOn(true); clearTimeout(t); t = setTimeout(() => setOn(false), 5000); };
+    const f = (e) => { setOn(e.detail && e.detail.shown ? "shown" : "back"); clearTimeout(t); t = setTimeout(() => setOn(false), 5000); };
     window.addEventListener("mn:notsaved", f);
     return () => { window.removeEventListener("mn:notsaved", f); clearTimeout(t); };
   }, []);
-  return <div className={"toast" + (on ? " show" : "")} role="status" aria-live="polite">{on ? T("That didn't save. Please try again.") : ""}</div>;
+  return <div className={"toast" + (on ? " show" : "")} role="status" aria-live="polite">{on === "shown" ? T("Changed here, but not saved for next time.") : on ? T("That didn't save. Please try again.") : ""}</div>;
 }
 
 function Boot() {

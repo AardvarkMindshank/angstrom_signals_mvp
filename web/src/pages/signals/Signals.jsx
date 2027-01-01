@@ -70,9 +70,10 @@ export default function Signals({ market: wanted, mode: asked, account }) {
   const memoKey = keyOf(market, view.mode, view.pick, view.stage);
   useEffect(() => { setView(first); const m = memo(market); setDraft(m.q || ""); setQuick(m.quick || {}); setGot(kept(keyOf(market))); }, [market]);
   const tick = useLiveTick();                         // ⟳ fetched again every 5 minutes while on screen (11 Dec 2026)
-  const lastTick = useRef(0);
+  const lastTick = useRef(0), lastKey = useRef(memoKey);
   useEffect(() => {
-    let live = true; setErr(null);
+    let live = true;
+    if (lastKey.current !== memoKey) { setErr(null); lastKey.current = memoKey; }      // the same table asked again: the line stays until an answer comes
     const have = kept(memoKey);
     const quiet = tick !== lastTick.current && !!have; // a live refresh: keep showing what's there, no spinner
     lastTick.current = tick;
@@ -85,7 +86,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
     call(`/signals?${q}`, { timeout: 60000 }).then((g) => {
       if (!live) return;
       if (!g || !Array.isArray(g.rows) || !Array.isArray(g.columns)) throw new ServiceError(502, "table incomplete");      // never kept: it would fail on every visit
-      setGot(g); setBusy(false); keep(memoKey, g);
+      setGot({ ...g, _at: Date.now() }); setErr(null); setBusy(false); keep(memoKey, g);
       // every view you pick is saved as the one this market opens on, so it is also the table kept for the next visit
       // (20 Dec 2026: Equities opened on the funnel again after choosing My Watchlist)
       keep(keyOf(market), g);
@@ -264,7 +265,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
         onPick={(id) => setPick(id, view.pick === id ? view.stage : undefined)} />}
       {!(mode === "funnel" && look === "funnel") && <>
       {mode === "funnel" && got && got.funnel && <FunnelBar f={{ ...got.funnel, picked: view.pick || got.funnel.picked, stage: view.pick ? view.stage : got.funnel.stage }} onPick={setPick} />}
-      {err && <Failed what={T("The table couldn't be read.")} why={err} again={() => setRound((n) => n + 1)} />}
+      {err && <Failed what={ours && got._at ? T("The newest table couldn't be read. This one is from {when}.", { when: moment(got._at) }) : T("The table couldn't be read.")} why={err} again={() => setRound((n) => n + 1)} />}
       {!ours && busy && <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>}
       {ours && !rows.length && !(mode === "funnel" && got.funnel && !got.funnel.funnels.length) && <p className="sub">{mode === "funnel" ? T("No assets hold this stage right now.") : mode === "positions" ? <>{T("No open positions in this market on your connected platforms.")} <a className="linkish" href="#tradelog/connections">{T("Trade Log › Connections")}</a></> : T("This watchlist is empty. Add assets in ⚙️ Settings.")}</p>}
       {ours && rows.length > 0 && (
@@ -335,9 +336,9 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                         rock={r.rock ? r.rock.names.map((n, i) => n === "Earnings" ? ((r.rock.day || [])[i]
                           ? T("Rocks ahead: earnings, {d}", { d: dateWeekday(r.rock.day[i].date) + (r.rock.day[i].time === "during_session" ? `, ${T("during the US session")}` : "") })
                           : T("Rocks ahead: earnings, {time} your time", { time: moment(r.rock.at[i]) })) : T("Rocks ahead: {bank} decision, {time} your time", { bank: n, time: moment(r.rock.at[i]) })).join("\n") : ""}>
-                        {!r.own && <button type="button" className="ghost icon addw" title={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} aria-label={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} onClick={() => add(r)}>＋</button>}
+                        {!r.own && <button type="button" className="ghost icon addw" title={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} aria-label={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} onClick={() => add(r)}><Icon n="circle-plus" size={17} /></button>}
                         {r.own && <ConfirmPop className="ghost icon addw" title={T("Remove {symbol} from My Watchlist", { symbol: r.symbol })}
-                          ask={T("Remove {symbol} from My Watchlist?", { symbol: r.symbol })} yes={T("Remove")} onYes={() => drop(r)}>−</ConfirmPop>}</FoldName>
+                          ask={T("Remove {symbol} from My Watchlist?", { symbol: r.symbol })} yes={T("Remove")} onYes={() => drop(r)}><Icon n="circle-minus" size={17} /></ConfirmPop>}</FoldName>
                       {r.cf && <div className="m cfgrp">{GROUPS()[r.cf.group]}</div>}
                       {r.problem && <div className="m">{r.problem}</div>}
                     </td>

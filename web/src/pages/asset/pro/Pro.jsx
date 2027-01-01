@@ -136,7 +136,7 @@ export default function Pro({ assetKey, who, title, account }) {
     set({ indicators: next }, {
       chart_indicators: next.filter((x) => !["fvg", "single_prints", "liq"].includes(x)),
       chart_fvg: next.includes("fvg"), chart_single_prints: next.includes("single_prints"), ...(crypto ? { chart_liq: next.includes("liq") } : {}),
-    }, { chart_indicators: pick.indicators.filter((x) => !["fvg", "single_prints", "liq"].includes(x)) });
+    }, { chart_indicators: pick.indicators.filter((x) => !["fvg", "single_prints", "liq"].includes(x)), chart_fvg: has("fvg"), chart_single_prints: has("single_prints"), chart_liq: has("liq") });
   };
   const iv = IV_WORDS(), rw = RANGE_WORDS(), sw = SONAR_WORDS();
   const inds = (opts && opts.indicators ? opts.indicators : []).filter(([k]) => k !== "single_prints" || (opts.single_print_intervals || []).includes(pick.interval));

@@ -494,6 +494,7 @@ select:focus { outline: 2px solid var(--gold); }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 60;
   background: var(--ang-text); color: var(--ang-page); font-size: 14px; font-weight: 600; padding: 10px 18px; border-radius: 999px; transition: opacity .18s, transform .18s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast { width: max-content; max-width: calc(100vw - 32px); }
 .profile { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; padding: 6px 0 4px; }
 .avatar { position: relative; width: 96px; height: 96px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; overflow: hidden; flex: none;
   background: var(--ang-field); color: var(--ang-soft); font: 600 36px Montserrat, Inter, sans-serif; display: grid; place-items: center; }
@@ -728,7 +729,8 @@ td.help { cursor: help; }
 @media (max-width: 640px) { .choose { grid-template-columns: 1fr; } }
 table.t.sig th.c { white-space: normal; min-width: 84px; max-width: 140px; line-height: 1.25; }
 table.t.sig th.c button { white-space: normal; text-align: center; }
-.ghost.icon.addw { padding: 0 4px; min-height: 24px; min-width: 24px; height: 24px; }
+.ghost.icon.addw { position: relative; padding: 0 3px; min-height: 24px; min-width: 24px; height: 24px; color: var(--ang-muted); }
+.ghost.icon.addw::after { content: ""; position: absolute; inset: -12px -10px; }   /* a 44px tap area; the round icon keeps it apart from the price beside it */
 
 /* ---- 🌊 Tides ---- */
 .thero { position: relative; border-radius: 20px; overflow: hidden; min-height: 210px; }
@@ -1415,7 +1417,8 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
 table.foldt td, table.foldt th { white-space: nowrap; }
 table.foldt .sticky { position: sticky; left: 0; background: var(--ang-page); z-index: 1;
   --w: calc(var(--w0, 190px) - (var(--w0, 190px) - 76px) * var(--fold)); width: var(--w); min-width: var(--w); max-width: var(--w); overflow: hidden; box-sizing: border-box; }
-@media (max-width: 640px) { .tscroll { --w0: 158px; --nw0: 92px; } }
+@media (max-width: 640px) { .tscroll { --w0: 158px; --nw0: 84px; } }
+@media (max-width: 350px) { .tscroll { --w0: 128px; --nw0: 56px; } table.foldt .pinr.pinl::before { width: 10px !important; } }   /* the smallest phones: the whole price shows */
 table.foldt td.sticky { box-shadow: 8px 0 10px -8px rgba(6, 26, 50, calc(.22 * var(--fold))); }
 table.foldt td.sticky .aname { position: relative; }
 table.foldt td.sticky .aname > :first-child { transform: translate(calc(14px * var(--fold)), calc(-9px * var(--fold))); flex: none; }
@@ -4193,6 +4196,6 @@ button.tk-wait::before { content: ""; position: absolute; inset: -11px -8px; }  
 @media (max-width: 720px) { .nt li { grid-template-columns: minmax(0, 1fr); padding: 8px 0; } }
 /* ⚠️ components/Failed.jsx: a read that failed, the same on every page */
 .failed { margin: 0; color: color-mix(in srgb, var(--warn) 76%, var(--ang-text)); }
-.failed .linkish { min-height: 44px; min-width: 44px; }
+.failed .linkish { min-height: 44px; min-width: 44px; font-size: inherit; color: var(--ang-text); text-decoration: underline; text-underline-offset: 3px; }
 .failed small { display: block; margin-top: 2px; font-size: 13px; color: var(--ang-soft); }
 .pawhen .check { color: color-mix(in srgb, var(--warn) 76%, var(--ang-text)); font-weight: 600; }

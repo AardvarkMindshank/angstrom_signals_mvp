@@ -39,8 +39,8 @@ export async function saveSettings(updates, shown) {
 
 // A choice kept for the account (a view, an order, a filter). It takes effect at once; if it couldn't be saved the app says so (App.jsx), so
 // nobody finds it forgotten later. Before 1 Jan 2027 each page threw that failure away.
-export const notSaved = () => window.dispatchEvent(new CustomEvent("mn:notsaved"));
-export const keepChoice = (updates, shown) => saveSettings(updates, shown).catch((e) => { console.warn("not saved:", e.message); notSaved(); });
+export const notSaved = (shown) => window.dispatchEvent(new CustomEvent("mn:notsaved", { detail: { shown: shown === true } }));      // shown: the change stays on screen, only its memory failed
+export const keepChoice = (updates, shown) => saveSettings(updates, shown).catch((e) => { console.warn("not saved:", e.message); notSaved(true); });
 
 // One watchlist entry, added (name given) or removed (name null), changed in place by the database (sql/2026-12-20_tradelog_autowatch.sql), so
 // it never undoes an asset added meanwhile from another device or the Trade Log.

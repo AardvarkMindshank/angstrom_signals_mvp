@@ -68,7 +68,9 @@ function useCheckIn(day, stored, known) {
   const e = cur.day === day ? cur.e : half.get(day), keep = (x) => { half.set(day, x); setCur({ day, e: x }); };
   const row = withEdits(stored, e);
   useEffect(() => { if (!known) return; const left = editsOf(row, stored); if (JSON.stringify(left) !== JSON.stringify(e)) keep(left); }, [day, stored, known]);      // what is stored now is no longer an edit
-  return [row, (next) => keep(editsOf(next, stored))];
+  // once saved as r: only what was changed after it was sent is still an edit
+  const settled = (r, sent, latest) => keep(editsOf(withEdits(r, editsOf(latest, sent)), r));
+  return [row, (next) => keep(editsOf(next, stored)), settled];
 }
 
 export default function DailyLog({ account, day: asked }) {
@@ -109,7 +111,7 @@ export default function DailyLog({ account, day: asked }) {
     return () => { live = false; };
   }, [monday, round]);
   const ready = !!days && !!have && day >= have;                // this week's days are in: until then nothing can be written over them
-  const dayRow = (days && days[day]) || NONE(day), [row, draft] = useCheckIn(day, dayRow, ready);
+  const dayRow = (days && days[day]) || NONE(day), [row, draft, settled] = useCheckIn(day, dayRow, ready);
   const saved = (d) => (r) => setDays((all) => ({ ...all, [d]: r }));
   // The Passage Plan written by the Navigator that day, as the Logbook shows it.
   useEffect(() => {
@@ -266,7 +268,7 @@ export default function DailyLog({ account, day: asked }) {
 
           <AgainstPlan trades={trades} plans={plans} />
 
-          {ready && <CheckIn row={row} setRow={draft} day={day} today={today} future={isFuture(day)} stored={dayRow} auto={traded(day)} onSaved={saved(day)} />}
+          {ready && <CheckIn row={row} setRow={draft} settled={settled} day={day} today={today} future={isFuture(day)} stored={dayRow} auto={traded(day)} onSaved={saved(day)} />}
         </div>
 
       </div>
@@ -443,14 +445,15 @@ function TradedMark({ stored, auto, onSaved }) {
 
 // The check-in: how the day felt, each course point kept or not, a few tags, and a note (typed or said). Today's can
 // be done this evening or tomorrow morning.
-function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head }) {
+function CheckIn({ row, setRow, settled, day, today, future, stored, auto, onSaved, head }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const latest = useRef(row); latest.current = row;
   const set = (patch) => { setRow({ ...row, ...patch }); setMsg(""); };
   const words = STATE_WORD();
   const save = async () => {
     setBusy(true); setMsg("");
-    try { onSaved(await saveJournalDay(stored, row, true)); setMsg(T("Check-in saved.")); }
+    try { const r = await saveJournalDay(stored, row, true); settled(r, row, latest.current); onSaved(r); setMsg(T("Check-in saved.")); }
     catch (e) { setMsg(T("Could not save. Please try again.")); }
     setBusy(false);
   };
@@ -510,7 +513,7 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
 // This morning's first step: the check-in on the last trading day, with that day's trades and how they went. Once it's
 // saved (or the day is marked a day off), the page moves on to today's course.
 function MorningCheckIn({ day, stored, trades, auto, zone, onSaved }) {
-  const [row, setRow] = useCheckIn(day, stored, true);
+  const [row, setRow, settled] = useCheckIn(day, stored, true);
   const list = useMemo(() => {
     const seen = new Map();
     (trades ? trades.opened : []).forEach((t) => seen.set((t.live ? "p" : "t") + t.id, { t, closed: false }));
@@ -538,7 +541,7 @@ function MorningCheckIn({ day, stored, trades, auto, zone, onSaved }) {
       )}
     </>
   );
-  return <div className="jmorningcheck"><CheckIn row={row} setRow={setRow} day={day} today="" future={false} stored={stored} auto={auto} head={head}
+  return <div className="jmorningcheck"><CheckIn row={row} setRow={setRow} settled={settled} day={day} today="" future={false} stored={stored} auto={auto} head={head}
     onSaved={onSaved} /></div>;
 }
 

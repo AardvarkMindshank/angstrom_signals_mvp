@@ -156,7 +156,8 @@ def due_rows(db, now=None) -> list[dict]:
             active = found if found is not None else {q["user_id"] for q in _prefs(db)}
         return active
 
-    for p in _prefs(db):
+    rows = _prefs(db)
+    for p in rows:
         try:                                           # one member's odd settings never stop everyone else's
             row = _due_row(db, p, now, active_now)
         except Exception as exc:
@@ -165,6 +166,8 @@ def due_rows(db, now=None) -> list[dict]:
             continue
         if row:
             out.append(row)
+    if failed and failed == len(rows):                     # not one odd member: the job itself is broken, so the run must show as failed
+        raise RuntimeError("no member's Passage Plan could be looked at")
     if failed:
         print(f"::warning::{failed} Passage Plan(s) skipped: their settings couldn't be read or saved.")
     return out

@@ -397,7 +397,11 @@ function saveDrawings(s) {
         const sent = copied(record.items), row = await s.save(sent, record.was);
         const next = merged(sent, record.items, row.items || []);
         record.was = copied(row.items); record.updated = row.updated_at;
-        if (JSON.stringify(next) !== JSON.stringify(record.items)) { record.items = next; if (record.live) { record.live.items = next; record.live.repaint(); } }
+        if (JSON.stringify(next) !== JSON.stringify(record.items)) {
+          record.items = next;
+          const live = record.live;                     // Undo takes back what was drawn here, never what came in from elsewhere
+          if (live) { live.items = next; live.history = live.history.map((h) => merged(sent, h, row.items || [])); live.repaint(); }
+        }
         s.status(T("Saved"));
       } catch (e) { s.status(T("Not saved: sign in again to keep these drawings.")); }
     });

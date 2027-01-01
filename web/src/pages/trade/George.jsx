@@ -96,12 +96,12 @@ export default function George({ onMode }) {
   const bare = d.risk.exits - acts.filter((a) => a.on && a.state !== "out" && a.state !== "done").reduce((s, a) => s + a.risk, 0), bareC = d.risk.crypto - acts.filter((a) => a.crypto && a.on && a.state !== "out" && a.state !== "done").reduce((s, a) => s + a.risk, 0);
   B.full = bare > risk.limit; B.fullCrypto = bareC > risk.cryptoLimit;
   const F = makeFlow({ platforms: plats, sales, ideas: buys, on: B.on });
-  const count = (k, v) => { const live = new Set([...raw.map((x) => x.key), ...holdings.map((h) => h.id)]), next = Object.fromEntries([...Object.entries(counted).filter(([q]) => live.has(q)), [k, v]]); setCounted(next); keepChoice({ george_counted: next });
+  const count = (k, v) => { const live = new Set([...raw.map((x) => x.key), ...holdings.map((h) => h.id)]), next = Object.fromEntries([...Object.entries(counted).filter(([q]) => live.has(q)), [k, v]]); setCounted(next); keepChoice({ george_counted: next }, { george_counted: counted });
     if (acts.some((a) => a.id === k) && !v) { const after = makeBook({ platforms: plats, sales: sales.map((s) => (s.id === k ? { ...s, on: false } : s)), ideas: buys, ticks: counted, risk, gates }), lost = buys.filter((b) => B.on[b.key] && !after.on[b.key]).map((b) => b.name); if (lost.length) setToast(lost.length === 1 ? T("{name} is no longer counted: the money came from that sale.", { name: lost[0] }) : T("{names} are no longer counted: the money came from that sale.", { names: lost.join(", ") })); } };
   const exitsOf = (s) => `${s.ladder.tp}${s.ladder.trail}`;
   const settle = async (next) => {                                   // saved at once, like every setting; how swings are sold changes what is said of positions
-    const was = S; setPicked(next);
-    try { await saveSettings({ george: { risk: next.risk, mix: next.mix, markets: next.markets, releases: next.releases, platforms: next.platforms, ladder: next.ladder } }); } catch (e) { setPicked(was); setToast(T("That couldn't be saved. Please try again.")); return; }
+    const was = S, six = (x) => ({ risk: x.risk, mix: x.mix, markets: x.markets, releases: x.releases, platforms: x.platforms, ladder: x.ladder }); setPicked(next);
+    try { await saveSettings({ george: six(next) }, { george: six(was) }); } catch (e) { setPicked(was); setToast(T("That couldn't be saved. Please try again.")); return; }
     if (exitsOf(was) !== exitsOf(next)) { await load(); againP(); }
   };
   const openBoard = (v) => { setBoard(v); keepChoice({ george_open: { ...(currentSettings().george_open || {}), settings: v } }); };
