@@ -4,9 +4,8 @@
 import { supabase, me } from "./supabase.js";
 import { watchSet } from "./account.js";
 import { cfSearchList, cfOf } from "./markets.js";
-import { extra, one as row, rows as list } from "../lib/store.js";
+import { extra, one as row, rows as list, must } from "./store.js";
 
-const must = ({ data, error }) => { if (error) throw error; return data; };
 const once = (fn) => { let p = null; const get = () => (p = p || fn().catch((e) => { p = null; throw e; })); get.reset = () => { p = null; }; return get; };
 
 export const keyFor = (kind, id) => `${kind === "crypto" ? "Crypto" : "Stock"}|${id}`;

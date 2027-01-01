@@ -14,10 +14,9 @@ export class ReadError extends Error {
 
 // read(query): what the database answered, or a thrown ReadError. Never "nothing" for a failure.
 export async function read(query) {
-  const r = await query;
-  if (r.error) throw new ReadError(r.error, r.status);
-  return r.data;
+  return must(await query);
 }
+export const must = (r) => { if (r.error) throw new ReadError(r.error, r.status); return r.data; };      // an answer already in hand
 export const rows = async (query) => (await read(query)) || [];
 export const one = async (query) => (await rows(query))[0] || null;
 

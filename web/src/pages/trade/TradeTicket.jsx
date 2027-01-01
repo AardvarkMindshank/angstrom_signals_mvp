@@ -82,13 +82,15 @@ const handed = (key) => { try { return JSON.parse(sessionStorage.getItem(`mn_tic
 
 // A price box that keeps what is typed until it's a number, then hands it up
 // near: today's price, which says how "49.500" was meant; an amount in dollars has none
-function PriceBox({ value, onChange, label, clearable, near }) {
+function PriceBox({ value, onChange, label, clearable, near, amount }) {
+  // dollars: plain 50 or 1500.50, never "50.000" or "1.500", which can be read two ways
+  const show = (v) => (v == null ? "" : amount ? v.toLocaleString(undefined, { useGrouping: false, minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }) : priceText(v));
   // clearable (Bareboat): emptying the box clears the value, so an optional number can be removed again
-  const [txt, setTxt] = useState(value == null ? "" : priceText(value));
+  const [txt, setTxt] = useState(show(value));
   const focused = useRef(false);
-  useEffect(() => { if (!focused.current) setTxt(value == null ? "" : priceText(value)); }, [value]);
+  useEffect(() => { if (!focused.current) setTxt(show(value)); }, [value]);
   return <input type="text" inputMode="decimal" value={txt} aria-label={label} onFocus={() => { focused.current = true; }}
-    onBlur={() => { focused.current = false; const n = num(txt, near); setTxt(n > 0 ? priceText(n) : clearable && !txt.trim() ? "" : value == null ? "" : priceText(value)); }}
+    onBlur={() => { focused.current = false; setTxt(show(value)); }}
     onChange={(e) => { setTxt(e.target.value); const n = num(e.target.value, near); if (n > 0) onChange(n); else if (clearable && !e.target.value.trim()) onChange(null); }} />;
 }
 
@@ -809,7 +811,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
                 <tr key={i}><td><div className="tk-ordername">{T("Order {n}", { n: i + 1 })}{b.rows.length > 1 && <button type="button" className="ghost icon tk-del" aria-label={T("Remove order {n}", { n: i + 1 })} title={T("Remove order {n}", { n: i + 1 })}
                     onClick={() => setB((x) => ({ ...x, rows: x.rows.filter((_, j) => j !== i) }))}><Icon n="trash" size={16} /></button>}</div></td>
                   <td className="r" data-l={T("Price")}><PriceBox near={ctx.price} value={r.price} label={T("Order {n} price", { n: i + 1 })} onChange={(v) => setRow(i, "price", v)} clearable /></td>
-                  <td className="r" data-l={T("Amount")}><PriceBox value={r.amount} label={T("Order {n} amount in dollars", { n: i + 1 })} onChange={(v) => setRow(i, "amount", v)} clearable /></td></tr>))}</tbody>
+                  <td className="r" data-l={T("Amount")}><PriceBox value={r.amount} label={T("Order {n} amount in dollars", { n: i + 1 })} onChange={(v) => setRow(i, "amount", v)} clearable amount /></td></tr>))}</tbody>
             </table></div>
             {b.rows.length < 5 && <p><button type="button" className="ghost bordered tk-add" onClick={() => setB((x) => ({ ...x, rows: [...x.rows, { price: null, amount: null }] }))}><Icon n="plus" size={15} /> {T("Add an order")}</button></p>}
             {bad(missing && b.rows.some((r) => r.price || r.amount), T("Every order needs an amount."))}

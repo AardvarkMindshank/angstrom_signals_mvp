@@ -1,4 +1,5 @@
 import { supabase, me } from "./supabase.js";
+import { must } from "./store.js";
 
 // 🔔 Price alerts (20 Dec 2026): the member's own rows in price_alerts (sql/2027-02-05_price_alerts.sql), read and
 // written here; the alert worker checks them on each price pass (price_alerts.py). One shape for the sheet, the bells
@@ -11,7 +12,6 @@ export const fromRow = (r) => ({ id: r.id, asset_key: r.asset_key, symbol: r.sym
   move: num(r.move_pct), repeat: !!r.repeat, note: r.note || "", set_price: num(r.set_price), created_at: r.created_at, updated_at: r.updated_at,
   active: r.active !== false, last_fired_at: r.last_fired_at, last_fired_price: num(r.last_fired_price) });
 
-const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
 // Saves the sheet's alert for one asset: a new row, or the existing one changed (which re-arms it).
 export async function savePriceAlert(a, v, existing) {

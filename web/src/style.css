@@ -1407,6 +1407,7 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
 /* the loading screen: the full logo above a quiet word */
 .bootin { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .bootin img { width: min(300px, 70vw); height: auto; }
+.bootin .failed { max-width: 420px; padding: 0 20px; text-align: center; font-family: Inter, sans-serif; font-weight: 500; }
 .bootin span { font-family: Inter, sans-serif; font-weight: 500; font-size: 14px; color: var(--ang-muted); }
 
 /* Scrolled sideways, the asset column folds with the scroll itself (29 Nov 2026, like eToro's app): --fold runs from 0
@@ -1418,7 +1419,8 @@ table.foldt td, table.foldt th { white-space: nowrap; }
 table.foldt .sticky { position: sticky; left: 0; background: var(--ang-page); z-index: 1;
   --w: calc(var(--w0, 190px) - (var(--w0, 190px) - 76px) * var(--fold)); width: var(--w); min-width: var(--w); max-width: var(--w); overflow: hidden; box-sizing: border-box; }
 @media (max-width: 640px) { .tscroll { --w0: 166px; --nw0: 92px; } }
-@media (max-width: 350px) { .tscroll { --w0: 128px; --nw0: 56px; } table.foldt .pinr.pinl::before { width: 10px !important; } }   /* the smallest phones: the whole price shows */
+@media (max-width: 640px) { .tscroll.two { --w0: 136px; --nw0: 62px; } .tscroll.two table.foldt .pinr.pinl::before { width: 10px; } }   /* the ticket column takes room too */
+@media (max-width: 350px) { .tscroll, .tscroll.two { --w0: 128px; --nw0: 56px; } table.foldt .pinr.pinl::before { width: 10px !important; } }   /* the smallest phones: the whole price shows */
 table.foldt td.sticky { box-shadow: 8px 0 10px -8px rgba(6, 26, 50, calc(.22 * var(--fold))); }
 table.foldt td.sticky .aname { position: relative; }
 table.foldt td.sticky .aname > :first-child { transform: translate(calc(14px * var(--fold)), calc(-9px * var(--fold))); flex: none; }
@@ -2272,6 +2274,7 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rpkicker.gold { color: #e7bc54; }
 .rpsoft { margin: 0; font-size: 13.5px; line-height: 1.5; color: #b9c4d4; }
 .rpempty { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); margin: 0; color: #8a97ab; z-index: 50; }
+.rpempty:has(.failed) { width: min(420px, calc(100% - 24px)); padding: 10px 14px; background: var(--ang-surface); border-radius: 12px; }
 .rprail { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(to right, rgba(140,165,200,0), rgba(140,165,200,.35)); }
 .rprow { position: absolute; left: 0; right: 0; height: 38px; background: rgba(255,255,255,.022); border-top: 1px solid #132034; border-bottom: 1px solid #132034; }
 .rpraillbl { position: absolute; left: 184px; font: 700 10.5px Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #5f6d83; z-index: 5; }

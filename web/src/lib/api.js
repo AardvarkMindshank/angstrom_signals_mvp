@@ -1,9 +1,8 @@
 // Everything the new app reads and writes, straight to the database with the member's own sign-in. The database's
 // row rules decide what each member can see and change, exactly as in the classic app.
 import { supabase } from "./supabase.js";
-import { one, save } from "./store.js";
+import { one, save, must } from "./store.js";
 
-const must = ({ data, error }) => { if (error) throw error; return data; };
 
 export const settings = async (userId) => ((await one(supabase.from("user_preferences").select("settings").eq("user_id", userId).limit(1))) || {}).settings || {};
 // no row: the beta plan, as in the classic app

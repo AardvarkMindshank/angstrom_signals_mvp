@@ -2,9 +2,8 @@
 // own time zone (a trade closed at 02:00 in Bangkok belongs to that Bangkok day, not the day before in UTC).
 import { supabase, me } from "./supabase.js";
 import { TRADE_COLS } from "./api.js";
-import { rows, save } from "./store.js";
+import { rows, save, must } from "./store.js";
 
-const must = ({ data, error }) => { if (error) throw error; return data; };
 
 export { dayIn, todayIn, shiftDay, weekdayOf, mondayOf, monthStart, monthDays, isDay, tradingDay, journaled, checkedIn, hasCourse, lastTradingDay, streak } from "./days.js";
 import { dayIn, shiftDay } from "./days.js";

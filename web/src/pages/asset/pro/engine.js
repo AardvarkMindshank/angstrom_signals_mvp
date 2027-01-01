@@ -403,7 +403,7 @@ function saveDrawings(s) {
           if (live) { live.items = next; live.history = live.history.map((h) => merged(sent, h, row.items || [])); live.repaint(); }
         }
         s.status(T("Saved"));
-      } catch (e) { s.status(T("Not saved: sign in again to keep these drawings.")); }
+      } catch (e) { s.status(T("Not saved yet: your drawings are kept here and saved with your next change.")); }
     });
   }, 700);
 }

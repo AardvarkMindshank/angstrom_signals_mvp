@@ -2,9 +2,8 @@
 // how long it's meant to be held ("out by") and how sure. Kept in trade_plans, keyed like the Trade log's trades
 // (connection + the platform's position id), so a plan set while a trade is open stays with it once it closes.
 import { supabase } from "./supabase.js";
-import { save } from "./store.js";
+import { save, must } from "./store.js";
 
-const must = ({ data, error }) => { if (error) throw error; return data; };
 export const planKey = (t) => `${t.connection_id}|${t.position_id}`;
 
 // The member's plans, all at once (a few hundred rows at most), kept for the visit.

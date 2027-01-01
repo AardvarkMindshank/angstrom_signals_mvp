@@ -291,7 +291,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
             </div>
           </form>
           {(filtering || grp) && !shown.length && <p className="sub">{T("No asset matches this filter.")}</p>}
-          <div className="tscroll" style={{ opacity: busy ? 0.6 : 1 }} onScroll={onSlide}>
+          <div className={"tscroll" + (account && account.admin ? " two" : "")} style={{ opacity: busy ? 0.6 : 1 }} onScroll={onSlide}>
             <table className="t sig foldt">
               <thead>
                 <tr>
