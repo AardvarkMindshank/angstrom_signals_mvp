@@ -18,6 +18,7 @@ const log = { errors: [], blocked: [], failed: [], notes: [] };
 let auth = null, browser = null;
 // useTrade(): shows the Trade menu and ticket in this browser only (they are kept for the owner while in testing). The service still treats the demo account
 // as an ordinary member: no orders, no owner data, no Admin pages.
+let stay = []; const keepNew = (...k) => { stay = k; };      // settings changed on purpose, not put back
 let trade = false; const useTrade = () => { trade = true; };
 // an email address, a private feed link or a long token is never written down
 const clean = (s) => String(s).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]").replace(/(briefings\/)[\w-]{16,}/g, "$1[private]").replace(/\b[\w-]{32,}\b/g, "[long code]");
@@ -91,6 +92,7 @@ async function run(test) {
   if (kept) {
     const p = await open("desktop"); await p.context().close();
     const back = {}; for (const k of ["settings", "crypto_watchlist", "stock_watchlist"]) if (k in kept) back[k] = kept[k];
+    if (stay.length) { const now = (await (await rest("user_preferences?select=settings")).json())[0]; for (const k of stay) back.settings[k] = now.settings[k]; }
     const r = await rest(`user_preferences?user_id=eq.${kept.user_id}`, { method: "PATCH", body: JSON.stringify(back) }).catch(() => ({ status: "none" }));
     say("settings and watchlists put back:", r.status);
   }
@@ -99,4 +101,4 @@ async function run(test) {
   console.log("page errors:", clean(JSON.stringify(log.errors)).slice(0, 1500)); console.log("failed calls:", clean(JSON.stringify(log.failed)).slice(0, 1500));
   if (browser) await browser.close(); process.exit(0);
 }
-module.exports = { useTrade, open, go, loaded, shot, text, controls, say, run, log, devices, VIEWS, OUT, WRITE };
+module.exports = { keepNew, useTrade, open, go, loaded, shot, text, controls, say, run, log, devices, VIEWS, OUT, WRITE };
