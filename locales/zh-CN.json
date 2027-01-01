@@ -5426,7 +5426,6 @@
   "Short isn't possible on {platform}: it's a spot account.": "{platform} 无法做空：这是现货账户。",
   "{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).": "{platform} 要求安全退出位距每笔订单价格至少 {pct}%，因此它们位于 {near} 到 {far} 之间，仓位按此计算（待在模拟账户上确认）。",
   "{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).": "{platform} 要求安全退出位距订单价格至少 {pct}%，因此它位于 {price}，仓位按此计算（待在模拟账户上确认）。",
-  "on {when}, inside this trade's holding time.": "在 {when}，处于本次交易的持有期内。",
   "Your setting: go smaller, so the size is halved.": "你的设置：缩小仓位，因此仓位减半。",
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "你的安全退出位在订单之间或方向错误：更远的订单只能在它被触及后才成交。请放到最深的订单之外。",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "止盈 1 在平均入场价的错误一侧，因此计划改用 {price}。请放到平均入场价之外。",
@@ -6851,8 +6850,14 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "在 Canvas 中打开，尚未保存：先检查，再修改，然后保存",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "由 AI Navigator 起草，尚未保存。请逐行检查后再保存。",
   "Open the draft Set": "打开 Set 草稿",
-  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "该资产目前通常一周波动约 {pct}%，因此长线的保护性退出位会超过 50% 的距离，无法发送。请选择 Swing，或自行设置更近的保护性退出位。",
-  "on {when}, while you'd still hold this.": "时间是 {when}，届时你仍会持有它。",
-  "Your trading capital, in dollars": "你的交易本金（美元）",
-  "Type your trading capital above, or connect a platform, to size the trade.": "请在上方输入你的交易本金，或连接一个平台，以计算这笔交易的仓位大小。"
+  "Type your trading capital above, or connect a platform, to size the trade.": "请在上方输入你的交易本金，或连接一个平台，以计算这笔交易的仓位大小。",
+  "any day now": "随时可能",
+  "about {when}, not confirmed yet": "大约{when}，尚未确认",
+  "inside this trade's holding time.": "在这笔交易的持仓时间内。",
+  "This asset typically moves about {pct}% in a week, so a long-term safety exit would sit more than 50% from an order and can't be sent. Swing is a shorter trade with a closer exit. If you set a closer exit here, an ordinary week could hit it.": "该资产一周通常波动约 {pct}%，因此长线交易的保护性退出价会距订单价超过 50%，无法发送。波段交易持仓时间更短，退出价更近。如果您在这里把退出价设得更近，普通的一周波动就可能触及它。",
+  "within the 10 days we allow for a swing trade.": "在我们为波段交易设定的 10 天之内。",
+  "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "美国重要数据发布和利率决议只检查未来 2 周；而长线交易可能持续数月。",
+  "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "刚才我们无法查全该资产的所有日期。交易前，请自行查看是否有财报发布或利率决议。",
+  "Your trading capital, in US dollars": "您的交易本金（美元）",
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "刚才无法读取您的账户，因此未计算仓位大小。请一分钟后再试。"
 }

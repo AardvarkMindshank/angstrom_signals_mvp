@@ -5426,7 +5426,6 @@
   "Short isn't possible on {platform}: it's a spot account.": "{platform}에서는 숏을 할 수 없습니다: 현물 계좌입니다.",
   "{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).": "{platform}은 안전 청산선을 각 주문 가격에서 최소 {pct}% 떨어뜨려 두므로 {near}에서 {far} 사이에 놓이며, 크기는 그것으로 계산합니다(데모에서 확인 예정).",
   "{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).": "{platform}은 안전 청산선을 주문 가격에서 최소 {pct}% 떨어뜨려 두므로 {price}에 놓이며, 크기는 그것으로 계산합니다(데모에서 확인 예정).",
-  "on {when}, inside this trade's holding time.": "{when}, 이 거래의 보유 기간 안입니다.",
   "Your setting: go smaller, so the size is halved.": "내 설정: 더 작게, 그래서 크기를 절반으로 줄였습니다.",
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "안전 청산선이 주문 사이나 반대편에 있습니다: 더 먼 주문은 안전 청산선에 닿은 뒤에야 체결될 수 있습니다. 가장 깊은 주문 바깥에 두세요.",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "익절 1이 평균 진입가의 반대편에 있어 계획은 대신 {price}를 씁니다. 평균 진입가 바깥에 두세요.",
@@ -6851,8 +6850,14 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Canvas에서 열려요. 아직 저장 전이니 확인하고 수정한 뒤 저장하세요",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigator가 작성한 초안이며 아직 저장되지 않았어요. 한 줄씩 확인한 뒤 저장하세요.",
   "Open the draft Set": "초안 Set 열기",
-  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "이 자산은 요즘 보통 일주일에 약 {pct}% 움직여요. 그래서 장기용 안전 청산 지점은 50% 넘게 떨어지게 되어 보낼 수 없어요. Swing을 선택하거나, 더 가까운 안전 청산 지점을 직접 설정하세요.",
-  "on {when}, while you'd still hold this.": "날짜는 {when}이며, 그때는 아직 보유 중일 때예요.",
-  "Your trading capital, in dollars": "내 거래 자금(달러)",
-  "Type your trading capital above, or connect a platform, to size the trade.": "거래 규모를 계산하려면 위에 거래 자금을 입력하거나 플랫폼을 연결하세요."
+  "Type your trading capital above, or connect a platform, to size the trade.": "거래 규모를 계산하려면 위에 거래 자금을 입력하거나 플랫폼을 연결하세요.",
+  "any day now": "곧 언제든",
+  "about {when}, not confirmed yet": "{when}쯤, 아직 확정 아님",
+  "inside this trade's holding time.": "이 거래의 보유 기간 안에 있어요.",
+  "This asset typically moves about {pct}% in a week, so a long-term safety exit would sit more than 50% from an order and can't be sent. Swing is a shorter trade with a closer exit. If you set a closer exit here, an ordinary week could hit it.": "이 자산은 보통 일주일에 약 {pct}% 움직여요. 그래서 장기 거래의 안전 청산가는 주문가에서 50% 넘게 떨어지게 되어 보낼 수 없어요. 스윙은 청산가가 더 가까운 단기 거래예요. 여기서 청산가를 더 가깝게 정하면, 평범한 일주일의 움직임에도 닿을 수 있어요.",
+  "within the 10 days we allow for a swing trade.": "스윙 거래에 허용하는 10일 이내예요.",
+  "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "미국의 주요 지표 발표와 금리 결정은 앞으로 2주까지만 확인해요. 장기 거래는 몇 달 동안 이어질 수 있어요.",
+  "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "지금은 이 자산의 모든 일정을 확인하지 못했어요. 거래하기 전에 실적 발표나 금리 결정 일정을 직접 확인하세요.",
+  "Your trading capital, in US dollars": "내 거래 자본(미국 달러)",
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "지금은 계좌를 읽지 못해서 거래 규모를 계산하지 않았어요. 잠시 후 다시 시도해 주세요."
 }

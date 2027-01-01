@@ -5426,7 +5426,6 @@
   "Short isn't possible on {platform}: it's a spot account.": "{platform}ではショートできません：現物口座です。",
   "{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).": "{platform}はセーフティエグジットを各注文の価格から少なくとも{pct}%離して置くため、{near}から{far}の間になり、サイズはそれに基づいて計算されます（デモで確認予定）。",
   "{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).": "{platform}はセーフティエグジットを注文の価格から少なくとも{pct}%離して置くため、{price}になり、サイズはそれに基づいて計算されます（デモで確認予定）。",
-  "on {when}, inside this trade's holding time.": "{when}、このトレードの保有期間内です。",
   "Your setting: go smaller, so the size is halved.": "あなたの設定：小さくするため、サイズを半分にしています。",
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "セーフティエグジットが注文の間か逆側にあります：それより遠い注文は、セーフティエグジットに達した後でしか約定できません。一番深い注文の外側に置いてください。",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "利確1が平均エントリーの逆側にあるため、計画では代わりに{price}を使っています。平均エントリーの外側に置いてください。",
@@ -6851,8 +6850,14 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Canvasで開きます（まだ未保存です）。確認して、変更してから保存してください",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigatorが作成した下書きで、まだ未保存です。各行を確認してから保存してください。",
   "Open the draft Set": "下書きのSetを開く",
-  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "この資産は現在、通常の1週間で約{pct}%動きます。そのため長期の安全決済は50%を超えて離れた位置になり、送信できません。Swingを選ぶか、もっと近い安全決済を自分で設定してください。",
-  "on {when}, while you'd still hold this.": "{when}、まだこのポジションを保有している期間中です。",
-  "Your trading capital, in dollars": "あなたの取引資金（ドル）",
-  "Type your trading capital above, or connect a platform, to size the trade.": "取引サイズを計算するには、上に取引資金を入力するか、プラットフォームを接続してください。"
+  "Type your trading capital above, or connect a platform, to size the trade.": "取引サイズを計算するには、上に取引資金を入力するか、プラットフォームを接続してください。",
+  "any day now": "いつ発表されてもおかしくない",
+  "about {when}, not confirmed yet": "{when}ごろ（まだ未確定）",
+  "inside this trade's holding time.": "この取引の保有期間中です。",
+  "This asset typically moves about {pct}% in a week, so a long-term safety exit would sit more than 50% from an order and can't be sent. Swing is a shorter trade with a closer exit. If you set a closer exit here, an ordinary week could hit it.": "この銘柄は通常、1週間で約{pct}%動きます。そのため、長期取引の安全のための決済ラインは注文価格から50%超離れてしまい、送信できません。スイングは期間が短く、決済ラインが近い取引です。ここで決済ラインを近くに設定すると、ふだんどおりの1週間でも到達する可能性があります。",
+  "within the 10 days we allow for a swing trade.": "スイング取引の期間としている10日以内です。",
+  "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "米国の重要な経済指標の発表と金利決定は、今後2週間分しか確認していません。長期取引は数か月続くことがあります。",
+  "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "現在、この銘柄のすべての日程は確認できませんでした。取引の前に、決算発表や金利決定の予定をご自身で確認してください。",
+  "Your trading capital, in US dollars": "あなたの取引資金（米ドル）",
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "現在、口座を読み込めなかったため、取引数量は計算されていません。1分ほどしてからもう一度お試しください。"
 }

@@ -5426,7 +5426,6 @@
   "Short isn't possible on {platform}: it's a spot account.": "Short tidak bisa di {platform}: ini akun spot.",
   "{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).": "{platform} memasang exit pengaman minimal {pct}% dari harga setiap order, jadi letaknya dari {near} sampai {far}, dan ukurannya dihitung dari situ (akan dipastikan di demo).",
   "{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).": "{platform} memasang exit pengaman minimal {pct}% dari harga order, jadi letaknya di {price}, dan ukurannya dihitung dari situ (akan dipastikan di demo).",
-  "on {when}, inside this trade's holding time.": "pada {when}, dalam masa pegang trade ini.",
   "Your setting: go smaller, so the size is halved.": "Pengaturan Anda: lebih kecil, jadi ukurannya dibagi dua.",
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "Exit pengaman Anda berada di antara order atau di sisi yang salah: order yang lebih jauh baru bisa tereksekusi setelah exit itu tersentuh. Letakkan melewati order terdalam.",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "Take profit 1 berada di sisi yang salah dari rata-rata masuk, jadi rencana memakai {price}. Letakkan melewati rata-rata masuk.",
@@ -6851,8 +6850,14 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Dibuka di Canvas, belum disimpan: periksa, ubah, lalu simpan",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Draf dibuat oleh AI Navigator dan belum disimpan. Periksa tiap baris, lalu simpan.",
   "Open the draft Set": "Buka draf Set",
-  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "Aset ini sekarang biasanya bergerak sekitar {pct}% dalam seminggu, jadi exit pengaman jangka panjang akan berjarak lebih dari 50% dan tidak bisa dikirim. Pilih Swing, atau atur sendiri exit pengaman yang lebih dekat.",
-  "on {when}, while you'd still hold this.": "pada {when}, saat kamu masih memegang ini.",
-  "Your trading capital, in dollars": "Modal trading kamu, dalam dolar",
-  "Type your trading capital above, or connect a platform, to size the trade.": "Ketik modal trading kamu di atas, atau hubungkan platform, untuk menentukan ukuran trade."
+  "Type your trading capital above, or connect a platform, to size the trade.": "Ketik modal trading kamu di atas, atau hubungkan platform, untuk menentukan ukuran trade.",
+  "any day now": "bisa kapan saja",
+  "about {when}, not confirmed yet": "sekitar {when}, belum dikonfirmasi",
+  "inside this trade's holding time.": "masih dalam masa tahan trade ini.",
+  "This asset typically moves about {pct}% in a week, so a long-term safety exit would sit more than 50% from an order and can't be sent. Swing is a shorter trade with a closer exit. If you set a closer exit here, an ordinary week could hit it.": "Aset ini biasanya bergerak sekitar {pct}% dalam seminggu. Jadi, exit pengaman jangka panjang akan berjarak lebih dari 50% dari order dan tidak bisa dikirim. Swing adalah trade yang lebih pendek dengan exit lebih dekat. Jika Anda memasang exit lebih dekat di sini, pergerakan mingguan biasa bisa mengenainya.",
+  "within the 10 days we allow for a swing trade.": "masih dalam 10 hari yang kami berikan untuk swing trade.",
+  "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Rilis data besar AS dan keputusan suku bunga hanya dicek untuk 2 minggu ke depan. Trade jangka panjang bisa berlangsung berbulan-bulan.",
+  "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Saat ini kami tidak bisa mengecek semua tanggal untuk aset ini. Sebelum trading, cek sendiri apakah ada laporan keuangan atau keputusan suku bunga.",
+  "Your trading capital, in US dollars": "Modal trading Anda, dalam dolar AS",
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Saat ini akun Anda tidak bisa dibaca, jadi ukuran posisi tidak dihitung. Silakan coba lagi sebentar lagi."
 }

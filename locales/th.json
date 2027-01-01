@@ -5426,7 +5426,6 @@
   "Short isn't possible on {platform}: it's a spot account.": "Short บน {platform} ไม่ได้: เป็นบัญชี spot",
   "{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).": "{platform} วางจุดออกปลอดภัยห่างจากราคาของแต่ละคำสั่งอย่างน้อย {pct}% จึงอยู่ระหว่าง {near} ถึง {far} และคำนวณขนาดจากจุดเหล่านั้น (รอยืนยันบนเดโม)",
   "{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).": "{platform} วางจุดออกปลอดภัยห่างจากราคาของคำสั่งอย่างน้อย {pct}% จึงอยู่ที่ {price} และคำนวณขนาดจากจุดนั้น (รอยืนยันบนเดโม)",
-  "on {when}, inside this trade's holding time.": "วันที่ {when} อยู่ในช่วงถือของเทรดนี้",
   "Your setting: go smaller, so the size is halved.": "การตั้งค่าของคุณ: ลดขนาด จึงลดขนาดลงครึ่งหนึ่ง",
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "จุดออกปลอดภัยของคุณอยู่ระหว่างคำสั่งหรือผิดด้าน: คำสั่งที่ไกลกว่าจะถูกจับคู่ได้หลังจากแตะจุดนั้นแล้วเท่านั้น ให้วางเลยคำสั่งที่ลึกที่สุด",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "จุดทำกำไร 1 อยู่ผิดด้านของราคาเข้าเฉลี่ย แผนจึงใช้ {price} แทน ให้วางเลยราคาเข้าเฉลี่ย",
@@ -6851,8 +6850,14 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "เปิดใน Canvas โดยยังไม่บันทึก: ตรวจดู แก้ไข แล้วค่อยบันทึก",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigator ร่างให้ และยังไม่ได้บันทึก ตรวจดูทีละบรรทัด แล้วค่อยบันทึก",
   "Open the draft Set": "เปิด Set ฉบับร่าง",
-  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "ตอนนี้สินทรัพย์นี้มักเคลื่อนไหวประมาณ {pct}% ต่อสัปดาห์ จุดออกเพื่อความปลอดภัยแบบระยะยาวจึงจะอยู่ห่างเกิน 50% และส่งคำสั่งไม่ได้ ให้เลือก Swing หรือตั้งจุดออกเพื่อความปลอดภัยที่ใกล้กว่านี้เอง",
-  "on {when}, while you'd still hold this.": "ใน {when} ซึ่งเป็นช่วงที่คุณยังถือสินทรัพย์นี้อยู่",
-  "Your trading capital, in dollars": "เงินทุนสำหรับเทรดของคุณ หน่วยเป็นดอลลาร์",
-  "Type your trading capital above, or connect a platform, to size the trade.": "พิมพ์เงินทุนสำหรับเทรดด้านบน หรือเชื่อมต่อแพลตฟอร์ม เพื่อคำนวณขนาดการเทรด"
+  "Type your trading capital above, or connect a platform, to size the trade.": "พิมพ์เงินทุนสำหรับเทรดด้านบน หรือเชื่อมต่อแพลตฟอร์ม เพื่อคำนวณขนาดการเทรด",
+  "any day now": "ได้ทุกเมื่อ",
+  "about {when}, not confirmed yet": "ประมาณ {when} ยังไม่ยืนยัน",
+  "inside this trade's holding time.": "อยู่ในช่วงที่คุณถือเทรดนี้",
+  "This asset typically moves about {pct}% in a week, so a long-term safety exit would sit more than 50% from an order and can't be sent. Swing is a shorter trade with a closer exit. If you set a closer exit here, an ordinary week could hit it.": "สินทรัพย์นี้มักเคลื่อนไหวประมาณ {pct}% ในหนึ่งสัปดาห์ จุดออกเพื่อความปลอดภัยของการเทรดระยะยาวจึงจะอยู่ห่างจากคำสั่งมากกว่า 50% และส่งคำสั่งไม่ได้ Swing เป็นการเทรดที่สั้นกว่า และมีจุดออกใกล้กว่า หากคุณตั้งจุดออกให้ใกล้ขึ้นในที่นี้ การแกว่งตัวตามปกติในหนึ่งสัปดาห์ก็อาจไปถึงจุดนั้นได้",
+  "within the 10 days we allow for a swing trade.": "อยู่ในช่วง 10 วันที่เรากำหนดไว้สำหรับการเทรดแบบ swing",
+  "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "เราตรวจสอบการประกาศข้อมูลสำคัญของสหรัฐฯ และการตัดสินใจเรื่องดอกเบี้ยล่วงหน้าเพียง 2 สัปดาห์เท่านั้น แต่การเทรดระยะยาวอาจกินเวลาหลายเดือน",
+  "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "ตอนนี้เราตรวจสอบวันสำคัญของสินทรัพย์นี้ได้ไม่ครบ ก่อนเทรด ให้คุณตรวจดูเองว่ามีการประกาศผลประกอบการหรือการตัดสินใจเรื่องดอกเบี้ยหรือไม่",
+  "Your trading capital, in US dollars": "เงินทุนสำหรับเทรดของคุณ เป็นดอลลาร์สหรัฐ",
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "ตอนนี้อ่านข้อมูลบัญชีของคุณไม่ได้ จึงยังไม่ได้คำนวณขนาดการเทรด กรุณาลองใหม่ในอีกสักครู่"
 }

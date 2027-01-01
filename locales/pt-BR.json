@@ -5426,7 +5426,6 @@
   "Short isn't possible on {platform}: it's a spot account.": "Vender a descoberto não é possível na {platform}: é uma conta à vista.",
   "{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).": "A {platform} põe as saídas de segurança a pelo menos {pct}% do preço de cada ordem, então elas ficam de {near} a {far}, e o tamanho é calculado com elas (a confirmar na demo).",
   "{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).": "A {platform} põe as saídas de segurança a pelo menos {pct}% do preço da ordem, então ela fica em {price}, e o tamanho é calculado com ela (a confirmar na demo).",
-  "on {when}, inside this trade's holding time.": "em {when}, dentro do prazo desta operação.",
   "Your setting: go smaller, so the size is halved.": "Sua configuração: ir menor, então o tamanho é cortado pela metade.",
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "Sua saída de segurança está entre as ordens ou do lado errado: uma ordem mais distante só seria executada depois de ela ser atingida. Coloque-a além da ordem mais profunda.",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "O take profit 1 está do lado errado da entrada média, então o plano usa {price}. Coloque-o além da entrada média.",
@@ -6851,8 +6850,14 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Abre no Canvas, ainda sem salvar: confira, mude e depois salve",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Rascunho feito pelo AI Navigator e ainda não salvo. Confira cada linha e depois salve.",
   "Open the draft Set": "Abrir o rascunho do Set",
-  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "Hoje, este ativo costuma se mover cerca de {pct}% por semana. Por isso, uma saída de segurança de longo prazo ficaria a mais de 50% de distância e não pode ser enviada. Escolha Swing ou defina você uma saída de segurança mais próxima.",
-  "on {when}, while you'd still hold this.": "em {when}, enquanto você ainda estaria com esta posição.",
-  "Your trading capital, in dollars": "Seu capital para operar, em dólares",
-  "Type your trading capital above, or connect a platform, to size the trade.": "Digite acima seu capital para operar, ou conecte uma plataforma, para calcular o tamanho da operação."
+  "Type your trading capital above, or connect a platform, to size the trade.": "Digite acima seu capital para operar, ou conecte uma plataforma, para calcular o tamanho da operação.",
+  "any day now": "a qualquer momento",
+  "about {when}, not confirmed yet": "por volta de {when}, ainda não confirmado",
+  "inside this trade's holding time.": "dentro do tempo de duração deste trade.",
+  "This asset typically moves about {pct}% in a week, so a long-term safety exit would sit more than 50% from an order and can't be sent. Swing is a shorter trade with a closer exit. If you set a closer exit here, an ordinary week could hit it.": "Este ativo costuma se mover cerca de {pct}% em uma semana, então uma saída de segurança de longo prazo ficaria a mais de 50% de distância de uma ordem e não pode ser enviada. Swing é um trade mais curto, com uma saída mais próxima. Se você definir uma saída mais próxima aqui, uma semana comum pode atingi-la.",
+  "within the 10 days we allow for a swing trade.": "dentro dos 10 dias que damos para um swing trade.",
+  "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Grandes divulgações dos EUA e decisões de juros são verificadas apenas para as próximas 2 semanas; um trade de longo prazo pode durar meses.",
+  "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Não conseguimos verificar todas as datas deste ativo agora. Antes de operar, procure você mesmo por um balanço da empresa ou uma decisão de juros.",
+  "Your trading capital, in US dollars": "Seu capital para operar, em dólares americanos",
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Não foi possível ler sua conta agora, então nenhum tamanho foi calculado. Tente novamente em um minuto."
 }

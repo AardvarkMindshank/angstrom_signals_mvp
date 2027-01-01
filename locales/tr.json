@@ -5426,7 +5426,6 @@
   "Short isn't possible on {platform}: it's a spot account.": "{platform} üzerinde açığa satış yapılamaz: spot hesap.",
   "{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).": "{platform} güvenlik çıkışlarını her emrin fiyatından en az %{pct} uzağa koyar; yani {near} ile {far} arasında olurlar ve büyüklük bunlara göre hesaplanır (demoda doğrulanacak).",
   "{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).": "{platform} güvenlik çıkışlarını emrin fiyatından en az %{pct} uzağa koyar; yani {price} seviyesinde olur ve büyüklük buna göre hesaplanır (demoda doğrulanacak).",
-  "on {when}, inside this trade's holding time.": "{when} tarihinde, bu işlemin tutma süresi içinde.",
   "Your setting: go smaller, so the size is halved.": "Ayarınız: küçült, bu yüzden büyüklük yarıya indirildi.",
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "Güvenlik çıkışınız emirlerin arasında ya da yanlış tarafta: daha uzaktaki bir emir ancak o tetiklendikten sonra gerçekleşebilir. En derin emrin ötesine koyun.",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "Kâr al 1 ortalama girişin yanlış tarafında, bu yüzden plan bunun yerine {price} kullanıyor. Ortalama girişin ötesine koyun.",
@@ -6851,8 +6850,14 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Canvas'ta açılır, henüz kaydedilmez: kontrol edin, değiştirin, sonra kaydedin",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigator tarafından taslak olarak hazırlandı ve henüz kaydedilmedi. Her satırı kontrol edin, sonra kaydedin.",
   "Open the draft Set": "Taslak Set'i aç",
-  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "Bu varlık artık normal bir haftada yaklaşık %{pct} hareket ediyor. Bu yüzden uzun vadeli güvenlik çıkışı %50'den daha uzakta kalır ve gönderilemez. Swing'i seçin ya da daha yakın bir güvenlik çıkışını kendiniz belirleyin.",
-  "on {when}, while you'd still hold this.": "{when} tarihinde, siz bunu hâlâ elinizde tutarken.",
-  "Your trading capital, in dollars": "Dolar cinsinden işlem sermayeniz",
-  "Type your trading capital above, or connect a platform, to size the trade.": "İşlem büyüklüğünü belirlemek için yukarıya işlem sermayenizi yazın ya da bir platform bağlayın."
+  "Type your trading capital above, or connect a platform, to size the trade.": "İşlem büyüklüğünü belirlemek için yukarıya işlem sermayenizi yazın ya da bir platform bağlayın.",
+  "any day now": "her an olabilir",
+  "about {when}, not confirmed yet": "yaklaşık {when}, henüz kesinleşmedi",
+  "inside this trade's holding time.": "bu işlemi elde tutma süresi içinde.",
+  "This asset typically moves about {pct}% in a week, so a long-term safety exit would sit more than 50% from an order and can't be sent. Swing is a shorter trade with a closer exit. If you set a closer exit here, an ordinary week could hit it.": "Bu varlık bir haftada genelde yaklaşık %{pct} hareket eder. Bu yüzden uzun vadeli bir güvenlik çıkışı emirden %50'den fazla uzakta kalır ve gönderilemez. Swing, çıkışı daha yakın olan daha kısa bir işlemdir. Burada daha yakın bir çıkış belirlersen, sıradan bir hafta bile ona değebilir.",
+  "within the 10 days we allow for a swing trade.": "swing işlemi için tanıdığımız 10 gün içinde.",
+  "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Önemli ABD verileri ve faiz kararları yalnızca önümüzdeki 2 hafta için kontrol edilir; uzun vadeli bir işlem ise aylarca sürebilir.",
+  "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Şu anda bu varlık için tüm tarihleri kontrol edemedik. İşlem yapmadan önce bir kazanç raporu veya faiz kararı olup olmadığına kendin bak.",
+  "Your trading capital, in US dollars": "ABD doları cinsinden işlem sermayen",
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Hesabın şu anda okunamadı, bu yüzden işlem büyüklüğü hesaplanmadı. Lütfen bir dakika sonra tekrar dene."
 }

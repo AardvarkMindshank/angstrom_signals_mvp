@@ -5426,7 +5426,6 @@
   "Short isn't possible on {platform}: it's a spot account.": "Không thể bán khống trên {platform}: đây là tài khoản giao ngay.",
   "{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).": "{platform} đặt điểm thoát an toàn cách giá của mỗi lệnh ít nhất {pct}%, nên chúng nằm từ {near} đến {far}, và khối lượng được tính theo đó (sẽ xác nhận trên demo).",
   "{platform} keeps safety exits at least {pct}% from the order's price, so it sits at {price}, and the size is worked out on that (to be confirmed on the demo).": "{platform} đặt điểm thoát an toàn cách giá của lệnh ít nhất {pct}%, nên nó nằm ở {price}, và khối lượng được tính theo đó (sẽ xác nhận trên demo).",
-  "on {when}, inside this trade's holding time.": "vào {when}, trong thời gian nắm giữ của giao dịch này.",
   "Your setting: go smaller, so the size is halved.": "Cài đặt của bạn: giảm quy mô, nên khối lượng được giảm một nửa.",
   "Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.": "Điểm thoát an toàn của bạn nằm giữa các lệnh hoặc sai phía: lệnh xa hơn chỉ có thể khớp sau khi nó bị chạm. Hãy đặt nó ngoài lệnh sâu nhất.",
   "Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.": "Chốt lời 1 nằm sai phía của giá vào trung bình, nên kế hoạch dùng {price} thay thế. Hãy đặt nó ngoài giá vào trung bình.",
@@ -6851,8 +6850,14 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Mở trong Canvas, chưa được lưu: hãy kiểm tra, chỉnh sửa rồi lưu lại",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Bản nháp do AI Navigator soạn và chưa được lưu. Hãy kiểm tra từng dòng rồi lưu lại.",
   "Open the draft Set": "Mở Set nháp",
-  "This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.": "Hiện một tuần bình thường của tài sản này biến động khoảng {pct}%, nên điểm thoát an toàn dài hạn sẽ cách xa hơn 50% và không thể gửi được. Hãy chọn Swing, hoặc tự đặt điểm thoát an toàn gần hơn.",
-  "on {when}, while you'd still hold this.": "vào {when}, khi bạn vẫn còn đang giữ vị thế này.",
-  "Your trading capital, in dollars": "Vốn giao dịch của bạn, tính bằng đô la",
-  "Type your trading capital above, or connect a platform, to size the trade.": "Nhập vốn giao dịch của bạn ở trên, hoặc kết nối một nền tảng, để tính khối lượng lệnh."
+  "Type your trading capital above, or connect a platform, to size the trade.": "Nhập vốn giao dịch của bạn ở trên, hoặc kết nối một nền tảng, để tính khối lượng lệnh.",
+  "any day now": "bất cứ ngày nào",
+  "about {when}, not confirmed yet": "khoảng {when}, chưa được xác nhận",
+  "inside this trade's holding time.": "nằm trong thời gian nắm giữ của lệnh này.",
+  "This asset typically moves about {pct}% in a week, so a long-term safety exit would sit more than 50% from an order and can't be sent. Swing is a shorter trade with a closer exit. If you set a closer exit here, an ordinary week could hit it.": "Tài sản này thường biến động khoảng {pct}% trong một tuần, nên điểm thoát an toàn dài hạn sẽ cách giá đặt lệnh hơn 50% và không thể gửi đi. Swing là giao dịch ngắn hơn với điểm thoát gần hơn. Nếu bạn đặt điểm thoát gần hơn ở đây, biến động của một tuần bình thường cũng có thể chạm tới nó.",
+  "within the 10 days we allow for a swing trade.": "nằm trong 10 ngày mà chúng tôi tính cho một giao dịch swing.",
+  "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Các công bố lớn của Mỹ và quyết định lãi suất chỉ được kiểm tra cho 2 tuần tới; một giao dịch dài hạn có thể kéo dài nhiều tháng.",
+  "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Hiện chúng tôi chưa thể kiểm tra hết các ngày quan trọng của tài sản này. Trước khi giao dịch, bạn hãy tự xem có báo cáo lợi nhuận hoặc quyết định lãi suất nào không.",
+  "Your trading capital, in US dollars": "Vốn giao dịch của bạn, tính bằng đô la Mỹ",
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Hiện không đọc được tài khoản của bạn, nên chưa tính được khối lượng lệnh. Vui lòng thử lại sau một phút."
 }
