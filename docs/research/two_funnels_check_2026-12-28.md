@@ -146,4 +146,11 @@ http.https://github.com/.extraheader
 **Added after the results above (28 Dec, 20:57), at the head trader's request:** the yearly result, worst fall and 2022 of the breakout *without* the 10-month check. The first run
 showed only its timing. It is one more try on the same years, so it is weaker evidence than the rules fixed beforehand. Nothing else is changed or tried.
 
+The result (run 52309414862, 28 Dec 20:55; left out of this page by mistake, added 2 Jan 2027). Breakout, long, before platform fees, to 29 Oct 2024:
+
+| | With the check | Without it |
+|---|---|---|
+| Bitcoin: a year / worst fall / 2022 / trades | +41% / -38% / 0% / 14 | +49% / -34% / -22% / 17 |
+| Ether: a year / worst fall / 2022 / trades | +51% / -49% / 0% / 14 | +55% / -49% / -16% / 17 |
+
 **Decision (Angus, 28 Dec 2026, 21:12):** neither new funnel is built. Crypto breakout's buying side drops the 10-month check; shorts keep it.
