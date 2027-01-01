@@ -1,0 +1,16 @@
+{
+ "errors": {},
+ "blocked": {
+  "POST /rest/v1/rpc/is_admin": 2,
+  "POST /rest/v1/rpc/touch_activity": 2,
+  "POST /rest/v1/rpc/claim_invite_points": 2,
+  "PATCH /rest/v1/user_preferences": 1
+ },
+ "failed": {
+  "403 GET marketnavi-data/george/case on #trade/ticket/Stock%7CNVDA/new": 2,
+  "403 GET marketnavi-data/george/ideas on #trade/ticket/Stock%7CNVDA/new": 2
+ },
+ "notes": [
+  "Nvidia NVDA\n$134.85\neToro\nPrice as of Fri, Jan 1, 09:21 AM\n\n Bareboat: you type every number. Nothing is suggested. Switch to Flotilla\n\nTake profit\nSafety exit\n156.00\n1 · 136.00\nNow 134.85\n126.00\nOct 15\nNov 13\nDec 18\nplan\nOrders\nSafety exit\nTake profit\nAverage if all fill\nSide\nLong\nShort\nPlatform\neToro\nnot connected\nEntry: one order\na blank price uses today's price: the review shows how it goes\nOrder\tPrice\tAmount\n\nOrder 1\n\t\t\n\nAdd an order\n\nExits\nsafety exit needed · take profit optional\nWhat\tPrice\nSafety exit\t\nTake profit\t\nTotal if all fill\n$5,000\nAverage entry\n136.00\nLoss at the safety exit\n−$367.65\nPurpose, for your Journal\noptional\n\nSaved with the plan: the Journal entry fills itself when an order fills.\n\nWhat's it for?\n\nTrend\nDip\nSwing\nLong hold\nHedge\nPunt\n\nOut by\nNo limit\n\n1 day\n2 weeks\nNo limit\n\nHow sure?\n\nWhy?\nType it, or press the microphone and say it.\n\nReview the order\nBack to the chart"
+ ]
+}
