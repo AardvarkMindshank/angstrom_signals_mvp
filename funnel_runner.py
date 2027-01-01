@@ -153,7 +153,14 @@ def stage_doc(f: dict, stage: dict) -> dict:
     return st.settle_set(doc, stage.get("timeframe"), f.get("direction") or "long", f.get("market") or "crypto")
 
 
-LOAD_TRIES = 3         # passes an asset whose prices could not be loaded is asked again at one close, before it counts as Unknown
+LOAD_TRIES = 3         # passes an asset whose prices could not be loaded is asked at one close, before it counts as Unknown
+TRY_AGAIN = ("4h", "12h", "1D", "1W")          # faster stages have a new close at every pass: there a missing price is Unknown at once
+
+
+def partial(run: dict | None) -> int:
+    """How many assets a run is still waiting for prices for (0: it is finished, or failed outright)."""
+    a = (run or {}).get("answers") or {}
+    return int(a.get("not_evaluated") or 0) if (run or {}).get("status") == "failed" and a.get("tries") else 0
 
 
 def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Timestamp, log=print,
@@ -193,6 +200,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     summary = {"stages_run": 0, "failed": 0, "alerted": 0}
     keep = lambda: {c: st for c, st in states.items() if st.to_dict() != fn.CoinState.new(n).to_dict() or c in saved}
     held = None                                   # the close a stage is waiting for prices at
+    late: set[str] = set()                        # assets answered on a later try at this close
     for k, stage in enumerate(f["stages"]):
         if out_of_time():
             log(f"Funnel {f['name']}: out of time; stages from {k + 1} wait for the next pass.")
@@ -205,14 +213,16 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             continue                              # coins promoted later (at this close) are still checked
         # A later stage at the same close waits too: run now, it would use the earlier stage's old answers, and a share
         # that passes when the prices arrive would find that close already checked (review of 25 Dec 2026).
-        if cutoff == held or (market == "equity" and _waits(evaluate, f, stage, cutoff)):
+        if market == "equity" and (cutoff == held or _waits(evaluate, f, stage, cutoff)):
             held = cutoff
-            log(f"Funnel {f['name']} · stage {k + 1}: waits for prices at this close.")
+            log(f"Funnel {f['name']} · stage {k + 1}: waits for the night's saved prices of this session.")
             summary["for_prices"] = summary.get("for_prices", 0) + 1
             continue                              # unclaimed: the next pass tries again
         run_id = store.claim(f["id"], k, cutoff, now, version=version, saved_at=f.get("updated_at"))
-        if run_id is None:
-            continue
+        if run_id is None:                       # done at this close: only an asset an earlier stage let through just now is left
+            coins = [c for c in coins if c in late and states[c].stages[k].checked_at != cutoff.isoformat()]
+            if not coins:
+                continue
         began = time.monotonic()
         before = {c: fn.CoinState.from_dict(states[c].to_dict(), n) for c in coins}   # put back if the stage fails
         try:
@@ -221,7 +231,10 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             stale = 0
             not_apply = 0                        # the question can't be asked of this asset (counted apart from Unknown)
             not_eval = 0                         # candles could not be loaded (counted, reported, not stored)
-            tries = store.tries(run_id, version) + 1 if hasattr(store, "tries") else LOAD_TRIES
+            asks = run_id is not None and stage["timeframe"] in TRY_AGAIN and hasattr(store, "tries")
+            before_now = store.tries(run_id, version) if asks else 0
+            tries = before_now + 1 if asks else LOAD_TRIES
+            missing = {c for c in coins if states[c].stages[k].checked_at != cutoff.isoformat()} if before_now else set()
             # Commodities and forex have breaks (grain sessions, the CME daily break, weekends) where a close has no
             # candle; crypto has a candle at every close and equities' closes follow their sessions, so only those two
             # markets read candle times (newest_close), from the candles the check has just loaded.
@@ -249,14 +262,15 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                               flicker=f.get("flicker", True) and k < n - 1,     # the entry stage: one No ends it
                               holds=(plain_doc.get("holds") or {}).get("closes"))
             again = bool(not_eval) and tries < LOAD_TRIES
-            store.finish(run_id, {"status": "failed" if again else "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
-                                  **({"error": f"{not_eval} assets had no prices; try {tries} of {LOAD_TRIES}"} if again else {}),
-                                  "checked": len(coins), "answers": {**tally, "version": version, "tries": tries,
-                                                                     "not_evaluated": not_eval,
-                                                                     "not_applicable": not_apply}})
+            late |= missing                      # asked again at this close: the stages after this one check them too
+            if run_id is not None:
+                store.finish(run_id, {"status": "failed" if again else "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
+                                      **({"error": f"{not_eval} assets had no prices; try {tries} of {LOAD_TRIES}"} if again else {}),
+                                      "checked": len(coins), "answers": {**tally, "version": version, "tries": tries,
+                                                                         "not_evaluated": not_eval,
+                                                                         "not_applicable": not_apply}})
             store.save_coins(f["id"], version, keep())
-            if again:                            # the answers we have are kept; an asset let through on the next try must still meet the stages after
-                held = cutoff
+            if again:
                 summary["for_prices"] = summary.get("for_prices", 0) + 1
             log(f"Funnel {f['name']} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
                 + (f", {stale} with no new candle at this close (not counted again)" if stale else "")
@@ -266,12 +280,16 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         except Exception as exc:                 # this stage only; its coins keep their places
             for c, st in before.items():
                 states[c] = st
-            held = cutoff                        # later stages at this close wait for it, as for prices still to come
+            if market == "equity":
+                held = cutoff                    # later stages at this close wait for it, as for prices still to come
             summary["failed"] += 1
             log(f"Funnel {f['id']} stage {k + 1} failed: {str(exc)[:200]}")
-            store.finish(run_id, {"status": "failed", "error": str(exc)[:500],
-                                  "finished_at": datetime.now(timezone.utc).isoformat()})
+            if run_id is not None:
+                store.finish(run_id, {"status": "failed", "error": str(exc)[:500], "answers": {},
+                                      "finished_at": datetime.now(timezone.utc).isoformat()})
     new = [c for c, st in states.items() if fn.alert_due(st)]
+    if not first_pass:                            # a first answer that came late belongs to the silent first pass
+        new = [c for c in new if not (c in late and c not in saved)]
     # a first run alerts only when asked: Settings › Alerts & email (10 Dec 2026), or the funnel's own older switch
     first_ok = (f.get("alerts") or {}).get("first_matches") or getattr(store, "first_run_alerts", lambda _o: False)(f["owner_id"])
     if first_pass and not first_ok:

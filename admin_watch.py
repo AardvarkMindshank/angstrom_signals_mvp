@@ -230,16 +230,20 @@ def report(db, now: datetime | None = None) -> list[str]:
         since = (now - timedelta(days=1)).isoformat()
         runs = (db.table("funnel_runs").select("status, checked, answers").gte("finished_at", since).limit(2000)
                 .execute().data or [])
+        import funnel_runner as fr
+
+        # a run waiting for a few assets' prices is asked again at the next pass: counted apart, a problem only when it ends unanswered
+        again = sum(1 for r in runs if fr.partial(r))
         checked = sum(int(r.get("checked") or 0) for r in runs if r.get("status") == "ok")
         unknown = sum(int((r.get("answers") or {}).get("unknown") or 0) for r in runs if r.get("status") == "ok")
         notapply = sum(int((r.get("answers") or {}).get("not_applicable") or 0) for r in runs if r.get("status") == "ok")
         unknown -= notapply
         noteval = sum(int((r.get("answers") or {}).get("not_evaluated") or 0) for r in runs if r.get("status") == "ok")
-        failed = sum(1 for r in runs if r.get("status") == "failed")
+        failed = sum(1 for r in runs if r.get("status") == "failed") - again
         share = unknown / checked if checked else 0
         flag = "PROBLEM" if checked and (share > 0.10 or noteval) or failed else "ok"
         out.append(f"FUNNEL STAGES (last 24 h): {flag}, {len(runs)} stage runs, {failed} failed, {checked} answers, "
-                   f"{unknown} Unknown ({share:.0%}), {notapply} not applicable, {noteval} not evaluated")
+                   f"{unknown} Unknown ({share:.0%}), {notapply} not applicable, {noteval} not evaluated, {again} runs waiting for prices")
     except Exception as exc:
         out.append(f"FUNNEL STAGES: not read ({type(exc).__name__})")
     try:                                                   # 🧭 how old members' open positions are (30 Dec 2026)

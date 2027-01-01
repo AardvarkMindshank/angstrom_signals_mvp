@@ -375,35 +375,60 @@ def _with_missing(answers, down):
     return evaluate, checked
 
 
+def _two(tf2="1D"):
+    stages = [{**STAGES[0], "timeframe": "1D"}, {**STAGES[1], "timeframe": tf2}]
+    return {**FUNNEL, "stages": stages}, stages[0]["set_body"]["n"], stages[1]["set_body"]["n"]
+
+
+def _pass(store, f, ev, minutes):
+    return fr.run_funnel(store, f, UNIVERSE, ev, pd.Timestamp("2026-11-10 00:20", tz="UTC") + pd.Timedelta(minutes=minutes), log=lambda *_: None)
+
+
 def test_an_asset_without_prices_is_asked_again_and_then_meets_the_next_stage():
-    """1 Jan 2027: the close was marked done, so the asset lost the day; and the next stage ran without it."""
-    store, yes = Retrying(), {"bitcoin": "yes", "solana": "yes"}
-    stages = [{**STAGES[0], "timeframe": "1D"}, {**STAGES[1], "timeframe": "1D"}]
-    f = {**FUNNEL, "stages": stages}
-    a, b = stages[0]["set_body"]["n"], stages[1]["set_body"]["n"]
-    now = pd.Timestamp("2026-11-10 00:20", tz="UTC")
+    """1 Jan 2027: the close was marked done, so the asset lost the day; and the next stage had run without it."""
+    store, (f, a, b), yes = Retrying(), _two(), {"bitcoin": "yes", "solana": "yes"}
     down = {a: {"solana"}}
     ev, checked = _with_missing({a: yes, b: yes}, down)
-    first = fr.run_funnel(store, f, UNIVERSE, ev, now, log=lambda *_: None)
-    assert first["for_prices"] and b not in checked                       # the second stage waits for the first to finish
-    assert store.saved["bitcoin"][1].stages[0].held and "solana" not in store.saved
+    _pass(store, f, ev, 0)
+    assert checked[b] == ["bitcoin"] and "solana" not in store.saved         # the others don't wait for it
+    assert fr.partial(store.runs[next(iter(store.runs))]) == 1
     down.clear()
-    fr.run_funnel(store, f, UNIVERSE, ev, now + pd.Timedelta(minutes=15), log=lambda *_: None)
-    assert {"bitcoin", "solana"} <= set(checked[b])
-    assert all(s.held for s in store.saved["solana"][1].stages)
-
-
-def test_after_three_tries_it_is_unknown_and_the_funnel_goes_on():
-    store = Retrying()
-    stages = [{**STAGES[0], "timeframe": "1D"}, {**STAGES[1], "timeframe": "1D"}]
-    a, b = stages[0]["set_body"]["n"], stages[1]["set_body"]["n"]
-    ev, checked = _with_missing({a: {"bitcoin": "yes"}, b: {"bitcoin": "yes"}}, {a: {"solana"}})
-    now = pd.Timestamp("2026-11-10 00:20", tz="UTC")
-    for i in range(3):
-        assert b not in checked
-        fr.run_funnel(store, {**FUNNEL, "stages": stages}, UNIVERSE, ev, now + pd.Timedelta(minutes=15 * i), log=lambda *_: None)
-    assert "bitcoin" in checked[b] and [r["status"] for r in store.runs.values()] == ["ok", "ok"]
+    _pass(store, f, ev, 30)
+    assert all(s.held for s in store.saved["solana"][1].stages) and checked[b] == ["bitcoin", "solana"]
+    assert not store.notes                                                   # its first answer, late, belongs to the silent first pass
     n = len(checked[a])
-    fr.run_funnel(store, {**FUNNEL, "stages": stages}, UNIVERSE, ev, now + pd.Timedelta(hours=1), log=lambda *_: None)
-    assert len(checked[a]) == n                                           # done for this close
+    _pass(store, f, ev, 60)
+    assert len(checked[a]) == n
 
+
+def test_after_three_tries_it_is_unknown():
+    store, (f, a, b) = Retrying(), _two()
+    ev, checked = _with_missing({a: {"bitcoin": "yes"}, b: {}}, {a: {"solana"}})
+    for i in range(4):
+        _pass(store, f, ev, 30 * i)
+    assert checked[a].count("solana") == 3 and store.saved["solana"][1].stages[0].answer == "unknown"
+    assert [r["status"] for r in store.runs.values()] == ["ok", "ok"]
+
+
+def test_a_fast_stage_never_asks_again():
+    """An hourly stage has a new close at every pass: asking again would leave it without an answer for ever (code review, 1 Jan 2027)."""
+    store, (f, a, b) = Retrying(), _two("1h")
+    ev, _ = _with_missing({a: {"bitcoin": "yes", "solana": "yes"}, b: {"bitcoin": "yes"}}, {b: {"solana"}})
+    _pass(store, f, ev, 0)
+    assert store.saved["solana"][1].stages[1].answer == "unknown" and all(r["status"] == "ok" for r in store.runs.values())
+
+
+def test_a_candidate_found_on_a_later_try_is_alerted_once_the_funnel_is_running():
+    store, (f, a, b), yes = Retrying(), _two(), {"bitcoin": "yes"}
+    down = {}
+    ans = {a: dict(yes), b: dict(yes)}
+    ev, checked = _with_missing(ans, down)
+    _pass(store, f, ev, 0)
+    day = 24 * 60
+    ans[a]["solana"] = ans[b]["solana"] = "yes"
+    down[a] = {"solana"}
+    _pass(store, f, ev, day)
+    assert not store.notes
+    down.clear()
+    _pass(store, f, ev, day + 30)
+    assert len(store.notes) == 1 and "SOL" in store.notes[0]["message"].upper()
