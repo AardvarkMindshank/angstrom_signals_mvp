@@ -445,7 +445,7 @@ function FunnelBar({ f, onPick }) {
             </div>
             {/* each funnel's own flow: the pool, then how many hold each stage, ending in Candidates / Flagged */}
             {(x.line || (x.id === f.picked && f.line)) && <p className="m fline"><Glyphs text={x.line || f.line} size={14} /></p>}
-            {x.id === f.picked && f.health && <p className="note bad">{plain(f.health)}</p>}
+            {x.id === f.picked && f.health && <p className={"note " + (f.health.startsWith("⏳") ? "warn" : "bad")}>{plain(f.health)}</p>}
           </div>
         ))}
       </div>

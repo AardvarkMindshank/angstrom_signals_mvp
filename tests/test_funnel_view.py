@@ -41,6 +41,17 @@ def test_stage_hover_explains():
     assert hover.startswith("In the pool")
 
 
+def test_waiting_for_a_few_prices_never_hides_a_failure_and_is_said_only_while_true():
+    now, close = pd.Timestamp("2026-11-10 12:00", tz="UTC"), "2026-11-10T00:00:00+00:00"
+    some = {"cutoff": close, "status": "failed", "error": "x", "checked": 5, "answers": {"not_evaluated": 1, "tries": 1}}
+    assert fv.health([some, None, None, None], F, now).startswith("⏳") and fv.fr.answered(some)
+    assert "failed" in fv.health([some, {"cutoff": close, "status": "failed", "error": "down"}, None, None], F, now)
+    assert fv.health([some, None, None, None], {**F, "paused": True}, now) is None
+    assert "has not been checked" in fv.health([{**some, "cutoff": "2026-11-05T00:00:00+00:00"}, None, None, None], F, now)
+    none = {**some, "checked": 1}
+    assert "failed" in fv.health([none, None, None, None], F, now) and not fv.fr.answered(none)
+
+
 def test_health_warns_on_failed_or_late_runs():
     now = pd.Timestamp("2026-11-10 12:00", tz="UTC")
     ok = [{"cutoff": "2026-11-10T00:00:00+00:00", "status": "ok"}, None, None, None]
