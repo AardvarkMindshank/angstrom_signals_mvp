@@ -6848,5 +6848,6 @@
   "This trade couldn't be read.": "この取引を読み込めませんでした。",
   "Your Trade log couldn't be read.": "あなたのTrade Logを読み込めませんでした。",
   "Changed here, but not saved for next time.": "ここでは変更されましたが、次回のためには保存されていません。",
-  "The newest table couldn't be read. This one is from {when}.": "最新の表を読み込めませんでした。この表は{when}のものです。"
+  "The newest table couldn't be read. This one is from {when}.": "最新の表を読み込めませんでした。この表は{when}のものです。",
+  "Not saved yet: your drawings are kept here and saved with your next change.": "まだ保存されていません。描いた内容はここに残り、次の変更と一緒に保存されます。"
 }

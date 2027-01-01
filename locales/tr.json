@@ -6848,5 +6848,6 @@
   "This trade couldn't be read.": "Bu işlem okunamadı.",
   "Your Trade log couldn't be read.": "Trade Log'unuz okunamadı.",
   "Changed here, but not saved for next time.": "Burada değişti, ama bir dahaki sefer için kaydedilmedi.",
-  "The newest table couldn't be read. This one is from {when}.": "En yeni tablo okunamadı. Bu tablonun zamanı: {when}."
+  "The newest table couldn't be read. This one is from {when}.": "En yeni tablo okunamadı. Bu tablonun zamanı: {when}.",
+  "Not saved yet: your drawings are kept here and saved with your next change.": "Henüz kaydedilmedi: çizimlerin burada tutuluyor ve bir sonraki değişikliğinle kaydedilecek."
 }

@@ -6848,5 +6848,6 @@
   "This trade couldn't be read.": "이 거래를 불러오지 못했어요.",
   "Your Trade log couldn't be read.": "내 Trade Log를 불러오지 못했어요.",
   "Changed here, but not saved for next time.": "여기에서는 바뀌었지만, 다음번에 쓸 수 있게 저장되지는 않았어요.",
-  "The newest table couldn't be read. This one is from {when}.": "최신 표를 읽지 못했어요. 이 표는 {when} 기준이에요."
+  "The newest table couldn't be read. This one is from {when}.": "최신 표를 읽지 못했어요. 이 표는 {when} 기준이에요.",
+  "Not saved yet: your drawings are kept here and saved with your next change.": "아직 저장되지 않았어요. 그린 내용은 여기에 남아 있고, 다음에 변경할 때 함께 저장돼요."
 }

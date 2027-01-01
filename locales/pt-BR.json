@@ -6848,5 +6848,6 @@
   "This trade couldn't be read.": "Não foi possível ler esta operação.",
   "Your Trade log couldn't be read.": "Não foi possível ler seu Trade Log.",
   "Changed here, but not saved for next time.": "Alterado aqui, mas não foi salvo para a próxima vez.",
-  "The newest table couldn't be read. This one is from {when}.": "Não foi possível ler a tabela mais recente. Esta é de {when}."
+  "The newest table couldn't be read. This one is from {when}.": "Não foi possível ler a tabela mais recente. Esta é de {when}.",
+  "Not saved yet: your drawings are kept here and saved with your next change.": "Ainda não salvo: seus desenhos ficam guardados aqui e serão salvos na sua próxima alteração."
 }

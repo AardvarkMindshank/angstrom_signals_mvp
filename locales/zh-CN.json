@@ -6848,5 +6848,6 @@
   "This trade couldn't be read.": "无法读取这笔交易。",
   "Your Trade log couldn't be read.": "无法读取你的 Trade Log。",
   "Changed here, but not saved for next time.": "这里已更改，但不会保存到下次使用。",
-  "The newest table couldn't be read. This one is from {when}.": "无法读取最新的表格。当前表格的时间是 {when}。"
+  "The newest table couldn't be read. This one is from {when}.": "无法读取最新的表格。当前表格的时间是 {when}。",
+  "Not saved yet: your drawings are kept here and saved with your next change.": "尚未保存：你的绘图会保留在这里，并在你下次更改时一起保存。"
 }
