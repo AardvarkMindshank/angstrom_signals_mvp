@@ -390,6 +390,11 @@ Cost estimate (to check against Anthropic's price list before setting limits): a
 system prompt (cached) plus the answer, a few US cents; with tools, 2 to 4 calls per question, roughly 1.5 to 2 times
 today. The Elite desk (bigger model, many steps) could be tens to hundreds of times a Navigator question.
 
+## First-principles model (Angus's idea, 2 Jan 2027, UNDER DISCUSSION; nothing built)
+
+- Doc: https://claude.ai/artifact/HJq2f1rejG2q1Krn9pMNRd . Five reasons a price moves (value, new facts, trend, snap-back, tide); same-reason signals averaged, reasons added, against normal noise.
+  Came after the funnel review of 2 Jan, whose five decisions were withdrawn: change nothing in signals, Groups, Sets or funnels until he agrees. Agents check facts; their agreement is not proof.
+
 ## Soundings: combining the ✅ rise results (on hold, 19 Nov 2026)
 
 - The three ✅ rise results on 100 coins mostly fire on different days (15-28% overlap). A rise followed: none held
