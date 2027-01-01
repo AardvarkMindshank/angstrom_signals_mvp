@@ -6850,7 +6850,6 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Abre no Canvas, ainda sem salvar: confira, mude e depois salve",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Rascunho feito pelo AI Navigator e ainda não salvo. Confira cada linha e depois salve.",
   "Open the draft Set": "Abrir o rascunho do Set",
-  "Type your trading capital above, or connect a platform, to size the trade.": "Digite acima seu capital para operar, ou conecte uma plataforma, para calcular o tamanho da operação.",
   "any day now": "a qualquer momento",
   "about {when}, not confirmed yet": "por volta de {when}, ainda não confirmado",
   "inside this trade's holding time.": "dentro do tempo de duração deste trade.",
@@ -6858,6 +6857,6 @@
   "within the 10 days we allow for a swing trade.": "dentro dos 10 dias que damos para um swing trade.",
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Grandes divulgações dos EUA e decisões de juros são verificadas apenas para as próximas 2 semanas; um trade de longo prazo pode durar meses.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Não conseguimos verificar todas as datas deste ativo agora. Antes de operar, procure você mesmo por um balanço da empresa ou uma decisão de juros.",
-  "Your trading capital, in US dollars": "Seu capital para operar, em dólares americanos",
-  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Não foi possível ler sua conta agora, então nenhum tamanho foi calculado. Tente novamente em um minuto."
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Não foi possível ler sua conta agora, então nenhum tamanho foi calculado. Tente novamente em um minuto.",
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Conecte uma plataforma para ver quanto comprar: o tamanho é calculado com base no dinheiro da sua própria conta."
 }

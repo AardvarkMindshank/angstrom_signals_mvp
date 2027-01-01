@@ -590,7 +590,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const cfd = p.side === "short" && (pf.code === "etoro" || pf.code === "etoro_demo");
   const checkFirst = (
     <div className="grp"><div className="lbl">{T("Check first")}</div>
-      {!cks.length && !others.length && ctx.events_read !== false && <Insight icon="circle-check" tone="good">{T("Nothing blocks this plan.")}</Insight>}
+      {!cks.length && !others.length && p.capital && ctx.events_read !== false && <Insight icon="circle-check" tone="good">{T("Nothing blocks this plan.")}</Insight>}
       {cks.map(([tone, icon, what]) => <Insight key={what} icon={icon} tone={tone}>{
               what === "short_spot" ? T("Short isn't possible on {platform}: it's a spot account.", { platform: pf.name })
               : what === "too_close" ? <>{(p.rows.length > 1 ? T("{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).", { platform: pf.name, pct: p.minPct, near: priceText(p.rows[0].stop), far: priceText(p.realStop) })

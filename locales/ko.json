@@ -6850,7 +6850,6 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Canvas에서 열려요. 아직 저장 전이니 확인하고 수정한 뒤 저장하세요",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "AI Navigator가 작성한 초안이며 아직 저장되지 않았어요. 한 줄씩 확인한 뒤 저장하세요.",
   "Open the draft Set": "초안 Set 열기",
-  "Type your trading capital above, or connect a platform, to size the trade.": "거래 규모를 계산하려면 위에 거래 자금을 입력하거나 플랫폼을 연결하세요.",
   "any day now": "곧 언제든",
   "about {when}, not confirmed yet": "{when}쯤, 아직 확정 아님",
   "inside this trade's holding time.": "이 거래의 보유 기간 안에 있어요.",
@@ -6858,6 +6857,6 @@
   "within the 10 days we allow for a swing trade.": "스윙 거래에 허용하는 10일 이내예요.",
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "미국의 주요 지표 발표와 금리 결정은 앞으로 2주까지만 확인해요. 장기 거래는 몇 달 동안 이어질 수 있어요.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "지금은 이 자산의 모든 일정을 확인하지 못했어요. 거래하기 전에 실적 발표나 금리 결정 일정을 직접 확인하세요.",
-  "Your trading capital, in US dollars": "내 거래 자본(미국 달러)",
-  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "지금은 계좌를 읽지 못해서 거래 규모를 계산하지 않았어요. 잠시 후 다시 시도해 주세요."
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "지금은 계좌를 읽지 못해서 거래 규모를 계산하지 않았어요. 잠시 후 다시 시도해 주세요.",
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "플랫폼을 연결하면 얼마나 살지 볼 수 있어요. 매수 규모는 내 계좌에 있는 자금을 기준으로 계산돼요."
 }

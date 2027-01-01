@@ -6850,7 +6850,6 @@
   "Opens it in Canvas, not saved yet: check it, change it, then save it": "Dibuka di Canvas, belum disimpan: periksa, ubah, lalu simpan",
   "Drafted by the AI Navigator and not saved yet. Check each line, then save it.": "Draf dibuat oleh AI Navigator dan belum disimpan. Periksa tiap baris, lalu simpan.",
   "Open the draft Set": "Buka draf Set",
-  "Type your trading capital above, or connect a platform, to size the trade.": "Ketik modal trading kamu di atas, atau hubungkan platform, untuk menentukan ukuran trade.",
   "any day now": "bisa kapan saja",
   "about {when}, not confirmed yet": "sekitar {when}, belum dikonfirmasi",
   "inside this trade's holding time.": "masih dalam masa tahan trade ini.",
@@ -6858,6 +6857,6 @@
   "within the 10 days we allow for a swing trade.": "masih dalam 10 hari yang kami berikan untuk swing trade.",
   "Big US releases and rate decisions are checked for the next 2 weeks only; a long-term trade can last months.": "Rilis data besar AS dan keputusan suku bunga hanya dicek untuk 2 minggu ke depan. Trade jangka panjang bisa berlangsung berbulan-bulan.",
   "We couldn't check every date for this asset just now. Look for an earnings report or a rate decision yourself before you trade.": "Saat ini kami tidak bisa mengecek semua tanggal untuk aset ini. Sebelum trading, cek sendiri apakah ada laporan keuangan atau keputusan suku bunga.",
-  "Your trading capital, in US dollars": "Modal trading Anda, dalam dolar AS",
-  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Saat ini akun Anda tidak bisa dibaca, jadi ukuran posisi tidak dihitung. Silakan coba lagi sebentar lagi."
+  "Your account couldn't be read just now, so no size is worked out. Please try again in a minute.": "Saat ini akun Anda tidak bisa dibaca, jadi ukuran posisi tidak dihitung. Silakan coba lagi sebentar lagi.",
+  "Connect a platform to see how much to buy: the size is worked out from your account's own money.": "Hubungkan platform untuk melihat berapa banyak yang perlu dibeli: ukurannya dihitung dari uang di akunmu sendiri."
 }
