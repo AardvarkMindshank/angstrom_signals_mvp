@@ -5,6 +5,7 @@ import { usd, moment } from "../lib/format.js";
 import { trendTone, toneColour } from "../lib/trend.js";
 import { savePriceAlert, deletePriceAlert, myPriceAlerts } from "../lib/priceAlerts.js";
 import { ConfirmPop } from "./Confirm.jsx";
+import { typed } from "../lib/typed.js";
 
 // 🔔 Price alerts (backlog, Angus 19 Dec 2026: "Yes to all"; trader-checked). A bell on each table row (Signals tables,
 // Trade Log › Open now) and on the asset page opens this sheet. A level, with "rises to" or "falls to" worked out from
@@ -113,11 +114,8 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
   };
   useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   const p = a.price;
-  // A price as typed: digits with one dot for decimals; commas only as thousands ("12,500.5"). Anything else (a comma
-  // for decimals, a minus sign) is refused with a word, never guessed (QA, 20 Dec 2026).
-  const typed = String(level).trim().replace(/^\$/, "");
-  const n = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(typed) ? Number(typed.replace(/,/g, "")) : /^\d*\.?\d+$/.test(typed) ? Number(typed) : NaN;
-  const bad = typed !== "" && !(n > 0) ? T("Type the price with a dot for decimals, e.g. 85000 or 0.512.") : "";
+  const n = typed(level, p);                         // as typed in any language; what it was read as is said back below
+  const bad = String(level).trim() !== "" && !(n > 0) ? T("Type the price with a dot for decimals, e.g. 85000 or 0.512.") : "";
   const mv = Number(String(move).replace(",", "."));
   const moveBad = String(move).trim() !== "" && !(mv > 0 && mv <= 100) ? T("A move between 0.1% and 100%.") : "";
   const ok = p > 0 && (kind === "move" ? mv > 0 && mv <= 100 : n > 0 && Math.abs(n - p) / p > 0.0005);
@@ -150,7 +148,7 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
               {!p ? T("MarketNavi doesn't price this asset, so an alert can't be checked.") : bad || (!ok ? T("Type a price, or tap one below.") : up
                 ? T("Alerts when the price rises to {level} ({pct} from now).", { level: usd(n), pct: `+${pctOf(p, n).toFixed(1)}%` })
                 : T("Alerts when the price falls to {level} ({pct} from now).", { level: usd(n), pct: `−${Math.abs(pctOf(p, n)).toFixed(1)}%` }))}
-              {far && <span className="warn"> {T("That's more than 50% from today's price: check it.")}</span>}</p>
+              {far && <span className="check"> {T("That's more than 50% from today's price: check it.")}</span>}</p>
             {picks.length > 0 && <div className="chips pachips" role="group" aria-label={T("Suggested levels")}>
               {picks.map(([name, v]) => <button key={name} type="button" className={n === v ? "on" : ""} onClick={() => setLevel(String(v))}><span>{name}</span> <b>{usd(v)}</b></button>)}
             </div>}
@@ -172,7 +170,7 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
         )}
         <label className="pafield"><span>{T("Note")}</span>
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={T("Optional")} maxLength={140} aria-label={T("Note")} /></label>
-        <p className="note">{T("Checked about every 5 minutes against MarketNavi's prices (shares and futures can be about 15 minutes late), using the high and low since the last check, so a quick spike still counts. If the price is already past it when you set it, you get the alert at the next check. Shares can open past a level overnight: the alert then says \"opened below\" or \"opened above\". Not instant, and not protection: the stop on your platform protects the money.")}</p>
+        <p className="note">{T("Checked about every 5 minutes against MarketNavi's prices (shares and futures can be about 15 minutes late), using the high and low since the last check, so a quick spike still counts. If the price is already past it when you set it, you get the alert at the next check. Shares can open past a level overnight: the alert then says “opened below” or “opened above”. Not instant, and not protection: the stop on your platform protects the money.")}</p>
         {err && <p className="bad" role="alert" style={{ margin: "10px 0 0" }}>{err}</p>}
         <div className="bar" style={{ marginTop: 14 }}>
           {existing && existing.id && <ConfirmPop className="ghost danger" title={T("Delete this alert")} ask={T("Delete the {symbol} alert?", { symbol: a.symbol })} yes={T("Delete")}

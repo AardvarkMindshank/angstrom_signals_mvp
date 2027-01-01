@@ -4195,3 +4195,4 @@ button.tk-wait::before { content: ""; position: absolute; inset: -11px -8px; }  
 .failed { margin: 0; color: color-mix(in srgb, var(--warn) 76%, var(--ang-text)); }
 .failed .linkish { min-height: 44px; min-width: 44px; }
 .failed small { display: block; margin-top: 2px; font-size: 13px; color: var(--ang-soft); }
+.pawhen .check { color: color-mix(in srgb, var(--warn) 76%, var(--ang-text)); font-weight: 600; }

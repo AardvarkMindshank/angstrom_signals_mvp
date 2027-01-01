@@ -57,3 +57,19 @@ def test_merging_keeps_both_devices_work():
     script = code + f"\nconst u=(x)=>x===null?undefined:x; console.log(JSON.stringify({json.dumps(cases)}.map(([b,a,n])=>merged(u(b),a,u(n)))))"
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
     assert got == [c[3] for c in cases]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_typed_price_is_read_as_it_was_meant():
+    code = (SRC / "lib" / "typed.js").read_text().replace("export function", "function")
+    cases = [("49.500", 50800, 49500), ("49.500", 48.9, 49.5), ("49,500", 50800, 49500), ("49,500", 48.9, 49.5), ("0,512", 0.5, 0.512), ("0,512", None, 0.512), ("0.512", None, 0.512),
+             ("85000", 50800, 85000), ("$12,500.5", 12000, 12500.5), ("12.500,5", 12000, 12500.5), ("1.234.567", None, 1234567), ("1,0546", 1.05, 1.0546), ("1,250", None, 1250), ("1.250", None, 1.25),
+             ("49’500", 50000, 49500), ("-5", 5, None), ("1,2,3", 5, None), ("1.2,3.4", 5, None), ("abc", 5, None), ("", 5, None), (".5", 0.5, 0.5), ("5.", 5, None)]
+    out = subprocess.run(["node", "-e", code + f"\nconsole.log(JSON.stringify({json.dumps(cases)}.map(([t,n])=>{{const v=typed(t,n);return isNaN(v)?null:v}})))"], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [c[2] for c in cases]
+
+
+def test_no_text_hides_from_the_translators():
+    """i18n.py's collector skips a text with a backslash in it, so the price alert's safety note stayed English in all 11 languages."""
+    bad = [h for h in _hits(r'T\("(?:[^"\\]|\\.)*\\"(?:[^"\\]|\\.)*"') if "admin" not in h]
+    assert not bad, "use “ ” inside a text, not \\\":\n" + "\n".join(bad)

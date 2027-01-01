@@ -9,6 +9,8 @@ import { usd } from "../../lib/format.js";
 import { popOut } from "../../lib/screen.js";
 import { currentSettings, keepChoice, notSaved, preferences, saveSettings } from "../../lib/account.js";
 import { extra } from "../../lib/store.js";
+import { whyFailed } from "../../lib/service.js";
+import Failed from "../../components/Failed.jsx";
 
 // 🌊 Ripples (3 Dec 2026, from the approved News Flow prototype): every story the news wire (news_wire.py) keeps, as it
 // lands, on a timeline that flows right to left. A story is a dot on its rail (crypto, stocks, markets & policy):
@@ -98,7 +100,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   const box = useRef(null);
   const [width, setWidth] = useState(1000);
   const [list, setList] = useState(null);          // the stories in view (live) or of the replayed day
-  const [err, setErr] = useState("");
+  const [err, setErr] = useState(null), [round, setRound] = useState(0);
   const [now, setNow] = useState(Date.now());
   const [mode, setMode] = useState("live");
   const [day, setDay] = useState(0);               // replay: days back
@@ -235,21 +237,21 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
       if (seen.current) landed.current.push(...big.filter((id) => !seen.current.has(id)).slice(-6));
       seen.current = new Set(big);
       if (loadedFrom.current == null) loadedFrom.current = Date.now() - SPAN - HOUR;
-      setList(rows); setErr("");
-    }).catch(() => live && setErr(T("The news couldn't load just now.")));
+      setList(rows); setErr(null);
+    }).catch(async (e) => { const w = await whyFailed(e); if (live) setErr(w); });
     get();
     const t = setInterval(get, 60000);
     return () => { live = false; clearInterval(t); };
-  }, [mode, SPAN]);
+  }, [mode, SPAN, round]);
   // Replay: a whole day (and the hours before it, so the screen starts full)
   useEffect(() => {
     if (mode !== "replay") return undefined;
     let live = true;
     const start = new Date(); start.setHours(0, 0, 0, 0); const from = start.getTime() - day * 24 * HOUR;
     setList(null); setHead(Math.min(Date.now(), from + 2 * HOUR)); seen.current = null; setPan(0);   // never ahead of now
-    loadStories(from - SPAN, Math.min(Date.now(), from + 24 * HOUR)).then((rows) => live && setList(rows)).catch(() => live && setErr(T("The news couldn't load just now.")));
+    loadStories(from - SPAN, Math.min(Date.now(), from + 24 * HOUR)).then((rows) => { if (live) { setList(rows); setErr(null); } }).catch(async (e) => { const w = await whyFailed(e); if (live) setErr(w); });
     return () => { live = false; };
-  }, [mode, day, SPAN]);
+  }, [mode, day, SPAN, round]);
   // The clock: the live time, or the playhead moving at the chosen speed
   // live: every 10 seconds (a dot moves about a pixel every 20 seconds, and redrawing hundreds of them every second made
   // the pond flicker, 4 Dec 2026); replay: every second, as the playhead runs
@@ -690,7 +692,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
       <div className="rpdesk">
         <div className={"rpstage rs-" + ringK + (dragging ? " dragging" : "")} ref={box} style={{ height: H }}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-          {err && <p className="rpempty">{err}</p>}
+          {err && <div className="rpempty"><Failed what={list ? T("The newest stories couldn't be read, so these may be out of date.") : T("The news couldn't be read.")} why={err} again={() => setRound((n) => n + 1)} /></div>}
           {!err && !list && <p className="rpempty">{T("Loading the news…")}</p>}
           {!err && list && !shown.length && <p className="rpempty">{T("No news in this window yet.")}</p>}
           {RAILS.map(([k, l]) => (

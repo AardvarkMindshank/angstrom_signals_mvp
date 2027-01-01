@@ -13,6 +13,7 @@ import { tradeMode, tp1Split, autoTrail, ticketAs } from "../../lib/trademode.js
 import { Sketch } from "../../components/SplitPick.jsx";
 import Mic from "../../components/Mic.jsx";
 import { stepPassed } from "../../components/TwoStep.jsx";
+import { typed } from "../../lib/typed.js";
 
 // 🎫 The trade ticket (docs/design/trade.md; mock-up approved by Angus, 21 Dec 2026). One ticket for every way in:
 // the Pro chart's "Send to Trade" (carrying its ladder), the asset page's "Trade now", the Watchlists rows, and each
@@ -24,7 +25,7 @@ const priceText = (v) => { if (v == null || !isFinite(v)) return "—"; const a 
   if (a < 1) return v.toLocaleString(undefined, { maximumSignificantDigits: 4 });      // 0.7655, not 0.765500
   const d = a >= 1000 ? 0 : a >= 100 ? 2 : 3;
   return v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }); };
-const num = (s) => { const t = String(s).trim().replace(/^\$/, ""); return /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t) ? Number(t.replace(/,/g, "")) : /^\d*\.?\d+$/.test(t) ? Number(t) : NaN; };
+const num = (s, near) => typed(s, near);
 // 🎫 The plan the Pro chart's ladder handed over: read once, then gone; ignored when older than 10 minutes, and every
 // value checked (it sits in the browser, so it is never trusted as it is).
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (Math.random() * 16) >> (c / 4)).toString(16)));
@@ -83,11 +84,11 @@ const handed = (key) => { try { return JSON.parse(sessionStorage.getItem(`mn_tic
 function PriceBox({ value, onChange, label, clearable }) {
   // clearable (Bareboat): emptying the box clears the value, so an optional number can be removed again
   const [txt, setTxt] = useState(value == null ? "" : priceText(value));
-  const focused = useRef(false);
+  const focused = useRef(false), was = useRef(value);               // the price when the box was opened: how "49.500" was meant
   useEffect(() => { if (!focused.current) setTxt(value == null ? "" : priceText(value)); }, [value]);
-  return <input type="text" inputMode="decimal" value={txt} aria-label={label} onFocus={() => { focused.current = true; }}
-    onBlur={() => { focused.current = false; const n = num(txt); setTxt(n > 0 ? priceText(n) : clearable && !txt.trim() ? "" : value == null ? "" : priceText(value)); }}
-    onChange={(e) => { setTxt(e.target.value); const n = num(e.target.value); if (n > 0) onChange(n); else if (clearable && !e.target.value.trim()) onChange(null); }} />;
+  return <input type="text" inputMode="decimal" value={txt} aria-label={label} onFocus={() => { focused.current = true; was.current = value; }}
+    onBlur={() => { focused.current = false; const n = num(txt, was.current); setTxt(n > 0 ? priceText(n) : clearable && !txt.trim() ? "" : value == null ? "" : priceText(value)); }}
+    onChange={(e) => { setTxt(e.target.value); const n = num(e.target.value, was.current); if (n > 0) onChange(n); else if (clearable && !e.target.value.trim()) onChange(null); }} />;
 }
 
 // 📱 A finger on a draggable level must not scroll the page. iPhones and Chrome ignore touch-action on a shape inside a

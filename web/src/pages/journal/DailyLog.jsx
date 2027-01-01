@@ -157,7 +157,6 @@ export default function DailyLog({ account, day: asked }) {
     if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [shownDay, days === null]);
 
-  if (days === null) return <div className="empty">{T("Loading…")}</div>;
   const label = platformNames(conns);
   const isFuture = (d) => d > today;
   const traded = tradedOn(trades), since = shiftDay(today, -90);
@@ -165,7 +164,6 @@ export default function DailyLog({ account, day: asked }) {
   // This morning's first step: the check-in on the last trading day (two weeks back at most), while it's still to do.
   const last = day === today ? lastTradingDay(days, traded, today, shiftDay(today, -14)) : null;
   const due = last && !checkedIn(days[last]) ? last : null;
-  if (days === null) return bad ? <Failed what={T("Your journal couldn't be read.")} why={bad} again={() => { setBad(null); setRound((n) => n + 1); }} /> : <div className="empty">{T("Loading…")}</div>;
   return (
     <>
       {bad && <Failed what={T("This week couldn't be read.")} why={bad} again={() => setRound((n) => n + 1)} />}
