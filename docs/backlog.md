@@ -4,6 +4,12 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
 
 
 - **1 Jan 2027, with step 2 (prices):** the trade ticket shows 1234.56 as "1,235" and 1.1735 as "1.174" but sends the full figure: show what is sent. And text that can't be read as a number ("64.250.5") must empty the value, not keep the last one.
+- **1 Jan 2027, NO NEW SIGNAL for the funnels (head-trader and Claude; Angus asked whether it was needed):** "strongest fifth / tenth" in whole_trade.md section A would be relative strength with a tighter
+  cut-off and buys later. Waiting for Angus's yes to drop it, and to make this the entry test for any new signal (one "no" keeps it out): 1. dated past trades, winners and losers, show what is lost without it; 2. a Set, then a setting,
+  then an extra figure on an existing signal are ruled out in that order; 3. independent evidence holds after costs in our markets; 4. it differs from every existing signal at least one time in five; 5. its data is dated as known at the time and a
+  failure is seen; 6. it has a family, name, picture, short-side meaning and a named Set that uses it.
+- **1 Jan 2027, AGREED by Angus (11:11):** fix the six faults found by the trader panel; funnels and today's Candidates come before the planning ticket; no emails to data suppliers yet ("We are not commercially launched").
+- **1 Jan 2027, from the panel:** Fibonacci with 3 orders chosen can give one order with no reason shown.
 - **1 Jan 2027:** watchlist_names.py:70 (the job that fills in coin names) still writes a whole crypto watchlist back; an asset added in that same second could be lost. Use watchlist_set.
 - **28 Dec 2026, funnel descriptions are English only:** the "about" line on the 11 provided funnels (funnel_editor.ABOUT, built from
   provided.FUNNELS and its notes) isn't in the 11 language files. Register it with i18n_terms and translate when the funnel list is settled.

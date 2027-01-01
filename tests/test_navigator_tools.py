@@ -53,9 +53,8 @@ def test_assets_resolve_from_the_watchlist_first():
     assert box._resolve("AAPL") == ("equity", "AAPL", "Apple")
 
 
-def test_draft_set_checks_and_stores_a_new_set_draft():
-    db = _Db()
-    box = _box(db)
+def test_draft_set_checks_a_new_set_and_hands_it_back():
+    box = nt.ToolBox(None, _Db(), "me", [], {"crypto": {}, "stock": {}})      # no old-app session, as in the service (it failed there, found 1 Jan 2027)
     out = box.run("draft_set", {
         "name": "Dip entry", "purpose": "Stoch RSI up from oversold with a yellow cross gone",
         "lines": [{"signal": "osc.stoch_rsi", "field": "turned_up_from_oversold_ago", "op": "within", "value": 3},
@@ -64,10 +63,9 @@ def test_draft_set_checks_and_stores_a_new_set_draft():
                     {"signal": "osc.wavetrend", "field": "turned_up_from_oversold_ago", "op": "within", "value": 3}]]})
     got = json.loads(out)
     assert got["built"] is True, got
-    row = db.rows[-1]
-    assert row["kind"] == "set" and row["draft_key"] == "new" and len(row["body"]["standalone"]) == 3
-    assert any("any" in line for line in row["body"]["lines"])
-    assert box.notes == ["draft_set"]
+    assert box.draft["name"] == "Dip entry" and len(box.draft["standalone"]) == 3
+    assert any("any" in line for line in box.draft["lines"])
+    assert box.failed == [] and box.notes == []
 
 
 def test_draft_set_refuses_unknown_signals_and_bad_values():

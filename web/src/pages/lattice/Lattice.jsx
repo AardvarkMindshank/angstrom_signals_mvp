@@ -101,7 +101,7 @@ function Editor({ kind, start: first }) {
 
   const open = useCallback(async (key) => {
     setStart(key); setScreen(null); setSearch(null); setErr(""); setAbout(null); fromDraft.current = false;
-    if (key === "fromsoundings") {                       // 🧩 Open as Set from Soundings: a new, unsaved Set
+    if (/^draft-/.test(key)) {                          // a Set drafted in Soundings or by the AI Navigator (lib/draftset.js): new, unsaved
       let got = null;
       try { got = JSON.parse(window.sessionStorage.getItem("mn_new_set") || "null"); window.sessionStorage.removeItem("mn_new_set"); } catch (e) { /* private window */ }
       setStart("new"); setSource(null);

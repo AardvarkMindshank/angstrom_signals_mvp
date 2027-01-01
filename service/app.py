@@ -1709,7 +1709,7 @@ def navigator(q: Question, who: Member = Depends(member)):
         raise HTTPException(502, "The Navigator couldn't answer just now. Please try again.")
     _asked[key] = used + 1
     print(f"navigator: answered in {time.time() - started:.1f}s", flush=True)
-    return {"answer": text, "notes": toolbox.notes, "used": used + 1, "limit": limit}
+    return {"answer": text, "notes": toolbox.notes, "draft": toolbox.draft, "used": used + 1, "limit": limit}
 
 
 @app.post("/navigator/stream")
@@ -1732,7 +1732,7 @@ def navigator_stream(q: Question, who: Member = Depends(member)):
             text = answer(lambda ev: lines.put(ev))
             _asked[key] = used + 1
             print(f"navigator: answered in {time.time() - started:.1f}s (streamed); steps {toolbox.timings}", flush=True)
-            lines.put({"t": "done", "answer": text, "notes": toolbox.notes, "used": used + 1, "limit": limit,
+            lines.put({"t": "done", "answer": text, "notes": toolbox.notes, "draft": toolbox.draft, "used": used + 1, "limit": limit,
                        "steps": toolbox.timings, "setup_s": round(started - setup_started, 1)})
         except Exception as exc:
             print(f"navigator: failed after {time.time() - started:.1f}s ({type(exc).__name__}, streamed)", flush=True)

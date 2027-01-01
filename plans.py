@@ -23,15 +23,16 @@ BETA_PLAN = "pro"
 DISPLAY_MODES = ("hide", "grey")
 DEFAULT_DISPLAY = "hide"
 
-# What each plan includes (the pricing page, website/pricing.html). Limits are starting points.
+# What each plan includes (the pricing page, website/pricing.html; tests/test_plans_page.py keeps them the same). Limits are starting points.
+# Radar scans: the app runs at most prism_scans.MAX_ACTIVE_SCANS on a timetable, every 4 hours at the fastest, so no plan promises more.
 LIMITS = {
     "free": {"watchlist": 10, "groups": 0, "sets": 0, "scans": 1, "scan_schedule": False, "funnels": 0,
              "studies": 0, "navigator_per_day": 5},
     "plus": {"watchlist": 30, "groups": 5, "sets": 5, "scans": 3, "scan_schedule": True, "funnels": 1,
              "studies": 2, "navigator_per_day": 25},
-    "pro": {"watchlist": 100, "groups": 25, "sets": 25, "scans": 15, "scan_schedule": True, "funnels": 10,
+    "pro": {"watchlist": 100, "groups": 25, "sets": 25, "scans": 5, "scan_schedule": True, "funnels": 10,
             "studies": 10, "navigator_per_day": 60},
-    "elite": {"watchlist": 250, "groups": None, "sets": None, "scans": 50, "scan_schedule": True, "funnels": 12,
+    "elite": {"watchlist": 250, "groups": None, "sets": None, "scans": 5, "scan_schedule": True, "funnels": 12,
               "studies": 30, "navigator_per_day": 150},
 }
 

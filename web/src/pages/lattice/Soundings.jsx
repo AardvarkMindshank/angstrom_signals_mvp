@@ -8,6 +8,7 @@ import Icon, { Glyphs } from "../../components/Icon.jsx";
 import Markdown from "../../components/Markdown.jsx";
 import soundingsChart from "../../generated/soundings_chart.js";
 import Failed from "../../components/Failed.jsx";
+import { openDraft } from "../../lib/draftset.js";
 
 // 🧭 Soundings (preview): what came before past rises and falls, found in the search years and checked on later years
 // the search never saw (service/soundings_page.py, from the last checked run). The chart is the classic one, drawn
@@ -57,8 +58,7 @@ function Results({ part, target }) {
     try {
       const r = await call("/soundings/set", { method: "POST", body: { condition: c.condition, target, lift: c.search_lift, later: c.lift, lang } });
       if (!r.ok) { setMsg(r.message); return; }
-      try { window.sessionStorage.setItem("mn_new_set", JSON.stringify({ model: r.model, message: r.message })); } catch (e) { /* private window */ }
-      window.location.hash = "canvas/sets/fromsoundings";
+      openDraft(r.model, r.message);
     } catch (e) { setMsg(T("That didn't work just now. Please try again.")); }
   };
   return (

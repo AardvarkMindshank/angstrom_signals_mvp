@@ -4,6 +4,7 @@ import { playVideo } from "./VideoPlayer.jsx";
 import { T, lang } from "../lib/i18n.js";
 import { askStream } from "../lib/service.js";
 import Mic from "./Mic.jsx";
+import { openDraft } from "../lib/draftset.js";
 // Pictures in answers (NavVisuals.jsx): loaded only when an answer has one. The tag pattern is NavVisuals.TAG.
 const Visual = lazy(() => import("./NavVisuals.jsx").then((m) => ({ default: m.Visual })));
 const TAG = /^\s*\[\[(asset|chart|compare|history|sets|tide)\b([^\]]*)\]\]\s*$/i;
@@ -71,7 +72,7 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
     };
     try {
       const got = await askStream(text, before.map(({ role, content }) => ({ role, content })), lang, [onScreen || "", extra || ""].filter(Boolean).join("\n"), onEvent);
-      const done = [...next, { role: "assistant", content: got.answer, notes: got.notes || [] }];
+      const done = [...next, { role: "assistant", content: got.answer, notes: got.notes || [], ...(got.draft ? { draft: got.draft } : {}) }];
       setChat(done); keep(done); keepId(chatId); filePast(chatId, done); setPast(pastChats());
     } catch (e) {
       setChat(before);
@@ -112,6 +113,7 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
         {chat.map((m, i) => (
           <div key={i} className={"navmsg " + m.role}>
             {m.role === "assistant" ? <Rich text={m.content} /> : m.content}
+            {m.draft && <button type="button" className="ghost bordered navdraft" title={T("Opens it in Canvas, not saved yet: check it, change it, then save it")} onClick={() => openDraft(m.draft, T("Drafted by the AI Navigator and not saved yet. Check each line, then save it."))}><Icon n="blocks" size={16} /> {T("Open the draft Set")}</button>}
             {(m.notes || []).map((n, j) => <div key={j} className="navnote">{n}</div>)}
           </div>
         ))}

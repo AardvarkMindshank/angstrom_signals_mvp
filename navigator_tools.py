@@ -9,7 +9,7 @@ Look (read only):
     soundings_results   what Soundings found before past rises and falls (crypto or equities)
 Build:
     draft_set           a new Set made of single signals and lines; checked by the Set editor's own rules and kept
-                        as an unsaved draft that opens in Signal Sets → ➕ New Set. Nothing is saved without the
+                        and handed back with the answer, to open in the Set editor. Nothing is saved without the
                         person's click.
 
 Rules the tools keep: no trading or posting; only this person's own Sets and the provided ones; the readings are live
@@ -71,8 +71,8 @@ TOOLS = [
          "market": {"type": "string", "enum": ["crypto", "equity"]},
          "move": {"type": "string", "enum": ["rise", "fall"]}}, "required": ["market", "move"]}},
     {"name": "draft_set",
-     "description": "Prepare a new Set from single signals, as an unsaved draft the person opens in Signal Sets "
-                    "(Start from: ➕ New Set) to check, change and save. All lines must hold for Yes; an 'any_of' "
+     "description": "Prepare a new Set from single signals, as an unsaved draft the person opens with the button "
+                    "under your answer (Open the draft Set) to check, change and save. All lines must hold for Yes; an 'any_of' "
                     "box holds when any one of its lines holds. Each line reads one signal's field with an "
                     "operator: gte, lte (numbers), is, is_not (labels), yes, no (yes/no fields), within (a 'candles "
                     "ago' field: in the last N candles). Use the exact signal ids, fields and labels from the "
@@ -93,6 +93,8 @@ class ToolBox:
         self.timings: list = []             # (look-up, seconds) for this question; also the AI steps (advisor)
         self.st, self.db, self.user_id = st, supabase, user_id
         self.saved, self.watchlist = saved or [], watchlist or {}
+        self.draft: dict | None = None      # a Set drafted for the person, checked by the editor's rules, not saved
+        self.failed: list[str] = []         # look-ups that broke, by name: counted in the log, so a broken tool is seen
         self.notes: list[str] = []          # what the tools did, shown under the answer (e.g. a draft is ready)
 
     # ------------------------------------------------------------------ dispatch
@@ -111,6 +113,8 @@ class ToolBox:
         except TypeError as exc:
             return f"The tool was called with the wrong inputs ({exc})."
         except Exception as exc:                               # a tool failing must not end the conversation
+            self.failed.append(name)
+            print(f"::warning::navigator tool failed: {name} ({type(exc).__name__})", flush=True)
             return f"The tool failed: {str(exc)[:300]}"
         self.timings.append((name, round(_time.time() - started, 1)))     # how long each look-up took (no data)
         text = out if isinstance(out, str) else json.dumps(out, default=str, ensure_ascii=False)
@@ -321,7 +325,6 @@ class ToolBox:
     def draft_set(self, name: str, lines: list[dict], purpose: str = "", any_of: list[list[dict]] | None = None):
         import re
 
-        import drafts as dr
         import lattice_sets as ls
 
         model = {"name": str(name)[:80], "purpose": str(purpose or "")[:200], "groups": [], "standalone": [],
@@ -363,12 +366,11 @@ class ToolBox:
         problems = ls.checks(clean, {})
         if problems["blocks"]:
             return {"built": False, "problems": problems["blocks"], "warnings": problems["warnings"]}
-        dr.remember(self.st.session_state, self.db, self.user_id, "set", "new", clean, ls.empty_model())
-        self.notes.append("draft_set")
+        self.draft = clean                            # goes back with the answer; the page shows "Open the draft Set"
         return {"built": True, "name": clean["name"], "warnings": problems["warnings"],
                 "description": ls.describe(clean, {}),
-                "next": "Tell the person: open Canvas → Signal Sets → Start from ➕ New Set; the draft opens "
-                        "there with a notice. They check it, change it if they like, and save it themselves."}
+                "next": "Tell the person: press Open the draft Set under this answer. They check it there, change it "
+                        "if they like, and save it themselves."}
 
 
 def _compact(value, depth: int = 0):

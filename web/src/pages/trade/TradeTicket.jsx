@@ -501,7 +501,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       const platform = (pfs.some((x) => x.code === from.platform) && from.platform) || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
       setCh({ fromLadder: !!from.prices, side: from.side || "long", style: from.style || "swing", market: from.market || (trending ? "trending" : "consolidating"),
         orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: from.stop ?? null, tp1: from.tp1 ?? null,
-        half: !!from.half, per: from.per || null, notp: !!from.notp, exits: from.exits || null, risk: from.risk || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: from.smaller ?? true });
+        half: !!from.half, per: from.per || null, notp: !!from.notp, exits: from.exits || null, risk: from.risk || (Object.entries(c.risk_levels || {}).find(([, v]) => v === from.risk_pct) || [])[0] || c.settings.risk || "balanced", capital: c.account && c.account.capital ? null : c.settings.capital || null, platform, smaller: from.smaller ?? true });
     };
     const fail = () => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") });
     if (round) {                    // a reload after sending or closing: the full context, choices kept
@@ -539,6 +539,9 @@ export default function TradeTicket({ assetKey, view: askedView }) {
       : T("A trailing exit, by hand: once a week, move the safety exit to about 3 weekly moves behind the best close so far, only ever closer."))
     : (autoOn ? T("A trailing exit that MarketNavi moves for you: from take profit 1, after each daily close, to 2.5 daily moves behind the best close so far (never below your average entry plus costs), only ever closer. If a close is already past it, MarketNavi closes the position.")
       : T("A trailing exit, by hand: after take profit 1, move the safety exit to your average entry. Then once a day after the close, move it to 2.5 daily moves behind the best close so far, only ever closer."));
+  // no platform connected: the money the trade is sized on, typed once and kept for the next ticket
+  const capTimer = useRef(null);
+  const typeCapital = (v) => { setCh((c) => ({ ...c, capital: v })); clearTimeout(capTimer.current); capTimer.current = setTimeout(() => keepChoice({ trade_capital: v }), 800); };
   const sentIds = useRef({});                         // the request IDs of each plan's orders, kept across Review boxes
 
   if (ctx === undefined || (ctx && ctx.ok && !ch && !ctx.demo_pending)) return <div className="page"><TicketLoading /></div>;
@@ -584,11 +587,11 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const crypto = ctx.kind === "crypto";
   const cks = makeChecks(pctx, p);
   const riskOptions = Object.entries({ ...(ctx.risk_levels || {}), ...(ch.risk === "custom" && ch.per ? { custom: ch.per } : {}) }).map(([k, v]) => [k, `${{ cautious: T("Cautious"), balanced: T("Balanced"), bold: T("Adventurous"), custom: T("Custom") }[k]} ${v}%`]);
-  const events = p.events.slice(0, 2), major = p.events.find((e) => e.major);
+  const major = p.events.find((e) => e.major), others = p.events.filter((e) => e !== major);      // every event while the trade would be held
   const cfd = p.side === "short" && (pf.code === "etoro" || pf.code === "etoro_demo");
   const checkFirst = (
     <div className="grp"><div className="lbl">{T("Check first")}</div>
-      {!cks.length && <Insight icon="circle-check" tone="good">{T("Nothing blocks this plan.")}</Insight>}
+      {!cks.length && !others.length && <Insight icon="circle-check" tone="good">{T("Nothing blocks this plan.")}</Insight>}
       {cks.map(([tone, icon, what]) => <Insight key={what} icon={icon} tone={tone}>{
               what === "short_spot" ? T("Short isn't possible on {platform}: it's a spot account.", { platform: pf.name })
               : what === "too_close" ? <>{(p.rows.length > 1 ? T("{platform} keeps safety exits at least {pct}% from each order's price, so they sit from {near} to {far}, and the size is worked out on those (to be confirmed on the demo).", { platform: pf.name, pct: p.minPct, near: priceText(p.rows[0].stop), far: priceText(p.realStop) })
@@ -596,6 +599,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               : what === "event" ? <><b>{major.name}</b> {T("on {when}, inside this trade's holding time.", { when: moment(major.at) })} {p.halve ? T("Your setting: go smaller, so the size is halved.") : ""}</>
               : what === "bad_stop" ? T("Your safety exit sits between the orders or on the wrong side: an order further out could only fill after it is hit. Put it past the deepest order.")
               : what === "far_stop" && p.why === "yours" ? T("Your safety exit is more than 50% from an order, so this can't be sent. Move it closer.")
+              : what === "far_stop" && p.style === "long" ? T("This asset's usual week now moves about {pct}%, so a long-term safety exit would sit more than 50% away and can't be sent. Choose Swing, or set a closer safety exit yourself.", { pct: Math.round((p.atr / p.price) * 100) })
               : what === "far_stop" ? T("The safety exit is more than 50% from an order, so this can't be sent. This asset may move too much in a day for this kind of trade.")
               : what === "bad_tp" ? T("Take profit 1 sits on the wrong side of the average entry, so the plan uses {price} instead. Put it past the average entry.", { price: priceText(p.tp1) })
               : what === "tpSide" ? (p.side === "long" ? T("A take profit for a long sits above every order's price and today's price.") : T("A take profit for a short sits below every order's price and today's price."))
@@ -609,6 +613,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               : what === "cash" ? T("More than your free cash on {platform}.", { platform: pf.name })
               : what === "unknown_held" ? T("No plan: we don't know the value of what you already hold.")
               : what === "capped" ? T("The size is capped at 20% of your capital in one position.") : null}</Insight>)}
+      {others.map((e) => <Insight key={e.name + e.at} icon="calendar"><b>{e.name}</b> {T("on {when}, while you'd still hold this.", { when: moment(e.at) })}</Insight>)}
           </div>
   );
 
@@ -685,6 +690,8 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           <div className="tk-sec">
             <h3><Icon n="shield" size={16} /> {T("Size")} <span className="m">{T("from your risk setting")}</span></h3>
             <Seg value={ch.risk} label={T("Risk per trade")} onPick={(v) => { setCh((c) => ({ ...c, risk: v, per: v === "custom" ? c.per || ctx.risk_levels.custom : null })); if (v !== "custom") keepChoice({ trade_risk: v }); }} options={riskOptions} />
+            {!onDemo && !(ctx.account || {}).capital && <div className="tk-cap"><span className="m">{T("Your trading capital, in dollars")}</span>
+              <PriceBox amount clearable value={ch.capital} label={T("Your trading capital, in dollars")} onChange={typeCapital} /></div>}
             <div className="figs">
               <div className="fig"><span className="m">{T("Total if all fill")}</span><span className="v">{usd(p.total)}</span></div>
               <div className="fig"><span className="m">{T("Average entry")}</span><span className="v">{priceText(p.avg)}</span></div>
@@ -692,7 +699,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               <div className="fig"><span className="m">{!p.tp1 ? T("Take profit 1") : split === "all" ? T("Take profit 1 (all of it sold)") : split === "none" ? T("Take profit 1 (nothing sold: it trails)") : T("Take profit 1 (on the third sold)")}</span>
                 <span className="v good">{p.gain1 != null && split !== "none" ? `+${usd(split === "all" && p.share1 ? p.gain1 / p.share1 : p.gain1)}` : "—"}</span></div>
             </div>
-            <p className="reason">{p.capital ? T("Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.", { capital: usd(p.capital) }) : T("Connect a platform or set your trading capital to size the trade.")}
+            <p className="reason">{p.capital ? T("Sized from the average entry down to the safety exit, after costs, on {capital} trading capital.", { capital: usd(p.capital) }) : T("Type your trading capital above, or connect a platform, to size the trade.")}
               {p.halve ? ` ${T("Halved because {event} falls inside the holding time.", { event: major.name })}` : ""}{p.capped ? ` ${T("Capped at 20% of your capital in one position.")}` : ""}{ch.half ? <> {T("Half size: this plan was made close to a big release.")} <button type="button" className="linkish" onClick={() => setCh((c) => ({ ...c, half: false }))}>{T("Use the full size")}</button></> : null}</p>
             <div className={"lev" + (p.needsMore > 0 ? " bad" : "")}><b><Icon n={p.needsMore > 0 ? "triangle-exclamation-point" : "check"} size={15} /> {p.needsMore > 0 ? T("More than your free cash") : cfd ? T("No leverage, but a CFD") : T("No leverage")}</b>
               <span className="reason">{p.cash == null ? T("Your free cash on {platform} isn't known yet: it shows after the next sync.", { platform: pf.name }) : p.needsMore > 0
@@ -723,7 +730,6 @@ export default function TradeTicket({ assetKey, view: askedView }) {
             {crypto && <Insight icon="hourglass">{T("Weekends: crypto books are thin, and a price can jump through the safety exit. The loss could then be bigger than planned.")}</Insight>}
             {!crypto && ctx.kind === "equity" && <Insight icon="hourglass">{T("Shares can open past the safety exit after a night or a weekend, and fill there.")}</Insight>}
           </div>
-          {events.length > 1 && <div className="grp"><Insight icon="calendar">{T("Next: {event} on {when}.", { event: events[1].name, when: moment(events[1].at) })}</Insight></div>}
         </aside>
       </div>
       {review && <Review ctx={ctx} p={p} ch={ch} george={george.current} pf={pf} assetKey={assetKey} store={sentIds.current} onClose={() => setReview(false)} onSent={() => { forget(assetKey); setReview(false); setViewNew(false); setRound((r) => r + 1); }} />}
