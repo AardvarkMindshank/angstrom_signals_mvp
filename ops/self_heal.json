@@ -7,7 +7,7 @@
    "what": "Twelve commodities (oil, gas, metals, grains) again had no price for the last trading day (31 December) after both evening updates, the second night running.",
    "cause": "Yahoo sends each day's commodity row blank (no open, high, low or volume) in the New York evening and completes it only in the early morning UK time. Both updates ran before that, so the app correctly kept the blank row out, and nothing updated again until the next evening.",
    "fix": "The update now also runs at 05:11 and 06:11 UTC on the mornings after each trading day, once Yahoo's row is complete. 31 December was filled this morning. A test fails if the morning updates are ever removed, and the daily check still says STALE if a day is missing.",
-   "commit": "PENDING"
+   "commit": "a81b9c0"
   },
   {
    "date": "2026-12-31",
