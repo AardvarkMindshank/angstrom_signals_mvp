@@ -88,3 +88,24 @@ def test_the_test_machine_has_the_data_services_packages():
     assert "-r service/requirements.txt" in Path("requirements-dev.txt").read_text(encoding="utf-8")
     if os.environ.get("GITHUB_WORKFLOW") == "Tests":
         assert importlib.util.find_spec("fastapi") and importlib.util.find_spec("jwt")
+
+
+def test_commodity_prices_are_tried_again_after_yahoo_completes_the_day():
+    """H15 (30 and 31 Dec 2026): Yahoo's commodity row for the day is blank until about 04:00 UTC and complete by
+    06:50, so both evening passes left the session out. The 5-minute worker's own lines for futures-recorder, run
+    for every minute of the week: a pass must start between 05:00 and 06:50 UTC after each New York session
+    (Tuesday to Saturday morning), and the evening one must stay."""
+    import subprocess
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / ".github/workflows/alerts.yml").read_text()
+    lines = [l.strip() for l in text.splitlines() if "start_if_quiet futures-recorder.yml" in l]
+    assert lines
+    script = "start_if_quiet() { echo \"$d $h $m\"; }\n" + \
+        "for d in 1 2 3 4 5 6 7; do for h in $(seq 0 23); do for m in $(seq 0 59); do\n" + "\n".join(lines) + "\ndone; done; done"
+    starts = {tuple(map(int, s.split())) for s in subprocess.run(["bash", "-c", script], capture_output=True, text=True).stdout.split("\n") if s}
+    for d in range(2, 7):
+        assert any(x[0] == d and (5, 0) <= (x[1], x[2]) <= (6, 50) for x in starts), f"no morning pass on day {d}"
+    for d in range(1, 6):
+        assert any(x[0] == d and x[1] == 23 for x in starts), f"no evening pass on day {d}"
+    assert not any(x[0] in (1, 7) and x[1] < 12 for x in starts)     # Sunday and Monday mornings follow no session
