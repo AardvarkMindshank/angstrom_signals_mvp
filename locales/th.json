@@ -6846,5 +6846,7 @@
   "Your review couldn't be read.": "อ่านรีวิวของคุณไม่ได้",
   "Your note couldn't be read.": "อ่านโน้ตของคุณไม่ได้",
   "This trade couldn't be read.": "อ่านเทรดนี้ไม่ได้",
-  "Your Trade log couldn't be read.": "อ่าน Trade Log ของคุณไม่ได้"
+  "Your Trade log couldn't be read.": "อ่าน Trade Log ของคุณไม่ได้",
+  "Changed here, but not saved for next time.": "เปลี่ยนที่นี่แล้ว แต่ไม่ได้บันทึกไว้สำหรับครั้งหน้า",
+  "The newest table couldn't be read. This one is from {when}.": "อ่านตารางล่าสุดไม่ได้ ตารางนี้เป็นข้อมูลจาก {when}"
 }

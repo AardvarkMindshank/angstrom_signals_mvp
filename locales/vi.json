@@ -6846,5 +6846,7 @@
   "Your review couldn't be read.": "Không đọc được Đánh giá của bạn.",
   "Your note couldn't be read.": "Không đọc được ghi chú của bạn.",
   "This trade couldn't be read.": "Không đọc được giao dịch này.",
-  "Your Trade log couldn't be read.": "Không đọc được Trade Log của bạn."
+  "Your Trade log couldn't be read.": "Không đọc được Trade Log của bạn.",
+  "Changed here, but not saved for next time.": "Đã đổi ở đây, nhưng chưa được lưu cho lần sau.",
+  "The newest table couldn't be read. This one is from {when}.": "Không đọc được bảng mới nhất. Bảng này là từ {when}."
 }

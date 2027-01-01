@@ -6846,5 +6846,7 @@
   "Your review couldn't be read.": "내 리뷰를 불러오지 못했어요.",
   "Your note couldn't be read.": "내 노트를 불러오지 못했어요.",
   "This trade couldn't be read.": "이 거래를 불러오지 못했어요.",
-  "Your Trade log couldn't be read.": "내 Trade Log를 불러오지 못했어요."
+  "Your Trade log couldn't be read.": "내 Trade Log를 불러오지 못했어요.",
+  "Changed here, but not saved for next time.": "여기에서는 바뀌었지만, 다음번에 쓸 수 있게 저장되지는 않았어요.",
+  "The newest table couldn't be read. This one is from {when}.": "최신 표를 읽지 못했어요. 이 표는 {when} 기준이에요."
 }

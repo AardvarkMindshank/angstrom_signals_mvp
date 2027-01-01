@@ -6846,5 +6846,7 @@
   "Your review couldn't be read.": "Impossible de lire votre revue.",
   "Your note couldn't be read.": "Impossible de lire votre note.",
   "This trade couldn't be read.": "Impossible de lire ce trade.",
-  "Your Trade log couldn't be read.": "Impossible de lire votre Trade Log."
+  "Your Trade log couldn't be read.": "Impossible de lire votre Trade Log.",
+  "Changed here, but not saved for next time.": "Modifié ici, mais non enregistré pour la prochaine fois.",
+  "The newest table couldn't be read. This one is from {when}.": "Impossible de lire le tableau le plus récent. Celui-ci date de {when}."
 }

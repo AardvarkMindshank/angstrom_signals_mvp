@@ -6846,5 +6846,7 @@
   "Your review couldn't be read.": "Ulasan Anda tidak bisa dibaca.",
   "Your note couldn't be read.": "Catatan Anda tidak bisa dibaca.",
   "This trade couldn't be read.": "Trade ini tidak bisa dibaca.",
-  "Your Trade log couldn't be read.": "Trade Log Anda tidak bisa dibaca."
+  "Your Trade log couldn't be read.": "Trade Log Anda tidak bisa dibaca.",
+  "Changed here, but not saved for next time.": "Sudah diubah di sini, tetapi tidak disimpan untuk lain kali.",
+  "The newest table couldn't be read. This one is from {when}.": "Tabel terbaru tidak bisa dibaca. Tabel ini dari {when}."
 }

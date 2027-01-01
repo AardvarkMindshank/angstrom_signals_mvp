@@ -6846,5 +6846,7 @@
   "Your review couldn't be read.": "あなたのレビューを読み込めませんでした。",
   "Your note couldn't be read.": "あなたのメモを読み込めませんでした。",
   "This trade couldn't be read.": "この取引を読み込めませんでした。",
-  "Your Trade log couldn't be read.": "あなたのTrade Logを読み込めませんでした。"
+  "Your Trade log couldn't be read.": "あなたのTrade Logを読み込めませんでした。",
+  "Changed here, but not saved for next time.": "ここでは変更されましたが、次回のためには保存されていません。",
+  "The newest table couldn't be read. This one is from {when}.": "最新の表を読み込めませんでした。この表は{when}のものです。"
 }
