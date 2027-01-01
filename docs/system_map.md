@@ -134,7 +134,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 
 | | |
 |---|---|
-| How often | Weekday evenings (23:41 UTC) |
+| How often | Weekday evenings (23:41 UTC), again in the morning (05:11 and 06:11 UTC) |
 | Why that often | Yahoo deletes expired contracts, so each day must be recorded |
 | From, in order | Yahoo |
 | Kept in | Database: futures_contracts, futures_open_interest (kept for good) |
@@ -146,7 +146,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 
 | | |
 |---|---|
-| How often | Weekday evenings after the recorder (23:41 UTC); the contract's newest bars are read live |
+| How often | Weekday evenings after the recorder (23:41 UTC), again at 05:11 and 06:11 UTC, when Yahoo's row for the day is complete; the contract's newest bars are read live |
 | Why that often | A finished day is one contract's own price and never changes; a change of contract only scales the days before |
 | From, in order | Yahoo: the busiest contract itself. Before 24 Dec 2026, its continuous history with the contract changes taken out beside later contracts or funds |
 | Kept in | Private storage bucket: prices/daily/commodity (11 years; the list also holds each contract used, when, and the likely error) |
@@ -328,7 +328,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | price-health.yml | 02:20 and 06:20 UTC daily | Checks and mends watched prices | 30 h |
 | equity-universe.yml | 22:41 UTC weekdays | Share list and report dates | 80 h |
 | cf-drivers.yml | 23:17 UTC daily | Rates, positions, oil and gas stocks | 30 h |
-| futures-recorder.yml | 23:41 UTC weekdays | Futures contracts, joined commodity prices | 80 h |
+| futures-recorder.yml | 23:41 UTC weekdays; again 05:11 and 06:11 UTC Tuesday to Saturday (Yahoo's row is complete only by morning) | Futures contracts, joined commodity prices | 80 h |
 | sec-filings.yml | 10:27 and 16:01 New York, weekdays | SEC results filings | 80 h |
 | cb-calendar-check.yml | Mondays 05:23 UTC | Central-bank dates | 200 h |
 | insiders.yml | 18th of the month | Directors' purchases | 800 h |

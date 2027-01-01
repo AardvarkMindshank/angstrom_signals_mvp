@@ -70,6 +70,10 @@ jobs:
           # 14 Dec 2026 (Angus): the jobs that had only GitHub's own timer, which skips many runs. Their timers stay as
           # a backup; each job is safe to run twice. The short waits let a test run by hand earlier not block the real one.
           if [ "$d" -le 5 ] && [ "$h" -eq 23 ] && [ "$m" -ge 41 ]; then start_if_quiet futures-recorder.yml 30; fi
+          # 1 Jan 2027 (H15 came back): Yahoo's commodity row for the day is blank (open, high, low 0, no volume) in the
+          # New York evening and until about 04:00 UTC, complete by 06:50 (30 and 31 Dec). Morning passes after each
+          # session add it; a pass with nothing new changes nothing.
+          if [ "$d" -ge 2 ] && [ "$d" -le 6 ] && { [ "$h" -eq 5 ] || [ "$h" -eq 6 ]; } && [ "$m" -ge 11 ]; then start_if_quiet futures-recorder.yml 30; fi
           if [ "$h" -eq 23 ] && [ "$m" -ge 17 ]; then start_if_quiet cf-drivers.yml 45; fi
           q30=$((m % 30)); if [ "$q30" -ge 7 ] && [ "$q30" -le 12 ]; then start_if_quiet set-studies.yml 20; fi
           if [ "$dom" -eq 18 ] && [ "$h" -eq 4 ] && [ "$m" -ge 37 ]; then start_if_quiet insiders.yml 45; fi

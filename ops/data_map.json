@@ -236,7 +236,7 @@
    ],
    "order": "Yahoo",
    "store": "Database: futures_contracts, futures_open_interest (kept for good)",
-   "refresh": "Weekday evenings (23:41 UTC)",
+   "refresh": "Weekday evenings (23:41 UTC), again in the morning (05:11 and 06:11 UTC)",
    "why": "Yahoo deletes expired contracts, so each day must be recorded",
    "readers": "weekly_video.py (checks its futures closes)",
    "check": "admin_watch.py RECORDERS",
@@ -253,7 +253,7 @@
    ],
    "order": "Yahoo: the busiest contract itself. Before 24 Dec 2026, its continuous history with the contract changes taken out beside later contracts or funds",
    "store": "Private storage bucket: prices/daily/commodity (11 years; the list also holds each contract used, when, and the likely error)",
-   "refresh": "Weekday evenings after the recorder (23:41 UTC); the contract's newest bars are read live",
+   "refresh": "Weekday evenings after the recorder (23:41 UTC), again at 05:11 and 06:11 UTC, when Yahoo's row for the day is complete; the contract's newest bars are read live",
    "why": "A finished day is one contract's own price and never changes; a change of contract only scales the days before",
    "readers": "Charts, stored prices, signals, funnels, Snapshot's gold and oil. Not Tides, crash or cycle studies, which read Yahoo's raw history",
    "check": "admin_watch.py COMMODITY PRICES; the job fails when a commodity is not brought up to date",
@@ -701,7 +701,7 @@
   },
   {
    "file": "futures-recorder.yml",
-   "when": "23:41 UTC weekdays",
+   "when": "23:41 UTC weekdays; again 05:11 and 06:11 UTC Tuesday to Saturday (Yahoo's row is complete only by morning)",
    "makes": "Futures contracts, joined commodity prices",
    "late_after_hours": 80
   },
