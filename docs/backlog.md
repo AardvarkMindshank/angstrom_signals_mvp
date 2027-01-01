@@ -392,7 +392,7 @@ today. The Elite desk (bigger model, many steps) could be tens to hundreds of ti
 
 ## First-principles model (Angus's idea, 2 Jan 2027, UNDER DISCUSSION; nothing built)
 
-- Doc: https://claude.ai/artifact/HJq2f1rejG2q1Krn9pMNRd . Five reasons a price moves (value, new facts, trend, snap-back, tide); same-reason signals averaged, reasons added, against normal noise.
+- Doc: https://claude.ai/artifact/HJq2f1rejG2q1Krn9pMNRd . Claude's five "reasons" are WITHDRAWN (Angus, 2 Jan, 01:25: don't re-sort the signals): the model uses the seven categories and 28 signals of signal_families.py; any change to those is discussed with him first.
   Came after the funnel review of 2 Jan, whose five decisions were withdrawn: change nothing in signals, Groups, Sets or funnels until he agrees. Agents check facts; their agreement is not proof.
 
 ## Soundings: combining the ✅ rise results (on hold, 19 Nov 2026)

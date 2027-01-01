@@ -5,7 +5,7 @@ if one seems wrong, say it is settled, when, and why it should change. Add a lin
 
 | Say | Not | Decided |
 |---|---|---|
-| **Signal** = one question about an asset; **variant** = another formula for the same question; a timeframe is a **setting** | counting variants or timeframes as signals ("61/63/64 signals") | 18 Nov 2026 (signal_families.py: 28 signals in 7 families; the library's 64 entries are variants). Angus again 2 Jan 2027: "really important". The first-principles model merges the 28 into 19 |
+| **Signal** = one question about an asset; **variant** = another formula for the same question; a timeframe is a **setting** | counting variants or timeframes as signals ("61/63/64 signals") | 18 Nov 2026 (signal_families.py: 28 signals in 7 families; the library's 64 entries are variants). Angus again 2 Jan 2027: "really important". Use the seven categories and 28 signals as they are: never sort them a new way without agreeing it with him first |
 | **Safety exit** ("Safety exit (stop-loss)" at first mention or in help) | stop, stop loss, "wrong if" | 11 Dec 2026 (backlog), 20 Dec 2026 (docs/design/trade.md section 0, "Naming": the whole app). Exceptions: a platform's own label ("On eToro the safety exit is called Stop Loss"), and "Trailing stop" as an order type |
 | **Equities**, "equity" in names (Equity breakout) | shares, stocks, for the market or in names. "16 shares" as a quantity is fine | 10 Nov 2026 ("equities, never shares"). The funnels provided since 19 Dec say "Shares ..." and break this: rename when they are rebuilt |
 | **Crypto** in names; coins for a count | | 10 Nov 2026 |
