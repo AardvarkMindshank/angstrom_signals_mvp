@@ -4,6 +4,8 @@
 
 alter table public.funnels alter column owner_id drop not null;
 alter table public.funnels add column if not exists provided_key text;
+-- {definition, logic: fingerprints of what it is and what it checks; closes: the newest closes it has finished}
+alter table public.funnels add column if not exists provided jsonb;
 create unique index if not exists funnels_provided_key on public.funnels (provided_key);
 
 -- exactly one of the two: a member's funnel has an owner, MarketNavi's has a key

@@ -278,24 +278,35 @@ def drivers_lines(d: dict, now: datetime) -> list[str]:
 
 
 def provided_line(db, now) -> str:
-    """MarketNavi's own funnels: are all of them there and running, and is each one's first stage up to date? (It checks every asset, so
-    it is due at every close; a later stage with nothing to check is not late.)"""
+    """MarketNavi's own funnels: is each one there, the same as its definition, and up to date? The first stage checks every asset, so it
+    is due at every close; a later one only when assets have reached it. And how big the shared answers have grown (they are never cleared)."""
     try:
         import pandas as pd
 
-        import funnel_templates as ft
         import funnel_view as fv
 
-        rows = db.table("funnels").select("id, provided_key, market, stages, paused").is_("owner_id", "null").execute().data or []
-        live = {r["provided_key"]: r for r in rows if not r.get("paused")}
-        missing, late = sorted(set(ft.running_funnels()) - set(live)), []
-        for key, f in sorted(live.items()):
-            run = fv.last_runs(db, f["id"], len(f["stages"]))[0]
-            if run is None or run.get("status") == "failed" and not fv.fr.partial(run) or \
-                    fv.behind(f["stages"][0], run, f.get("market") or "crypto", pd.Timestamp(now)):
-                late.append(key)
-        what = [f"missing {', '.join(missing)}"] * bool(missing) + [f"failed or late {', '.join(late)}"] * bool(late)
-        return f"PROVIDED FUNNELS: {'PROBLEM, ' + '; '.join(what) if what else 'ok'}, {len(live)} running"
+        fr = fv.fr
+        rows = db.table("funnels").select("id, provided_key, provided, paused, stages_version").is_("owner_id", "null").execute().data or []
+        live, wanted = {r["provided_key"]: r for r in rows if not r.get("paused")}, fr.provided_wanted()
+        bad: dict[str, list] = {"missing": [], "not the current version": [], "failed or late": []}
+        for key, f in sorted(wanted.items()):
+            row = live.get(key)
+            if row is None:
+                bad["missing"].append(key)
+                continue
+            if (row.get("provided") or {}).get("definition") != fr._sha(f):
+                bad["not the current version"].append(key)
+            for k, run in enumerate(fv.last_runs(db, row["id"], len(f["stages"]))):
+                if k and not (db.table("funnel_coins").select("coin_id", count="exact").eq("funnel_id", row["id"])
+                              .eq("stages_version", row["stages_version"]).gte("depth", k).limit(1).execute().count):
+                    break
+                if run is None or run.get("status") == "failed" and not fr.partial(run) or \
+                        fv.behind(f["stages"][k], run, f["market"], pd.Timestamp(now)):
+                    bad["failed or late"].append(f"{key} stage {k + 1}")
+                    break
+        answers = db.table("set_answers").select("answer", count="estimated").limit(1).execute().count
+        what = "; ".join(f"{w} {', '.join(v)}" for w, v in bad.items() if v)
+        return f"PROVIDED FUNNELS: {'PROBLEM, ' + what if what else 'ok'}, {len(live)} running, about {answers} shared answers kept"
     except Exception as exc:
         return f"PROVIDED FUNNELS: not read ({type(exc).__name__})"
 

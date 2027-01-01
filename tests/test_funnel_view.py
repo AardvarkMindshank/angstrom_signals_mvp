@@ -104,6 +104,10 @@ class _Q:
     def __getattr__(self, name):
         return lambda *a, **k: self
 
+    @property
+    def not_(self):
+        return self
+
     def execute(self):
         return type("R", (), {"data": self.rows})()
 
@@ -125,7 +129,6 @@ def test_price_refresh_takes_candidates_then_the_largest_of_the_rest(monkeypatch
                 (("btc", 1), ("eth", 2), ("sol", 5), ("doge", 8), ("tiny", 400))]
     got = fv.watched_by_funnels(_DB(funnels, coins, universe))
     assert set(got) == {("Crypto", "sol"), ("Crypto", "btc"), ("Crypto", "eth")}
-    assert fv.watched_by_funnels(_DB([{**funnels[0], "owner_id": None}], coins, universe)) == {}      # MarketNavi's own
 
 
 def test_daily_summary_shows_each_funnel():

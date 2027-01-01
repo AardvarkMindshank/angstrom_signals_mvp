@@ -216,8 +216,8 @@ def watched_by_funnels(supabase) -> dict[tuple[str, str], str]:
     """{(kind, id): name} for every asset on a funnel's shortlist or beyond (Shortlist, Flagged, Candidate), in any
     account. The background worker keeps their shared prices fresh like watchlist assets (run_alerts.py), so a
     Dynamic funnel table fills in quickly. News sentiment stays with Candidates only (funnel_runner)."""
-    funnels = [f for f in supabase.table("funnels").select("id, owner_id, market, stages, stages_version").execute().data or []
-               if f.get("owner_id")]                     # MarketNavi's own funnels don't add to the 5-minute price refresh
+    funnels = (supabase.table("funnels").select("id, market, stages, stages_version").not_.is_("owner_id", "null")
+               .execute().data or [])                    # MarketNavi's own funnels don't add to the 5-minute price refresh
     out: dict[tuple[str, str], str] = {}
     names: dict = {}
     for f in funnels:

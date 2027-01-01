@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from i18n import t
 
+import hashlib
 import json
 import time
 from datetime import datetime, timedelta, timezone
@@ -28,6 +29,7 @@ import cf_markets
 import funnel as fn
 
 BUDGET_SECONDS = 35 * 60
+PROVIDED_SECONDS = 8 * 60     # a pass spends at most this on MarketNavi's own funnels; what is left waits for the next pass
 HARD_SECONDS = 48 * 60          # a stage still running then is failed, so the next pass redoes it (the job is stopped at 55)
 STALE_CLAIM = timedelta(minutes=60)
 MAX_SENTIMENT = 10                  # news-sentiment runs per funnel pass (each one is a paid AI call)
@@ -437,42 +439,83 @@ def fair_order(funnels: list[dict]) -> list[dict]:
     return out
 
 
-def _logic(f: dict) -> list:
-    """What a funnel checks: each stage's settled Set and chart, and the pool. Names and notes don't count."""
-    import what_followed
-
-    return [(what_followed.logic_hash(stage_doc(f, s)), s["timeframe"]) for s in f["stages"]] + [f.get("pool") or {}]
+def _sha(x) -> str:
+    return hashlib.sha256(json.dumps(x, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
-def sync_provided(store, log=print) -> int:
-    """MarketNavi's own funnels in `funnels`, kept the same as provided.FUNNELS (the only place they are defined). Assets start again only
-    when what is checked has changed. One no longer provided is paused, never deleted. Returns how many rows were written."""
+def provided_wanted() -> dict[str, dict]:
+    """{provided_key: the row it should be}, from provided.FUNNELS, the only place these funnels are defined."""
     import funnel_templates as ft
 
-    wanted, have, wrote = json.loads(json.dumps(ft.running_funnels())), {r["provided_key"]: r for r in store.provided_rows()}, 0
-    for key, f in wanted.items():
-        row = {"name": f["name"], "direction": f["direction"], "market": f["market"], "stages": f["stages"], "pool": f["pool"],
-               "flicker": True, "alerts": {"in_app": False, "email": False}, "paused": False}
-        old = have.get(key)
-        if old is None:
-            store.save_provided(None, {**row, "provided_key": key})
-        elif any(old.get(k) != v for k, v in row.items()):
+    return {key: {"name": f["name"], "direction": f["direction"], "market": f["market"], "stages": f["stages"], "pool": f["pool"],
+                  "flicker": True, "alerts": {"in_app": False, "email": False}, "paused": False}
+            for key, f in json.loads(json.dumps(ft.running_funnels())).items()}
+
+
+def sync_provided(store, log=print) -> list[dict]:
+    """Keep MarketNavi's own rows in `funnels` the same as their definition, and give back the funnels to run. A row's `provided` notes
+    fingerprints of its definition and of what it checks, so a pass reads no stages from the database; assets start again only when
+    what is checked has changed. One no longer provided is paused, never deleted. One that couldn't be written isn't run."""
+    import what_followed
+
+    have, out, wrote = {r["provided_key"]: r for r in store.provided_rows()}, [], 0
+    wanted = provided_wanted()
+    for key, row in wanted.items():
+        old, definition = have.get(key), _sha(row)
+        note, version = (old or {}).get("provided") or {}, (old or {}).get("stages_version") or 1
+        fid = (old or {}).get("id")
+        if old is None or note.get("definition") != definition or old.get("paused"):
             try:
-                same = _logic(old) == _logic(row)
-            except Exception:                     # the old one can't be read any more: start again
-                same = False
-            store.save_provided(old["id"], {**row, **({} if same else {"stages_version": (old.get("stages_version") or 1) + 1}),
-                                            "updated_at": datetime.now(timezone.utc).isoformat()})
-        else:
-            continue
-        wrote += 1
+                # names and notes don't count: each stage's settled Set and chart, and the pool
+                logic = _sha([[what_followed.logic_hash(stage_doc(row, s)), s["timeframe"]] for s in row["stages"]] + [row["pool"]])
+                if old is not None and note.get("logic") != logic:
+                    version += 1
+                note = {"definition": definition, "logic": logic}
+                fid = store.save_provided(fid, {**row, "provided_key": key, "provided": note, "stages_version": version,
+                                                "updated_at": datetime.now(timezone.utc).isoformat()})
+                wrote += 1
+            except Exception as exc:
+                log(f"MarketNavi's own funnel {key} could not be written, so it isn't run: {str(exc)[:160]}")
+                continue
+        out.append({**row, "id": fid, "owner_id": None, "provided_key": key, "provided": note, "stages_version": version})
     for key, old in have.items():
         if key not in wanted and not old.get("paused"):
             store.save_provided(old["id"], {"paused": True})
             wrote += 1
     if wrote:
         log(f"MarketNavi's own funnels: {wrote} written, {len(wanted)} in all.")
-    return wrote
+    return out
+
+
+def run_provided(store, evaluate, now, log, universe, clock=time.monotonic) -> dict:
+    """MarketNavi's own funnels, after members' ones and with their own short time limit, so they never keep members' closes waiting.
+    One whose newest closes were all finished is passed over without reading its assets (4,700 rows every 15 minutes otherwise)."""
+    started, out = clock(), {"funnels": 0, "waiting": 0}
+    funnels = sync_provided(store, log)
+    turn = int(now.timestamp() // 900) % max(1, len(funnels))         # a slow one doesn't always go first
+    for f in funnels[turn:] + funnels[:turn]:
+        market = f["market"]
+        closes = {s["timeframe"]: latest_close(s["timeframe"], now, market).isoformat() for s in f["stages"]}
+        if f["provided"].get("closes") == closes:
+            continue
+        if clock() - started > PROVIDED_SECONDS:
+            out["waiting"] += 1
+            continue
+        if market == "equity" and any(_waits(evaluate, f, s, latest_close(s["timeframe"], now, market)) for s in f["stages"]):
+            out["waiting"] += 1                   # the night's saved prices aren't in yet
+            continue
+        members = universe(market)
+        if not members:
+            continue
+        try:
+            got = run_funnel(store, f, members, evaluate, now, log, out_of_time=lambda: clock() - started > PROVIDED_SECONDS,
+                             must_stop=lambda: clock() - started > PROVIDED_SECONDS * 1.5)
+            out["funnels"] += 1
+            if not (got.get("waiting") or got.get("failed") or got.get("for_prices")) and not store.unfinished(f["id"], list(closes.values())):
+                store.save_provided(f["id"], {"provided": {**f["provided"], "closes": closes}})
+        except Exception as exc:
+            log(f"Funnel {in_log(f)} failed: {str(exc)[:200]}")
+    return out
 
 
 def run_all(store, evaluate, now=None, log=print, budget_seconds=BUDGET_SECONDS, clock=time.monotonic,
@@ -487,32 +530,31 @@ def run_all(store, evaluate, now=None, log=print, budget_seconds=BUDGET_SECONDS,
             store.rename_old_names()
         except Exception as exc:
             log(f"Renaming ready-made funnels failed: {str(exc)[:160]}")
-    if not only and hasattr(store, "provided_rows"):
-        try:
-            sync_provided(store, log)
-        except Exception as exc:                  # members' funnels still run
-            log(f"MarketNavi's own funnels could not be updated: {str(exc)[:160]}")
-    active = store.active_funnels()               # members' first: MarketNavi's own take what time is left
-    funnels = fair_order([f for f in active if f.get("owner_id")]) + [f for f in active if not f.get("owner_id")]
+    funnels = fair_order(store.active_funnels())
     if only:
         funnels = [f for f in funnels if str(f.get("id")) == str(only)]
         log(f"Checking one funnel now: {in_log(funnels[0]) if funnels else only + ' (not active)'}")
     universes: dict[str, dict] = {}
-    for i, f in enumerate(funnels):
-        if clock() - started > budget_seconds:
-            out["waiting"] = len(funnels) - i
-            break
-        market = f.get("market") or "crypto"
+
+    def universe(market: str) -> dict:
         if market not in universes:
             try:
                 universes[market] = store.universe(market)
             except Exception as exc:
                 log(f"Funnel: the {market} universe could not be read: {str(exc)[:160]}")
                 universes[market] = {}
-        if not universes[market]:
-            log(f"Funnel: the {market} universe is empty (has the {market}-universe job run?)")
+            if not universes[market]:
+                log(f"Funnel: the {market} universe is empty (has the {market}-universe job run?)")
+        return universes[market]
+
+    for i, f in enumerate(funnels):
+        if clock() - started > budget_seconds:
+            out["waiting"] = len(funnels) - i
+            break
+        market = f.get("market") or "crypto"
+        members = universe(market)
+        if not members:
             continue
-        members = universes[market]
         if f.get("pool"):
             watch = None
             if (f.get("pool") or {}).get("watchlist_only") and hasattr(store, "watchlist"):
@@ -528,6 +570,11 @@ def run_all(store, evaluate, now=None, log=print, budget_seconds=BUDGET_SECONDS,
             out["funnels"] += 1
         except Exception as exc:
             log(f"Funnel {f['id']} failed: {str(exc)[:200]}")
+    if not only and not out["waiting"] and hasattr(store, "provided_rows"):
+        try:
+            out["provided"] = run_provided(store, evaluate, now, log, universe, clock)
+        except Exception as exc:
+            log(f"MarketNavi's own funnels did not run: {str(exc)[:200]}")
     return out
 
 
@@ -569,15 +616,25 @@ class SupabaseStore:
         return {r["coin_id"]: r for r in rows}
 
     def active_funnels(self) -> list[dict]:
-        return self.db.table("funnels").select("*").eq("paused", False).execute().data or []
+        """Members' funnels. MarketNavi's own are run by run_provided."""
+        return self.db.table("funnels").select("*").eq("paused", False).not_.is_("owner_id", "null").execute().data or []
 
     def provided_rows(self) -> list[dict]:
-        return self.db.table("funnels").select("*").is_("owner_id", "null").execute().data or []
+        return (self.db.table("funnels").select("id, provided_key, provided, paused, stages_version").is_("owner_id", "null")
+                .execute().data or [])
 
-    def save_provided(self, funnel_id, fields: dict) -> None:
-        """A row without an owner only: never a member's funnel, whatever id is passed."""
+    def save_provided(self, funnel_id, fields: dict) -> str:
+        """Writes a row without an owner only, never a member's funnel, whatever id is passed. Returns its id."""
         q = self.db.table("funnels")
-        (q.insert(fields) if funnel_id is None else q.update(fields).eq("id", funnel_id).is_("owner_id", "null")).execute()
+        rows = (q.insert(fields) if funnel_id is None else q.update(fields).eq("id", funnel_id).is_("owner_id", "null")).execute().data
+        if not rows:
+            raise RuntimeError("no row was written")
+        return rows[0]["id"]
+
+    def unfinished(self, funnel_id, closes: list[str]) -> bool:
+        """A stage at one of these closes failed, or a job was stopped in the middle of it."""
+        return bool(self.db.table("funnel_runs").select("id").eq("funnel_id", funnel_id).in_("cutoff", closes)
+                    .neq("status", "ok").limit(1).execute().data)
 
     def coins(self, funnel_id) -> dict[str, dict]:
         rows = self.db.table("funnel_coins").select("*").eq("funnel_id", funnel_id).execute().data or []
