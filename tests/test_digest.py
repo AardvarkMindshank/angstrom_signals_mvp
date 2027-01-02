@@ -256,10 +256,40 @@ def test_watchlist_pick_shares_ten_between_markets_strongest_first():
     stocks = [asset(f"s{i}", i * 10, "stock") for i in range(3)]
     picked = dict((m, (rows, total)) for m, rows, total in digest.pick_watchlist(crypto + stocks))
     rows, total = picked["crypto"]
-    assert total == 8 and [r["trend"] for r in rows] == [70, 60, 50, 10, 0]
-    assert [r["trend"] for r in picked["stock"][0]] == [20, 10, 0]
+    assert total == 8 and [r["trend"] for r in rows] == [70, 60, 50, 40, 20, 10, 0]      # the 2 rows equities cannot use
+    assert [r["trend"] for r in picked["equity"][0]] == [20, 10, 0]
     only = digest.pick_watchlist([asset(f"c{i}", i) for i in range(15)])
     assert len(only[0][1]) == 10
+
+
+def test_watchlist_names_each_market_never_stocks_for_currencies():
+    """2 Jan 2027, Angus: currency pairs and the dollar index were listed under "Stocks"."""
+    rows = [asset("USDCHF=X", 89, "stock", market_score=40), asset("DX-Y.NYB", 88, "stock", market_score=40),
+            asset("GC=F", 30, "stock", market_score=40), asset("NVDA", 50, "stock", market_score=40),
+            asset("bitcoin", 10, market_score=45)]
+    picked = {m: [r["key"] for r in rows_] for m, rows_, _ in digest.pick_watchlist(rows)}
+    assert list(picked) == ["crypto", "equity", "commodity", "forex"]
+    assert picked["forex"] == ["USDCHF=X", "DX-Y.NYB"] and picked["equity"] == ["NVDA"] and picked["commodity"] == ["GC=F"]
+    page, plain = digest._watchlist_section(rows, {})
+    assert "Stocks" not in page and "Stocks" not in plain
+    assert "Equities (market sentiment" in plain and "\nForex\n" in plain and "\nCommodities\n" in plain
+    assert page.count("Market sentiment") == 2          # crypto's and equities' only, never over forex or commodities
+
+
+def test_watchlist_hands_unused_rows_to_bigger_markets():
+    rows = ([asset(f"c{i}", i) for i in range(20)] + [asset("NVDA", 5, "stock"), asset("GC=F", 3, "stock")]
+            + [asset(t, i, "stock") for i, t in enumerate(["USDCHF=X", "DX-Y.NYB", "USDMXN=X", "GBPUSD=X", "EURUSD=X"])])
+    shown = {m: len(r) for m, r, _ in digest.pick_watchlist(rows)}
+    assert shown == {"crypto": 4, "equity": 1, "commodity": 1, "forex": 4} and sum(shown.values()) == 10
+
+
+def test_watchlist_market_says_so_when_the_list_fails(monkeypatch, capsys):
+    import cf_markets
+    monkeypatch.setattr(cf_markets, "market_of", lambda t: 1 / 0)
+    assert digest.watchlist_market(asset("USDCHF=X", 1, "stock")) == "forex"       # the ticker alone still decides
+    assert digest.watchlist_market(asset("GC=F", 1, "stock")) == "commodity"
+    assert digest.watchlist_market(asset("NVDA", 1, "stock")) == "equity"
+    assert "market of NVDA unknown" in capsys.readouterr().out
 
 
 def test_watchlist_section_colours_and_text():
