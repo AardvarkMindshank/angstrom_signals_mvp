@@ -109,3 +109,12 @@ def test_commodity_prices_are_tried_again_after_yahoo_completes_the_day():
     for d in range(1, 6):
         assert any(x[0] == d and x[1] == 23 for x in starts), f"no evening pass on day {d}"
     assert not any(x[0] in (1, 7) and x[1] < 12 for x in starts)     # Sunday and Monday mornings follow no session
+
+
+def test_both_test_runs_install_the_same_list():
+    """2 Jan 2027: every pull request failed one test ("No module named 'fastapi'") that passed on main: checks.yml kept its
+    own list of packages, so the fix made in tests.yml on 24 Dec never reached it."""
+    for f in ("tests.yml", "checks.yml"):
+        jobs = yaml.safe_load((Path(".github/workflows") / f).read_text())["jobs"]
+        runs = [s.get("run", "") for j in jobs.values() for s in j["steps"]]
+        assert any("pip install -r requirements-dev.txt" in r for r in runs), f
