@@ -1,5 +1,7 @@
 # The score, by how long each signal lasts (2 Jan 2027: FOR ANGUS TO AGREE, nothing built)
 
+**WITHDRAWN 2 Jan 2027. Do not build.** It added private Groups for George, which breaks the architecture rule in CLAUDE.md.
+
 Changes section F of whole_trade.md. Head-trader's design; Claude's first version (drop the "months" votes from a swing) was wrong: it mixed up how far
 back a signal looks with how long its message lasts, and would have removed the trend. Shapes only our own score. Nothing in the app is removed or
 changed for members: the joined ideas are NEW Groups, added beside today's question Groups, which stay (Angus, 2 Jan, 08:58).

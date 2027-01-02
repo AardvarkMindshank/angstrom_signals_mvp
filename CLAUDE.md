@@ -25,6 +25,12 @@ changes are checked by qa-tester (and ui-reviewer for anything visible) before A
 Words: docs/words.md holds every name already settled ("safety exit", not "stop"; "equities", not "shares"). Read it before writing a screen, a mock-up or a message
 that names things, and before proposing a name; ui-reviewer checks against it. Add a line when a word is decided. Never ask Angus about a word that is there.
 
+NOTHING IS MADE OUTSIDE THE ARCHITECTURE (Angus, 2 Jan 2027, no exceptions): signals -> Groups -> Sets -> funnels -> George. George, and every
+score, page and job, reads only the signals, Groups, Sets and funnels that members see on their own pages. No private, hidden or George-only
+Group, Set, funnel or rule, in any file. Running on the same engine is not enough. If something is missing, propose it as a normal one that
+everyone sees, or don't build it. Known breaches, to be put right once Angus agrees the plan: provided.case_groups (16 private Groups, 30 Dec) and
+provided.position_funnels (not built from Sets). Add nothing to either.
+
 Architecture: architecture-reviewer reviews any new job, data source or data path before it is built, against
 docs/system_map.md (one store and one loader per kind of data; nothing fails silently), and the whole system
 monthly. The map is ops/data_map.json (python data_map.py makes the page): any change to a source, a loader, a refresh rate
