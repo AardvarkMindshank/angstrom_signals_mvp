@@ -19,5 +19,12 @@ Record market, years, holding time, costs, later re-tests, and how much was read
 ## Outcome (Angus, 2 Jan 2027, 08:47): sections 1 to 4 of the proposed changes AGREED
 Recorded in the Sheet "Signals: long or short" (tabs Signals, Proposed changes, Research review). Nothing changed in the app; that needs its own plan.
 - Next rate decision and the Fed part of Rocks ahead: NO direction, long or short. A warning only (Angus: nobody knows the decision beforehand, and expectations are already priced in).
-- Fed odds as a signal: WITHDRAWN. At most, show the market's expectation beside the date. Don't propose it again as a direction.
+- Fed odds (a new idea, never in the app): NOT ADDING as a signal. At most, show the market's expectation beside the date. Don't propose it again as a direction.
 - Still open: questions for later (section 5) and cash profit (design first).
+
+## Standing rule (Angus, 2 Jan 2027, 08:58): nothing is removed from the app
+"Don't withdraw any signal in the app. Some users may have their own opinions on what they want to use despite its lack of support.
+And it's a research tool too. So please don't delete anything in the current architecture or structure or signal sets."
+- Every signal, variant, Group, Set and funnel stays, works as it does now, and stays available to members.
+- The agreed findings apply only to MarketNavi's own stacking model. New readings (e.g. a few weeks' momentum for crypto) are added beside the old, never in place of them.
+- Votes and warnings are a label inside that model. They don't limit what a member can use in a Set or a funnel.
