@@ -9,6 +9,8 @@ import os
 from supabase import create_client
 
 db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+import tides_store
+tides_store.configure(db)
 for key in ("Crypto|ethereum", "Stock|AAPL"):
     for style in ("swing", "long"):
         for side in ("long", "short"):
@@ -34,7 +36,7 @@ for key in ("Crypto|ethereum", "Stock|AAPL"):
                 r = engine.evaluate_one(sl.SignalRef.make(d, d.timeframes[0] if "1D" not in d.timeframes else "1D"), ctx)
                 v = r.value
                 if isinstance(v, dict):
-                    v = {k: x for k, x in v.items() if isinstance(x, (str, bool)) or k in ("adx", "strength", "percentile", "score", "days", "rsi")}
+                    v = {k: x for k, x in v.items() if isinstance(x, (str, bool)) or k.startswith(('change_vs','vs_','excess','ratio','move','relative','rs_','return')) or k in ("adx", "strength", "percentile", "score", "days", "rsi")}
                 print("  X", d.id, r.status, v if not isinstance(v, float) else round(v, 2), (r.notes or [""])[0][:120] if r.status != "ok" else "")
             except Exception as e:
                 print("  X", d.id, "FAILED", type(e).__name__, str(e)[:150])
