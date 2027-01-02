@@ -28,3 +28,6 @@ And it's a research tool too. So please don't delete anything in the current arc
 - Every signal, variant, Group, Set and funnel stays, works as it does now, and stays available to members.
 - The agreed findings apply only to MarketNavi's own stacking model. New readings (e.g. a few weeks' momentum for crypto) are added beside the old, never in place of them.
 - Votes and warnings are a label inside that model. They don't limit what a member can use in a Set or a funnel.
+
+## Agreed by Angus, 2 Jan 2027, 11:02
+Three roles: vote, warning, helper. Rocks ahead is a warning only. The score by time is designed in docs/design/score_by_time.md and waits for his yes.
