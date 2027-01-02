@@ -1,0 +1,24 @@
+Type,Signal,Now,Proposed,Why,Bar
+1. Change the meaning,Long-term momentum (crypto),12 months for every asset,"For crypto, add a reading over a few weeks, long side only. The short side stays low confidence. Other assets keep 12 months. We agree the exact length first, using a standard setting","Two independent studies, one running to August 2023, found rises carried on over weeks. Shorting falling coins mostly lost money",Meets the bar
+1. Change the meaning,Price change (crypto),A large rise with no news is short,"For crypto, a large rise no longer points down. Large falls: low confidence, no change yet. Shares stay as they are","Same two studies, so this and the row above count as one piece of evidence",Meets the bar
+1. Change the meaning,Earnings drift (large US shares),Good results are long for up to 3 months,No long or short after the day of the report,"Two studies: gone for large shares since 2006, and near zero overall after 2017. Judged from a summary and part of a paper",Meets the bar
+2. Lower our confidence,Next rate decision; Rocks ahead (Fed part),Long the day before,Long side: low confidence. Treat the date mainly as a warning. Jobs reports unchanged,The rise before Fed decisions had all but gone after 2015,One study
+2. Lower our confidence,Earnings date (US),Long before a report,Long side: low confidence. Treat the date mainly as a warning,The gain was near zero in the US in 2005 to 2016,One study
+2. Lower our confidence,Volatility,"Calm is long, wild is short",Low confidence as a direction. Use it as a caution on size: bigger swings mean bigger losses on the same position,"Later studies found the benefit failed in real time and after costs. They tested share portfolios, not our rule",Not enough to change it
+2. Lower our confidence,Candle,Long or short on its own,"Low confidence on its own. Use it to time an entry, as our library already says","Two studies found no value, one found some. Shares only",Not enough to change it
+2. Lower our confidence,Speculator positioning,Extremes point the other way,"Keep the logic, low confidence","Positions followed prices and didn't lead them, mostly in farm markets we don't cover",Not enough to change it
+2. Lower our confidence,Analyst momentum,Long when analysts raise their views,"Same direction, lower confidence",No drift found after rating changes in 2003 to 2010,One study
+2. Lower our confidence,Funding rate; Long/short account ratio; Crowding,"Crowd short is long, crowd long is short","Keep the logic. Only 'very crowded longs' has support, and only for the futures price gap","Nothing found for the long side, or for counting accounts",One study
+3. Correct our reasons,Anchored VWAP,Buyers in profit are relaxed,"In shares, holders in profit tend to sell too early and holders at a loss hang on, so news reaches the price slowly. Not shown for crypto",Two share studies of a similar measure,Wording
+3. Correct our reasons,Support and resistance,"Once a level breaks, those orders are used up","A break can trigger safety exits and speed the move up, for hours",A study of currency orders,Wording
+3. Correct our reasons,Divergence,A turn is near,"A turn is somewhat likelier, but most turns come without one",Two studies,Wording
+4. Remove wrong links,Volatility; Open interest and price; Crowding; Session levels; Seasonal tendency,Linked as support,"Remove, or mark 'tested something different'",The studies didn't test our signal,Wrong link
+5. Questions for later,Relative volume,Takes the direction of the day,Does a busy fall really point down?,"One share study, to 1996, says not",Not met
+5. Questions for later,Short interest,Adds both measures together,Should days to cover lead?,One good study,Not met
+5. Questions for later,Asset headline sentiment,The latest score,"Average over a week, and let bad news count for longer?",One good study,Not met
+5. Questions for later,Insider buying,6 to 12 months,"One month, when several insiders buy together?","One published study, one draft",Not met
+5. Questions for later,Rate gap trend,The gap and its 3-month change,Should the size of the gap lead?,"One study, of the size only",Not met
+5. Questions for later,Room to target,The average target,Count it only when analysts agree?,One study,Not met
+5. Questions for later,Chart shapes,Found within the last 50 candles,Stop counting a shape after ten candles? Don't add new shapes yet,Any effect had gone within two weeks. Triangles and rectangles: nothing left after costs in a currency test,Not met
+6. Add (design first),Cash profit (from your free cash flow idea),Not in the app,"A Company signal for shares, measured over years",Two teams found it in US shares,Candidate
+6. Add (design first),Fed odds,Not in the app,Gives Next rate decision a direction: what the market expected against what happened,"A surprise cut of 0.25% lifted US shares about 1%. Shares kept drifting for about 15 days, measured only to 2009",Candidate
