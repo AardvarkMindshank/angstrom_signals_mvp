@@ -1,0 +1,50 @@
+Category,Signal,Variants,Role,Over,Confidence,Why,In the 29 December score?
+Trend,Trend direction,Trend direction; Multi-timeframe alignment; Ichimoku,Vote,Months,,Points up or down by itself.,Trend
+Trend,Moving averages,Two moving averages; Moving averages 50 and 200; Moving average,Vote,Months,,"Same idea as Trend direction, so they share one vote.",Trend
+Trend,Long-term momentum,12-month momentum (all but crypto),Vote,Months,,Up or down over the past year.,No
+Trend,Long-term momentum,"A few weeks' momentum (crypto), not built yet",Vote,Weeks,Low for short,Long side supported by two studies.,No
+Trend,Breakouts,Donchian channel,Vote,Weeks,,A new high or low in its range.,Finds the trade
+Trend,Relative strength,Against the S&P 500 or Bitcoin,Vote,Months,,"Beating its market is long, lagging is short. It can still fall with the market.",Finds the trade (equities)
+Momentum and stretch,Overbought / oversold,RSI; Stochastic; Bollinger Bands; Stoch RSI,Vote,Days,,"Oversold is long, overbought is short. Often the opposite of Trend, over a shorter time.",Stage (RSI and Bollinger mark a stretched move; no vote)
+Momentum and stretch,MACD,MACD,Vote,Weeks,,"Above or below zero, rising or falling.",Stage
+Momentum and stretch,Price action,Momentum direction,Vote,Days,,Up or down right now.,Stage
+Momentum and stretch,Price action,Price change (all but crypto),Vote,Weeks,,An extreme move with no news should partly reverse.,No
+Momentum and stretch,Price action,Price change (crypto),Vote,Weeks,Low,"Only a large fall points anywhere, and weakly.",No
+Momentum and stretch,Price action,Candle,Vote,Days,Low,"Points up or down, but weak alone. Best for timing an entry.",No
+Momentum and stretch,Divergence,Regular; Hidden,Vote,Weeks,Low for regular,"Regular points to a turn, hidden to the trend carrying on.",Open positions only
+Momentum and stretch,Sonar,WaveTrend; Sonar markers,Vote,Days,,Each has an up and a down reading.,Stage
+Momentum and stretch,Sonar,Candle pressure,Vote,Weeks,,Whether candles mostly close up or down.,Money
+Momentum and stretch,Sonar,Sonar dot build-up,Vote,Days,Low,"A dot may be close, so it shares WaveTrend's vote.",No
+Volume and money flow,Volume,Relative volume,Helper,Days,,No direction of its own. It says how seriously to take the move it came with.,"Shown, no vote"
+Volume and money flow,Money flow,On-balance volume; Chaikin Money Flow; Money Flow Index,Vote,Weeks,,Shows whether volume is behind the rises or the falls.,Money
+Volume and money flow,Money flow,Volume-backed candle,Vote,Days,,"One big candle on heavy volume, up or down.",Money
+Structure,Support and resistance,Support and resistance zones,Vote,Days,,"Holding support is long, failing at resistance is short. It also shows where to put the safety exit.",Planning only
+Structure,Market structure,Market structure; Structure breaks,Vote,Weeks,,"Higher highs and lows, or the reverse.",Stage (Market structure); open positions only (Structure breaks)
+Structure,Chart shapes,Head and shoulders and its inverse; double top and double bottom,Vote,Weeks,,"Points one way once the shape is confirmed, and for a limited time.",Stage
+Structure,Levels made by trading,Anchored VWAP; Volume profile; Fair value gaps,Vote,Days,,Above or below a level that matters. They also show where to enter.,No
+Structure,Session levels,"Opening range; yesterday's high, low and close; the gap",Vote,Same day,,For day trades only.,No
+Regime and sentiment,Headline sentiment,Asset headline sentiment; News on the asset,Vote,Days,,"Good news long, bad news short.",Reason
+Regime and sentiment,Headline sentiment,Market headline sentiment,Vote,Weeks,,"Only at extremes: gloom is long, excitement is short.",No
+Regime and sentiment,Regime and volatility,Regime (ADX),Helper,Weeks,,"Decides which votes to trust: trend signals in a strong trend, stretch signals in a sideways market.",Open positions only
+Regime and sentiment,Regime and volatility,Volatility against its average (ATR),Warning,Weeks,,"Bigger swings mean bigger losses on the same position. Affects size, not direction.",Filters crypto breakouts; sizes and safety exits
+Regime and sentiment,Tides,Tide; One current,Vote,Months,,The wind is with the asset or against it.,Context (Tide); No (One current)
+Regime and sentiment,Tides,Sea state; Rocks ahead,Warning,Days,,"Rough conditions, or a big release coming. This also drops the small long lean before jobs reports.",Warning
+Regime and sentiment,Rate decisions,Next rate decision,Warning,Days,,"A jump could come, in either direction.",No
+Regime and sentiment,Seasonal tendency,Seasonal tendency,Vote,Weeks,Low,How this month has usually gone. Few years to go on.,No
+Positioning and flows,Positioning and flows,Funding rate; Long/short account ratio,Vote,Weeks,"Low, except Funding rate when longs are very crowded","Only at extremes, and against the crowd.",Crowd (Long/short ratio only; Funding rate held back)
+Positioning and flows,Positioning and flows,Open interest and price,Vote,Days,,New bets carry a move on; closing bets don't.,"Agreed as shown, no vote; not built"
+Positioning and flows,Positioning and flows,Liquidation sweep,Vote,Days,,"Forced out, and price has come back.",No
+Positioning and flows,Positioning and flows,Liquidations,Helper,Days,,"Shows who was forced out, but not whether it is over.",No
+Positioning and flows,Positioning and flows,Liquidation levels (estimate),Vote,Days,Low,Price may be drawn to the bigger cluster. Our own estimate.,No
+Positioning and flows,Positioning and flows,Options max pain,Vote,Days,Low,Only in the last days before expiry.,No
+Positioning and flows,Positioning and flows,Bitcoin ETF flows,Vote,Days,Low,Money coming in or going out.,No
+Positioning and flows,Positioning and flows,Stablecoin supply,Vote,Weeks,Low,"New dollars arriving in crypto, or leaving.",No
+Positioning and flows,Short interest and crowding,Short interest,Vote,Months,,Heavily shorted is short. A squeeze is the exception.,Reason
+Positioning and flows,Short interest and crowding,Crowding,Vote,Weeks,Low,"Same idea as Funding rate, so they share one vote.",Crowd
+Positioning and flows,Commodity and currency drivers,Speculator positioning,Vote,Months,Low,"Only at extremes, and against the crowd.",Crowd
+Positioning and flows,Commodity and currency drivers,Rate gap trend,Vote,Months,,Money moves to where it earns more.,Reason
+Positioning and flows,Commodity and currency drivers,"Stocks against normal (oil, gasoline, natural gas)",Vote,Months,,"Short supply is long, plentiful supply is short.",Reason
+Company,Analysts,Analyst momentum; Room to target,Vote,Months,Low,Views rising or falling; price below or above target.,Reason
+Company,Insiders,Insider buying,Vote,Months,,Long only. No buying says nothing.,Reason
+Company,Earnings,Earnings date,Warning,Days,,"A jump could come, in either direction.",Blocks new trades
+Company,Earnings,Earnings drift,Vote,Same day,,"Only known after the first day's close, so in practice no vote for large US shares.","Reason (still votes, for up to 48 days)"
