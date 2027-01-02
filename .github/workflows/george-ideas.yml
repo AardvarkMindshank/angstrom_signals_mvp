@@ -4,8 +4,6 @@ name: george-ideas
 on:
   schedule:
     - cron: "20 3 * * *"          # a backup: alerts.yml starts it on time
-  push:
-    branches: [george-ideas]       # a test run of a work branch
   workflow_dispatch:
     inputs:
       again:
