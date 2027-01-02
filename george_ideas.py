@@ -1,10 +1,10 @@
-"""🧭 George's new ideas: what the app's own provided funnels let through, scored (docs/design/whole_trade.md, "The ideas row").
+"""🧭 George's new ideas: what the app's own provided funnels let through (docs/design/whole_trade.md, "The ideas row").
 
 Nothing here decides what to buy. The two provided breakout funnels (provided.FUNNELS) are run stage by stage through the
 funnels' own engine and shared answer store, so George's list is what a member sees for the same funnel at the same close.
-Each asset that passes every stage gets the six questions and the score (service/george.py). Buying only: shorts are for paper. The page shows +20 and above, best first; the rest are counted.
+Every asset that passes every stage is shown, the largest first. Buying only for now.
 
-Writes to the private bucket "george": history/<market>/<close>.json (every score kept, never overwritten), then ideas.json,
+Writes to the private bucket "george": history/<market>/<close>.json (never overwritten), then ideas.json,
 one block per market with its own close and state: a market that fails keeps its earlier block, dated. Never the public
 briefings bucket: Yahoo's prices are not ours to publish. The log prints counts only.
 
@@ -20,16 +20,12 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-import trade_case
-
-BUCKET, FILE, VERSION = "george", "ideas.json", 1
+BUCKET, FILE, VERSION = "george", "ideas.json", 2
 MARKETS = ("crypto", "equity")
-MIN_SCORE = 20
 TRIES = 7                                               # every start of a day, so the later price loads are used too
 COINS_FROM = (1, 30)                                    # UTC: the day's coin list starts at 01:15
-STYLE = {"Swing": "swing", "Position": "long"}         # a funnel's style → the ticket's and the questions' style
-# How "how far along is the move?" is read (whole_trade.md B2): buying a stretched breakout counts against, a dip isn't judged on momentum
-TRADE = {"Crypto breakout": "breakout", "Equity breakout": "breakout"}       # the provided funnels George reads
+STYLE = {"Swing": "swing", "Position": "long"}         # a funnel's style → the ticket's style
+READS = ("Crypto breakout", "Equity breakout")          # the provided funnels George reads
 KEY = {"equity": "Stock", "crypto": "Crypto"}
 
 
@@ -40,8 +36,8 @@ def funnels(market: str) -> list[dict]:
 
     out = []
     for name, style, own, _stages, _note in provided.FUNNELS:
-        if own == market and name in TRADE:
-            out.append({**ft.provided_funnel(ft._slug(name), "long"), "title": name, "style": STYLE[style], "trade": TRADE[name]})
+        if own == market and name in READS:
+            out.append({**ft.provided_funnel(ft._slug(name), "long"), "title": name, "style": STYLE[style]})
     return out
 
 
@@ -67,9 +63,8 @@ def run_funnel(store, evaluate, funnel: dict, members: dict, now) -> dict:
     return {"stages": stages, "candidates": alive}
 
 
-def judge(db, market: str, members: dict, found: dict, loader) -> list[dict]:
-    """The candidates with their case. found: {funnel title: (funnel, ids)}. An asset several funnels let through is one idea,
-    scored for each kind of trade; the best score is the one shown, with that funnel's style."""
+def dress(db, market: str, members: dict, found: dict, loader) -> list[dict]:
+    """The candidates with their pictures. found: {funnel title: (funnel, ids)}. An asset several funnels let through is one idea."""
     from service import george
 
     who: dict = {}
@@ -78,29 +73,20 @@ def judge(db, market: str, members: dict, found: dict, loader) -> list[dict]:
             who.setdefault(a, []).append((title, f))
     out = []
     for a, fs in who.items():
-        m, key, best = members[a], f"{KEY[market]}|{a}", None
-        for title, f in fs:
-            try:
-                got = george.case(db, key, "long", f["style"], f["trade"], loader)
-            except Exception as exc:
-                print(f"George ideas: a case failed ({type(exc).__name__})")
-                continue
-            score = (got["case"] or {}).get("score")
-            if best is None or (score is not None and (best[0] is None or score > best[0])):
-                best = (score, title, f, got)
-        base = {"id": a, "key": key, "name": m.get("name") or a, "symbol": str(m.get("symbol") or a).upper(), "market": market, "side": "long",
-                "funnels": [t for t, _f in fs]}
-        if best is None:
-            out.append({**base, "funnel": fs[0][0], "style": fs[0][1]["style"], "case": None})
-            continue
-        _score, title, f, got = best
-        out.append({**base, "funnel": title, "style": f["style"], "stages": [s["label"] for s in f["stages"]], "case": got["case"],
-                    "market_name": got["market"], "pictures": got["pictures"], "at": got["at"]})
+        m, key, (title, f) = members[a], f"{KEY[market]}|{a}", fs[0]
+        x = {"id": a, "key": key, "name": m.get("name") or a, "symbol": str(m.get("symbol") or a).upper(), "market": market, "side": "long",
+             "funnels": [t for t, _f in fs], "funnel": title, "style": f["style"], "stages": [s["label"] for s in f["stages"]]}
+        try:
+            got = george.case(db, key, f["style"], loader)
+            x |= {"pictures": got["pictures"], "at": got["at"]}
+        except Exception as exc:
+            print(f"George ideas: pictures failed ({type(exc).__name__})")
+        out.append(x)
     return out
 
 
 def loader_of():
-    """Candles for the six questions: equities from the night's saved file (daily and weekly), so nothing is downloaded again."""
+    """Candles for the pictures: equities from the night's saved file (daily and weekly), so nothing is downloaded again."""
     import chart_data
     import funnel_runner as fr
     from scoring import calculate_indicators
@@ -136,17 +122,12 @@ def run_market(db, store, evaluate, market: str, now: datetime) -> dict:
         got = run_funnel(store, evaluate, f, members, at)
         found[f["title"]] = (f, got["candidates"])
         blocks.append({"name": f["title"], "style": f["style"], "stages": got["stages"], "candidates": len(got["candidates"])})
-    ideas = judge(db, market, members, found, loader_of())
-    score = lambda x: ((x.get("case") or {}).get("score"))                 # noqa: E731
-    ideas.sort(key=lambda x: (score(x) is None, -(score(x) or 0), members[x["id"]].get("rank") or 10**6))
-    counts = {"pool": len(members), "ideas": len(ideas), "shown": sum((score(x) or -999) >= MIN_SCORE for x in ideas), "no_score": sum(score(x) is None for x in ideas),
+    ideas = dress(db, market, members, found, loader_of())
+    ideas.sort(key=lambda x: members[x["id"]].get("rank") or 10**6)
+    counts = {"pool": len(members), "ideas": len(ideas),
               "unknown": sum(s["unknown"] for b in blocks for s in b["stages"]), "checked": sum(s["checked"] for b in blocks for s in b["stages"]),
-              "faults": sum(bool((x.get("case") or {"faults": 1}).get("faults")) for x in ideas)}
+              "faults": sum(not x.get("pictures") for x in ideas)}
     counts["failed"] = sum(s["failed"] for b in blocks for s in b["stages"])
-    # the pictures only for what the page can show: the rest are counted, and kept in the history without them
-    for x in ideas:
-        if (score(x) or -999) < MIN_SCORE:
-            x.pop("pictures", None)
     return {"market": market, "status": "partial" if counts["failed"] or counts["faults"] else "ok", "as_of": newest(market, evaluate, at), "made_at": now.isoformat(), "counts": counts, "funnels": blocks, "ideas": ideas}
 
 
@@ -209,7 +190,7 @@ def main(argv: list[str]) -> int:
                 new["status"] = "ok"
             stamp = pd.Timestamp(new["as_of"]).strftime("%Y-%m-%d_%H%M") + (f"-{now:%H%M}" if "--again" in argv else "")
             part = "" if new["status"] == "ok" else f"-part{new['tries']}"          # an incomplete run is kept too, under its own name
-            put(db, f"history/{market}/{stamp}{part}.json", {"code": fr._code_id(), "score_version": trade_case.VERSION, "v": VERSION, **new,
+            put(db, f"history/{market}/{stamp}{part}.json", {"code": fr._code_id(), "v": VERSION, **new,
                                                        "ideas": [{k: v for k, v in x.items() if k != "pictures"} for x in new["ideas"]]}, once=True)
             doc["markets"][market] = new
             print(f"George ideas · {market}: close {new['as_of']}, {json.dumps(new['counts'])}, " + ", ".join(f"{b['name']} " + ">".join(str(s["passed"]) for s in b["stages"]) for b in new["funnels"]))

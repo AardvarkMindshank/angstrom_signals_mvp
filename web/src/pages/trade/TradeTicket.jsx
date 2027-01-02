@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense, lazy, useCallback } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
@@ -50,7 +50,6 @@ export const why = (e) => {
     : m.includes("refused") ? T("eToro refused the demo key. Check it in Admin › eToro demo lab.")
     : T("That didn't go through. Refresh to see what eToro has, before trying again.");
 };
-const GeorgeView = lazy(() => import("./GeorgeView.jsx"));
 // a price rounded the way eToro quotes it (as the server's _tick), and the 0.2% take-profit gap the server keeps
 const tick = (x) => (x ? Number(x.toFixed(x >= 100 ? 2 : x >= 1 ? 4 : 8)) : x);
 const TP_GAP = 0.002;
@@ -490,7 +489,6 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const [{ idea, way }] = useState(() => { const s = handed(assetKey); return { idea: !!s.idea, way: s.idea || s.way === "flotilla" ? "flotilla" : null }; });
   ticketAs(way);                    // set while drawing, so every part of this ticket reads the same way
   useEffect(() => { window.scrollTo(0, 0); return () => { ticketAs(null); forget(assetKey); }; }, [assetKey]);
-  const george = useRef(null), onCase = useCallback((x) => { george.current = x; }, []);      // his score now, kept with the plan
   const [round, setRound] = useState(0);                 // bumped to reload the context (after sending or closing)
   useEffect(() => {
     let live = true; if (!round) setCtx(undefined);
@@ -627,7 +625,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
               return <Insight key={k} icon={icon} tone={against ? "warn" : undefined} tested={T("Shown, not tested")}><b>{name} {v > 0 ? "+" : ""}{Math.round(v)}</b> ({word(v)}){against ? ` · ${T("against this trade")}` : ""}</Insight>;
             })}
   </div>;
-  const view = <Suspense fallback={background}><GeorgeView assetKey={assetKey} name={ctx.name} symbol={ctx.symbol} side={p.side} style={p.style} onCase={onCase} fallback={background} /></Suspense>;
+  const view = background;
 
   return (
     <div className="page">
@@ -731,7 +729,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
           </div>
         </aside>
       </div>
-      {review && <Review ctx={ctx} p={p} ch={ch} george={george.current} pf={pf} assetKey={assetKey} store={sentIds.current} onClose={() => setReview(false)} onSent={() => { forget(assetKey); setReview(false); setViewNew(false); setRound((r) => r + 1); }} />}
+      {review && <Review ctx={ctx} p={p} ch={ch} pf={pf} assetKey={assetKey} store={sentIds.current} onClose={() => setReview(false)} onSent={() => { forget(assetKey); setReview(false); setViewNew(false); setRound((r) => r + 1); }} />}
     </div>
   );
 }
@@ -861,7 +859,7 @@ function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
   );
 }
 
-function Review({ ctx, p, ch = {}, george, pf, assetKey, store, onClose, onSent }) {
+function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
   // fixed while this box is open, so "Send the rest again" sends the same parts (code review)
   const [split] = useState(() => tp1Split()), autoOn = autoTrail();
   const others = pendingSteps((ctx.demo || {}).orders || [], (ctx.demo || {}).plans || []).length;   // orders already waiting on this asset, as the list shows them
@@ -884,7 +882,7 @@ function Review({ ctx, p, ch = {}, george, pf, assetKey, store, onClose, onSent 
       const got = await call("/trade/demo/send", { method: "POST", timeout: 120000, body: { key: assetKey, side: p.side, more: !!more || !!res, whole: p.mode === "bareboat", split: p.mode === "bareboat" ? undefined : split,
         orders: p.rows.map((r, i) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null, requestId: ids.current[i] })),
         // what the ticket showed, kept with the write-once plan record for the Journal (never used for an order)
-        note: { mode: p.mode || "flotilla", ...(george && george.side === p.side && george.style === p.style ? { george: { score: george.score, answers: george.answers } } : {}), style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
+        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
           break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
       const n = {}; (got.orders || []).forEach((o) => { n[o.n - 1] = o; }); setRes(n);
@@ -900,7 +898,7 @@ function Review({ ctx, p, ch = {}, george, pf, assetKey, store, onClose, onSent 
     try {
       await call("/trade/plan/save", { method: "POST", body: { key: assetKey, side: p.side, platform: pf.code, connection_id: pf.connection || null,
         orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
-        note: { mode: p.mode || "flotilla", ...(george && george.side === p.side && george.style === p.style ? { george: { score: george.score, answers: george.answers } } : {}), style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
+        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, market: ch.market, smaller: ch.smaller, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
           break_even: p.breakEven, stop_why: p.why, atr: p.atr, ...(ch.exits ? { exits: ch.exits } : {}), ...(ch.half ? { half: true } : {}), purpose: purposeOf(ch.purpose, ctx, p) } } });
       setSaved(true);

@@ -1869,7 +1869,7 @@ def trade_george(lang: str = Query("en", max_length=8), who: Member = Depends(me
         return {"available": False}
 
 
-_george_cases = Cache(900, 300)            # one asset's case, 15 minutes: the same for everyone
+_george_cases = Cache(900, 60)             # one asset's pictures and candles, 15 minutes: the same for everyone, nobody's own figures in it
 _george_build = threading.Semaphore(1)     # one asset at a time: each reads five charts, up to 120 MB while it does (30 Dec 2026)
 _george_locks = [threading.Lock() for _ in range(64)]
 
@@ -1890,7 +1890,6 @@ def _georges_owner(who: Member) -> None:
 
 
 _KEY = r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$"
-_george_bases = Cache(900, 60)             # the same asset's candles, labels and signals for the position funnels: nobody's own figures in it
 _george_mine = Cache(60, 40)               # one member's own holdings, sales and decisions, by member
 
 
@@ -1931,44 +1930,29 @@ def george_positions(response: Response, who: Member = Depends(member)):
         return out
 
 
-def _georges_case(who: Member, key: str, side: str, style: str | None, readings: bool = False, trade: str = "open"):
-    """The case, the same for everyone who asks about this asset, side and style; with `readings`, also what the position funnels need."""
+def _georges_case(who: Member, key: str, style: str | None):
+    """The asset's pictures and candles, the same for everyone who holds it."""
     from service import george
 
-    ask = (key, side, style, trade)
+    ask = (key, style)
     with _george_locks[hash(ask) % 64]:
-        hit, base = _george_cases.get(ask), _george_bases.get(ask)
-        if hit is not None and (base is not None or not readings):
-            return (hit, base) if readings else hit
+        hit = _george_cases.get(ask)
+        if hit is not None:
+            return hit
         try:
             with _george_build:
-                out = george.case(who.db, key, side, style, trade, readings=readings)
+                out = george.case(who.db, key, style, readings=True)
         except Exception as exc:
             print(f"George case: failed ({type(exc).__name__})")
             raise HTTPException(502, f"case {type(exc).__name__}")
         finally:
             less_memory.trim()
-        out, base = out if readings else (out, None)
-        if (out["case"] or {}).get("faults"):              # a signal that failed is asked again next time, not kept
-            print(f"George case: {out['case']['faults']} signals failed")
-        else:
-            _george_cases.put(ask, out)
-            if base is not None:
-                _george_bases.put(ask, base)
-        return (out, base) if readings else out
-
-
-@app.get("/george/case")
-def george_case(key: str = Query(..., max_length=90, pattern=_KEY), side: str = Query("long", pattern="^(long|short)$"),
-                style: str | None = Query(None, pattern="^(swing|long|hold)$"), trade: str = Query("open", pattern="^(open|breakout)$"), who: Member = Depends(member)):
-    """🧭 The six questions and the score for one asset now (trade_case.py)."""
-    _georges_owner(who)
-    return _georges_case(who, key, side, style, trade=trade)
+        return _george_cases.put(ask, out)
 
 
 @app.get("/george/position")
 def george_position(response: Response, id: str = Query(..., max_length=160), fresh: bool = False, who: Member = Depends(member)):
-    """🧭 One of the member's own holdings through the position funnels, with its case (position_runner.py). Facts come only from their own rows."""
+    """🧭 One of the member's own holdings: its chart and what is at risk (position_runner.py). Facts come only from their own rows."""
     _georges_owner(who)
     from service import george
 
@@ -1977,7 +1961,7 @@ def george_position(response: Response, id: str = Query(..., max_length=160), fr
     h = next((x for x in have["positions"]["holdings"] if x["id"] == id), None)
     if h is None or not h["key"]:
         raise HTTPException(404, "holding")
-    shown, base = _georges_case(who, h["key"], h["side"], h["style"], readings=True)
+    shown, base = _georges_case(who, h["key"], h["style"])
     try:
         return george.position(have, id, base, shown)
     except Exception as exc:
@@ -2008,14 +1992,9 @@ def george_decide(ask: GeorgeSays, response: Response, who: Member = Depends(mem
     _own(response)
     have = _georges_book(who)
     try:
-        if ask.id:
-            h = next((x for x in have["positions"]["holdings"] if x["id"] == ask.id), None)
-            if h is None or not h["key"]:
-                raise HTTPException(404, "holding")
-            shown, base = _georges_case(who, h["key"], h["side"], h["style"], readings=True)
-            row = george.position_row(h, george.position(have, ask.id, base, shown), ask.model_dump())
-        else:
-            row = george.idea_row(who.db, have, ask.model_dump())
+        if ask.id:                                                 # George says nothing about positions since 2 Jan 2027
+            raise ValueError("nothing_to_do")
+        row = george.idea_row(who.db, have, ask.model_dump())
         try:                                                       # read again: a setting changed a moment ago counts
             chosen = george_settings.load(who.db, who.id)
         except Exception:

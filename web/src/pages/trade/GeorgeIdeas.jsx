@@ -1,5 +1,5 @@
 // 🧭 George's new ideas (docs/design/whole_trade.md, "The ideas row"): what the provided breakout funnels let through at the last daily
-// close (george_ideas.py), best score first, each with the plan the trade ticket makes (lib/ticket.js). Nothing is sent from here.
+// close (george_ideas.py), the largest first, each with the plan the trade ticket makes (lib/ticket.js). Nothing is sent from here.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
@@ -102,9 +102,9 @@ function Idea({ x, day, no, on, open, pop, onOpen, onAsk, onUndo, again }) {
         {mine && <p><b>{mine.value == null ? T("You already hold this.") : T("You already hold {v}.", { v: usd(mine.value) })}</b> {T("This adds to it.")}</p>}
         {ready && p.capped && <p>{T("Cut to stay within 20% of your money in one asset.")}</p>}
       </div>
-      <div className="ge-mid"><CaseView h={h} d={{ case: x.case, pictures: x.pictures, market: x.market_name, at: x.at }} pop={pop} quiet /></div>
+      {x.case && <div className="ge-mid"><CaseView h={h} d={{ case: x.case, pictures: x.pictures, market: x.market_name, at: x.at }} pop={pop} quiet /></div>}
       <footer className="gk-foot"><p className={s || (x.ctx && no) ? (s ? "" : "ge-warn") : "ge-note"}>{s ? (s.done ? <span className="gk-ok"><Icon n="circle-check" size={16} tone={false} />{T("Done: {platform} shows it", { platform: x.pf ? x.pf.name : "" })}</span> : <Stands s={s} on={x.pf ? x.pf.name : ""} onUndo={onUndo} />) : no || (on ? T("Counted in the money flow") : T("Not counted in the money flow"))}{!s && x.ctx && !x.ctx.ok && <> <button type="button" className="linkish ge-again" onClick={again}>{T("Try again")}</button></>}</p>
-        <div><Links h={h} name={x.name} onGo={() => { place.back = x.key; }} /><button type="button" className="gk-ib" aria-expanded={open} onClick={onOpen} aria-label={open ? T("Close {name}", { name: x.name }) : T("See the plan: {name}", { name: x.name })} title={T("See the plan and the case")}><Icon n={open ? "chevron-up" : "chevron-down"} size={18} tone={false} /></button>
+        <div><Links h={h} name={x.name} onGo={() => { place.back = x.key; }} /><button type="button" className="gk-ib" aria-expanded={open} onClick={onOpen} aria-label={open ? T("Close {name}", { name: x.name }) : T("See the plan: {name}", { name: x.name })} title={T("See the plan: {name}", { name: x.name })}><Icon n={open ? "chevron-up" : "chevron-down"} size={18} tone={false} /></button>
           {!s && <><button type="button" className="gk-ib" onClick={() => onAsk("dismiss")} aria-label={T("Dismiss {name}", { name: x.name })} title={T("Dismiss, and say why")}><Icon n="x" size={18} tone={false} /></button><button type="button" className="primary gk-go" disabled={!!no} onClick={() => onAsk("buy")}>{T("Execute")}</button></>}</div></footer>
     </article>);
 }
@@ -130,7 +130,7 @@ export function IdeaDetail({ x, M, no, on, blocked, total, set, onFlip, onAsk, o
       <div className="gk-grid"><div>{ready ? <Ladder x={x} set={set} still={!!s} /> : <p className="ge-note">{no}</p>}
         <div className="gk-do"><Links h={h} name={x.name} onGo={() => { place.back = x.key; }} />{s ? (s.done ? null : <Stands s={s} on={x.pf ? x.pf.name : ""} onUndo={onUndo} />) : <>{no && ready && <span className="ge-warn gk-no">{no}</span>}{edited && <button type="button" className="ghost bordered" onClick={() => set(null)}>{T("Back to George's plan")}</button>}
           {ready && <button type="button" className="ghost bordered" onClick={() => onAsk("ticket")}>{T("Full ticket")}</button>}<button type="button" className="ghost bordered" onClick={() => onAsk("dismiss")}>{T("Dismiss")}</button><button type="button" className="primary" disabled={!!no} onClick={() => onAsk("buy")}>{x.total > 0 ? T("Execute: buy {v}", { v: usd(x.total) }) : T("Execute")}</button></>}</div></div>
-        <CaseTable h={h} d={{ case: x.case, pictures: x.pictures, market: x.market_name, at: x.at }} idea title={T("The case for buying it")} /></div>
+        {x.case && <CaseTable h={h} d={{ case: x.case, pictures: x.pictures, market: x.market_name, at: x.at }} idea title={T("The case for buying it")} />}</div>
       {steps.length > 0 && <div className="gk-checks"><h4><Icon n="funnel" size={15} tone={false} /> {T("How it got here: {funnel}", { funnel: NAME()[x.funnel] })}</h4><div className="gk-path">{steps.map(([n, v]) => <div key={n}><b>{v}</b><span>{n}</span><i style={{ width: Math.max(3, (v / most) * 100) + "%" }} /></div>)}</div></div>}
     </section>);
 }
@@ -145,7 +145,7 @@ export function Buy({ x, no, set, onDone, onClose }) {
       if (!saved.current || saved.current.sig !== sig) {
         const got = await call("/trade/plan/save", { method: "POST", body: { key: x.key, side: "long", platform: x.pf.code, connection_id: x.conn, orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
           note: { mode: "flotilla", style: p.style, risk: p.riskPct, place: x.ch.place, market: x.ch.market, smaller: false, half: !!x.ch.half, rate: x.rate, exits: { tp: !x.ch.notp, trail: x.ch.trails !== false }, regime: x.ctx.regime, readings: x.ctx.readings, events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr, break_even: p.breakEven, stop_why: p.why, atr: p.atr,
-            george: { score: x.case.score, answers: Object.fromEntries(Object.entries(x.case.questions).map(([q, r]) => [q, r.answer])), funnel: x.funnel }, purpose: purposeOf(v, x.ctx, p) } } });
+            george: { funnel: x.funnel }, purpose: purposeOf(v, x.ctx, p) } } });
         saved.current = { sig, id: got.plan_id };
       }
       await onDone({ request_id: rid.current, plan_id: saved.current.id, connection_id: x.conn, words: ((v && v.why) || "").trim() }); onClose();
@@ -167,7 +167,7 @@ export default function Ideas({ d, again, list: every, book, total, pop, set, on
   useEffect(() => { if (open && drop.current) drop.current.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [open]);
   const n = (b, k) => (b.counts || {})[k], M = d && !d.error ? d.markets : null, blocks = M ? [M.equity, M.crypto] : [];
   const show = every.filter((x) => !(x.mine && x.mine.out && !(x.standing && x.standing.what === "acted"))), out = every.filter((x) => !show.includes(x)), list = show.filter((x) => !only || x.market === only);
-  const scored = blocks.flatMap((b) => b.ideas), low = scored.filter((x) => x.case && x.case.score != null && x.case.score < d.min_score).length, none = scored.filter((x) => !x.case || x.case.score == null).length, blank = blocks.reduce((a, b) => a + (n(b, "unknown") || 0), 0);
+  const blank = blocks.reduce((a, b) => a + (n(b, "unknown") || 0), 0);
   const late = (b) => { const eq = b.market === "equity"; if (b.status === "never") return eq ? T("George hasn't looked at equities yet.") : T("George hasn't looked at coins yet."); if (!b.late) return null;
     return eq ? T("These equity ideas are from the close on {day}. The next close hasn't been read yet.", { day: dayMonth(b.day) }) : T("These coin ideas are from the close on {day}. The next close hasn't been read yet.", { day: dayMonth(b.day) }); };
   const counted = show.filter((x) => book.on[x.key]).length, io = list.find((x) => x.key === open);
@@ -185,7 +185,7 @@ export default function Ideas({ d, again, list: every, book, total, pop, set, on
           : blocks.every((b) => b.status !== "never" && !b.late) && <p className="sub">{T("No new ideas. George checked {a} equities and {b} coins at the last close.", { a: n(M.equity, "pool") || 0, b: n(M.crypto, "pool") || 0 })}</p>}
         {list.length > MOST && !all && <button type="button" className="ghost bordered gi-all" onClick={() => showAll(true)}>{T("Show all {n}", { n: list.length })}</button>}
         {io && <IdeaDetail key={io.key} innerRef={drop} x={io} M={M} no={whyNot(io, book)} on={book.on[io.key]} blocked={book.blocked[io.key]} total={total} set={(c) => set(io.key, c)} onFlip={() => onFlip(io.key, !book.on[io.key])} onAsk={(w) => onAsk(io, w)} onUndo={onUndo} />}
-        <p className="ge-note gi-line">{[low > 0 && (low === 1 ? T("1 more breakout scored too low.") : T("{n} more breakouts scored too low.", { n: low })), none > 0 && (none === 1 ? T("1 couldn't be scored.") : T("{n} couldn't be scored.", { n: none })), blank > 0 && T("{n} checks had no answer, so an idea could be missing.", { n: blank }), out.length > 0 && T("Not shown: {list}.", { list: out.map((x) => `${x.name} (${x.mine.out})`).join(", ") }), show.length > 0 && T("Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.", { n: book.most.per })].filter(Boolean).join(" ")}</p>
+        <p className="ge-note gi-line">{[blank > 0 && T("{n} checks had no answer, so an idea could be missing.", { n: blank }), out.length > 0 && T("Not shown: {list}.", { list: out.map((x) => `${x.name} (${x.mine.out})`).join(", ") }), show.length > 0 && T("Many breakouts fail, and Fresh breakout is marked Tested, no edge found. Each plan aims to lose no more than {n}% of your money at its safety exit; a sudden drop could cost more. Nothing is sent from here.", { n: book.most.per })].filter(Boolean).join(" ")}</p>
       </>}
     </Fold>);
 }

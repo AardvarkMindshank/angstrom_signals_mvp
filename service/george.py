@@ -3,8 +3,8 @@
 positions(db, uid) → {money, platforms, holdings}: every open position on the connected real accounts, one holding per
 platform, asset and side (its parts added up), with how old the platform's figures are. Copied positions are counted in
 the money and named apart: they are the copied trader's to manage. No demo money here (agreed 27 Dec).
-case(db, key, side, style) → the six questions and the score now (trade_case.py), with the real prices and money flow
-its pictures draw. Facts only: nothing here suggests, sizes or places a trade.
+case(db, key, style) → the real prices and money flow the pictures draw. Facts only: nothing here suggests, sizes or places a trade.
+George's own question Groups, score and position checks were removed on 2 Jan 2027: nothing is made outside signals, Groups, Sets and funnels.
 
 Logs print counts only."""
 from __future__ import annotations
@@ -185,7 +185,7 @@ def positions(db, uid: str, now: datetime | None = None) -> dict:
     copied = [r for r in rows if r.get("copied")]
     mine_, lines = holdings(rows, _styles(db, uid), cash + value, _chosen(db, uid)), {"exits": 0.0, "crypto": 0.0, "held": 0.0, "unread": 0.0}
     for h in mine_:
-        h["risk"] = position_runner.at_risk(h, None, cash + value)
+        h["risk"] = position_runner.at_risk(h)
         lines[h["risk"]["line"]] += h["risk"]["now"]
         if h["risk"]["line"] == "exits" and str(h["key"]).startswith("Crypto|"):
             lines["crypto"] += h["risk"]["now"]
@@ -242,32 +242,18 @@ def pictures(ctx, weekly: bool, every_day: bool = False) -> dict:
     return out
 
 
-def case(db, key: str, side: str, style: str | None, trade: str = "open", candles=None, readings: bool = False):
-    """trade: "open" for a holding, "breakout" for a new idea (george_ideas.py): the same questions, but a stretched move
-    counts against buying and not against holding. candles: the job's own loader; the page reads the stored prices. readings: also what the position funnels
-    need of the asset (position_runner.read), the same for everyone who holds it → (case, readings)."""
+def case(db, key: str, style: str | None, candles=None, readings: bool = False):
+    """One asset's pictures. candles: the job's own loader; the page reads the stored prices. readings: also the candles a position's chart
+    draws (position_runner.read), the same for everyone who holds it → (shown, readings)."""
     import position_runner
-    import cf_markets
     import signal_library as sl
-    import trade_case
     from signal_library import loaders
 
     head, _, aid = key.partition("|")
-    ctx_kind = "crypto" if head == "Crypto" else "equity"
-    kind = "crypto" if ctx_kind == "crypto" else cf_markets.market_of(aid) or "equity"
-    weekly = style in ("long", "hold")
-    stored = candles or loaders.stored_candle_loader(db)
-    make = lambda a: sl.DataContext(ctx_kind, a, candle_loader=stored, derivatives_loader=loaders.derivatives_loader(db), news_loader=loaders.news_loader(db),      # noqa: E731
-                                    sentiment_loader=loaders.sentiment_loader(db), options_loader=loaders.options_loader(db))
-    ctx = make(aid)
-    market = make("bitcoin" if kind == "crypto" else "SPY") if kind in ("crypto", "equity") else None
-    trade = "trend" if kind in ("commodity", "forex") else trade
-    if style is None:                              # never guessed: the page asks how it's held; the pictures need no style
-        shown = {"ok": True, "key": key, "style": None, "case": None, "pictures": pictures(ctx, False, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
-        return (shown, position_runner.read(ctx, kind, side, "hold", None)) if readings else shown
-    out = trade_case.build(ctx, side, trade, kind, market_ctx=market, fund=broad_fund(aid) if kind == "equity" else False, weekly=weekly)
-    shown = {"ok": True, "key": key, "style": style, "trade": trade, "case": out, "market": "Bitcoin" if kind == "crypto" else "S&P 500", "pictures": pictures(ctx, weekly, kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
-    return (shown, position_runner.read(ctx, kind, side, style, out)) if readings else shown
+    kind = "crypto" if head == "Crypto" else "equity"
+    ctx = sl.DataContext(kind, aid, candle_loader=candles or loaders.stored_candle_loader(db))
+    shown = {"ok": True, "key": key, "style": style, "case": None, "pictures": pictures(ctx, style in ("long", "hold"), kind == "crypto"), "at": datetime.now(timezone.utc).isoformat()}
+    return (shown, position_runner.read(ctx, style)) if readings else shown
 
 
 # Funds that hold a whole market: no crowd of their own to read and no single company's news or facts
@@ -291,79 +277,33 @@ def ideas(db, now: datetime | None = None) -> dict:
         block = doc["markets"].get(market) or {"market": market, "status": "never", "ideas": [], "counts": {}}
         want = price_health.last_finished("Crypto" if market == "crypto" else "Stock", now).isoformat()
         day = (datetime.fromisoformat(block["as_of"]) - timedelta(seconds=1)).date().isoformat() if block.get("as_of") else None      # a coin's day closes at 00:00 the next
-        out[market] = {**block, "ideas": block.get("ideas") or [], "day": day, "late": day != want or block.get("status") == "failed", "want": want}
-    return {"ok": True, "markets": out, "min_score": george_ideas.MIN_SCORE}
+        kept = [{k: v for k, v in x.items() if k not in ("case", "market_name")} for x in block.get("ideas") or []]      # the score of files written before 2 Jan 2027 isn't shown
+        out[market] = {**block, "ideas": kept, "day": day, "late": day != want or block.get("status") == "failed", "want": want}
+    return {"ok": True, "markets": out}
 
 
-# ---- one position through the position funnels (position_runner.py), and what the member decided about it
+# ---- one position, and what the member decided about it
 def mine(db, uid: str, now: datetime | None = None) -> dict:
-    """What every position of this member's needs: the page's own reading plus sales, plans and decisions. Kept a minute per member (service/app.py)."""
+    """What the page needs of this member: the page's own reading, this month's result and decisions. Kept a minute per member (service/app.py)."""
     now = now or datetime.now(timezone.utc)
     d = positions(db, uid, now)
     trips = _pages(lambda: db.table("trade_round_trips").select("connection_id,asset_key,direction,units,closed_at,net_result_usd").eq("user_id", uid).eq("copied", False).order("id"))
-    plans = db.table("trade_ticket_plans").select("connection_id,links,plan").eq("user_id", uid).eq("account", "real").limit(2000).execute().data or []
-    asset = {}
-    for h in d["holdings"]:
-        asset[h["key"]] = asset.get(h["key"], 0) + (h["controls"] or 0)
-    for r in d.pop("copied_rows", []):
-        asset[r.get("asset_key")] = asset.get(r.get("asset_key"), 0) + _exposure(r)
+    d.pop("copied_rows", None)
     d["month"] = month_closed(trips, now)
-    return {"positions": d, "trips": trips, "plans": plans, "asset": asset, "decisions": decisions(db, uid)}
+    return {"positions": d, "decisions": decisions(db, uid)}
 
 
-def _sold(h: dict, trips: list[dict], made: list[dict]) -> float | None:
-    """Units of this holding sold at a profit since it opened, or None when no closed trade of this connection has been read."""
-    ours = [t for t in trips if t["connection_id"] == h["connection"]]
-    since = str(h.get("opened_at") or "9")
-    got = sum(_num(t.get("units")) or 0 for t in ours if t.get("asset_key") == h["key"] and t.get("direction") == h["side"] 
-              and str(t.get("closed_at") or "") > since and (_num(t.get("net_result_usd")) or 0) > 0)
-    # a sale made from this page shows in the units half an hour later, and in the closed trades within a day
-    for x in made:
-        if x["subject"] == "position" and x["what"] == "acted" and x.get("action") == "part" and x.get("done_at") and x["asset_key"] == h["key"] and x["side"] == h["side"] and x.get("connection_id") == h["connection"] \
-                and set(x.get("position_ids") or []) & set(h["positions"]) and str(x["done_at"]) > since:
-            got = max(got, (_num(x.get("units_before")) or 0) - (h.get("units") or 0))
-    return got if ours or got else None
-
-
-def position(have: dict, hid: str, base: dict, shown: dict, now: datetime | None = None) -> dict | None:
-    """One holding's answer: what the funnels say now, and whether the member has snoozed or dismissed it."""
+def position(have: dict, hid: str, base: dict, shown: dict) -> dict | None:
+    """One holding's facts: its chart, its usual day and what is at risk. Nothing here says what to do with it."""
     import position_runner as pr
 
-    now, d = now or datetime.now(timezone.utc), have["positions"]
+    d = have["positions"]
     h = next((x for x in d["holdings"] if x["id"] == hid), None)
     if h is None:
         return None
     p = next((x for x in d["platforms"] if x["id"] == h["connection"]), {})
-    planned, then, ways = {}, None, []
-    for x in have["plans"]:
-        orders, page = (x.get("plan") or {}).get("orders") or [], (x.get("plan") or {}).get("page") or {}
-        for pid in (x.get("links") or {}).get("positions") or []:
-            if x.get("connection_id") == h["connection"] and str(pid) in h["positions"] and orders:
-                stops = [_num(o.get("stop")) for o in orders if _num(o.get("stop"))]
-                if stops:
-                    planned[str(pid)] = min(stops) if h["side"] == "long" else max(stops)
-                ways.append({"tp": True, "trail": True, **(page.get("exits") if isinstance(page.get("exits"), dict) else {})})
-                then = (page.get("george") or {}).get("score", then) if isinstance(page.get("george"), dict) else then
-    money, controls = d["money"]["total"], have["asset"].get(h["key"], h["controls"])
-    # the same asset on several platforms: the excess is sold once, from the largest holding first
-    from provided import POSITION
-
-    over, excess = max(0.0, controls - POSITION["share_kept"] / 100 * money), 0.0
-    for y in sorted((y for y in d["holdings"] if y["key"] == h["key"]), key=lambda y: -(y["controls"] or 0)):
-        take = min(over, y["controls"] or 0)
-        excess, over = take if y["id"] == hid else excess, over - take
-    since = datetime.fromisoformat(str(p["created_at"]).replace("Z", "+00:00")) if p.get("created_at") else None
-    # how a swing is sold is settled when it is bought; one bought without a plan follows the settings now
-    h = {**h, "kind": base["kind"], "way": ways[-1] if ways else (d.get("settings") or {}).get("ladder")}
-    got = pr.facts(h, h["rows"], base, money=money, controls=controls, sold=_sold(h, have["trips"], have["decisions"]), planned=planned, score_then=then, excess=excess, since=since, now=now)
-    advice = pr.run(h, got, base, money=money, controls=controls, excess=excess)
-    said = [x for x in have["decisions"] if x["subject"] == "position" and x["asset_key"] == h["key"] and x["side"] == h["side"] and x.get("connection_id") == h["connection"]
-            and not x.get("undone_at") and set(x.get("position_ids") or []) & set(h["positions"])]
-    state = standing(advice, said, h, now)
-    chart = _chart(base, h, d)
     day = base["daily"][-1] if base["daily"] else None
-    return {**shown, "id": hid, "day_range": round(day[5] / day[4] * 100, 2) if day and day[5] and day[4] else None, "advice": advice, "standing": state, "chart": chart, "score_then": then, "read_at": p.get("at"),
-            "risk": pr.at_risk(h, None if state else advice, money)}
+    return {**shown, "id": hid, "day_range": round(day[5] / day[4] * 100, 2) if day and day[5] and day[4] else None, "chart": _chart(base, h, d), "read_at": p.get("at"), "risk": pr.at_risk(h)}
 
 
 def _chart(base: dict, h: dict, _d: dict) -> dict:
@@ -376,49 +316,6 @@ def _chart(base: dict, h: dict, _d: dict) -> dict:
     step = max(1, len(cut) // 260)
     cut = cut[::-1][::step][::-1]
     return {"t": [b[1].isoformat() if not weekly else b[0].isoformat() for b in cut], "c": [float(f"{b[4]:.6g}") for b in cut], "last": base["last"]}
-
-
-def standing(advice: dict, said: list[dict], h: dict, now: datetime) -> dict | None:
-    """The decision that still holds for this advice, or None (whole_trade.md, "Snooze"; head-trader, 30 Dec 2026). said: newest first."""
-    from provided import POSITION as P
-
-    f, e = advice["facts"], advice["extra"]
-    wide, grown = P["share_acts"], P["share_step"]
-    up = 1 if h["side"] == "long" else -1
-    for x in said:
-        was = x.get("advice") or {}
-        f0, e0 = was.get("facts") or {}, was.get("extra") or {}
-        out = {"id": x["id"], "what": x["what"], "action": x.get("action"), "reason": x.get("reason"), "at": x["created_at"], "until": x.get("snooze_until"), "done": bool(x.get("done_at")), "exit": was.get("exit"), "units": was.get("units")}
-        if x["what"] == "snoozed":
-            if datetime.fromisoformat(str(x["snooze_until"]).replace("Z", "+00:00")) <= now or x.get("style") != h.get("style") or set(x["position_ids"]) != set(h["positions"]):
-                continue
-            fall = e0.get("price") and e.get("price") and e0.get("range") and up * (e0["price"] - e["price"]) >= P["wakes"].get(h.get("style"), P["hold_exit_ranges"]) * e0["range"]
-            why = ("exit_gone" if (f.get("parts_without_exit") or 0) > (f0.get("parts_without_exit") or 0) or (f.get("parts_past_exit") or 0) > (f0.get("parts_past_exit") or 0)
-                   else "too_big" if (f.get("share_pct") or 0) > ((f0.get("share_pct") or 0) + grown if (f0.get("share_pct") or 0) > wide else wide)
-                   else "forced_close" if "forced_close" in advice["warnings"] and "forced_close" not in (was.get("warnings") or [])
-                   else "report_due" if "report_due" in advice["reasons"] and "report_due" not in (was.get("reasons") or [])
-                   else "fall" if fall else None)
-            if why:
-                return None if advice["act"] != "hold" else {**out, "broke": why}
-            return out
-        if x["what"] == "acted":
-            waits = datetime.fromisoformat(str(x["created_at"]).replace("Z", "+00:00")) + timedelta(days=P["waits_days"]) > now
-            if not x.get("done_at") and waits and (x.get("action") == advice["act"] or advice["act"] == "hold" and x.get("action") == "raise") and set(advice["reasons"]) <= set(was.get("reasons") or []):
-                return out                                              # waiting to see it on the platform
-            continue
-        if x["what"] == "dismissed" and advice["act"] == x.get("action"):
-            for r in advice["reasons"]:
-                rule = P["again"].get(r)
-                if r not in (was.get("reasons") or []):
-                    return None                                          # a new reason
-                if rule == "report" and e.get("report_day") != e0.get("report_day") or rule == "share" and (f.get("share_pct") or 0) >= (f0.get("share_pct") or 0) + grown:
-                    return None
-                if rule == "range" and e.get("new_exit") and e0.get("new_exit") and e0.get("range") and up * (e["new_exit"] - e0["new_exit"]) >= e0["range"]:
-                    return None
-                if rule == "cross" and str(e.get("right_side_trend" if r == "trend_gone" else "right_side_trail") or "") > str(x["created_at"])[:10]:
-                    return None
-            return out
-    return None
 
 
 # ---- decisions
@@ -509,36 +406,6 @@ def decide(uid: str, ask: dict, row: dict) -> dict:
     return {"ok": True, "id": got[0]["id"]}
 
 
-def position_row(h: dict, p: dict, ask: dict) -> dict:
-    """What is written about a position: the advice exactly as the server has it now."""
-    a = p["advice"]
-    act = a["act"] if a["act"] != "hold" else "raise" if ask["what"] == "acted" and ask.get("exit") else None
-    if ask["what"] == "acted":
-        if act is None:
-            raise ValueError("nothing_to_do")
-        up, to = 1 if h["side"] == "long" else -1, ask.get("exit") or (a["amount"] or {}).get("exit")
-        if act != "close" and to:
-            if h["stops"] and up * (to - (h["stops"][0] if h["side"] == "long" else h["stops"][-1])) < 0 and not h["no_stop"]:
-                raise ValueError("further_away")
-            if h["price"] and up * (h["price"] - to) <= 0:
-                raise ValueError("past_price")
-        if act == "raise" and not to:
-            raise ValueError("no_exit")
-    elif ask["what"] == "dismissed" and act is None:
-        raise ValueError("nothing_to_do")
-    elif ask["what"] == "snoozed" and not ask.get("days"):
-        raise ValueError("days")
-    if ask["what"] == "snoozed" and h["style"] == "swing" and ask["days"] > 7:
-        raise ValueError("days")
-    c = p.get("case") or {}
-    keep = ("price", "range", "best", "trail", "exit", "new_exit", "one_r", "report_day", "average", "level")
-    return {"subject": "position", "action": act if ask["what"] != "snoozed" else None, "asset_key": h["key"], "symbol": str(h.get("symbol") or "")[:60], "side": h["side"], "style": h["style"],
-            "connection_id": h["connection"], "position_ids": h["positions"], "score": c.get("score"), "answers": {q: r["answer"] for q, r in (c.get("questions") or {}).items()} or None,
-            "advice": {"act": a["act"], "reasons": a["reasons"], "warnings": a["warnings"], "facts": a["facts"], "extra": {k: a["extra"].get(k) for k in keep},
-                       "exit": ask.get("exit") or (a["amount"] or {}).get("exit"), "units": (a["amount"] or {}).get("units"), "usd": (a["amount"] or {}).get("usd"), "parts": (a["amount"] or {}).get("parts"), "name": h["name"], "dollars": h.get("dollars"), "was": {"units": h["units"], "stops": h["stops"], "no_stop": h["no_stop"]}},
-            "price": h["price"], "units_before": h["units"]}
-
-
 def idea_row(db, have: dict, ask: dict) -> dict:
     """What is written about a new idea: George's own record of it, not the page's."""
     x, block = next(((i, b) for b in ideas(db)["markets"].values() for i in b["ideas"] if i["key"] == ask.get("key")), (None, None))
@@ -551,10 +418,9 @@ def idea_row(db, have: dict, ask: dict) -> dict:
     plan = (db.table("trade_ticket_plans").select("id,plan").eq("id", ask["plan_id"]).eq("asset_key", x["key"]).eq("side", "long").eq("account", "real").eq("connection_id", ask["connection_id"]).limit(1).execute().data or [None])[0] if ask.get("plan_id") else None
     if ask.get("plan_id") and not plan:
         raise ValueError("plan")                                         # read as the member, so only their own plan is found
-    c = x.get("case") or {}
     h = next((y for y in have["positions"]["holdings"] if y["key"] == x["key"] and y["side"] == "long" and y["connection"] == ask.get("connection_id")), None)
     return {"subject": "idea", "action": "buy", "asset_key": x["key"], "symbol": str(x.get("symbol") or x["key"].partition("|")[2])[:60], "side": "long", "style": x["style"], "connection_id": ask.get("connection_id"),
-            "plan_id": ask.get("plan_id"), "score": c.get("score"), "answers": {q: r["answer"] for q, r in (c.get("questions") or {}).items()} or None,
+            "plan_id": ask.get("plan_id"), "score": None, "answers": None,
             "advice": {"rate": ((((plan or {}).get("plan") or {}).get("page") or {}).get("rate")), "funnel": x["funnel"], "stages": x.get("stages"), "name": x["name"], "usd": ((plan or {}).get("plan") or {}).get("total"), "loss": _num((((plan or {}).get("plan") or {}).get("page") or {}).get("loss"))}, "price": (x.get("pictures") or {}).get("price"), "units_before": h["units"] if h else 0, "breakout_at": block["as_of"]}
 
 

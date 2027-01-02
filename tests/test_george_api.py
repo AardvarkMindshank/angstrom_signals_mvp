@@ -25,19 +25,16 @@ def book(uid):
     return {"positions": {"holdings": [h] if uid == "u1" else [], "platforms": [{"id": HID[:36]}]}, "decisions": []}
 
 
-ADVICE = {"act": "raise", "reasons": ["trail"], "warnings": [], "facts": {"share_pct": 10}, "extra": {"price": 130, "new_exit": 118}, "amount": {"exit": 118, "from": 85}}
-
-
 @pytest.fixture
 def web(monkeypatch):
     who, wrote = {"now": Who()}, []
     A.app.dependency_overrides[A.member] = lambda: who["now"]
-    for c in (A._george_mine, A._george_cases, A._george_bases):
+    for c in (A._george_mine, A._george_cases):
         c.data.clear()
     monkeypatch.setattr(george, "mine", lambda db, uid: book(uid))
     monkeypatch.setattr(george, "settle", lambda uid, have: 0)
-    monkeypatch.setattr(george, "case", lambda db, key, side, style, trade="open", readings=False: (({"ok": True, "case": {"score": 40, "questions": {}}}, {"b": 1}) if readings else {"ok": True, "case": {"score": 40, "questions": {}}}))
-    monkeypatch.setattr(george, "position", lambda have, hid, base, shown: {**shown, "advice": ADVICE, "standing": None})
+    monkeypatch.setattr(george, "case", lambda db, key, style, candles=None, readings=False: ({"ok": True, "case": None, "pictures": {}}, {"b": 1}))
+    monkeypatch.setattr(george, "position", lambda have, hid, base, shown: {**shown, "risk": {"line": "exits", "now": 1}})
     monkeypatch.setattr(george, "decide", lambda uid, ask, row: wrote.append((uid, ask, row)) or {"ok": True, "id": 1})
     yield TestClient(A.app), who, wrote
     A.app.dependency_overrides.clear()
@@ -50,7 +47,7 @@ def test_another_members_holding_is_not_found_and_only_the_owner_gets_in(web):
     who["now"] = Who("u2")
     assert c.get("/george/position", params={"id": HID}).status_code == 404
     who["now"] = Who(admin=False)
-    for path in ("/george/positions", "/george/decisions", "/george/position?id=x", "/george/case?key=Stock|X"):
+    for path in ("/george/positions", "/george/decisions", "/george/position?id=x"):
         assert c.get(path).status_code == 403
     assert c.post("/george/decide", json={"request_id": RID, "what": "dismissed", "id": HID}).status_code == 403 and c.post("/george/undo/1").status_code == 403
 
@@ -58,20 +55,17 @@ def test_another_members_holding_is_not_found_and_only_the_owner_gets_in(web):
 def test_the_shared_answers_hold_nothing_of_the_member(web):
     c, _w, _ = web
     c.get("/george/position", params={"id": HID})
-    kept = str(A._george_cases.data) + str(A._george_bases.data)
-    assert "u1" not in kept and HID[:36] not in kept and "advice" not in kept
+    kept = str(A._george_cases.data)
+    assert "u1" not in kept and HID[:36] not in kept and "risk" not in kept
 
 
-def test_a_decision_keeps_the_servers_own_advice(web):
+def test_george_says_nothing_about_a_position(web):
     c, _w, wrote = web
-    ask = {"request_id": RID, "what": "acted", "id": HID, "exit": 120, "agree": "partly", "words": "mine"}
-    assert c.post("/george/decide", json=ask).status_code == 200
-    uid, _a, row = wrote[0]
-    assert uid == "u1" and row["action"] == "raise" and row["advice"]["exit"] == 120 and row["advice"]["reasons"] == ["trail"] and row["units_before"] == 40
-    assert c.post("/george/decide", json={**ask, "exit": 80}).json()["detail"] == "further_away"
-    assert c.post("/george/decide", json={**ask, "exit": 131}).json()["detail"] == "past_price"
+    got = c.get("/george/position", params={"id": HID}).json()
+    assert got["case"] is None and "advice" not in got
+    ask = {"request_id": RID, "what": "acted", "id": HID, "exit": 120}
+    assert c.post("/george/decide", json=ask).json()["detail"] == "nothing_to_do" and not wrote
     assert c.post("/george/decide", json={**ask, "what": "sell"}).status_code == 422 and c.post("/george/decide", json={**ask, "words": "x" * 1001}).status_code == 422
-    assert c.post("/george/decide", json={"request_id": RID, "what": "snoozed", "id": HID}).json()["detail"] == "days"
 
 
 def test_what_still_stands():

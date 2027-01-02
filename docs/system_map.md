@@ -279,7 +279,7 @@ Every outside source the app uses: what for, how often, where it is kept, who re
 | Still to change | George reads these instead of running the breakout funnels himself |
 | Code | funnel_runner.py, funnel_templates.py |
 
-### George's new ideas: what the provided breakout funnels let through, scored
+### George's new ideas: what the provided breakout funnels let through
 
 | | |
 |---|---|

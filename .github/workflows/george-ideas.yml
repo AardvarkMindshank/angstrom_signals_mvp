@@ -1,4 +1,4 @@
-# 🧭 George's new ideas (george_ideas.py): the two provided breakout funnels after each daily close, scored, into the private "george"
+# 🧭 George's new ideas (george_ideas.py): the two provided breakout funnels after each daily close, into the private "george"
 # storage bucket for the Trade page. Started by alerts.yml's clock; safe to run twice (a finished close is skipped).
 name: george-ideas
 on:
@@ -24,7 +24,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -q -r requirements.txt
-      - name: Find and score
+      - name: Find
         env:
           AGAIN: ${{ inputs.again }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

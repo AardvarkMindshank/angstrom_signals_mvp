@@ -61,9 +61,8 @@ export function Card({ h, x, exit, onGo, platform, label, pop, open, onOpen, onS
         {!h.key ? <p className="ge-note">{T("George couldn't match this to an asset in MarketNavi, so he can't judge it.")}</p>
           : old ? <p className="ge-warn">{platform.at ? T("Can't check: {platform}'s figures are from {when}.", { platform: label, when: moment(platform.at) }) : T("Not read yet.")}</p>
           : !h.style || asking ? <Styles now={h.style} saving={saving} onPick={pick} onClose={() => setAsking(false)} />
-          : !x ? <div className="ge-wait" role="status">{T("George is reading the signals…")}</div>
-          : x.error || !c ? <Failed what={T("The signals couldn't be read.")} why={x && x.error} again={again} />
-          : <CaseView h={h} d={x} pop={pop} again={again} quiet />}
+          : x && x.error ? <Failed what={T("The price couldn't be read.")} why={x.error} again={again} />
+          : c ? <CaseView h={h} d={x} pop={pop} again={again} quiet /> : null}
       </div>
       {h.key && <footer className="gk-foot"><p className={s ? "" : "ge-note"}>{s ? <Stands s={s} on={label} onUndo={onUndo} /> : act ? todo(a, h, exit) : ""}</p>
         <div><Links h={h} name={h.name} onGo={onGo} />{judged && a && <button type="button" className="gk-ib" aria-expanded={open} onClick={onOpen} aria-label={open ? T("Close {name}", { name: h.name }) : T("See why: {name}", { name: h.name })} title={T("See why, and every check")}><Icon n={open ? "chevron-up" : "chevron-down"} size={18} tone={false} /></button>}

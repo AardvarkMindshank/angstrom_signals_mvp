@@ -99,7 +99,7 @@ def risk_now(db, uid: str, opened: list[dict], money: float) -> dict:
         styles, chosen = {}, {}
     out = {"total": 0.0, "crypto": 0.0, "no_stop": 0, "held": 0.0, "unread": 0.0}
     for h in george.holdings(opened, styles, money, chosen):
-        r = position_runner.at_risk(h, None, money)
+        r = position_runner.at_risk(h)
         if r["line"] != "exits":
             out[r["line"]] += r["now"]
             continue
