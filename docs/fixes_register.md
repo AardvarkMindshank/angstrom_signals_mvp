@@ -62,6 +62,8 @@ Daily check 31 Dec: one failed run in 24 hours (542 runs), a development push on
 
 Daily check 1 Jan: one failed run in 24 hours (price-health probe 31 Dec 06:54, already recorded and fixed on 31 Dec). Admin check: COMMODITY PRICES STALE (H15 recurred: fixed with morning passes, healed by a re-run); everything else ok (price health 0 problems, freshness all fresh, drivers 0 problems, certification ok), nothing waiting in Admin. Silent-failure scan of every workflow's latest successful run: only the expected lines (H5 futures recorder, coin list "left out"). Funnels: crypto trend follower ▼ stage 2 16 of 180 (8.9%, H13); squeeze ▼ stage 2 4 of 110; flush ▲ stage 2 1 of 18; a new coin (magma-finance) without a year's history in the breakout stages; shares and forex at most 1 Unknown per stage.
 
+Daily check 2 Jan: one failed run in 24 hours, a PR check on the weekly-review branch that passed on its next push. Admin check all ok (price health 0 problems, freshness all fresh, drivers 0 problems, commodity prices 16 to 31 Dec, certification ok), nothing waiting in Admin. Silent-failure scan of every workflow's latest successful run: only the expected lines (H5 futures recorder, coin list "left out", V2 market-cap change left out). Funnels (audit 53262687431): crypto trend follower ▼ stage 2 14 of 175 (8%, H13); squeeze ▼ stage 2 2 of 107; flush ▲ none Unknown; breakout/breakdown 1 of 175 each; shares and forex at most 1 Unknown per stage.
+
 ## From the full data review, 24 Dec 2026 (every source, its use and its waste)
 
 Angus approved all eight steps and the daily check on every feed; Yahoo share prices kept privately during the free
