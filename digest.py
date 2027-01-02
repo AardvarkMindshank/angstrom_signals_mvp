@@ -129,7 +129,7 @@ def _local_time(note: dict, zone: ZoneInfo) -> str:
     return moment.astimezone(zone).strftime("%H:%M") if moment else ""
 
 
-WATCHLIST_SHOWN = 10   # assets in the watchlist summary, split across crypto and stocks
+WATCHLIST_SHOWN = 10   # assets in the watchlist summary, split across the markets present
 
 _GREEN, _GREEN_SOFT, _GREEN_BG = "#0f9d46", "#7cd39b", "#dcfce7"
 _RED, _RED_SOFT, _RED_BG = "#c0392b", "#f0a29a", "#fde2e0"
@@ -222,8 +222,33 @@ def trend_bar(value) -> str:
     )
 
 
+# The watchlist's markets in the order they are shown (2 Jan 2027, Angus: "Those aren't stocks"). Commodities and
+# forex are priced like equities and arrive as market "stock", so each row's ticker says which one it is.
+WATCHLIST_MARKETS = ("crypto", "equity", "commodity", "forex")
+WATCHLIST_TITLES = {"crypto": "&#129689;", "equity": "&#128200;", "commodity": "&#128293;", "forex": "&#128177;"}
+
+
+def watchlist_market(row: dict) -> str:
+    """crypto, equity, commodity or forex for a watchlist row (market_fit.MARKETS), named as the signals name them
+    (the signals' own market check): Yahoo's "=X" and "=F" first, then the Commodities and Forex list."""
+    market = row.get("market") or "crypto"
+    if market != "stock":
+        return market
+    ticker = str(row.get("key") or "").upper()
+    if ticker.endswith("=X"):
+        return "forex"
+    if ticker.endswith("=F"):
+        return "commodity"
+    try:
+        import cf_markets
+        return cf_markets.market_of(ticker)
+    except Exception as exc:               # noqa: BLE001  (a label must never stop the email, but never quietly)
+        print(f"Digest: market of {ticker} unknown, shown under Equities: {str(exc)[:120]}")
+        return "equity"
+
+
 def pick_watchlist(results, limit: int = WATCHLIST_SHOWN) -> list[tuple[str, list[dict], int]]:
-    """[(market, rows to show strongest first, how many that market has)] for crypto then stocks.
+    """[(market, rows to show strongest first, how many that market has)] for crypto, equities, commodities, forex.
 
     The limit is shared between the markets present. A market with more assets than its share shows
     its strongest and weakest, with the strongest getting the extra one."""
@@ -231,13 +256,23 @@ def pick_watchlist(results, limit: int = WATCHLIST_SHOWN) -> list[tuple[str, lis
     for row in results or []:
         if _number(row.get("trend")) is None:
             continue
-        groups.setdefault(row.get("market") or "crypto", []).append(row)
-    present = [m for m in ("crypto", "stock") if m in groups] + [m for m in groups if m not in ("crypto", "stock")]
+        groups.setdefault(watchlist_market(row), []).append(row)
+    present = [m for m in WATCHLIST_MARKETS if m in groups] + [m for m in groups if m not in WATCHLIST_MARKETS]
     if not present:
         return []
-    share = max(2, limit // len(present))
+    shares = {m: max(2, limit // len(present)) for m in present}
+    spare = max(0, limit - sum(min(len(groups[m]), shares[m]) for m in present))
+    while spare:                           # rows a small market can't use go to the markets with more to show
+        wanting = sorted((m for m in present if len(groups[m]) > shares[m]),
+                         key=lambda m: len(groups[m]) - shares[m], reverse=True)
+        if not wanting:
+            break
+        for m in wanting[:spare]:
+            shares[m] += 1
+            spare -= 1
     picked = []
     for market in present:
+        share = shares[market]
         rows = sorted(groups[market], key=lambda r: _number(r.get("trend")), reverse=True)
         if len(rows) > share:
             top = (share + 1) // 2
@@ -246,9 +281,10 @@ def pick_watchlist(results, limit: int = WATCHLIST_SHOWN) -> list[tuple[str, lis
     return picked
 
 
-# What the % beside each price covers (23 Nov 2026): never "today" for a share before New York opens.
-DAY_NOTE = i18n.mark("% beside a price: the change since the previous daily close. Crypto: since 00:00 UTC. Shares: since the "
-            "last New York close, so before the market opens it is the last trading session's move.")
+# What the % beside each price covers (23 Nov 2026): never "today" for an equity before New York opens. Since 2 Jan 2027
+# forex and commodities have their own sections, and neither closes in New York, so "other markets".
+DAY_NOTE = i18n.mark("% beside a price: the change since the previous daily close. Crypto: since 00:00 UTC. Other markets: "
+            "since their last daily close, so before a market opens it is the last trading session's move.")
 
 
 def _watchlist_row(row: dict) -> tuple[str, str]:
@@ -290,8 +326,11 @@ def _watchlist_row(row: dict) -> tuple[str, str]:
 def _watchlist_section(results, config) -> tuple[str, str]:
     html_parts, plain = [], []
     for market, rows, total in pick_watchlist(results):
-        title = "&#129689; Crypto" if market == "crypto" else "&#128200; Stocks"
-        mood = _number(rows[0].get("market_score")) if rows else None
+        from market_fit import MARKET_WORDS
+        label = t(MARKET_WORDS.get(market, market.title()))
+        title = f"{WATCHLIST_TITLES.get(market, '')} {html.escape(label)}".strip()
+        # The market sentiment we have is crypto's and equities' only: never shown over commodities or forex.
+        mood = _number(rows[0].get("market_score")) if rows and market in ("crypto", "equity") else None
         mood_html = ""
         if mood is not None:
             text, bg = market_mood_colour(
@@ -306,7 +345,6 @@ def _watchlist_section(results, config) -> tuple[str, str]:
             f'<td style="font:800 16px/1.4 {_FONT};color:{_INK};">{title}</td>'
             f'<td align="right">{mood_html}</td></tr></table>'
         )
-        label = "Crypto" if market == "crypto" else "Stocks"
         plain.append(label + (f" (market sentiment {sentiment_text(mood)})" if mood is not None else ""))
         for row in rows:
             row_html, row_plain = _watchlist_row(row)
