@@ -1,5 +1,5 @@
 // 🧭 George's new ideas (docs/design/whole_trade.md, "The ideas row"): what the provided breakout funnels let through at the last daily
-// close (george_ideas.py), the largest first, each with the plan the trade ticket makes (lib/ticket.js). Nothing is sent from here.
+// close (george_ideas.py), the largest of each market first, each with the plan the trade ticket makes (lib/ticket.js). Nothing is sent from here.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
@@ -172,7 +172,7 @@ export default function Ideas({ d, again, list: every, book, total, pop, set, on
     return eq ? T("These equity ideas are from the close on {day}. The next close hasn't been read yet.", { day: dayMonth(b.day) }) : T("These coin ideas are from the close on {day}. The next close hasn't been read yet.", { day: dayMonth(b.day) }); };
   const counted = show.filter((x) => book.on[x.key]).length, io = list.find((x) => x.key === open);
   const word = (x) => (x.standing ? (x.standing.done ? T("Done") : x.standing.what === "acted" ? T("Plan saved") : T("Dismissed")) : !x.ctx ? "…" : book.on[x.key] ? (book.why[x.key] ? T("Needs a sale first") : T("Counted")) : T("Not counted"));
-  const mini = show.slice(0, 8).map((x) => <button type="button" key={x.key} className={"gi-mini tap" + (x.standing ? " past" : "")} onClick={() => onAsk(x, "show")}><span><b>{x.name}</b><small>{word(x)}</small></span><span className="gk-mv"><b>{x.total > 0 ? usd(x.total) : "–"}</b><small>{x.mine ? T("to add") : T("to buy")}</small></span><Spark d={x.pictures && x.pictures.three_months} days={90} name={x.name + "m"} bare /><strong>+{x.case.score}</strong></button>);
+  const mini = show.slice(0, 8).map((x) => <button type="button" key={x.key} className={"gi-mini tap" + (x.standing ? " past" : "")} onClick={() => onAsk(x, "show")}><span><b>{x.name}</b><small>{word(x)}</small></span><span className="gk-mv"><b>{x.total > 0 ? usd(x.total) : "–"}</b><small>{x.mine ? T("to add") : T("to buy")}</small></span><Spark d={x.pictures && x.pictures.three_months} days={90} name={x.name + "m"} bare /></button>);
   const mount = (el) => land(el, row, place);
   return (
     <Fold name="ideas" icon="lightbulb" title={T("New ideas")} first force={target} note={!M ? "" : `${show.length === 1 ? T("1 from the funnels") : T("{n} from the funnels", { n: show.length })}${show.length ? `, ${T("{n} counted in the money flow", { n: counted })}` : ""}`} summary={mini.length > 0 && <div className="gi-sum">{mini}</div>}>

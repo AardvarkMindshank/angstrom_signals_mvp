@@ -1,4 +1,6 @@
 # George's whole page: what is left to build (30 Dec 2026)
+
+**2 Jan 2027: the score, the six questions, the position checks and George's view on the ticket (rows on these below) were removed.** They were built outside the architecture.
 Source: docs/design/whole_trade.md G and the drawing drafts/george_positions (Angus, 29 Dec: "super nice and comprehensive while being conceptually simple"; 30 Dec 15:27: "continue until it's built as per
 the design spec ... compare what you build with the design doc"). Status column is filled as each item is built and compared with the drawing.
 

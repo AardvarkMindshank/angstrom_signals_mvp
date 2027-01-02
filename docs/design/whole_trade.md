@@ -91,7 +91,9 @@ target_room >= +30 / <= -30; insider_buying >= 30 / never (short: >= 30 Against)
 **Asked:** Crypto breakout 1-6 (Bitcoin not 6); Shares breakout 1 2 3 5 6; Shares dip 1 2 5; Commodities trend 1-5; Forex trend 1 2 4 5.
 **Not enough to judge:** more than half of the asked are Unknown. **Order of new ideas:** fewest Against, then the largest share of asked that are For.
 
-## B2. As built, 30 Dec 2026 (Angus: always the standard architecture)
+**REMOVED 2 Jan 2027:** the question Groups, the score and the position funnels described in this file were private to George, which breaks the architecture rule in CLAUDE.md. Do not build from B, C or F.
+
+## B2. As built, 30 Dec 2026 (removed 2 Jan 2027)
 - **The questions are provided Groups** (provided.case_groups, run by signal_groups): Trend daily and weekly, Stage buying and shorting, Chart shape, Money, Crowd (coins, futures), News, Facts (company buying and shorting, oil, currencies), Market, Tide. trade_case.py reads their labels and does section F's sum; tests/test_trade_case.py fails if George's files name a signal or hold a threshold.
 - One engine addition, agreed in E as "is known": the rule word **sure** (an Unknown line counts as not met). Funding stays out of Crowd until its history passes.
 - **The ideas row:** george_ideas.py runs two provided funnels as members see them: Equity breakout (Outperforming its market, Fresh breakout, No earnings due) and Crypto breakout (Fresh breakout, Volatility not in its top fifth). No new signal or Set. The "strongest tenth / fifth" in A is not built: Outperforming its market does that job, more loosely. An idea is on the list while every Set says Yes at the newest close.
