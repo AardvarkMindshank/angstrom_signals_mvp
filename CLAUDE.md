@@ -25,8 +25,8 @@ that names things, and before proposing a name; ui-reviewer checks against it. A
 NOTHING IS MADE OUTSIDE THE ARCHITECTURE (Angus, 2 Jan 2027, no exceptions): signals -> Groups -> Sets -> funnels -> George. George, and every
 score, page and job, reads only the signals, Groups, Sets and funnels that members see on their own pages. No private, hidden or George-only
 Group, Set, funnel or rule, in any file. Running on the same engine is not enough. If something is missing, propose it as a normal one that
-everyone sees, or don't build it. Known breaches, to be put right once Angus agrees the plan: provided.case_groups (16 private Groups, 30 Dec) and
-provided.position_funnels (not built from Sets). Add nothing to either.
+everyone sees, or don't build it. Removed for breaking this on 2 Jan 2027: George's 16 private question
+Groups, his score and his position checks. Don't bring them back.
 
 Architecture: architecture-reviewer reviews any new job, data source or data path before it is built, against
 docs/system_map.md (one store and one loader per kind of data; nothing fails silently), and the whole system

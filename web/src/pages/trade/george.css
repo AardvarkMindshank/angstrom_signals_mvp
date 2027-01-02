@@ -50,8 +50,8 @@
 .gk-card.open { box-shadow: 0 0 0 2px color-mix(in srgb, var(--c, var(--ang-text)) 60%, transparent), var(--lift); } .gk-card.past > :not(footer) { opacity: .5; }
 .gk-act { flex: none; display: inline-flex; align-items: center; gap: 5px; padding-top: 3px; font-size: 13.5px; font-weight: 700; color: color-mix(in srgb, var(--c) 72%, var(--ang-text)); }
 .gk-row .ge-card { flex: 0 0 320px; scroll-snap-align: start; } .ge .gk-row .ge-share { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0; } .gk-row .ge-style { margin: 0 -8px 0 0; }
-.gk-say { flex: 1; font-size: 13.5px; line-height: 1.45; min-height: 82px; } .gk-say p { margin: 0; } .gk-say .ge-facts { margin-top: 6px; }
-.gk-foot { display: block !important; padding: 8px 8px 8px; } .gk-foot > p { display: flex; align-items: center; min-height: 40px; margin: 0; font-size: 13.5px; line-height: 1.35; } .gk-foot > p.ge-warn { font-weight: 600; } .gk-foot > div { display: flex; align-items: center; gap: 2px; }
+.gk-say { flex: 1; font-size: 13.5px; line-height: 1.45; } .gk-say p { margin: 0; } .gk-say .ge-facts { margin-top: 6px; }
+.gk-foot { display: block !important; padding: 8px 8px 8px; } .gk-foot > p { display: flex; align-items: center; min-height: 40px; margin: 0; font-size: 13.5px; line-height: 1.35; } .gk-foot > p:empty { display: none; } .gk-foot > p.ge-warn { font-weight: 600; } .gk-foot > div { display: flex; align-items: center; gap: 2px; }
 .ge .gk-foot a.gk-ib, .gk-ib { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ang-soft); cursor: pointer; } .gk-ib:hover { background: var(--ang-field); color: var(--ang-text); } .gk-foot .gk-ib:first-child { margin-left: -10px; } .gk-go { flex: 1; min-height: 44px; padding: 0 10px; } .gk-ok { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
 .gk-stands { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
 .gk-drop { margin: 0 0 26px; padding: 28px; border-radius: 26px; background: var(--ang-surface); box-shadow: var(--lift); scroll-margin: 120px 0 24px; } .night .gk-drop { box-shadow: 0 0 0 1px var(--ang-border); }
@@ -88,7 +88,7 @@
 .gv { min-height: 262px; } .gv .ge-six { max-width: 340px; } .gv .ge-at { min-height: 28px; } .gv-say { margin: 4px 0; min-height: 41px; font-size: 14px; line-height: 1.45; } .ge .gv-why, .gv .gv-why { margin: 0; font-size: 13px; line-height: 1.45; } .gv-foot { display: flex; margin-left: -12px; }
 /* the design reviewer's points, 30 Dec 2026 */
 .gi-pipe button > .ic { margin-left: auto; color: var(--c); } @media (min-width: 721px) { .gi-pipe button:not(.gi-pool) { flex: 1 1 0; } }
-.ge .gi-card .ge-mid, .ge .gk-row .ge-mid { min-height: 96px; } .gi-card .ge-share { min-height: 40px !important; } .gi-card header { min-height: 64px; align-content: flex-start; } .gk-card { cursor: pointer; }
+.ge .gk-row .ge-mid:empty { display: none; } .gi-card .ge-share { min-height: 40px !important; } .gi-card header { min-height: 64px; align-content: flex-start; } .gi-card { cursor: pointer; }
 .gk-q.head { min-height: 32px; border: 0; cursor: default; font-size: 13px; color: var(--ang-soft); } .gk-q.head span:first-child { grid-column: 1 / 3; } .gk-tick { display: inline-block; width: 2px; height: 11px; margin-right: 6px; background: var(--ang-text); opacity: .55; vertical-align: -1px; } .gk-ans { display: inline-flex; align-items: center; gap: 5px; }
 @media (max-width: 720px) { .gk-qn small { display: none; } .gk-q { grid-template-columns: 20px minmax(0, 1fr) 84px 92px 14px; } }
 @media (max-width: 360px) { .gi-card, .gk-row .ge-card { flex-basis: 288px; } } @media (max-height: 480px) { .gk-btns { position: static; } }

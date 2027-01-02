@@ -123,12 +123,12 @@ export default function George({ onMode }) {
   const rank = (h) => { const a = actOf(h), x = xOf(h); if (a && a !== "hold") return (x.advice.reasons.includes("no_exit") ? 0 : RANK[a]) + (x.standing ? 3.5 : 0); if (a === "hold" && x.advice.warnings.length && !x.standing) return 4; return !h.key ? 9 : !h.style ? 4.5 : a ? 8 : 5; };
   const sorted = [...mine].sort((a, b) => rank(a) - rank(b) || ((b.risk || {}).now || 0) - ((a.risk || {}).now || 0)), by = (k) => mine.filter((h) => actOf(h) === k), show = sorted;
   const quiet = (h) => rank(h) >= 8 && h.key, loud = show.filter((h) => !quiet(h) || open === h.id), rest = show.filter((h) => quiet(h) && open !== h.id);
-  const act = holdings.filter((h) => actOf(h) && actOf(h) !== "hold" && !waiting(h)).length, checked = readable.filter((h) => { const x = xOf(h); return x && !x.error; }).length, fits = buys.filter((b) => B.on[b.key] && b.state == null), fit = fits.length, later = fits.filter((b) => B.why[b.key]).length;
+  const act = holdings.filter((h) => actOf(h) && actOf(h) !== "hold" && !waiting(h)).length, fits = buys.filter((b) => B.on[b.key] && b.state == null), fit = fits.length, later = fits.filter((b) => B.why[b.key]).length;
   const pick = (k) => { setFilter(k); keepChoice({ george_act: k }); };
   const asked = ask && (ask.idea ? list.find((x) => x.key === ask.idea) : holdings.find((h) => h.id === ask.pos));
   return (
     <div className="ge">
-      <div className="gk-hero"><p><b>{checked < readable.length ? T("Checking your positions: {a} of {b} done.", { a: checked, b: readable.length }) : [(I && I.error) || (raw.length > 0 && raw.every((x) => { const c = ctx[ctxUrl(x.key)]; return c && (c.error || !c.ok); })) ? T("The new ideas couldn't be priced just now.") : !I || raw.some((x) => !ctx[ctxUrl(x.key)]) ? T("Pricing the new ideas…") : fit === 0 ? T("No new idea fits your money just now.") : fit === 1 ? T("1 new idea fits your money.") : T("{n} new ideas fit your money.", { n: fit }), fit > 0 && later > 0 && T("{n} of them after a sale.", { n: later })].filter(Boolean).join(" ")}</b></p>
+      <div className="gk-hero"><p><b>{[(I && I.error) || (raw.length > 0 && raw.every((x) => { const c = ctx[ctxUrl(x.key)]; return c && (c.error || !c.ok); })) ? T("The new ideas couldn't be priced just now.") : !I || raw.some((x) => !ctx[ctxUrl(x.key)]) ? T("Pricing the new ideas…") : fit === 0 ? T("No new idea fits your money just now.") : fit === 1 ? T("1 new idea fits your money.") : T("{n} new ideas fit your money.", { n: fit }), fit > 0 && later > 0 && T("{n} of them after a sale.", { n: later })].filter(Boolean).join(" ")}</b></p>
         {storm && <p className="gk-rocks"><Icon n="triangle-exclamation-point" size={16} tone={false} /><span>{T("Rocks ahead: {name}, {when}", { name: storm.name, when: moment(storm.at) })}</span></p>}
         <SettingsButton s={S} B={BD} open={board} onClick={() => openBoard(!board)} /></div>
       {board && <GeorgeSettings s={S} d={d} on={use.on} label={label} month={month} onSet={settle} onMode={onMode} onClose={() => openBoard(false)} />}
@@ -152,7 +152,7 @@ export default function George({ onMode }) {
         {loud.length > 0 ? <div className="gi-row gk-row" ref={prow}>{loud.map((h) => <Card key={h.id} exit={exits[h.id]} onGo={() => { place.pos.back = h.id; }} h={h} x={xOf(h)} platform={byId[h.connection]} label={label[h.connection]} pop={pop} open={open === h.id} onOpen={() => setOpen(open === h.id ? null : h.id)} onStyle={style} again={() => againP(posUrl(h))} onAsk={onPos(h)} onUndo={undo} />)}</div>
           : !rest.length && <p className="sub">{d.platforms.some((p) => (on === "all" || p.id === on) && p.state !== "never") ? T("Nothing open here.") : T("Not read yet.")}</p>}
         {rest.length > 0 && <div className="gk-rest"><p className="ge-note">{rest.length === 1 ? T("1 more needs nothing") : T("{n} more need nothing", { n: rest.length })}</p><div className="gi-sum">{rest.map((h) => <Plain key={h.id} h={h} x={xOf(h)} label={label[h.connection]} onOpen={() => setOpen(h.id)} />)}</div></div>}
-        {d.money.copied_n > 0 && <p className="ge-note">{T("Copied trades, {v} in {n} positions, are counted in your money but not judged: they are the copied trader's to manage.", { v: usd(d.money.copied), n: d.money.copied_n })}</p>}
+        {d.money.copied_n > 0 && <p className="ge-note">{T("Copied trades, {v} in {n} positions, are counted in your money. They are the copied trader's to manage.", { v: usd(d.money.copied), n: d.money.copied_n })}</p>}
       </Fold>
 
       {said ? <Journal said={said} onUndo={undo} label={label} /> : said === null && <Failed what={T("Your decisions couldn't be read, so some of this may already be decided.")} why={bad.said} again={() => loadSaid(true)} />}

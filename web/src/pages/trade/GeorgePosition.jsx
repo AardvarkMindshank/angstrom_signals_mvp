@@ -58,8 +58,8 @@ export function Card({ h, x, exit, onGo, platform, label, pop, open, onOpen, onS
       {h.key && <Spark d={x && x.pictures && x.pictures.three_months} days={x && x.pictures && x.pictures.three_months_days} paid={h.entry} short={h.side === "short"} name={h.name} />}
       {asking ? null : <div className="gk-say">{lead ? <p><b>{lead[0]}.</b> {lead[1]}{more > 0 && ` ${more === 1 ? T("1 more point inside.") : T("{n} more points inside.", { n: more })}`}</p> : judged && a ? <p>{T("Nothing to do.")}</p> : null}<Facts h={h} platform={label} quiet={!!(a && a.warnings.includes("exit_unread"))} said={a && a.act !== "hold" ? a.reasons.slice(0, 1) : a ? a.warnings.slice(0, 1) : []} /></div>}
       <div className="ge-mid">
-        {!h.key ? <p className="ge-note">{T("George couldn't match this to an asset in MarketNavi, so he can't judge it.")}</p>
-          : old ? <p className="ge-warn">{platform.at ? T("Can't check: {platform}'s figures are from {when}.", { platform: label, when: moment(platform.at) }) : T("Not read yet.")}</p>
+        {!h.key ? <p className="ge-note">{T("This couldn't be matched to an asset in MarketNavi.")}</p>
+          : old ? <p className="ge-warn">{platform.at ? T("{platform}'s figures are from {when}.", { platform: label, when: moment(platform.at) }) : T("Not read yet.")}</p>
           : !h.style || asking ? <Styles now={h.style} saving={saving} onPick={pick} onClose={() => setAsking(false)} />
           : x && x.error ? <Failed what={T("The price couldn't be read.")} why={x.error} again={again} />
           : c ? <CaseView h={h} d={x} pop={pop} again={again} quiet /> : null}
